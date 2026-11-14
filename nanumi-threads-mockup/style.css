@@ -160,3 +160,63 @@ body:has([data-form="login"]) .top{background:#fff}
 #giveaway-list-heading {
   scroll-margin-top: 80px;
 }
+
+:root {
+  --screen-gutter: 24px;
+  --section-gap: 24px;
+  --heading-gap: 16px;
+  --item-gap: 12px;
+}
+
+.wrap {
+  padding-inline: var(--screen-gutter);
+}
+
+.main {
+  padding-top: var(--section-gap);
+}
+
+.heading,
+.section-heading {
+  margin-bottom: var(--heading-gap);
+}
+
+.artist-filters,
+.cards,
+.stack {
+  gap: var(--item-gap);
+}
+
+.concert {
+  gap: var(--heading-gap);
+  padding: var(--section-gap);
+  margin: var(--section-gap) 0;
+}
+
+.home-grid,
+.detail-grid {
+  gap: var(--section-gap);
+}
+
+.card {
+  gap: var(--item-gap);
+  padding: var(--item-gap);
+}
+
+.form {
+  gap: var(--heading-gap);
+}
+
+.social-login h2 {
+  margin-bottom: var(--heading-gap);
+}
+
+@media (max-width: 380px) {
+  :root {
+    --screen-gutter: 16px;
+  }
+
+  .concert {
+    padding: var(--heading-gap);
+  }
+}
