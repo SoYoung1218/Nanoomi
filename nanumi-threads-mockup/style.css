@@ -161,6 +161,47 @@ body:has([data-form="login"]) .top{background:#fff}
   scroll-margin-top: 80px;
 }
 
+.permission-dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid #fff;
+  border-radius: 28px;
+  background: #f5f6f7;
+  box-shadow: 0 16px 40px #17201926;
+}
+
+.permission-dialog::backdrop {
+  background: #161a1852;
+}
+
+.permission-dialog h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
+
+.permission-dialog p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.permission-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.permission-actions button {
+  min-height: 48px;
+  padding: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #e2e5e3;
+  color: var(--text);
+  font-weight: 700;
+}
+
 :root {
   --screen-gutter: 24px;
   --section-gap: 24px;

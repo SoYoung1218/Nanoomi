@@ -1,6 +1,8 @@
 'use strict';
 const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
+const locationConsent = document.querySelector('#location-consent');
+const notificationConsent = document.querySelector('#notification-consent');
 const glyph = {
   gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12m0-12H8a2.5 2.5 0 1 1 2.4-3.1L12 8Zm0 0h4a2.5 2.5 0 1 0-2.4-3.1L12 8Z"/>',
   home:'<path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/>',
@@ -1085,7 +1087,26 @@ document.addEventListener('click',async e=>{
     }
     case 'zoom-in':setZoom(.4);break;
     case 'zoom-out':setZoom(-.4);break;
-    case 'location':{
+    case 'notification-consent':
+      if(!notificationConsent.open)break;
+      write('notification-permission',arg);
+      notificationConsent.close();
+      break;
+    case 'location':
+      if(screen==='map' && event() && !locationConsent.open)locationConsent.showModal();
+      break;
+    case 'location-deny':
+      locationConsent.close();
+      locationRequest++;
+      nearby=null;
+      panX=0;
+      panY=0;
+      render();
+      document.querySelector('[data-action="location"]')?.focus();
+      break;
+    case 'location-allow':{
+      if(!locationConsent.open)break;
+      locationConsent.close();
       const venue=event();
       if(!venue||!navigator.geolocation){flash('현재 위치를 확인할 수 없습니다. 공연장 기준으로 지도를 이용할 수 있어요.');break;}
       const request=++locationRequest;
@@ -1331,3 +1352,4 @@ restore=function(target){
   else restorePage(target);
 };
 render();
+if(!read('notification-permission',null))notificationConsent.showModal();
