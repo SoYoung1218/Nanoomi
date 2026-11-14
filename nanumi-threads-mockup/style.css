@@ -85,6 +85,13 @@ body:has([data-form="login"]) .top{background:#fff}
 .venue-map-panel .controls .icon-btn{width:36px;height:36px}
 .venue-map-panel .controls .icon{width:17px;height:17px}
 .venue-map-legend{padding:8px 2px 0}
+.detail-gallery{min-width:0}
+.detail-slides{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px}
+.detail-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.detail-location-map{height:auto;aspect-ratio:1;touch-action:pan-x pan-y}
+.detail-location-map .venue-map-surface{pointer-events:none}
+.detail-location-label{position:absolute;bottom:12px;left:12px;right:12px;padding:8px 10px;border-radius:10px;background:#fff;color:var(--text);font-weight:700;overflow-wrap:anywhere}
+.detail-gallery-actions{display:flex;justify-content:center;gap:8px;margin-top:8px}
 .giveaway-map-screen{max-width:720px;margin:0 auto;background:#f4f6fb;padding:12px;border-radius:20px;--green:#08783e}
 .giveaway-map-screen .map-event-row,.giveaway-map-screen .map-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .giveaway-map-screen .map-toolbar{margin:8px 0}
@@ -94,16 +101,17 @@ body:has([data-form="login"]) .top{background:#fff}
 .giveaway-map-screen .map-refresh-button .icon{width:14px;height:14px;color:var(--green)}
 .giveaway-map-screen .map-radius-controls select{width:auto;min-height:24px;padding:1px 6px;border:0;background:#dcf8e9;color:#075a2d;font-weight:700}
 .giveaway-map-screen .map-count{margin:8px 0;padding:6px 12px;background:white;border-radius:999px;color:#075a2d;font-size:12px;font-weight:700}
-.giveaway-map-screen .venue-map-panel{background:#eef2f8}
+.giveaway-map-screen .venue-map-panel{position:relative;background:#eef2f8}
 .giveaway-map-screen .venue-map-panel .venue-map-map{height:clamp(365px,112vw,520px)}
 .giveaway-map-screen .venue-map-panel .controls{top:12px;bottom:auto}
-.giveaway-map-screen .map-dock{position:relative;z-index:2;margin:-44px 10px 10px;display:grid;gap:8px;max-height:265px;overflow:auto;border-radius:16px;box-shadow:0 5px 16px #263c5826}
-.giveaway-map-screen .map-result{display:grid;gap:8px;border:0;padding:12px}
-.giveaway-map-screen .map-dock-info{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:10px}
-.giveaway-map-screen .map-dock-info h3{overflow-wrap:anywhere}
-.giveaway-map-screen .map-dock-info p{margin:2px 0 0;color:var(--muted)}
-.giveaway-map-screen .map-dock-quantity{margin:0;padding:6px 9px;border-radius:9px;background:#eafaf1;color:#075a2d}
-.giveaway-map-screen .map-dock .primary{width:100%;background:#08783e;border-color:#08783e;color:white}
+.giveaway-map-screen .map-dock{position:absolute;inset:auto 10px 10px;z-index:2;height:164px;display:grid;grid-auto-rows:100%;gap:8px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;border-radius:16px;box-shadow:0 5px 16px #263c5826}
+.map-dock .map-result{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px;min-width:0;border:0;padding:12px}
+.giveaway-map-screen .map-dock .map-result{grid-template-rows:minmax(0,1fr) auto auto;scroll-snap-align:start}
+.map-dock-info h3,.map-dock-info p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-dock-info{display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.map-dock-info p{margin:2px 0 0;color:var(--muted)}
+.map-result .map-dock-quantity{margin:0;padding:6px 9px;border-radius:9px;background:#eafaf1;color:#075a2d}
+.map-dock .primary{width:100%;background:#08783e;border-color:#08783e;color:white}
 .venue-map-map{height:clamp(235px,48vw,440px);min-height:235px}
 .venue-map-error{position:absolute;inset:14px auto auto 14px;z-index:1;padding:.55rem .75rem;background:#fff;border-radius:9px;pointer-events:none}
 .venue-map-surface{position:absolute;inset:0}
@@ -154,9 +162,10 @@ body:has([data-form="login"]) .top{background:#fff}
 .post-section legend{padding:0 6px;font-weight:800;color:var(--green)}
 .post-section input[type=file]{font-size:clamp(12px,3vw,14px)}
 .map .marker.giveaway-pin,.map .marker.pick-pin,.map .marker.user-pin{display:grid;place-items:center;width:30px;height:30px;color:#fff;border-width:2px}
-.map .marker.giveaway-pin{background:#52713d}
-.map .marker.giveaway-pin.away{background:#95620e}
-.map .marker.giveaway-pin.closed{background:#626a72}
+.map .marker.giveaway-pin{background:transparent;border-color:transparent;box-shadow:none}
+.map .marker.giveaway-pin.selected{outline:none}
+.map .marker.giveaway-pin:is(.selected,:focus-visible) .map-gift{outline:2px solid var(--lid);outline-offset:2px}
+.pin-count{position:absolute;top:-6px;right:-7px;min-width:18px;padding:0 3px;border:1px solid #d4e1d6;border-radius:12px;background:#fff;color:#163a25;font-size:10px;line-height:16px}
 .map .marker.pick-pin{background:#8c502c;pointer-events:none}
 .map .marker.user-pin{background:#365eaa;pointer-events:none}
 .map .marker .icon{width:15px;height:15px}
@@ -179,6 +188,23 @@ body:has([data-form="login"]) .top{background:#fff}
 .social-gift i::before{right:-1px;transform:rotate(18deg)}
 .social-gift i::after{left:-1px;transform:scaleX(-1) rotate(18deg)}
 .social-gift svg{width:20px;height:20px}
+.giveaway-map-screen{
+  --pin-live:#b8e4cd;--pin-live-ribbon:#467c63;
+  --pin-away:#f7d5ae;--pin-away-ribbon:#97683b;
+  --pin-upcoming:#c7daf7;--pin-upcoming-ribbon:#526f9c;
+  --pin-closed:#dcdde4;--pin-closed-ribbon:#676b7e;
+}
+.giveaway-pin .map-gift{--gift:var(--pin-live);--lid:var(--pin-live-ribbon);--ribbon:color-mix(in srgb,var(--lid) 40%,transparent);width:21px;height:17px;margin-top:5px}
+.giveaway-pin.away .map-gift{--gift:var(--pin-away);--lid:var(--pin-away-ribbon)}
+.giveaway-pin.upcoming .map-gift{--gift:var(--pin-upcoming);--lid:var(--pin-upcoming-ribbon)}
+.giveaway-pin.closed .map-gift{--gift:var(--pin-closed);--lid:var(--pin-closed-ribbon)}
+.giveaway-pin.mixed .map-gift{--gift:#ddd1f4;--lid:#766095}
+.venue-map-legend .dot{background:var(--pin-live);border:1px solid var(--pin-live-ribbon)}
+.venue-map-legend .dot.away{background:var(--pin-away);border-color:var(--pin-away-ribbon)}
+.venue-map-legend .dot.upcoming{background:var(--pin-upcoming);border-color:var(--pin-upcoming-ribbon)}
+.venue-map-legend .dot.closed{background:var(--pin-closed);border-color:var(--pin-closed-ribbon)}
+.giveaway-pin .map-gift i{top:-6px}
+.giveaway-pin .map-gift i::before,.giveaway-pin .map-gift i::after{width:7px;height:5px}
 .social-status{margin:6px 0 0;color:#5e6958;font-size:13px}
 .social-status:empty{display:none}
 .auth-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
