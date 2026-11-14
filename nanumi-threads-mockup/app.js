@@ -236,7 +236,7 @@ function home() {
     +groups.map(name=>pill(name,'artist:'+name,selectedArtist===name,pinned.includes(name))).join('')+'</div>'
     +iconButton('search','아티스트 검색 및 소속사 필터','artists')+'</div></div>'
     +(e?'<section class="concert"><div><small>'+icon('calendar')+' 선택한 공연</small><h2>'+esc(e.name)+'</h2><p>'+e.date+' · '+e.round+' &nbsp; '+icon('pin')+' '+esc(e.venue)+'</p></div>'+button('공연 회차 변경 '+icon('right'),'concert')+'</section>'
-    +'<div class="home-grid"><section><div class="row between section-heading"><h2 id="giveaway-list-heading" tabindex="-1">나눔 목록</h2><div class="row home-list-tools"><span class="muted">'+(loadError?'':list.length+'건')+'</span>'+iconButton('refresh','나눔 목록 새로고침','home-refresh')+'</div></div>'
+    +'<div class="home-grid"><section><div class="section-heading"><h2 id="giveaway-list-heading" tabindex="-1">나눔 목록</h2></div>'
     +'<div class="chips">'+[['all','전체'],...statusOrder.map(k=>[k,statusText[k]])].map(([k,label])=>pill(label,'filter:'+k,k===filter)).join('')+'</div>'
     +'<div class="cards">'+(loadError?empty('나눔 목록을 불러오지 못했습니다.',button('다시 시도','retry','soft')):list.length?page.items.map(p=>card(p,false,hasWish(p))).join(''):empty(filter==='all'?'이 공연에 등록된 나눔이 없습니다':'선택한 상태의 나눔이 없습니다'))+'</div>'+(loadError?'':page.controls)+'</section>'
     +'<aside class="map-panel"><header class="row between"><h3>공연장 나눔 지도</h3><span class="badge">'+count+'곳 진행 중</span></header>'+mapView('preview')+'<footer>'+button(icon('map')+' 지도에서 둘러보기','tab:map','soft')+'</footer></aside></div>':'<div class="section-heading"></div>'+empty('선택한 아티스트의 공연 회차가 없습니다.'));
@@ -903,6 +903,57 @@ function refresh(scope) {
   checkedAt=Date.now();loadError=false;render();
   flash(scope==='detail'?'이 나눔의 수량과 상태를 확인했습니다.':scope==='home'?'나눔 목록을 새로고침했습니다.':'선택한 회차의 지도 정보를 새로고침했습니다.');
 }
+const pullStatus = document.querySelector('#pull-refresh-status');
+const pullThreshold = 72;
+let pullStart = null;
+let pullDistance = 0;
+function startPull(x,y,target) {
+  if(screen!=='home'||window.scrollY>0||document.querySelector('dialog[open]')||
+     !target.closest('#app')||target.closest('button,a,input,select,textarea,[data-map],.filter-rail'))return;
+  pullStart={x,y};
+}
+function movePull(x,y) {
+  if(!pullStart)return false;
+  const dy=y-pullStart.y;
+  if(screen!=='home'||window.scrollY>0||dy<0||Math.abs(x-pullStart.x)>dy){
+    endPull(false);
+    return false;
+  }
+  pullDistance=dy;
+  if(dy>12){
+    pullStatus.hidden=false;
+    const label=dy>=pullThreshold?'놓으면 새로고침':'당겨서 새로고침';
+    if(pullStatus.textContent!==label)pullStatus.textContent=label;
+  }
+  return dy>12;
+}
+function endPull(released) {
+  const shouldRefresh=released&&pullStart&&pullDistance>=pullThreshold&&screen==='home'&&window.scrollY===0;
+  pullStart=null;
+  pullDistance=0;
+  pullStatus.hidden=true;
+  if(shouldRefresh)refresh('home');
+}
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){endPull(false);return;}
+  const point=e.touches[0];
+  startPull(point.clientX,point.clientY,e.target);
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(e.touches.length!==1){endPull(false);return;}
+  const point=e.touches[0];
+  if(movePull(point.clientX,point.clientY)&&e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener('touchend',()=>endPull(true));
+document.addEventListener('touchcancel',()=>endPull(false));
+document.addEventListener('mousedown',e=>{
+  if(e.button===0)startPull(e.clientX,e.clientY,e.target);
+});
+document.addEventListener('mousemove',e=>{
+  if(e.buttons===1&&movePull(e.clientX,e.clientY))e.preventDefault();
+});
+document.addEventListener('mouseup',()=>endPull(true));
+window.addEventListener('blur',()=>endPull(false));
 document.addEventListener('click',async e=>{
   const target=e.target.closest('[data-action]');
   if(!target){
@@ -1069,7 +1120,6 @@ document.addEventListener('click',async e=>{
         } catch { flash('변경사항을 저장하지 못했습니다. 다시 시도해주세요.'); }
       }break;
     case 'detail-refresh':refresh('detail');break;
-    case 'home-refresh':refresh('home');break;
     case 'map-refresh':refresh('map');break;
     case 'locate':{
       const item=posts.find(p=>p.id===Number(arg));
