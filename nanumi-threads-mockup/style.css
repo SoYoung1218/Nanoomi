@@ -95,7 +95,21 @@ body:has([data-form="login"]) .top{background:#fff}
 .form[data-form="post"] textarea{resize:vertical}
 .post-event-summary{font-weight:400;color:var(--muted);overflow-wrap:anywhere}
 .post-time-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:12px}
-.home-list-tools{gap:10px;white-space:nowrap}
+#pull-refresh-status {
+  position: fixed;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+}
 .stock-tools{display:inline-flex;align-items:center;gap:10px;vertical-align:middle}
 .stock-tools .icon-btn{width:36px;height:36px;min-height:36px;padding:0}
 .card-body .badge,.detail-copy .badge{font-size:13px;padding:4px 10px}
