@@ -179,6 +179,13 @@ function restore(target) {
   move(target.screen);
 }
 function returnAfterAuth() {
+  if(!read('notification-permission',null)){
+    notificationConsent.showModal();
+    return;
+  }
+  restoreAfterAuth();
+}
+function restoreAfterAuth() {
   if(authReturn.screen==='form'&&!formDraft){startForm();return;}
   if(authReturn.screen==='request'&&!requestDraft)requestDraft=newRequest();
   restore(authReturn);
@@ -1133,6 +1140,7 @@ document.addEventListener('click',async e=>{
     }
   }
 });
+notificationConsent.addEventListener('close',restoreAfterAuth);
 modal.addEventListener('close',()=>{
   if(mapMode!==undefined){
     concert=mapMode;mapMode=undefined;
@@ -1352,4 +1360,3 @@ restore=function(target){
   else restorePage(target);
 };
 render();
-if(!read('notification-permission',null))notificationConsent.showModal();
