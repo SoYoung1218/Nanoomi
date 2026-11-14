@@ -78,13 +78,41 @@ body:has([data-form="login"]) .top{background:#fff}
 }
 @media(prefers-reduced-motion:reduce){.numi-character{left:74%;animation:none}}
 
-.map-panel.mapbox-panel{display:block}
-.mapbox-map{height:clamp(235px,48vw,440px);min-height:235px}
-.mapbox-map .mapbox-backdrop{position:absolute;display:block;max-width:none;transform:translate(-50%,-50%);pointer-events:none}
-.mapbox-map .mapbox-backdrop[hidden]{display:none}
-.mapbox-map .map-label{display:none}
-.mapbox-error{position:absolute;inset:14px auto auto 14px;padding:.55rem .75rem;background:#fff;border-radius:9px}
-.mapbox-credit{position:absolute;left:0;bottom:0;z-index:2;padding:2px 6px;background:#fffc;font-size:10px}
+.map-panel.venue-map-panel{display:block}
+.venue-map-panel header{padding:12px 14px}
+.venue-map-panel header h3{font-size:15px}
+.venue-map-panel .venue-map-map{height:clamp(300px,115vw,440px)}
+.venue-map-panel .controls .icon-btn{width:36px;height:36px}
+.venue-map-panel .controls .icon{width:17px;height:17px}
+.venue-map-legend{padding:8px 2px 0}
+.giveaway-map-screen{max-width:720px;margin:0 auto;background:#f4f6fb;padding:12px;border-radius:20px;--green:#08783e}
+.giveaway-map-screen .map-event-row,.giveaway-map-screen .map-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.giveaway-map-screen .map-toolbar{margin:8px 0}
+.giveaway-map-screen .map-event-button,.giveaway-map-screen .map-refresh-button,.giveaway-map-screen .map-toolbar label{background:white;border:1px solid #e6ebef;border-radius:999px;padding:6px 10px;font-size:12px;min-height:34px}
+.giveaway-map-screen .map-event-button{max-width:100%;text-align:left}
+.giveaway-map-screen .map-event-button .dot{background:#1bbd63}
+.giveaway-map-screen .map-refresh-button .icon{width:14px;height:14px;color:var(--green)}
+.giveaway-map-screen .map-radius-controls select{width:auto;min-height:24px;padding:1px 6px;border:0;background:#dcf8e9;color:#075a2d;font-weight:700}
+.giveaway-map-screen .map-count{margin:8px 0;padding:6px 12px;background:white;border-radius:999px;color:#075a2d;font-size:12px;font-weight:700}
+.giveaway-map-screen .venue-map-panel{background:#eef2f8}
+.giveaway-map-screen .venue-map-panel .venue-map-map{height:clamp(365px,112vw,520px)}
+.giveaway-map-screen .venue-map-panel .controls{top:12px;bottom:auto}
+.giveaway-map-screen .map-dock{position:relative;z-index:2;margin:-44px 10px 10px;display:grid;gap:8px;max-height:265px;overflow:auto;border-radius:16px;box-shadow:0 5px 16px #263c5826}
+.giveaway-map-screen .map-result{display:grid;gap:8px;border:0;padding:12px}
+.giveaway-map-screen .map-dock-info{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:10px}
+.giveaway-map-screen .map-dock-info h3{overflow-wrap:anywhere}
+.giveaway-map-screen .map-dock-info p{margin:2px 0 0;color:var(--muted)}
+.giveaway-map-screen .map-dock-quantity{margin:0;padding:6px 9px;border-radius:9px;background:#eafaf1;color:#075a2d}
+.giveaway-map-screen .map-dock .primary{width:100%;background:#08783e;border-color:#08783e;color:white}
+.venue-map-map{height:clamp(235px,48vw,440px);min-height:235px}
+.venue-map-error{position:absolute;inset:14px auto auto 14px;z-index:1;padding:.55rem .75rem;background:#fff;border-radius:9px;pointer-events:none}
+.venue-map-surface{position:absolute;inset:0}
+.venue-map-map .controls{z-index:1}
+.venue-map-credits{padding:4px 10px;text-align:right;font-size:11px;color:var(--muted)}
+.venue-map-credits a{color:inherit;text-decoration:underline}
+.venue-map-map .venue-map-pin{width:0;height:0}
+.venue-map-map .venue-map-pin .marker{cursor:pointer}
+.venue-map-map .venue-map-pin .cluster{width:34px;height:34px}
 .map-radius-controls,.map-radius-controls label{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .map-radius-controls .inline-select{width:auto;min-width:5.75rem}
 .map-radius-controls .icon-btn{flex:none}
@@ -132,7 +160,7 @@ body:has([data-form="login"]) .top{background:#fff}
 .map .marker.pick-pin{background:#8c502c;pointer-events:none}
 .map .marker.user-pin{background:#365eaa;pointer-events:none}
 .map .marker .icon{width:15px;height:15px}
-.mapbox-map[data-map=pick]{height:clamp(235px,45vh,380px);cursor:crosshair}
+.venue-map-map[data-map=pick]{height:clamp(235px,45vh,380px);cursor:crosshair}
 .pick-help{margin-bottom:10px}
 .pick-confirm{width:100%;margin-top:12px}
 .social-login{margin:24px auto 0;text-align:center}
