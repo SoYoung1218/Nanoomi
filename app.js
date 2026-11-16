@@ -139,7 +139,9 @@ let requests = read('requests',[
   {id:1,user:'demo@nanugil.test',type:typeNames[1],title:'소속사 정보 수정',body:'공식 공지를 확인해주세요.',status:'미반영',result:'공식 정보를 확인할 수 없습니다. 확인할 수 있는 정보를 요청 내용에 보완해주세요.',date:seedTime-hour*48},
   {id:0,user:'demo@nanugil.test',type:typeNames[2],title:'공연장 표기 수정',body:'공연장 이름을 공식 공지와 동일하게 맞춰주세요.',status:'반영',result:'공식 공지를 확인하고 공연장 표기를 수정했습니다.',date:seedTime-hour*72},
 ]);
-const authConfig = window.nanumiAuthConfig;
+const localMapPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const interestDemo = localMapPreview && new URLSearchParams(location.search).get('demo')==='interests';
+const authConfig = interestDemo ? null : window.nanumiAuthConfig;
 const oauthReturnKey = 'nanumi-oauth-return';
 const demoAuth = !authConfig;
 let authClient = null;
@@ -289,7 +291,6 @@ const venueMapStyle='https://tiles.openfreemap.org/styles/liberty';
 const initialMapZoom=15;
 const liveMaps=new Map();
 let mapCamera=null;
-const localMapPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 function mapView(mode) {
   const full=mode==='full';
   return '<div class="map venue-map-map '+(mode==='preview'?'':'large')+'" data-map="'+mode+'" data-venue="'+esc(event().id)+'">'
