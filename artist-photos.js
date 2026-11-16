@@ -1,0 +1,50 @@
+// Wikimedia Commons thumbnails. The six local images come from Weverse and JYP.
+window.artistPhotos = {
+  "&TEAM": "artist-photo-andteam.jpg", // https://weverse.io/andteam/highlight
+  "aoen": "artist-photo-aoen.jpg", // https://weverse.io/aoen/highlight
+  "NCT WISH": "artist-photo-nct-wish.jpg", // https://weverse.io/nctwish/highlight
+  "XngHan&Xoul": "artist-photo-xnghan.jpg", // https://weverse.io/xnghanandxoul/highlight
+  "CIIU": "artist-photo-ciiu.jpg", // https://www.jype.com/Artist
+  "oftheblue": "artist-photo-oftheblue.jpg", // https://www.jype.com/Artist
+  "TVXQ!": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/TVXQ_December_2023.jpg/330px-TVXQ_December_2023.jpg",
+  "SUPER JUNIOR": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/KCON_2015_Super_Junior_DSC02998_%2820357930851%29.jpg/330px-KCON_2015_Super_Junior_DSC02998_%2820357930851%29.jpg",
+  "BIGBANG": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/BIGBANG_2011_%28current_members_since_2023%29.jpg/330px-BIGBANG_2011_%28current_members_since_2023%29.jpg",
+  "GIRLS’ GENERATION": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/220728_GG_poleposition_266_%2853595169645%29.jpg/330px-220728_GG_poleposition_266_%2853595169645%29.jpg",
+  "SHINee": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Shinee_for_Marie_Claire_Magazine_August_Issue_2021_07.jpg/330px-Shinee_for_Marie_Claire_Magazine_August_Issue_2021_07.jpg",
+  "2PM": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/2PM_2015_Cosmopolitan.jpg/330px-2PM_2015_Cosmopolitan.jpg",
+  "EXO": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Exo_monster_160618_suwon.png/330px-Exo_monster_160618_suwon.png",
+  "BTS": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/BTS_during_a_White_House_press_conference_May_31%2C_2022_%28cropped%29.jpg/330px-BTS_during_a_White_House_press_conference_May_31%2C_2022_%28cropped%29.jpg",
+  "WINNER": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/DE_MEDICOTEM_X_WINNER_%EB%A7%88%EC%8A%A4%ED%81%AC%ED%8C%A9_%EB%B8%94%EB%9E%99_CF.png/330px-DE_MEDICOTEM_X_WINNER_%EB%A7%88%EC%8A%A4%ED%81%AC%ED%8C%A9_%EB%B8%94%EB%9E%99_CF.png",
+  "Red Velvet": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/%EB%A0%88%EB%93%9C%EB%B2%A8%EB%B2%B3%28Red_Velvet%29_%EC%BC%80%EC%9D%B4%EC%BD%98_%EC%9E%AC%ED%8C%AC_2024_%EB%A0%88%EB%93%9C%EC%B9%B4%ED%8E%AB_KCON_JAPAN_2024_%281%29.jpg/330px-%EB%A0%88%EB%93%9C%EB%B2%A8%EB%B2%B3%28Red_Velvet%29_%EC%BC%80%EC%9D%B4%EC%BD%98_%EC%9E%AC%ED%8C%AC_2024_%EB%A0%88%EB%93%9C%EC%B9%B4%ED%8E%AB_KCON_JAPAN_2024_%281%29.jpg",
+  "TWICE": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Twice_260618.jpg/330px-Twice_260618.jpg",
+  "SEVENTEEN": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Seventeen_Carat_Land_24.jpg/330px-Seventeen_Carat_Land_24.jpg",
+  "DAY6": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/180628_Day6.jpg/330px-180628_Day6.jpg",
+  "BLACKPINK": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/20240809_Blackpink_Pink_Carpet_09.png/330px-20240809_Blackpink_Pink_Carpet_09.png",
+  "NCT 127": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/NCT127_-_Fact_Check_press_conference_Oct_6_2023.jpg/330px-NCT127_-_Fact_Check_press_conference_Oct_6_2023.jpg",
+  "NCT DREAM": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/NCT_Dream_at_DREAM%28%29SCAPE_Press_Conference.png/330px-NCT_Dream_at_DREAM%28%29SCAPE_Press_Conference.png",
+  "Stray Kids": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Stray_Kids_at_the_40th_Golden_Disc_Awards%2C_January_10%2C_2026_%281%29.png/330px-Stray_Kids_at_the_40th_Golden_Disc_Awards%2C_January_10%2C_2026_%281%29.png",
+  "WayV": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/WayV_241128_SBS_Radio.png/330px-WayV_241128_SBS_Radio.png",
+  "BOY STORY": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/190406_%EB%B3%B4%EC%9D%B4%EC%8A%A4%ED%86%A0%EB%A6%AC_%EC%BD%94%EC%97%91%EC%8A%A4_%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C_%EB%B2%84%EC%8A%A4%ED%82%B9.jpg/330px-190406_%EB%B3%B4%EC%9D%B4%EC%8A%A4%ED%86%A0%EB%A6%AC_%EC%BD%94%EC%97%91%EC%8A%A4_%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C_%EB%B2%84%EC%8A%A4%ED%82%B9.jpg",
+  "TOMORROW X TOGETHER": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Tomorrow_X_Together_at_a_Dior_event%2C_April_18%2C_2025.png/330px-Tomorrow_X_Together_at_a_Dior_event%2C_April_18%2C_2025.png",
+  "ITZY": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/251110_ITZY.png/330px-251110_ITZY.png",
+  "TREASURE": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/240405_%ED%8A%B8%EB%A0%88%EC%A0%80_TTA_Malaysia_1st_Place.jpg/330px-240405_%ED%8A%B8%EB%A0%88%EC%A0%80_TTA_Malaysia_1st_Place.jpg",
+  "NiziU": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/NiziU_Oct%2724.png/330px-NiziU_Oct%2724.png",
+  "aespa": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Aespa_Love_Your_W_2025_1.jpg/330px-Aespa_Love_Your_W_2025_1.jpg",
+  "ENHYPEN": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Enhypen%2C_June_2026.jpg/330px-Enhypen%2C_June_2026.jpg",
+  "IVE": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ive_at_the_40th_Golden_Disc_Awards%2C_January_10%2C_2026_%282%29.png/330px-Ive_at_the_40th_Golden_Disc_Awards%2C_January_10%2C_2026_%282%29.png",
+  "Xdinary Heroes": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Xdinary_Heroes_230105_02.png/330px-Xdinary_Heroes_230105_02.png",
+  "NMIXX": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Nmixx_in_Frankfurt_20260324_%281%29.jpg/330px-Nmixx_in_Frankfurt_20260324_%281%29.jpg",
+  "LE SSERAFIM": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Le_Sserafim_at_2026_Golden_Disc_awards.png/330px-Le_Sserafim_at_2026_Golden_Disc_awards.png",
+  "NewJeans": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/NewJeans_2023_MelonMusicAwards_composite.jpg/330px-NewJeans_2023_MelonMusicAwards_composite.jpg",
+  "BABYMONSTER": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/BabyMonster_Promoting_drip_on_2024112.png/330px-BabyMonster_Promoting_drip_on_2024112.png",
+  "BOYNEXTDOOR": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/2026-01-16_BOYNEXTDOOR_at_Golden_Disc_Awards_05_%28cropped%29.png/330px-2026-01-16_BOYNEXTDOOR_at_Golden_Disc_Awards_05_%28cropped%29.png",
+  "RIIZE": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Riize_at_the_2024_Melon_Music_Awards-2.png/330px-Riize_at_the_2024_Melon_Music_Awards-2.png",
+  "ILLIT": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Illit_in_January_2026.png/330px-Illit_in_January_2026.png",
+  "GIRLSET": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Girlset_in_2026_%282%29_%28cropped%29.jpg/330px-Girlset_in_2026_%282%29_%28cropped%29.jpg",
+  "KATSEYE": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Katseye_at_Wango_Tango_2025_%28cropped%29.jpg/330px-Katseye_at_Wango_Tango_2025_%28cropped%29.jpg",
+  "TWS": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/TWS_at_the_2024_Melon_Music_Awards.png/330px-TWS_at_the_2024_Melon_Music_Awards.png",
+  "NEXZ": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/NEXZ_September_2024.jpg/330px-NEXZ_September_2024.jpg",
+  "Hearts2Hearts": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/260221_HEARTS2HEARTS_%40_2026_Fanmeeting_HEARTS2HOUSE.jpg/330px-260221_HEARTS2HEARTS_%40_2026_Fanmeeting_HEARTS2HOUSE.jpg",
+  "KickFlip": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/KickFlip_at_SBS_Radio.jpg/330px-KickFlip_at_SBS_Radio.jpg",
+  "CORTIS": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Cortis%2C_August_2026.jpg/330px-Cortis%2C_August_2026.jpg",
+};
