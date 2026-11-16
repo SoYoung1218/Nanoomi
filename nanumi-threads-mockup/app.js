@@ -39,8 +39,8 @@ function sameDay(start,end) {
 const sampleEnd = dayEnd(seedTime);
 const sampleStart = Math.max(new Date(seedTime).setHours(0,0,0,0),Math.min(seedTime-hour,sampleEnd-minute));
 const defaultEvents = [
-  {id:'d1',artist:'DAY6',name:'DAY6 CONCERT 〈My Day〉',venue:'KSPO DOME',round:'1회차',date:'11.14 (토) · 18:00',lat:37.5209,lng:127.1275},
-  {id:'d2',artist:'DAY6',name:'DAY6 CONCERT 〈My Day〉',venue:'KSPO DOME',round:'2회차',date:'11.15 (일) · 17:00',lat:37.5209,lng:127.1275},
+  {id:'d1',artist:'DAY6',name:'DAY6 CONCERT 〈My Day〉',venue:'KSPO DOME',round:'1회차',date:'11.14 (토) · 18:00',lat:37.51916,lng:127.127514},
+  {id:'d2',artist:'DAY6',name:'DAY6 CONCERT 〈My Day〉',venue:'KSPO DOME',round:'2회차',date:'11.15 (일) · 17:00',lat:37.51916,lng:127.127514},
   {id:'s1',artist:'Stray Kids',name:'Stray Kids LIVE',venue:'고척스카이돔',round:'1회차',date:'11.21 (토) · 18:00',lat:37.4982,lng:126.8671},
   {id:'n1',artist:'NMIXX',name:'NMIXX LIVE',venue:'올림픽홀',round:'1회차',date:'11.28 (토) · 18:00',lat:37.5152,lng:127.1342},
   {id:'i1',artist:'IVE',name:'IVE LIVE',venue:'잠실실내체육관',round:'1회차',date:'11.29 (일) · 17:00',lat:37.513,lng:127.075},
@@ -52,6 +52,24 @@ const agencyGroups = [
   ['YG', ['BIGBANG', 'BLACKPINK', 'TREASURE', 'BABYMONSTER', 'WINNER']],
 ];
 const defaultArtists = agencyGroups.flatMap(([company, groups])=>groups.map(name=>[name,company]));
+const artistSearchAliases = new Map(Object.entries({
+  BTS:['방탄소년단','비티에스'], SEVENTEEN:['세븐틴'], 'TOMORROW X TOGETHER':['투모로우바이투게더','투바투','TXT'],
+  ENHYPEN:['엔하이픈'], 'LE SSERAFIM':['르세라핌'], NewJeans:['뉴진스'], '&TEAM':['앤팀'],
+  BOYNEXTDOOR:['보이넥스트도어','보넥도'], TWS:['투어스'], ILLIT:['아일릿'], KATSEYE:['캣츠아이'], aoen:['아오엔'], CORTIS:['코르티스'],
+  'TVXQ!':['동방신기'], 'SUPER JUNIOR':['슈퍼주니어','슈주'], 'GIRLS’ GENERATION':['소녀시대','SNSD'],
+  SHINee:['샤이니'], EXO:['엑소'], 'Red Velvet':['레드벨벳'], 'NCT 127':['엔시티 127','엔시티 일이칠'],
+  'NCT DREAM':['엔시티 드림'], WayV:['웨이션브이'], aespa:['에스파'], RIIZE:['라이즈'],
+  'NCT WISH':['엔시티 위시'], Hearts2Hearts:['하츠투하츠'], 'XngHan&Xoul':['승한 앤 소울','승한앤소울'],
+  DAY6:['데이식스'], 'Stray Kids':['스트레이 키즈','스키즈','SKZ'], NMIXX:['엔믹스'], '2PM':['투피엠'], TWICE:['트와이스'],
+  'BOY STORY':['보이스토리'], ITZY:['있지'], NiziU:['니쥬'], 'Xdinary Heroes':['엑스디너리 히어로즈','엑디즈'],
+  GIRLSET:['걸셋'], NEXZ:['넥스지'], KickFlip:['킥플립'], CIIU:['씨유','시유'], oftheblue:['오브더블루'],
+  BIGBANG:['빅뱅'], BLACKPINK:['블랙핑크','블핑'], TREASURE:['트레저'], BABYMONSTER:['베이비몬스터','베몬'],
+  WINNER:['위너'], IVE:['아이브'],
+}));
+const normalizeArtistSearch = value => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function matchesArtistSearch(name,query) {
+  return [name,...(artistSearchAliases.get(name)??[])].some(label=>normalizeArtistSearch(label).includes(query));
+}
 const agencyName = name => name==='하이브(HYBE)' ? '하이브' : name.replace(/^(SM|JYP|YG)엔터테인먼트$/, '$1');
 let events=read('catalog-events',defaultEvents);
 const artistCatalog = new Map(defaultArtists.map(([name,company])=>[name.toLowerCase(),[name,company]]));
@@ -136,6 +154,7 @@ let screen = location.hash==='#login' ? 'login' : 'home', concert = 'd1', artist
 let previous = {screen:'home',current:0}, authReturn = previous, signupFlow = false, interestDraft = [];
 let agencyDraft=[];
 let radius = 500, includeClosed = false, selected = [];
+const mapRadii = [150,300,500,1000];
 let formDraft = null, requestDraft = null, mapMode, nearby = null;
 let pickedPoint;
 let locationRequest=0;
@@ -152,6 +171,18 @@ const inputDate = time => new Date(time-new Date(time).getTimezoneOffset()*60000
 const button = (label,action,style='',extra='') => '<button type="button" class="btn '+style+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const iconButton = (symbol,label,action) => '<button type="button" class="icon-btn" data-action="'+action+'" aria-label="'+label+'" title="'+label+'">'+icon(symbol)+'</button>';
 const pill = (label,action,on,pinned=false) => '<button type="button" class="pill '+(on?'on':'')+(pinned?' pinned-pill':'')+'" aria-pressed="'+Boolean(on)+'" data-action="'+esc(action)+'">'+(pinned?'<span class="pin-star" aria-label="관심 고정">★</span> ':'')+esc(label)+'</button>';
+function artistLogo(name){
+  const asset=window.artistLogos?.[name];
+  return asset
+    ? '<img class="home-brand-logo'+(asset.white?' home-brand-logo-light':'')+'" src="'+esc(asset.file)+'" alt="" draggable="false">'
+    : '<span class="home-wordmark" aria-hidden="true">'+esc(name)+'</span>';
+}
+function homeLogoPill(name,action,active,pinned){
+  const pin=pinned?'<span class="pin-star" aria-hidden="true">★</span>':'';
+  return '<button type="button" class="pill home-logo-pill'+(active?' on':'')+(pinned?' pinned-pill':'')+'"'
+    +' aria-label="'+esc(name+(pinned?' · 관심 고정':''))+'" title="'+esc(name)+'" aria-pressed="'+active+'" data-action="'+esc(action)+'">'
+    +pin+artistLogo(name)+'</button>';
+}
 const heading = (title,subtitle='') => '<div class="heading"><h1>'+title+'</h1>'+(subtitle?'<p class="muted">'+subtitle+'</p>':'')+'</div>';
 const back = (action='back') => '<div class="back">'+button(icon('back')+' 뒤로',action)+'</div>';
 const empty = (label,action='') => '<div class="empty">'+label+action+'</div>';
@@ -206,8 +237,9 @@ function mapReset() {
   resetMapCamera(); selected=[]; nearby=null;
   locationRequest++;
 }
-function changeEvent(id) {
-  concert=id; listPages.delete('home'); mapReset(); loadError=false; render();
+function changeEvent(id,updateScreen=true) {
+  concert=id; listPages.delete('home'); mapReset(); loadError=false;
+  if(updateScreen)render();
 }
 const listPageSize = 10;
 const listPages = new Map();
@@ -236,15 +268,16 @@ function home() {
   const pinnedAgencies=(user?favoriteAgencies[user]||[]:[]).filter(name=>selectableAgencies.includes(name));
   const companies=[...new Set([...pinnedAgencies,...selectableAgencies])];
   const pinned = [...new Set(user ? favorites[user]||[] : [])].filter(name=>artists.some(([artistName])=>artistName===name));
-  const groups = [...pinned,...artists.filter(([name,company])=>company===selectedAgency&&!pinned.includes(name)).map(([name])=>name)];
+  const groups = artists.filter(([,company])=>company===selectedAgency).map(([name])=>name);
+  const orderedGroups = [...pinned.filter(name=>groups.includes(name)), ...groups.filter(name=>!pinned.includes(name))];
   const list = posts.filter(p=>p.event===concert&&(filter==='all'||status(p)===filter)).sort((a,b)=>Number(hasWish(b))-Number(hasWish(a))||statusOrder.indexOf(status(a))-statusOrder.indexOf(status(b)));
   const page = paginate(list, 'home');
   const e = event();
   return '<div class="heading home-heading"><h1>나눔 둘러보기</h1><img class="home-mascot" src="nanumi-mascot.png" alt="" width="40" height="44"></div>'
     +'<div class="artist-filters"><div class="filter-rail" role="group" aria-label="소속사" data-filter-rail="agency"'+(pinnedAgencies.length?' data-pinned-artists':'')+'>'
-    +companies.map(company=>pill(company,'home-agency:'+company,selectedAgency===company,pinnedAgencies.includes(company))).join('')+'</div>'
-    +'<div class="artist-controls"><div class="filter-rail" role="group" aria-label="아이돌" data-filter-rail="artist"'+(pinned.length?' data-pinned-artists':'')+'>'
-    +groups.map(name=>pill(name,'artist:'+name,selectedArtist===name,pinned.includes(name))).join('')+'</div>'
+    +companies.map(company=>homeLogoPill(company,'home-agency:'+company,selectedAgency===company,pinnedAgencies.includes(company))).join('')+'</div>'
+    +'<div class="artist-controls"><div class="filter-rail" role="group" aria-label="아이돌" data-filter-rail="artist">'
+    +orderedGroups.map(name=>homeLogoPill(name,'artist:'+name,selectedArtist===name,pinned.includes(name))).join('')+'</div>'
     +iconButton('search','아티스트 검색 및 소속사 필터','artists')+'</div></div>'
     +(e?'<section class="concert"><div><small>'+icon('calendar')+' 선택한 공연</small><h2>'+esc(e.name)+'</h2><p>'+e.date+' · '+e.round+' &nbsp; '+icon('pin')+' '+esc(e.venue)+'</p></div>'+button('공연 회차 변경 '+icon('right'),'concert')+'</section>'
     +'<section><div class="section-heading"><h2 id="giveaway-list-heading" tabindex="-1">나눔 목록</h2></div>'
@@ -257,11 +290,11 @@ const initialMapZoom=15;
 const liveMaps=new Map();
 let mapCamera=null;
 const localMapPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-const mapCredits = localMapPreview ? '' : '<div class="venue-map-credits" aria-label="지도 데이터 출처"><a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>';
 function mapView(mode) {
   const full=mode==='full';
   return '<div class="map venue-map-map '+(mode==='preview'?'':'large')+'" data-map="'+mode+'" data-venue="'+esc(event().id)+'">'
     +'<div class="venue-map-surface" aria-label="공연장 주변 나눔 지도"></div>'
+    +(full?'<span class="venue-fixed-label">'+esc(event().venue)+'</span>':'')
     +'<p class="venue-map-error" role="status" hidden>공연장 지도를 불러오지 못했어요.</p>'
     +(mode==='preview'?'':'<div class="controls">'+iconButton('plus','확대','zoom-in')+iconButton('minus','축소','zoom-out')+(full?iconButton('location','내 위치','location'):'')+'</div>')+'</div>';
 }
@@ -279,10 +312,11 @@ function mapScreen() {
     .sort((a,b)=>statusOrder.indexOf(status(a))-statusOrder.indexOf(status(b)));
   return '<div class="giveaway-map-screen"><div class="map-event-row">'+button('<i class="dot"></i>'+esc(e.venue+' · '+e.round)+' <span aria-hidden="true">⌄</span>','concert','map-event-button','aria-label="공연 회차 변경"')+button(icon('refresh')+' 새로고침','map-refresh','map-refresh-button')+'</div>'
     +'<div class="map-toolbar"><label><input class="switch" type="checkbox" data-change="closed" '+(includeClosed?'checked':'')+'>품절·종료 포함</label>'
-    +'<div class="map-radius-controls"><label><span>반경</span><select class="inline-select" data-change="radius" aria-label="공연장 중심 직선거리 반경">'+[150,300,500,1000].map(n=>'<option '+(radius===n?'selected':'')+' value="'+n+'">'+(n===1000?'1 km':n+' m')+'</option>').join('')+'</select></label>'
+    +'<div class="map-radius-controls filter-rail" role="group" aria-label="공연장 중심 직선거리 반경">'
+    +mapRadii.map(n=>pill(n===1000?'1 km':n+' m','map-radius:'+n,radius===n)).join('')
     +'</div></div>'
     +'<p class="map-count" role="status">'+(items.length?'선택한 나눔 '+items.length+'건':'공연장 주변 나눔 '+visible.length+'건')+'</p>'
-    +mapCredits+'<section class="map-panel venue-map-panel" aria-label="'+esc(e.venue)+' 나눔 지도">'+mapView('full')
+    +'<section class="map-panel venue-map-panel" aria-label="'+esc(e.venue)+' 나눔 지도">'+mapView('full')
     +(items.length?'<div class="map-dock" role="region" aria-label="선택한 나눔 '+items.length+'건" tabindex="0">'+items.map(mapGiveawayCard).join('')+'</div>':'')
     +'</section>'
     +(!visible.length?empty('이 반경에 나눔이 없어요. 반경을 넓히거나 공연 회차를 바꿔보세요.'):'')
@@ -316,7 +350,7 @@ function detail() {
       +'<div class="detail-slide" aria-label="물품 사진">'+art(p)+'</div>'
       +'<div class="detail-slide" aria-label="나눔 위치"><div class="map detail-location-map" data-map="detail" data-venue="'+esc(e.id)+'" data-post="'+p.id+'">'
       +'<div class="venue-map-surface" aria-label="나눔 장소 지도"></div><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요.</p>'
-      +'<span class="detail-location-label">'+esc(p.place)+'</span></div>'+mapCredits+'</div></div>'
+      +'<span class="detail-location-label">'+esc(p.place)+'</span></div>'+'</div></div>'
       +'<div class="detail-gallery-actions">'+button('물품 사진','detail-slide:0','soft')+button('나눔 위치','detail-slide:1','soft')+'</div></section>'
     : art(p);
   return back()+'<div class="detail-grid">'+gallery+'<section class="detail-copy"><div class="row between"><div>'+badge(p)+' <small>'+esc(e.artist)+' · '+e.round+'</small></div>'+wishBtn(p)+'</div><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'
@@ -351,7 +385,9 @@ function auth() {
     +'<label>비밀번호<input type="password" name="password" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="auth-error" required></label><p id="auth-error" class="error" role="alert"></p>'
     +'<button class="btn primary">'+(signup?'회원가입':'로그인')+'</button></form>'
     +(signup?'<div class="auth-links">'+button('로그인','login')+button('둘러보기','tab:home')+'</div>':socialLogin()+'<div class="auth-links">'+button('회원가입','signup','auth-signup')+button('둘러보기','tab:home')+'</div>')
-    +(demoAuth&&!signup?'<div class="demo auth-demo">'+button('관리자 모드','demo-admin-login','soft')+'</div>':'')+'</div>';
+    +(demoAuth&&!signup?'<div class="demo auth-demo">'
+      +(localMapPreview&&new URLSearchParams(location.search).get('demo')==='interests'?button('관심 아티스트 설정 체험','demo-interests','primary'):'')
+      +button('관리자 모드','demo-admin-login','soft')+'</div>':'')+'</div>';
 }
 function menu(label,action,caption='') {
   return '<button class="menu-row" data-action="'+action+'"><span><strong>'+label+'</strong>'+(caption?'<br><small>'+caption+'</small>':'')+'</span>'+icon('right')+'</button>';
@@ -363,22 +399,65 @@ function my() {
     +'</div></div>';
 }
 function artistFields() {
-  return '<div class="form"><label>그룹명 검색<input type="search" id="artist-search" placeholder="그룹명으로 검색"></label><label>소속사<select id="agency"><option value="">소속사 선택</option>'+selectableAgencies.map(a=>'<option>'+esc(a)+'</option>').join('')+'</select></label><div class="stack" id="artist-list"></div></div>';
+  const choosing=screen==='interests';
+  const listAttributes=choosing?' tabindex="0" role="region" aria-label="아티스트 목록"':'';
+  const search='<label>그룹명 검색<input type="search" id="artist-search" placeholder="한글 또는 영문 그룹명"></label>';
+  const filters=choosing
+    ? '<div id="interest-agencies" class="filter-rail" role="group" aria-label="소속사"></div>'
+    : '<label>소속사<select id="agency"><option value="">소속사 선택</option>'+selectableAgencies.map(a=>'<option>'+esc(a)+'</option>').join('')+'</select></label>';
+  return '<div class="form">'+(choosing?filters+search:search+filters)
+    +'<div class="stack" id="artist-list"'+listAttributes+'></div></div>';
 }
+function artistCardImage(name) {
+  const photo=window.artistPhotos?.[name];
+  return '<span class="interest-artist-logo" aria-hidden="true">'+artistLogo(name)+'</span>'
+    +(photo?'<img class="interest-artist-photo" src="'+esc(photo)+'" alt="" loading="lazy" draggable="false">':'');
+}
+function interestArtistCard(name) {
+  const selected=interestDraft.includes(name);
+  return '<button type="button" class="interest-artist-option" aria-pressed="'+selected+'" data-action="'+esc('interest:'+name)+'">'
+    +artistCardImage(name)
+    +'<span class="interest-artist-name">'+esc(name)+'</span>'
+    +'<span class="interest-artist-check" aria-hidden="true">✓</span></button>';
+}
+document.addEventListener('error',e=>{
+  if(e.target instanceof HTMLImageElement&&e.target.classList.contains('interest-artist-photo'))e.target.remove();
+},true);
 function artistResults() {
   const target=document.querySelector('#artist-list');
   if(!target)return;
-  const value=document.querySelector('#artist-search').value.trim().toLowerCase();
-  const agency=document.querySelector('#agency').value;
-  const agencyPins=document.querySelector('#interest-agencies');
-  if(agencyPins)agencyPins.innerHTML=selectableAgencies.map(name=>pill(name,'interest-agency:'+name,agencyDraft.includes(name),agencyDraft.includes(name))).join('');
-  const list=artists.filter(([name,company])=>selectableAgencies.includes(company)&&name.toLowerCase().includes(value)&&(!agency||company===agency));
-  target.innerHTML=list.length?list.map(([name,company])=>menu(esc(name),screen==='interests'?'interest:'+name:'artist:'+name,company+(screen==='interests'&&interestDraft.includes(name)?' · 선택됨':''))).join(''):empty('일치하는 아티스트가 없습니다.');
+  const query=normalizeArtistSearch(document.querySelector('#artist-search').value);
+  const choosing=screen==='interests';
+  const agency=document.querySelector('#agency')?.value;
+  const list=artists.filter(([name,company])=>selectableAgencies.includes(company)
+    &&(!agency||company===agency)
+    &&(!choosing||!agencyDraft.length||agencyDraft.includes(company))
+    &&matchesArtistSearch(name,query));
+  if(choosing){
+    const agencies=document.querySelector('#interest-agencies');
+    const activeAction=agencies.contains(document.activeElement)?document.activeElement.dataset.action:null;
+    const scrollLeft=agencies.scrollLeft;
+    agencies.innerHTML=selectableAgencies.map(name=>pill(name,'interest-agency:'+name,agencyDraft.includes(name))).join('');
+    agencies.scrollLeft=scrollLeft;
+    if(activeAction)Array.from(agencies.children).find(item=>item.dataset.action===activeAction)?.focus({preventScroll:true});
+  }
+  const focusedAction=target.contains(document.activeElement)?document.activeElement.dataset.action:null;
+  target.classList.toggle('interest-artist-grid',choosing&&list.length>0);
+  target.innerHTML=list.length?list.map(([name,company])=>choosing
+    ? interestArtistCard(name)
+    : menu(esc(name),'artist:'+name,company)).join(''):empty('일치하는 아티스트가 없습니다.');
+  if(focusedAction)Array.from(target.querySelectorAll('[data-action]')).find(item=>item.dataset.action===focusedAction)?.focus({preventScroll:true});
+  const count=document.querySelector('#interest-count');
+  if(count)count.textContent=interestDraft.length
+    ? interestDraft.length+'팀 선택 저장' : '저장';
 }
 function interests() {
-  return '<div class="narrow">'+(!signupFlow?back('tab:my'):'')+heading('관심 소속사·아티스트','선택한 소속사와 아티스트를 저장하면 홈 맨 앞에 표시돼요.')
-    +'<section class="panel interest-agency-panel"><h2>관심 소속사</h2><div id="interest-agencies" class="chips" role="group" aria-label="관심 소속사"></div></section>'+artistFields()
-    +'<div class="row between demo">'+button(signupFlow?'건너뛰기':'마이로 돌아가기','interests-finish')+button(signupFlow?'저장하고 계속':'저장','interests-finish:save','primary')+'</div></div>';
+  return '<section class="narrow interest-screen" aria-label="관심 소속사·아티스트">'
+    +'<div class="interest-actions">'+button(signupFlow?'건너뛰기':'마이로 돌아가기','interests-finish')+'</div>'
+    +'<h1 class="interest-title">관심있는 아티스트를 골라보세요</h1>'
+    +artistFields()+'<div class="interest-footer">'
+    +button('<span id="interest-count" aria-live="polite">저장</span>','interests-finish:save','primary')
+    +'</div></section>';
 }
 function eventOptions(value,choices=events,compact=false) {
   return choices.map(e=>'<option value="'+e.id+'" '+(e.id===value?'selected':'')+'>'+esc(compact?e.artist+' · '+e.round+' · '+e.date:e.artist+' · '+e.name+' · '+e.date+' · '+e.round+' · '+e.venue)+'</option>').join('');
@@ -600,9 +679,10 @@ function render() {
   const previousRails = new Map([...app.querySelectorAll('[data-filter-rail]')].map(rail=>[
     rail.dataset.filterRail, {left:rail.scrollLeft, active:rail.querySelector('.on')?.dataset.action}
   ]));
-  app.innerHTML='<header class="top"><div class="wrap"><button class="brand" data-action="tab:home"><span class="brand-mark">'+icon('gift')+'</span>나누미</button>'
-    +'<div class="top-actions">'+(!['login','signup','form'].includes(screen)?button(icon('plus'),'register','primary icon-btn','aria-label="나눔 등록"'):'')+'</div></div></header>'
-    +'<main class="wrap main">'+banner()+screens[screen]()+'</main>'+(['login','signup'].includes(screen)?'':nav());
+  const choosingInterests=screen==='interests';
+  const header=choosingInterests?'':'<header class="top"><div class="wrap"><button class="brand" data-action="tab:home"><span class="brand-mark">'+icon('gift')+'</span>나누미</button>'
+    +'<div class="top-actions">'+(!['login','signup','form'].includes(screen)?button(icon('plus'),'register','primary icon-btn','aria-label="나눔 등록"'):'')+'</div></div></header>';
+  app.innerHTML=header+'<main class="wrap main'+(choosingInterests?' interest-main':'')+'">'+banner()+screens[screen]()+'</main>'+(['login','signup'].includes(screen)?'':nav());
   reuseMaps();
   if(screen==='interests')artistResults();
   app.querySelectorAll('[data-filter-rail]').forEach(rail=>{
@@ -698,13 +778,64 @@ function mapPins(entry) {
     return new window.maplibregl.Marker({element:wrapper}).setLngLat(pinCoordinates(pin,venue)).addTo(map);
   });
 }
-function preferKoreanMapLabels(_previousStyle, style) {
+function styleVenueMap(_previousStyle,style) {
   for(const layer of style.layers){
+    if(layer.source!=='openmaptiles')continue;
     const text=layer.layout?.['text-field'];
-    if(layer.source!=='openmaptiles'||!text||!/"name(?::[^"]+)?"/.test(JSON.stringify(text)))continue;
-    layer.layout['text-field']=['coalesce',['get','name:ko'],['get','name'],text];
+    if(text&&JSON.stringify(text).includes('"name"')){
+      layer.layout['text-field']=['coalesce',['get','name:ko'],['get','name_ko'],text];
+    }
+    if(layer.id==='building'){
+      delete layer.maxzoom;
+      layer.paint['fill-color']='#e9eee2';
+      layer.paint['fill-outline-color']='#798975';
+    }else if(layer.id==='building-3d'){
+      layer.layout={...layer.layout,visibility:'none'};
+    }else if(layer.id==='road_path_pedestrian'||layer.id==='bridge_path_pedestrian'){
+      layer.paint['line-color']='#6b826f';
+      layer.paint['line-width']=['interpolate',['linear'],['zoom'],14,1,18,2,22,4];
+    }
   }
   return style;
+}
+function addDomeDiagram({map,mode,venue}) {
+  if(mode!=='full'||venue.venue!=='KSPO DOME')return;
+  const center=[127.127514,37.51916];
+  const longitudeScale=111320*Math.cos(center[1]*Math.PI/180);
+  const point=(east,north)=>[center[0]+east/longitudeScale,center[1]+north/111320];
+  const outline=Array.from({length:16},(_,index)=>{
+    const angle=index*Math.PI/8;
+    return point(Math.cos(angle)*62,Math.sin(angle)*62);
+  });
+  const ring=[...outline,outline[0]];
+  const source='kspo-dome-reference';
+  const minzoom=17.5;
+  map.addSource(source,{type:'geojson',data:{type:'FeatureCollection',features:[
+    {type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[ring]}},
+    {type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:outline.map(edge=>[center,edge])}},
+  ]}});
+  map.addLayer({id:source+'-fill',source,type:'fill',minzoom,
+    paint:{'fill-color':'#eef4e8','fill-opacity':0.7}});
+  map.addLayer({id:source+'-lines',source,type:'line',minzoom,
+    paint:{'line-color':'#7d9377','line-opacity':0.65,'line-width':1.15}});
+  // Approximate positions based on the supplied screenshot, for the prototype.
+  const labels=[
+    ['A섹터',25,5],['B섹터',7,-24],['C섹터',-24,-5],['D섹터',-2,22],
+    ['K1-3문',15,49],['1-1문',39,12],['1-2문',37,-37],['2-2문',-39,-15],['2-3문',-30,36],
+  ];
+  const elements=labels.map(([name,east,north])=>{
+    const element=document.createElement('span');
+    element.className='venue-diagram-label';
+    element.textContent=name;
+    new window.maplibregl.Marker({element}).setLngLat(point(east,north)).addTo(map);
+    return element;
+  });
+  const updateVisibility=()=>{
+    const zoomed=map.getZoom()>=minzoom;
+    for(const element of elements)element.hidden=!zoomed;
+  };
+  map.on('move',updateVisibility);
+  updateVisibility();
 }
 function drawMaps() {
   document.querySelectorAll('[data-map]').forEach(node=>{
@@ -719,11 +850,11 @@ function drawMaps() {
       const camera=mode==='full'&&mapCamera?.venue===venue.id?mapCamera:null;
       try {
         const map=new window.maplibregl.Map({container:node.querySelector('.venue-map-surface'),
-          style:venueMapStyle,transformStyle:preferKoreanMapLabels,
+          style:venueMapStyle,transformStyle:styleVenueMap,
           localIdeographFontFamily:'sans-serif',attributionControl:false,
           center:mode==='detail'?pinCoordinates(post(),venue):camera?.center||venueCenter(venue),
           zoom:mode==='detail'?16:camera?.zoom||initialMapZoom,interactive:mode!=='detail',
-          minZoom:11,maxZoom:20,dragRotate:false,pitchWithRotate:false,touchPitch:false});
+          minZoom:11,maxZoom:22,dragRotate:false,pitchWithRotate:false,touchPitch:false});
         map.touchZoomRotate.disableRotation();
         entry={node,mode,venue,map,markers:[]};
         liveMaps.set(mode,entry);
@@ -731,6 +862,7 @@ function drawMaps() {
         map.on('load',()=>{
           ready=true;
           error.hidden=true;
+          addDomeDiagram(entry);
         });
         map.on('error',()=>{
           if(!ready)error.hidden=false;
@@ -739,6 +871,11 @@ function drawMaps() {
           if(mode==='full'&&liveMaps.get(mode)===entry)mapCamera={venue:venue.id,center:map.getCenter(),zoom:map.getZoom()};
           mapPins(entry);
         });
+        if(mode==='full'){
+          map.on('dragstart',hideMapGiveaways);
+          map.on('zoomstart',event=>{if(event.originalEvent)hideMapGiveaways();});
+          map.getCanvasContainer().addEventListener('wheel',hideMapGiveaways,{passive:true});
+        }
         if(mode==='pick')map.on('click',({lngLat})=>{
           pickedPoint={x:Math.round(500+(lngLat.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(lngLat.lat-venue.lat)*111320)};
           mapPins(entry);
@@ -750,9 +887,21 @@ function drawMaps() {
     mapPins(entry);
   });
 }
+function hideMapGiveaways(){
+  if(screen!=='map'||!selected.length)return;
+  selected=[];
+  app.querySelector('.map-dock')?.remove();
+  const count=app.querySelector('.map-count');
+  if(count)count.textContent='공연장 주변 나눔 '+mapPosts('full').length+'건';
+  const entry=liveMaps.get('full');
+  if(entry)mapPins(entry);
+}
 function setZoom(target,delta){
-  const map=liveMaps.get(target.closest('[data-map]')?.dataset.map)?.map;
-  if(map)map.easeTo({zoom:map.getZoom()+delta});
+  const mode=target.closest('[data-map]')?.dataset.map;
+  const map=liveMaps.get(mode)?.map;
+  if(!map)return;
+  if(mode==='full')hideMapGiveaways();
+  map.easeTo({zoom:map.getZoom()+delta});
 }
 function focusMap(point,zoom) {
   const entry=liveMaps.get('full');
@@ -798,7 +947,7 @@ function openInterests(onboarding) {
 function completeLogin(email,signup=false) {
   user=email;
   if(demoAuth)write('user',user);
-  if(signup){openInterests(true);return;}
+  if(signup||!read('onboarded:'+email,false)){openInterests(true);return;}
   returnAfterAuth();
   flash('로그인했습니다.');
 }
@@ -993,6 +1142,9 @@ document.addEventListener('click',async e=>{
       break;
     }
     case 'demo-login': if(demoAuth)completeLogin(demoEmail);break;
+    case 'demo-interests':
+      if(demoAuth&&localMapPreview&&new URLSearchParams(location.search).get('demo')==='interests')completeLogin(demoEmail,true);
+      break;
     case 'demo-admin-login':
       if(demoAuth&&screen==='login'){
         user=demoEmail;
@@ -1012,9 +1164,10 @@ document.addEventListener('click',async e=>{
     case 'artists': showModal('아티스트 찾기',artistFields());artistResults();break;
     case 'home-agency': {
       if(artists.some(([name,company])=>name===artist&&company===arg))break;
-      const group=artists.find(([,company])=>company===arg);
-      if(!group)break;
-      artist=group[0];filter='all';changeEvent(events.find(e=>e.artist===artist)?.id||null);break;
+      const groups=artists.filter(([,company])=>company===arg).map(([name])=>name);
+      const first=(favorites[user]||[]).find(name=>groups.includes(name))??groups[0];
+      if(!first)break;
+      artist=first;filter='all';changeEvent(events.find(e=>e.artist===artist)?.id||null);break;
     }
     case 'artist':
       artist=arg;filter='all';closeModal();changeEvent(events.find(e=>e.artist===arg)?.id||null);break;
@@ -1043,10 +1196,22 @@ document.addEventListener('click',async e=>{
       interestDraft=interestDraft.includes(arg)?interestDraft.filter(a=>a!==arg):[...interestDraft,arg];
       artistResults();break;
     }
-    case 'interests-finish':
-      if(arg==='save'){favorites[user]=interestDraft;favoriteAgencies[user]=agencyDraft;write('favorites',favorites);write('favorite-agencies',favoriteAgencies);}
-      if(signupFlow){write('onboarded:'+user,true);signupFlow=false;returnAfterAuth();}else move('my');
+    case 'interests-finish': {
+      const saving=arg==='save';
+      if(saving){
+        favorites[user]=interestDraft;
+        favoriteAgencies[user]=agencyDraft;
+        write('favorites',favorites);
+        write('favorite-agencies',favoriteAgencies);
+        if(interestDraft.length&&(!signupFlow||authReturn.screen==='home')){
+          artist=interestDraft[0];
+          filter='all';
+          changeEvent(events.find(e=>e.artist===artist)?.id||null,false);
+        }
+      }
+      if(signupFlow){write('onboarded:'+user,true);signupFlow=false;returnAfterAuth();}else move(saving?'home':'my');
       break;
+    }
     case 'register':formDraft=null;if(!requireUser({screen:'form',current:0}))startForm();break;
     case 'form-back':move(formDraft.id?'detail':'home');break;
     case 'edit':if(own(p))startForm(p);break;
@@ -1060,7 +1225,7 @@ document.addEventListener('click',async e=>{
       }
       mapMode=concert;concert=formDraft.event;
       pickedPoint=formDraft.x==null?null:{x:formDraft.x,y:formDraft.y};
-      showModal('나눔 위치 지정','<p class="helper pick-help">지도에서 나눔 장소를 선택하고 확인을 눌러주세요.</p>'+mapView('pick')+mapCredits+button('이 위치로 지정','confirm-pick','primary pick-confirm',pickedPoint?'':'disabled'));
+      showModal('나눔 위치 지정','<p class="helper pick-help">지도에서 나눔 장소를 선택하고 확인을 눌러주세요.</p>'+mapView('pick')+button('이 위치로 지정','confirm-pick','primary pick-confirm',pickedPoint?'':'disabled'));
       break;
     }
     case 'confirm-pick':if(pickedPoint){Object.assign(formDraft,pickedPoint);closeModal();}break;
@@ -1149,6 +1314,23 @@ document.addEventListener('click',async e=>{
       if(e.detail===0)firstCard?.focus({preventScroll:true});
       break;
     }
+    case 'map-radius': {
+      const next=Number(arg);
+      if(!mapRadii.includes(next)||next===radius)break;
+      radius=next;
+      selected=[];
+      render();
+      const entry=liveMaps.get('full');
+      if(entry){
+        const {map,venue}=entry;
+        map.fitBounds([
+          pinCoordinates({x:500-radius,y:450+radius},venue),
+          pinCoordinates({x:500+radius,y:450-radius},venue),
+        ],{padding:36,duration:0});
+      }
+      app.querySelector('[data-action="map-radius:'+next+'"]')?.focus({preventScroll:true});
+      break;
+    }
     case 'zoom-in':setZoom(target,1);break;
     case 'zoom-out':setZoom(target,-1);break;
     case 'notification-consent':
@@ -1211,11 +1393,6 @@ document.addEventListener('change',e=>{
       includeClosed=e.target.checked;
       render();
       app.querySelector('[data-change="closed"]')?.focus({preventScroll:true});
-      break;
-    case 'radius':
-      radius=Number(e.target.value);
-      render();
-      app.querySelector('[data-change="radius"]')?.focus({preventScroll:true});
       break;
     case 'request-type':storeRequestDraft(e.target.form);render();break;
     case 'community-artist':communityArtist=e.target.value;communityConcert='';render();break;
