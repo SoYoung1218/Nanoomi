@@ -1,0 +1,246 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter/services.dart';
+
+import 'dart:convert';
+
+import 'data.dart';
+
+const ink = Color(0xff303d35),
+    primary = Color(green),
+    cream = Color(0xfffbfaf6),
+    mint = Color(0xffe7f2e7);
+Map<String, dynamic> officialLogos = {};
+Future<void> loadLogos() async {
+  officialLogos = jsonDecode(
+    await rootBundle.loadString('assets/logo-map.json'),
+  );
+}
+
+Widget artistLogo(String name) {
+  final item = officialLogos[name];
+  if (item == null) return const SizedBox.shrink();
+  final filter = item['white'] == true
+      ? const ColorFilter.mode(ink, BlendMode.srcIn)
+      : null;
+  if ('${item['file']}'.endsWith('.svg')) {
+    return SvgPicture.asset(
+      'assets/${item['file']}',
+      width: 52,
+      height: 25,
+      fit: BoxFit.contain,
+      colorFilter: filter,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    );
+  }
+  return Image.asset(
+    'assets/${item['file']}',
+    width: 52,
+    height: 25,
+    fit: BoxFit.contain,
+    color: filter == null ? null : ink,
+    colorBlendMode: BlendMode.srcIn,
+    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+  );
+}
+
+Widget socialLogo(String name) => name == 'Apple'
+    ? const Icon(Icons.apple, color: Colors.black, size: 28)
+    : name == 'Google'
+    ? Image.asset('assets/login-google.png', width: 27, height: 27)
+    : SvgPicture.asset(
+        'assets/login-${name == '카카오톡' ? 'kakao' : 'threads'}.svg',
+        width: 28,
+        height: 28,
+      );
+String when(String? v) => v == null
+    ? ''
+    : DateFormat('MM.dd HH:mm', 'ko').format(DateTime.parse(v).toLocal());
+String quantityWhen(String? value) => value == null
+    ? ''
+    : DateFormat(
+        'MM.dd HH:mm:ss',
+        'ko',
+      ).format(DateTime.parse(value).toLocal());
+void notice(BuildContext c, Object m) => ScaffoldMessenger.of(c).showSnackBar(
+  SnackBar(
+    content: Text(
+      m is StateError
+          ? m.message
+          : m is String
+          ? m
+          : '요청을 처리하지 못했어요. 연결을 확인하고 다시 시도해 주세요.',
+    ),
+  ),
+);
+Future<T?> route<T>(BuildContext c, Widget p) =>
+    Navigator.of(c).push<T>(MaterialPageRoute(builder: (_) => p));
+void exitToMy(BuildContext context) =>
+    Navigator.of(context).popUntil((route) => route.isFirst);
+Widget photo(
+  String? url, {
+  double? width,
+  double? height,
+  BoxFit fit = BoxFit.contain,
+}) => url == null || url.isEmpty
+    ? SizedBox(
+        width: width,
+        height: height,
+        child: const Icon(Icons.card_giftcard, color: primary),
+      )
+    : !url.startsWith('http') && !url.startsWith('data:')
+    ? Image.asset(
+        'assets/$url',
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (_, _, _) => SizedBox(
+          width: width,
+          height: height,
+          child: const Icon(Icons.card_giftcard, color: primary),
+        ),
+      )
+    : Image.network(
+        url,
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (_, _, _) => SizedBox(
+          width: width,
+          height: height,
+          child: const Icon(Icons.broken_image_outlined),
+        ),
+      );
+
+class NButton extends StatelessWidget {
+  const NButton(this.text, this.onPressed, {super.key, this.outlined = false});
+  final String text;
+  final VoidCallback? onPressed;
+  final bool outlined;
+  @override
+  Widget build(BuildContext c) => SizedBox(
+    height: 50,
+    width: double.infinity,
+    child: outlined
+        ? OutlinedButton(onPressed: onPressed, child: Text(text))
+        : FilledButton(onPressed: onPressed, child: Text(text)),
+  );
+}
+
+class StatusBadge extends StatelessWidget {
+  const StatusBadge(this.row, {super.key});
+  final RecordData row;
+  @override
+  Widget build(BuildContext c) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+    decoration: BoxDecoration(
+      color: stateOf(row) == '종료' ? const Color(0xffeceeed) : mint,
+      borderRadius: BorderRadius.circular(9),
+    ),
+    child: Text(
+      stateOf(row),
+      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+    ),
+  );
+}
+
+class GiveawayCard extends StatelessWidget {
+  const GiveawayCard({
+    super.key,
+    required this.row,
+    required this.data,
+    required this.open,
+    required this.wish,
+  });
+  final RecordData row;
+  final NanumiData data;
+  final VoidCallback open, wish;
+  @override
+  Widget build(BuildContext c) => Card(
+    margin: const EdgeInsets.only(bottom: 11),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: open,
+      child: SizedBox(
+        height: 118,
+        child: Padding(
+          padding: const EdgeInsets.all(11),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: photo(row['photo'], width: 80, height: 80),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    StatusBadge(row),
+                    const SizedBox(height: 4),
+                    Text(
+                      row['name'],
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      row['nickname'],
+                      maxLines: 1,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    Text(
+                      '남은 수량 ${row['remaining']}개',
+                      style: const TextStyle(
+                        color: primary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Align(
+                alignment: Alignment.topRight,
+                child: IconButton(
+                  tooltip: '찜하기',
+                  onPressed: wish,
+                  icon: Icon(
+                    data.wishes.contains(row['id'])
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    color: primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class ErrorRetry extends StatelessWidget {
+  const ErrorRetry(this.error, this.retry, {super.key});
+  final Object error;
+  final VoidCallback retry;
+  @override
+  Widget build(BuildContext c) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('정보를 불러오지 못했어요.'),
+          TextButton(onPressed: retry, child: const Text('다시 시도')),
+        ],
+      ),
+    ),
+  );
+}

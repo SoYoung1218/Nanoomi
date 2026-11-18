@@ -1,0 +1,2 @@
+[functions.nanumi-signup]
+verify_jwt = false

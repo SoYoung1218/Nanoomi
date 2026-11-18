@@ -3,15 +3,16 @@ window.NanumiPostEditor=(()=>{
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const day=value=>{const d=new Date(value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
   const time=value=>{const d=new Date(value);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-  const gallery=p=>Array.isArray(p.photos)&&p.photos.length?p.photos.map(photo=>typeof photo==='string'?{url:photo,kind:'물품'}:{...photo}):[
+  const rawGallery=p=>Array.isArray(p.photos)&&p.photos.length?p.photos.map(photo=>typeof photo==='string'?{url:photo,kind:'물품'}:{...photo}):[
     {url:p.photo,kind:'물품'},...(p.extraPhotos||[]).map(url=>({url,kind:'물품'})),{url:p.outfitPhoto,kind:'착장'},{url:p.locationPhoto,kind:'장소'}
   ].filter(photo=>photo.url);
+  const gallery=p=>rawGallery(p).sort((a,b)=>['물품','착장','장소'].indexOf(a.kind)-['물품','착장','장소'].indexOf(b.kind));
   function validate(d){
     const errors={};
     if(!d.name?.trim())errors.name='어떤 물품을 나누나요? 물품 이름을 입력해 주세요.';
     if(!d.description?.trim())errors.description='나눔받을 팬에게 알려줄 내용을 적어 주세요.';
     if(!d.artist)errors.artist='관련 아티스트를 선택해 주세요.';
-    if(!d.photos?.length)errors.gallery='나눔 물품을 볼 수 있는 사진을 한 장 이상 추가해 주세요.';
+    if(!d.photos?.some(photo=>photo.kind==='물품'))errors.gallery='나눔 물품을 볼 수 있는 사진을 한 장 이상 추가해 주세요.';
     if(!d.place?.trim())errors.place='만날 장소를 입력해 주세요.';
     if(!Number.isFinite(d.x)||!Number.isFinite(d.y))errors.location='지도에서 나눔 위치를 콕 찍어 주세요.';
     if(!Number.isFinite(d.start)||!Number.isFinite(d.end))errors.date='나눔 날짜와 시작·종료 시간을 선택해 주세요.';

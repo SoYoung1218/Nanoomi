@@ -37,3 +37,12 @@ Supabase 설정은 `auth-config.js`, 스키마 변경은 `supabase/migrations`�
 `quantity_updated_at`은 서버가 수량 변경 시에만 갱신하며 작성자 권한은 Supabase RLS로 제한합니다.
 
 검사: `node tools/check-post-editor.cjs`, `node tools/check-home-pages.cjs`, `node tools/check-bulk-refresh.cjs`, `node tools/check-logo-fallback.cjs`
+
+
+## Flutter 평가 기능 구현
+
+실제 Flutter 소스는 [nanumi-flutter](nanumi-flutter/README.md)에 추가했습니다. 기존 웹 목업과 동일한 Supabase 데이터를 사용합니다. 1~3주차 구현·실제 검증 결과 및 남은 제한은 [평가 보고서](docs/evaluation-weeks-1-3.md)에 기록했습니다. 기존 웹 화면과 기능은 유지했습니다.
+
+## 이어서 개발하기
+
+최신 구현 상태, 실제 검증 결과, 남은 작업과 다음 채팅용 프롬프트는 [docs/CONTINUE.md](docs/CONTINUE.md)를 확인하세요. 기존 공개 사이트의 이메일 가입도 새 서버 API 연결 코드로 업데이트해야 합니다.
