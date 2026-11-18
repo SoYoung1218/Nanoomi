@@ -1,0 +1,772 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data.dart';
+import '../ui.dart';
+import 'auth.dart';
+import 'detail.dart';
+import 'editor.dart';
+import 'map.dart';
+import 'requests.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key, required this.data, required this.login});
+  final NanumiData data;
+  final VoidCallback login;
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int tab = 0;
+  final homeKey = GlobalKey<_HomePageState>();
+  final savedKey = GlobalKey<_SavedPageState>();
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (widget.data.uid == null) return;
+      final destination = widget.data.pendingDestination,
+          wish = widget.data.pendingWish;
+      widget.data.pendingDestination = null;
+      widget.data.pendingWish = null;
+      if (wish != null) {
+        try {
+          await widget.data.wish(wish);
+        } catch (_) {
+          if (mounted) notice(context, '찜을 저장하지 못했어요. 다시 눌러 주세요.');
+        }
+      }
+      if (!mounted) return;
+      if (destination == 'create') {
+        create();
+      } else if (destination == 'my' ||
+          destination == 'wishes' ||
+          destination == 'map') {
+        setState(
+          () => tab = destination == 'my'
+              ? 3
+              : destination == 'wishes'
+              ? 2
+              : 1,
+        );
+      } else if (destination?.startsWith('detail:') == true) {
+        final id = int.tryParse(destination!.split(':').last);
+        if (id != null) {
+          route(
+            context,
+            DetailPage(data: widget.data, id: id, requireLogin: requireLogin),
+          );
+        }
+      }
+    });
+  }
+
+  Future<bool> requireLogin() async {
+    if (widget.data.uid != null) return true;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('로그인이 필요한 서비스예요!'),
+        content: const Text('로그인하고 나누미의 다양한 기능을 이용해 보세요.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('계속 둘러보기'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('로그인하기'),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) {
+      widget.login();
+    } else {
+      widget.data.pendingDestination = null;
+      widget.data.pendingWish = null;
+    }
+    return false;
+  }
+
+  Future<void> create() async {
+    if (widget.data.uid == null) widget.data.pendingDestination = 'create';
+    if (!await requireLogin() || !mounted) return;
+    if (!widget.data.giver) {
+      notice(context, '마이에서 나눔하는 팬으로 변경해 주세요.');
+      return;
+    }
+    final method = await showModalBottomSheet<String>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: const Text('직접 글 작성'),
+              onTap: () => Navigator.pop(c, 'direct'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.alternate_email),
+              title: const Text('Threads 글 불러오기'),
+              onTap: () => Navigator.pop(c, 'threads'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (method != null && mounted) {
+      await route(context, PostEditor(data: widget.data, source: method));
+    }
+    if (mounted) {
+      homeKey.currentState?.load(reset: true);
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext c) => Scaffold(
+    appBar: AppBar(
+      title: const Text(
+        '🎁 나누미',
+        style: TextStyle(color: ink, fontWeight: FontWeight.w800),
+      ),
+      actions: [
+        if (widget.data.giver)
+          IconButton(
+            tooltip: '나눔 등록',
+            onPressed: create,
+            icon: const Icon(Icons.add),
+          ),
+      ],
+    ),
+    body: IndexedStack(
+      index: tab,
+      children: [
+        HomePage(key: homeKey, data: widget.data, requireLogin: requireLogin),
+        MapPage(data: widget.data, requireLogin: requireLogin),
+        SavedPage(key: savedKey, data: widget.data, requireLogin: requireLogin),
+        MyPage(
+          data: widget.data,
+          requireLogin: requireLogin,
+          updated: () => setState(() {}),
+        ),
+      ],
+    ),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: tab,
+      onDestinationSelected: (i) async {
+        if (widget.data.uid == null && (i == 2 || i == 3)) {
+          widget.data.pendingDestination = i == 2 ? 'wishes' : 'my';
+        }
+        if ((i == 2 || i == 3) && !await requireLogin()) return;
+        if (mounted) {
+          if (i == 2) savedKey.currentState?.refresh();
+          if (i == 0) homeKey.currentState?.load();
+          setState(() => tab = i);
+        }
+      },
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home_outlined), label: '홈'),
+        NavigationDestination(icon: Icon(Icons.map_outlined), label: '지도'),
+        NavigationDestination(icon: Icon(Icons.favorite_border), label: '찜'),
+        NavigationDestination(icon: Icon(Icons.person_outline), label: '마이'),
+      ],
+    ),
+  );
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key, required this.data, required this.requireLogin});
+  final NanumiData data;
+  final Future<bool> Function() requireLogin;
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String agency = '', artist = '', state = '전체';
+  String? event;
+  int page = 0;
+  List<RecordData> rows = [];
+  bool busy = false, more = false;
+  Object? error;
+  DateTime? refreshed;
+  int epoch = 0;
+  final scroll = ScrollController();
+  void onDataChanged() {
+    if (!mounted) return;
+    if (widget.data.lastChange == 'giveaways') {
+      load();
+    } else {
+      setState(() {});
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.data.addListener(onDataChanged);
+    if (widget.data.interests.isNotEmpty) artist = widget.data.interests.first;
+    load();
+  }
+
+  Future<void> load({bool reset = false}) async {
+    if (reset) page = 0;
+    final id = ++epoch;
+    setState(() => busy = true);
+    try {
+      final list = await widget.data.feed(
+        event: event,
+        artist: artist.isEmpty ? null : artist,
+        state: state,
+        page: page,
+        size: 5,
+        lookahead: true,
+      );
+      if (!mounted || id != epoch) return;
+      setState(() {
+        more = list.length > 5;
+        rows = list.take(5).toList();
+        error = null;
+        refreshed = DateTime.now();
+      });
+    } catch (e) {
+      if (mounted && id == epoch) setState(() => error = e);
+    } finally {
+      if (mounted && id == epoch) setState(() => busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.data.removeListener(onDataChanged);
+    scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> open(RecordData row) async {
+    await route(
+      context,
+      DetailPage(
+        data: widget.data,
+        id: row['id'],
+        requireLogin: widget.requireLogin,
+      ),
+    );
+    if (mounted) load();
+  }
+
+  List<RecordData> get artists {
+    final list = widget.data.artists
+        .where((a) => agency.isEmpty || a['agency']['name'] == agency)
+        .toList();
+    final order = widget.data.interests;
+    list.sort((a, b) {
+      final ai = order.indexOf(a['english_name']),
+          bi = order.indexOf(b['english_name']);
+      return (ai < 0 ? 999 : ai).compareTo(bi < 0 ? 999 : bi);
+    });
+    return list;
+  }
+
+  Widget rail(List<Widget> children) => SizedBox(
+    height: 85,
+    child: ListView(scrollDirection: Axis.horizontal, children: children),
+  );
+  Widget chip(String name, bool selected, bool pinned, VoidCallback tap) =>
+      Padding(
+        padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: pinned ? 91 : 83,
+          decoration: BoxDecoration(
+            color: pinned ? mint : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? primary : const Color(0xffd9ded8),
+              width: selected ? 2 : 1,
+            ),
+            boxShadow: pinned
+                ? [const BoxShadow(color: Color(0x12305c42), blurRadius: 8)]
+                : null,
+          ),
+          child: InkWell(
+            onTap: tap,
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              children: [
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        artistLogo(name),
+                        const SizedBox(height: 4),
+                        Text(
+                          name,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (pinned)
+                  const Positioned(
+                    left: 5,
+                    top: 2,
+                    child: Text('🍀', style: TextStyle(fontSize: 12)),
+                  ),
+                if (selected)
+                  const Positioned(
+                    right: 4,
+                    top: 3,
+                    child: Icon(Icons.check_circle, size: 14, color: primary),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+  @override
+  Widget build(BuildContext c) {
+    final favorites = <String>{};
+    for (final name in widget.data.interests) {
+      final a = widget.data.artists
+          .where((a) => a['english_name'] == name)
+          .firstOrNull;
+      if (a != null) favorites.add(a['agency']['name']);
+    }
+    final agencies = [
+      ...favorites,
+      ...['하이브', 'SM', 'JYP', 'YG'].where((a) => !favorites.contains(a)),
+    ];
+    final concert = widget.data.events
+        .where((e) => e['id'] == event)
+        .firstOrNull;
+    return RefreshIndicator(
+      onRefresh: load,
+      child: CustomScrollView(
+        controller: scroll,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 22, 18, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '나눔 둘러보기',
+                    style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 16),
+                  rail([
+                    for (final a in agencies)
+                      chip(a, agency == a, favorites.contains(a), () {
+                        agency = agency == a ? '' : a;
+                        artist = '';
+                        event = null;
+                        load(reset: true);
+                      }),
+                  ]),
+                  rail([
+                    for (final a in artists)
+                      chip(
+                        a['english_name'],
+                        artist == a['english_name'],
+                        widget.data.interests.contains(a['english_name']),
+                        () {
+                          artist = artist == a['english_name']
+                              ? ''
+                              : a['english_name'];
+                          event = null;
+                          load(reset: true);
+                        },
+                      ),
+                  ]),
+                  const SizedBox(height: 16),
+                  Card(
+                    color: mint,
+                    child: ListTile(
+                      title: Text(concert?['name'] ?? '공연 회차 선택'),
+                      subtitle: Text(
+                        concert == null
+                            ? '공연 일정과 장소를 확인해요.'
+                            : '${concert['date']} · ${concert['round']} · ${concert['venue']}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        final value = await showModalBottomSheet<String>(
+                          context: c,
+                          builder: (c) => SafeArea(
+                            child: ListView(
+                              shrinkWrap: true,
+                              children: [
+                                for (final e in widget.data.events.where(
+                                  (e) =>
+                                      artist.isEmpty ||
+                                      e['artist_name'] == artist,
+                                ))
+                                  ListTile(
+                                    title: Text(e['name']),
+                                    subtitle: Text(
+                                      '${e['date']} · ${e['round']}',
+                                    ),
+                                    onTap: () => Navigator.pop(c, e['id']),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (value != null) {
+                          event = value;
+                          load(reset: true);
+                        }
+                      },
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () {
+                        event = null;
+                        load(reset: true);
+                      },
+                      icon: const Icon(Icons.restart_alt, size: 18),
+                      label: const Text('공연 초기화'),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '나눔 목록',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      if (refreshed != null)
+                        Text(
+                          '${refreshed!.hour.toString().padLeft(2, '0')}:${refreshed!.minute.toString().padLeft(2, '0')} 갱신',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      IconButton(
+                        tooltip: '나눔 목록 전체 새로고침',
+                        onPressed: busy ? null : load,
+                        icon: const Icon(Icons.refresh, color: primary),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 48,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (final f in states)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 7),
+                            child: ChoiceChip(
+                              label: Text(
+                                f,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              selected: state == f,
+                              onSelected: (_) {
+                                state = f;
+                                load(reset: true);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (error != null)
+            SliverToBoxAdapter(child: ErrorRetry(error!, load)),
+          if (busy) const SliverToBoxAdapter(child: LinearProgressIndicator()),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            sliver: SliverList.builder(
+              itemCount: rows.length,
+              itemBuilder: (c, i) => GiveawayCard(
+                row: rows[i],
+                data: widget.data,
+                open: () => open(rows[i]),
+                wish: () async {
+                  if (widget.data.uid == null) {
+                    widget.data.pendingWish = rows[i]['id'];
+                    widget.data.pendingDestination = 'detail:${rows[i]['id']}';
+                  }
+                  if (await widget.requireLogin()) {
+                    try {
+                      await widget.data.wish(rows[i]['id']);
+                      if (mounted) setState(() {});
+                    } catch (e) {
+                      if (mounted) notice(context, '찜을 저장하지 못했어요.');
+                    }
+                  }
+                },
+              ),
+            ),
+          ),
+          if (rows.isEmpty && !busy && error == null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    Image.asset('assets/nanumi-mascot.png', height: 110),
+                    const Text('이 조건의 나눔이 아직 없어요.'),
+                  ],
+                ),
+              ),
+            ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: page == 0 || busy
+                        ? null
+                        : () {
+                            page--;
+                            load();
+                          },
+                    child: const Text('이전'),
+                  ),
+                  Text('${page + 1} 페이지'),
+                  TextButton(
+                    onPressed: !more || busy
+                        ? null
+                        : () {
+                            page++;
+                            load();
+                          },
+                    child: const Text('다음'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SavedPage extends StatefulWidget {
+  const SavedPage({
+    super.key,
+    required this.data,
+    required this.requireLogin,
+    this.own = false,
+  });
+  final NanumiData data;
+  final Future<bool> Function() requireLogin;
+  final bool own;
+  @override
+  State<SavedPage> createState() => _SavedPageState();
+}
+
+class _SavedPageState extends State<SavedPage> {
+  @override
+  void dispose() {
+    widget.data.removeListener(refresh);
+    super.dispose();
+  }
+
+  void refresh() {
+    if (mounted) setState(load);
+  }
+
+  late Future<List<RecordData>> result;
+  @override
+  void initState() {
+    super.initState();
+    widget.data.addListener(refresh);
+    load();
+  }
+
+  void load() {
+    if (widget.data.uid == null) {
+      result = Future.value([]);
+      return;
+    }
+    result = widget.own
+        ? widget.data.feed(own: true, size: 500)
+        : widget.data.wishes.isEmpty
+        ? Future.value([])
+        : widget.data.client
+              .from('nanumi_giveaway_feed')
+              .select()
+              .inFilter('id', widget.data.wishes.toList())
+              .then((r) => List<RecordData>.from(r));
+  }
+
+  @override
+  Widget build(BuildContext c) => FutureBuilder(
+    future: result,
+    builder: (c, s) {
+      if (s.hasError) return ErrorRetry(s.error!, () => setState(load));
+      if (!s.hasData) return const Center(child: CircularProgressIndicator());
+      return RefreshIndicator(
+        onRefresh: () async {
+          await widget.data.loadMember();
+          setState(load);
+          await result;
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Text(
+              widget.own ? '내가 등록한 나눔' : '찜한 나눔',
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 20),
+            for (final row in s.data!)
+              GiveawayCard(
+                row: row,
+                data: widget.data,
+                open: () async {
+                  await route(
+                    c,
+                    DetailPage(
+                      data: widget.data,
+                      id: row['id'],
+                      requireLogin: widget.requireLogin,
+                    ),
+                  );
+                  if (mounted) setState(load);
+                },
+                wish: () async {
+                  try {
+                    await widget.data.wish(row['id']);
+                    if (mounted) setState(load);
+                  } catch (_) {
+                    if (mounted) notice(context, '찜을 저장하지 못했어요.');
+                  }
+                },
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class MyPage extends StatelessWidget {
+  const MyPage({
+    super.key,
+    required this.data,
+    required this.requireLogin,
+    required this.updated,
+  });
+  final NanumiData data;
+  final Future<bool> Function() requireLogin;
+  final VoidCallback updated;
+  @override
+  Widget build(BuildContext c) => ListView(
+    padding: const EdgeInsets.all(20),
+    children: [
+      const Text(
+        '마이',
+        style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
+      ),
+      Card(
+        child: ListTile(
+          title: Text(data.profile?['nickname'] ?? '로그인이 필요해요'),
+          subtitle: Text(data.giver ? '나눔하는 팬' : '나눔 받는 팬'),
+        ),
+      ),
+      for (final item in [
+        ('관심 아티스트 설정', Icons.star_border),
+        ('이용 역할 변경', Icons.person_outline),
+        ('내 나눔 관리', Icons.card_giftcard),
+        ('커뮤니티 게시판', Icons.forum_outlined),
+        ('로그아웃', Icons.logout),
+      ])
+        Card(
+          child: ListTile(
+            title: Text(item.$1),
+            leading: Icon(item.$2),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              if (!await requireLogin() || !c.mounted) return;
+              switch (item.$1) {
+                case '관심 아티스트 설정':
+                  await route(c, ArtistsPage(data: data));
+                  updated();
+                case '이용 역할 변경':
+                  final role = await showDialog<String>(
+                    context: c,
+                    builder: (c) => SimpleDialog(
+                      title: const Text('이용 역할'),
+                      children: [
+                        for (final r in ['receiver', 'giver'])
+                          SimpleDialogOption(
+                            onPressed: () => Navigator.pop(c, r),
+                            child: Text(r == 'giver' ? '나눔하는 팬' : '나눔 받는 팬'),
+                          ),
+                      ],
+                    ),
+                  );
+                  if (role != null) {
+                    try {
+                      await data.client
+                          .from('nanumi_profiles')
+                          .update({'role': role})
+                          .eq('id', data.uid!);
+                      await data.loadMember();
+                      updated();
+                    } catch (_) {
+                      if (c.mounted) notice(c, '역할을 저장하지 못했어요.');
+                    }
+                  }
+                case '내 나눔 관리':
+                  await route(
+                    c,
+                    Scaffold(
+                      appBar: AppBar(
+                        title: const Text('내 나눔'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(c),
+                            child: const Text('나가기'),
+                          ),
+                        ],
+                      ),
+                      body: SavedPage(
+                        data: data,
+                        requireLogin: requireLogin,
+                        own: true,
+                      ),
+                    ),
+                  );
+                case '커뮤니티 게시판':
+                  await route(c, RequestsPage(data: data));
+                case '로그아웃':
+                  await data.client.auth.signOut();
+              }
+            },
+          ),
+        ),
+    ],
+  );
+}

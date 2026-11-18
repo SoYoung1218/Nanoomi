@@ -1,0 +1,48 @@
+{
+  "checkedAt": "2026-11-18T16:22:10.399Z",
+  "results": [
+    {
+      "check": "public_concerts",
+      "passed": true,
+      "count": 5
+    },
+    {
+      "check": "public_artists",
+      "passed": true,
+      "count": 143
+    },
+    {
+      "check": "public_giveaways",
+      "passed": true,
+      "count": 13
+    },
+    {
+      "check": "guest_denied_nanumi_profiles",
+      "passed": true
+    },
+    {
+      "check": "guest_denied_nanumi_wishes",
+      "passed": true
+    },
+    {
+      "check": "guest_denied_nanumi_requests",
+      "passed": true
+    },
+    {
+      "check": "email_provider_enabled",
+      "passed": true
+    },
+    {
+      "check": "google_provider_enabled",
+      "passed": true
+    },
+    {
+      "check": "invalid_login_rejected",
+      "passed": true
+    },
+    {
+      "check": "mapbox_style_access",
+      "passed": true
+    }
+  ]
+}
