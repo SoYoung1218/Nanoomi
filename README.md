@@ -20,3 +20,20 @@ SNS에 흩어진 나눔 정보를 아티스트·공연 회차별로 모아,
 - 백엔드: Supabase (Auth, PostgreSQL, Storage, Realtime)
 - 지도: Mapbox Maps SDK for Flutter
 - 개발 도구: VS Code, Android Studio, Git, GitHub
+
+
+## 웹 목업 실행
+
+이 브랜치는 HTML·CSS·JavaScript로 구현한 나누미 웹 목업입니다.
+
+```sh
+node preview.cjs
+```
+
+브라우저에서 `http://127.0.0.1:18083/?onboarding=preview`를 열면 온보딩부터 확인할 수 있습니다.
+Supabase 설정은 `auth-config.js`, 스키마 변경은 `supabase/migrations`에 있습니다. 클라이언트에는 공개 키만 사용합니다.
+
+사진 추가·순서 변경·미리보기, 5개 단위 목록 페이지, 사용자 역할과 관심 아티스트, 수량 관리·새로고침을 포함합니다.
+`quantity_updated_at`은 서버가 수량 변경 시에만 갱신하며 작성자 권한은 Supabase RLS로 제한합니다.
+
+검사: `node tools/check-post-editor.cjs`, `node tools/check-home-pages.cjs`, `node tools/check-bulk-refresh.cjs`, `node tools/check-logo-fallback.cjs`

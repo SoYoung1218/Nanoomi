@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx=vm.createContext({window:{},Intl,Date});vm.runInContext(fs.readFileSync('feed-store.js','utf8'),ctx);
+const data=Array.from({length:12},(_,i)=>({id:i+1,event_id:'d1',state:i===10?'sold':i===11?'ended':'live'}));
+const calls=[];
+const client={from(){const request={filters:[],start:0,end:0};const query={select(){return this},order(){return this},range(a,b){request.start=a;request.end=b;return this},eq(k,v){request.filters.push(row=>row[k]===v);return this},in(k,v){request.filters.push(row=>v.includes(row[k]));return this},then(resolve){calls.push(request);const rows=data.filter(row=>request.filters.every(fn=>fn(row))).sort((a,b)=>b.id-a.id);return Promise.resolve({data:rows.slice(request.start,request.end+1),count:rows.length,error:null}).then(resolve)}};return query}};
+(async()=>{const store=new ctx.window.NanumiFeed(client);
+ const first=await store.page({event:'d1'}),second=await store.page({event:'d1',page:2}),last=await store.page({event:'d1',page:3});
+ assert.deepEqual(Array.from(first.rows,row=>row.id),[12,11,10,9,8]);assert.deepEqual(Array.from(second.rows,row=>row.id),[7,6,5,4,3]);assert.equal(last.rows.length,2);assert.equal(new Set([...first.rows,...second.rows,...last.rows].map(row=>row.id)).size,12);
+ assert.equal(calls[1].start,5);assert.equal(calls[1].end,9);
+ const ended=await store.page({event:'d1',state:'ended'});assert.deepEqual(Array.from(ended.rows,row=>row.id),[12,11]);
+ const bounded=await store.page({event:'d1',page:9});assert.equal(bounded.page,3);assert.equal(bounded.rows.length,2);
+ console.log('PASS: 5-item server pages; disjoint page ranges; final partial page; sold + ended combined; last-page clamp');
+})().catch(error=>{console.error(error);process.exitCode=1;});

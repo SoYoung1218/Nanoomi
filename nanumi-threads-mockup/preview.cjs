@@ -8,7 +8,7 @@ http.createServer(async (req, res) => {
   if (!/^[a-z0-9.-]+$/i.test(name) || !type) return res.writeHead(404).end();
   try {
     const content = await fs.readFile(path.join(__dirname, name));
-    res.writeHead(200, {'Content-Type':type}).end(content);
+    res.writeHead(200, {'Content-Type':type,'Cache-Control':'no-store'}).end(content);
   } catch {
     res.writeHead(404).end();
   }

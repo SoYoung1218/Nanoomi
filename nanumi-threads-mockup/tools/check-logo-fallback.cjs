@@ -1,0 +1,27 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'app.js'),'utf8');
+let onImageError;
+class Image {}
+const context=vm.createContext({window:{},HTMLImageElement:Image,document:{addEventListener:(type,fn,capture)=>{assert.equal(type,'error');assert.equal(capture,true);onImageError=fn;}},currentArtistCatalog:{agencies:[]},artistLabel:name=>name,esc:value=>String(value),cloverIcon:()=>'<svg></svg>'});
+vm.runInContext(fs.readFileSync(path.join(root,'artist-logos.js'),'utf8'),context);
+vm.runInContext(source.slice(source.indexOf('const failedHomeLogos='),source.indexOf('function cloverIcon()')),context);
+const render=(name,active=false,pinned=false)=>context.homeLogoPill(name,'artist:'+name,active,pinned);
+assert.match(render('BTS'),/has-logo/);
+assert.equal((render('BTS').match(/<img /g)||[]).length,1);
+const textOnly=render('RM',true,true);
+assert.match(textOnly,/is-text-only/);
+assert.doesNotMatch(textOnly,/<img |home-filter-symbol/);
+assert.match(textOnly,/home-filter-label">RM<\/span>/);
+assert.match(textOnly,/is-current is-favorite/);
+const classes=new Set(['has-logo','is-current','is-favorite']);let removed=false;
+const card={classList:{remove:name=>classes.delete(name),add:name=>classes.add(name)}};
+const image=new Image();image.dataset={homeLogo:'BTS'};
+image.classList={contains:name=>name==='home-filter-logo'};
+image.closest=selector=>selector==='.home-filter-card'?card:{remove:()=>{removed=true;}};
+onImageError({target:image});
+assert.equal(removed,true);
+assert.deepEqual([...classes],['is-current','is-favorite','is-text-only']);
+assert.doesNotMatch(render('BTS',true,true),/<img |has-logo/);
+assert.match(render('BTS',true,true),/home-filter-check/);
+assert.match(render('BTS',true,true),/home-clover/);
+console.log('PASS: logo + label, text-only cards, image-error fallback, cached fallback, independent favorite/selection states');
