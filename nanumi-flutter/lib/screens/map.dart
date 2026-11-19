@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'dart:async';
 
 import 'package:geolocator/geolocator.dart' as geo;
 
@@ -12,6 +12,7 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 
 import '../data.dart';
 import '../ui.dart';
+import '../status_colors.dart';
 import 'detail.dart';
 
 Point point(double lat, double lng) => Point(coordinates: Position(lng, lat));
@@ -38,6 +39,19 @@ Future<Uint8List> giftImage(Color color) async {
   final rec = ui.PictureRecorder();
   final paint = Paint()..color = color;
   final c = Canvas(rec);
+  c.drawShadow(
+    Path()..addRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(6, 18, 52, 38),
+        const Radius.circular(5),
+      ),
+    ),
+    color == colorsForStatus('진행 중').marker
+        ? colorsForStatus('진행 중').marker.withValues(alpha: .53)
+        : const Color(0x44305c42),
+    color == colorsForStatus('진행 중').marker ? 5 : 2,
+    true,
+  );
   c.drawRRect(
     RRect.fromRectAndRadius(
       const Rect.fromLTWH(10, 24, 44, 32),
@@ -53,6 +67,23 @@ Future<Uint8List> giftImage(Color color) async {
     paint,
   );
   paint.color = Colors.white;
+  paint.style = PaintingStyle.stroke;
+  paint.strokeWidth = 4;
+  c.drawRRect(
+    RRect.fromRectAndRadius(
+      const Rect.fromLTWH(10, 24, 44, 32),
+      const Radius.circular(5),
+    ),
+    paint,
+  );
+  c.drawRRect(
+    RRect.fromRectAndRadius(
+      const Rect.fromLTWH(6, 18, 52, 12),
+      const Radius.circular(3),
+    ),
+    paint,
+  );
+  paint.style = PaintingStyle.fill;
   c.drawRect(const Rect.fromLTWH(29, 18, 6, 38), paint);
   paint.style = PaintingStyle.stroke;
   paint.strokeWidth = 4;
@@ -65,9 +96,16 @@ Future<Uint8List> giftImage(Color color) async {
 }
 
 class MapPicker extends StatefulWidget {
-  const MapPicker({super.key, required this.venue, this.lat, this.lng});
+  const MapPicker({
+    super.key,
+    required this.venue,
+    this.lat,
+    this.lng,
+    this.onSelected,
+  });
   final RecordData venue;
   final double? lat, lng;
+  final void Function(double lat, double lng)? onSelected;
   @override
   State<MapPicker> createState() => _MapPickerState();
 }
@@ -76,11 +114,56 @@ class _MapPickerState extends State<MapPicker> {
   MapboxMap? map;
   double? lat, lng;
   String? error;
+  bool locating = false;
+  late final CameraViewportState initialViewport;
   @override
   void initState() {
     super.initState();
     lat = widget.lat;
     lng = widget.lng;
+    initialViewport = CameraViewportState(
+      center: point(lat ?? widget.venue['lat'], lng ?? widget.venue['lng']),
+      zoom: 16,
+    );
+  }
+
+  Future<void> locate({bool ask = false}) async {
+    if (map == null || locating) return;
+    setState(() => locating = true);
+    try {
+      var permission = await geo.Geolocator.checkPermission();
+      if (permission == geo.LocationPermission.denied && ask) {
+        permission = await geo.Geolocator.requestPermission();
+      }
+      if (!mounted || map == null) return;
+      if (permission != geo.LocationPermission.always &&
+          permission != geo.LocationPermission.whileInUse) {
+        if (ask) notice(context, '위치 권한을 허용하면 내 위치를 볼 수 있어요.');
+        return;
+      }
+      await map!.location.updateSettings(
+        LocationComponentSettings(enabled: true, pulsingEnabled: true),
+      );
+      if (ask || lat == null) {
+        final position = await geo.Geolocator.getCurrentPosition(
+          locationSettings: const geo.LocationSettings(
+            accuracy: geo.LocationAccuracy.high,
+            timeLimit: Duration(seconds: 10),
+          ),
+        );
+        if (!mounted) return;
+        await map!.setCamera(
+          CameraOptions(
+            center: point(position.latitude, position.longitude),
+            zoom: 16,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted && ask) notice(context, '현재 위치를 확인하지 못했어요. 지도에서 직접 선택해 주세요.');
+    } finally {
+      if (mounted) setState(() => locating = false);
+    }
   }
 
   @override
@@ -88,15 +171,15 @@ class _MapPickerState extends State<MapPicker> {
     children: [
       MapWidget(
         styleUri: MapboxStyles.MAPBOX_STREETS,
-        onStyleLoadedListener: (_) {
-          if (map != null) koreanLabels(map!);
+        onStyleLoadedListener: (_) async {
+          if (map != null) {
+            await koreanLabels(map!);
+            await locate();
+          }
         },
-        viewport: CameraViewportState(
-          center: point(lat ?? widget.venue['lat'], lng ?? widget.venue['lng']),
-          zoom: 16,
-        ),
+        viewport: initialViewport,
         onMapCreated: (m) {
-          map = m;
+          setState(() => map = m);
           m.addInteraction(
             TapInteraction.onMap((ctx) {
               m.setCamera(CameraOptions(center: ctx.point));
@@ -112,6 +195,23 @@ class _MapPickerState extends State<MapPicker> {
         },
       ),
       const Center(child: Icon(Icons.location_on, color: primary, size: 40)),
+      Positioned(
+        top: 12,
+        right: 12,
+        child: Card(
+          child: IconButton(
+            tooltip: '내 위치 표시',
+            onPressed: locating ? null : () => locate(ask: true),
+            icon: locating
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.my_location, color: primary),
+          ),
+        ),
+      ),
       Positioned(
         left: 20,
         right: 20,
@@ -135,10 +235,15 @@ class _MapPickerState extends State<MapPicker> {
                       : () async {
                           final camera = await map!.getCameraState();
                           if (c.mounted) {
-                            Navigator.pop(c, (
-                              camera.center.coordinates.lat.toDouble(),
-                              camera.center.coordinates.lng.toDouble(),
-                            ));
+                            final selectedLat = camera.center.coordinates.lat
+                                .toDouble();
+                            final selectedLng = camera.center.coordinates.lng
+                                .toDouble();
+                            if (widget.onSelected != null) {
+                              widget.onSelected!(selectedLat, selectedLng);
+                            } else {
+                              Navigator.pop(c, (selectedLat, selectedLng));
+                            }
                           }
                         },
                 ),
@@ -157,10 +262,12 @@ class MapPage extends StatefulWidget {
     required this.data,
     required this.requireLogin,
     this.focus,
+    this.refreshToken = 0,
   });
   final NanumiData data;
   final Future<bool> Function() requireLogin;
   final RecordData? focus;
+  final int refreshToken;
   @override
   State<MapPage> createState() => _MapPageState();
 }
@@ -185,6 +292,29 @@ class _MapPageState extends State<MapPage> {
   String? error;
   final markerRows = <String, List<RecordData>>{};
   bool pendingReload = false;
+  final gestureSubscriptions = <StreamSubscription<dynamic>>[];
+  final giftImages = <Color, Uint8List>{};
+  double? clusterZoom;
+  Future<void> refreshZoomClusters() async {
+    if (!mounted || map == null) return;
+    try {
+      final camera = await map!.getCameraState();
+      if (mounted &&
+          (clusterZoom == null || (camera.zoom - clusterZoom!).abs() > .05)) {
+        redraw();
+      }
+    } catch (_) {
+      /* A disposed map has no camera to update. */
+    }
+  }
+
+  void redraw() {
+    if (!mounted) return;
+    draw().catchError((_) {
+      if (mounted) setState(() => error = '지도를 다시 불러와 주세요.');
+    });
+  }
+
   void onDataChanged() {
     if (!mounted) return;
     if (widget.data.lastChange == 'giveaways') {
@@ -197,18 +327,32 @@ class _MapPageState extends State<MapPage> {
   }
 
   @override
+  void didUpdateWidget(covariant MapPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) load();
+  }
+
+  @override
   void dispose() {
     widget.data.removeListener(onDataChanged);
+    for (final subscription in gestureSubscriptions) {
+      subscription.cancel();
+    }
     super.dispose();
   }
 
   @override
   void initState() {
     super.initState();
+    radius = widget.data.mapRadius;
+    closed = widget.data.mapIncludeClosed;
+    wishesOnly = widget.data.uid != null && widget.data.mapWishesOnly;
     venue = widget.data.events.firstWhere(
       (e) =>
           e['id'] ==
-          (widget.focus?['map_venue_id'] ?? widget.focus?['event_id']),
+          (widget.focus?['map_venue_id'] ??
+              widget.focus?['event_id'] ??
+              widget.data.mapVenueId),
       orElse: () => widget.data.events.first,
     );
     initialViewport = CameraViewportState(
@@ -227,12 +371,7 @@ class _MapPageState extends State<MapPage> {
     final eventId = venue['id'];
     setState(() => busy = true);
     try {
-      final list = await widget.data.client
-          .from('nanumi_giveaway_feed')
-          .select()
-          .or(
-            'event_id.eq.$eventId,and(event_id.is.null,map_venue_id.eq.$eventId)',
-          );
+      final list = await widget.data.mapFeed(eventId);
       if (!mounted) return;
       if (eventId != venue['id']) {
         pendingReload = true;
@@ -259,44 +398,11 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
-  Future<void> chooseRadius() async {
-    final next = await showModalBottomSheet<int>(
-      context: context,
-      showDragHandle: true,
-      builder: (c) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                '검색 반경 선택',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-            ),
-            for (final n in [100, 300, 500, 1000])
-              ListTile(
-                title: Text(n == 1000 ? '1km' : '${n}m'),
-                subtitle: Text(
-                  {
-                    100: '공연장 바로 근처',
-                    300: '공연장 주변',
-                    500: '기본 검색 반경',
-                    1000: '넓은 범위 탐색',
-                  }[n]!,
-                ),
-                trailing: radius == n
-                    ? const Icon(Icons.check_circle, color: primary)
-                    : null,
-                onTap: () => Navigator.pop(c, n),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (next == null || !mounted) return;
+  Future<void> chooseRadius(int? next) async {
+    if (next == null || !mounted || next == radius) return;
     setState(() {
       radius = next;
+      widget.data.mapRadius = next;
       selected = [];
     });
     await draw();
@@ -358,8 +464,14 @@ class _MapPageState extends State<MapPage> {
       await draw();
     } catch (e) {
       if (mounted) {
-        setState(() => useUserCenter = false);
+        setState(() {
+          useUserCenter = false;
+          selected = [];
+        });
         notice(context, e is StateError ? e : '현재 위치를 확인하지 못해 공연장 중심으로 표시해요.');
+        await map?.setCamera(
+          CameraOptions(center: point(venue['lat'], venue['lng'])),
+        );
         await draw();
       }
     } finally {
@@ -385,7 +497,7 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<void> drawMarkers() async {
-    if (manager == null) return;
+    if (!mounted || manager == null || map == null) return;
     final center = searchCenter;
     if (radiusManager != null) {
       await radiusManager!.deleteAll();
@@ -442,24 +554,17 @@ class _MapPageState extends State<MapPage> {
         .map((r) => visible.firstWhere((v) => v['id'] == r['id']))
         .toList();
     if (mounted) setState(() => selected = nextSelected);
-    final groups = <List<RecordData>>[];
-    for (final r in visible) {
-      final group = groups
-          .where(
-            (g) =>
-                sqrt(
-                  pow((g.first['x'] as num) - (r['x'] as num), 2) +
-                      pow((g.first['y'] as num) - (r['y'] as num), 2),
-                ) <
-                35,
-          )
-          .firstOrNull;
-      if (group == null) {
-        groups.add([r]);
-      } else {
-        group.add(r);
-      }
-    }
+    clusterZoom = (await map!.getCameraState()).zoom;
+    final pixels = await map!.pixelsForCoordinates(
+      visible.map((r) {
+        final p = storedPoint(r, venue);
+        return point(p.$1, p.$2);
+      }).toList(),
+    );
+    if (!mounted) return;
+    final groups = clusterScreenPoints(pixels.map((p) => (p.x, p.y)).toList())
+        .map((indices) => indices.map((i) => visible[i]).toList())
+        .toList();
     groups.sort(
       (a, b) => (a.any((r) => selected.any((v) => v['id'] == r['id'])) ? 1 : 0)
           .compareTo(
@@ -468,25 +573,23 @@ class _MapPageState extends State<MapPage> {
     );
     for (final group in groups) {
       final p = storedPoint(group.first, venue), state = stateOf(group.first);
-      final image = await giftImage(
-        state == '종료'
-            ? Colors.grey
-            : state == '자리 비움'
-            ? const Color(0xffe8bc8e)
-            : state == '예정'
-            ? const Color(0xffaddbbd)
-            : primary,
-      );
+      final color = colorsForStatus(state).marker;
+      final image = giftImages[color] ??= await giftImage(color);
       final annotation = await manager!.create(
         PointAnnotationOptions(
           geometry: point(p.$1, p.$2),
           image: image,
           iconSize: group.any((r) => selected.any((v) => v['id'] == r['id']))
-              ? 0.72
-              : 0.6,
+              ? (state == '진행 중' ? 0.82 : 0.72)
+              : (state == '진행 중' ? 0.69 : 0.6),
+          iconOpacity: state == '종료' ? .55 : 1,
           textField: group.length > 1 ? '${group.length}' : null,
           textOffset: const [1.1, -1.1],
           textSize: 12,
+          symbolSortKey:
+              group.any((r) => selected.any((v) => v['id'] == r['id']))
+              ? 10
+              : 1,
         ),
       );
       markerRows[annotation.id] = group;
@@ -519,6 +622,7 @@ class _MapPageState extends State<MapPage> {
                   if (v == null) return;
                   setState(() {
                     venue = widget.data.events.firstWhere((e) => e['id'] == v);
+                    widget.data.mapVenueId = v;
                     selected = [];
                     useUserCenter = false;
                   });
@@ -566,10 +670,14 @@ class _MapPageState extends State<MapPage> {
                 showSelectedIcon: false,
                 onSelectionChanged: (v) async {
                   final next = v.first;
+                  if (next && widget.data.uid == null) {
+                    widget.data.pendingDestination = 'map-wishes';
+                  }
                   if (next && !await widget.requireLogin()) return;
                   if (!mounted) return;
                   setState(() {
                     wishesOnly = next;
+                    widget.data.mapWishesOnly = next;
                     selected = [];
                   });
                   await draw();
@@ -586,15 +694,38 @@ class _MapPageState extends State<MapPage> {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            OutlinedButton.icon(
-              onPressed: chooseRadius,
-              icon: const Icon(Icons.expand_more, size: 18),
-              label: Text('반경 ${radius == 1000 ? '1km' : '${radius}m'}'),
+            Container(
+              width: 128,
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xffd9ded8)),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<int>(
+                  value: radius,
+                  isExpanded: true,
+                  menuWidth: 128,
+                  borderRadius: BorderRadius.circular(10),
+                  style: const TextStyle(fontSize: 14, color: primary),
+                  items: [
+                    for (final n in [100, 300, 500, 1000])
+                      DropdownMenuItem(
+                        value: n,
+                        child: Text('반경 ${n == 1000 ? '1km' : '${n}m'}'),
+                      ),
+                  ],
+                  onChanged: chooseRadius,
+                ),
+              ),
             ),
             Checkbox(
               value: closed,
               onChanged: (v) {
                 setState(() => closed = v!);
+                widget.data.mapIncludeClosed = closed;
                 draw();
               },
             ),
@@ -653,15 +784,21 @@ class _MapPageState extends State<MapPage> {
           children: [
             MapWidget(
               styleUri: MapboxStyles.MAPBOX_STREETS,
+              onMapIdleListener: (_) => refreshZoomClusters(),
               onStyleLoadedListener: (_) {
                 if (map != null) koreanLabels(map!);
               },
               viewport: initialViewport,
               onMapCreated: (m) async {
                 map = m;
+                await m.scaleBar.updateSettings(
+                  ScaleBarSettings(enabled: false),
+                );
                 radiusManager = await m.annotations
                     .createPolygonAnnotationManager();
                 manager = await m.annotations.createPointAnnotationManager();
+                await manager!.setIconAllowOverlap(true);
+                await manager!.setIconIgnorePlacement(true);
                 manager!.tapEvents(
                   onTap: (a) {
                     if (mounted) {
@@ -670,18 +807,22 @@ class _MapPageState extends State<MapPage> {
                     }
                   },
                 );
-                m.gestures.pan.gestureEvents.listen((_) {
-                  if (mounted && selected.isNotEmpty) {
-                    setState(() => selected = []);
-                    draw();
-                  }
-                });
-                m.gestures.zoom.gestureEvents.listen((_) {
-                  if (mounted && selected.isNotEmpty) {
-                    setState(() => selected = []);
-                    draw();
-                  }
-                });
+                gestureSubscriptions.add(
+                  m.gestures.pan.gestureEvents.listen((_) {
+                    if (mounted && selected.isNotEmpty) {
+                      setState(() => selected = []);
+                      draw();
+                    }
+                  }),
+                );
+                gestureSubscriptions.add(
+                  m.gestures.zoom.gestureEvents.listen((_) {
+                    if (mounted && selected.isNotEmpty) {
+                      setState(() => selected = []);
+                      draw();
+                    }
+                  }),
+                );
                 await draw();
               },
               onMapLoadErrorListener: (e) {
@@ -711,18 +852,6 @@ class _MapPageState extends State<MapPage> {
                         icon: Icon(amount > 0 ? Icons.add : Icons.remove),
                       ),
                     ),
-                  Card(
-                    child: IconButton(
-                      tooltip: '공연장 위치로',
-                      onPressed: () => map?.setCamera(
-                        CameraOptions(
-                          center: point(venue['lat'], venue['lng']),
-                          zoom: 16,
-                        ),
-                      ),
-                      icon: const Icon(Icons.my_location),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -759,7 +888,7 @@ class _MapPageState extends State<MapPage> {
                                           ),
                                         ),
                                         Text(
-                                          ' · ',
+                                          row['nickname'] ?? '나눔하는 팬',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontSize: 11),
@@ -768,6 +897,18 @@ class _MapPageState extends State<MapPage> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  row['place'] ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: primary,
+                                  ),
+                                ),
                               ),
                               Text(
                                 '${when(row['starts_at'])} – ${when(row['ends_at'])}',
@@ -796,6 +937,10 @@ class _MapPageState extends State<MapPage> {
                                         ? '찜 해제'
                                         : '찜하기',
                                     onPressed: () async {
+                                      if (widget.data.uid == null) {
+                                        widget.data.pendingDestination = 'map';
+                                        widget.data.pendingWish = row['id'];
+                                      }
                                       if (!await widget.requireLogin()) return;
                                       try {
                                         await widget.data.wish(row['id']);
@@ -854,11 +999,32 @@ class _MapPageState extends State<MapPage> {
           ],
         ),
       ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.all(8),
-        child: Text(
-          '● 진행 중    ● 자리 비움    ● 예정    ● 종료',
-          style: TextStyle(fontSize: 12, color: primary),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            for (final item in giveawayStatusColors.entries)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Opacity(
+                    opacity: item.key == '종료' ? .55 : 1,
+                    child: Icon(
+                      Icons.circle,
+                      size: 10,
+                      color: item.value.marker,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    item.key,
+                    style: const TextStyle(fontSize: 12, color: primary),
+                  ),
+                ],
+              ),
+          ],
         ),
       ),
     ],

@@ -174,7 +174,7 @@ class _DetailPageState extends State<DetailPage> {
               ),
             ),
             Text(
-              '${photos[index.clamp(0, photos.length - 1)]['kind']} 사진 · ${index + 1} / ${photos.length}',
+              '사진 ${index + 1} / ${photos.length}',
               textAlign: TextAlign.center,
             ),
           ],

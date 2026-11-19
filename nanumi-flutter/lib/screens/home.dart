@@ -7,6 +7,7 @@ import 'detail.dart';
 import 'editor.dart';
 import 'map.dart';
 import 'requests.dart';
+import 'settings.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.data, required this.login});
@@ -18,11 +19,16 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int tab = 0;
+  int mapRefreshToken = 0;
   final homeKey = GlobalKey<_HomePageState>();
   final savedKey = GlobalKey<_SavedPageState>();
   @override
   void initState() {
     super.initState();
+    if (widget.data.pendingDestination == 'map-wishes' &&
+        widget.data.uid != null) {
+      widget.data.mapWishesOnly = true;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.data.uid == null) return;
       final destination = widget.data.pendingDestination,
@@ -41,7 +47,9 @@ class _AppShellState extends State<AppShell> {
         create();
       } else if (destination == 'my' ||
           destination == 'wishes' ||
-          destination == 'map') {
+          destination == 'map' ||
+          destination == 'map-wishes') {
+        if (destination == 'map-wishes') widget.data.mapWishesOnly = true;
         setState(
           () => tab = destination == 'my'
               ? 3
@@ -116,7 +124,17 @@ class _AppShellState extends State<AppShell> {
       ),
     );
     if (method != null && mounted) {
+      final previousCreatedId = widget.data.lastCreatedGiveaway?['id'];
       await route(context, PostEditor(data: widget.data, source: method));
+      final created = widget.data.lastCreatedGiveaway;
+      if (mounted &&
+          created != null &&
+          created['id'] != previousCreatedId &&
+          created['owner_id'] == widget.data.uid) {
+        setState(() => tab = 0);
+        await homeKey.currentState?.showCreated(created);
+        return;
+      }
     }
     if (mounted) {
       homeKey.currentState?.load(reset: true);
@@ -132,7 +150,7 @@ class _AppShellState extends State<AppShell> {
         style: TextStyle(color: ink, fontWeight: FontWeight.w800),
       ),
       actions: [
-        if (widget.data.giver)
+        if (tab == 0 || widget.data.giver)
           IconButton(
             tooltip: '나눔 등록',
             onPressed: create,
@@ -144,12 +162,17 @@ class _AppShellState extends State<AppShell> {
       index: tab,
       children: [
         HomePage(key: homeKey, data: widget.data, requireLogin: requireLogin),
-        MapPage(data: widget.data, requireLogin: requireLogin),
+        MapPage(
+          data: widget.data,
+          requireLogin: requireLogin,
+          refreshToken: mapRefreshToken,
+        ),
         SavedPage(key: savedKey, data: widget.data, requireLogin: requireLogin),
         MyPage(
           data: widget.data,
           requireLogin: requireLogin,
           updated: () => setState(() {}),
+          create: create,
         ),
       ],
     ),
@@ -163,6 +186,7 @@ class _AppShellState extends State<AppShell> {
         if (mounted) {
           if (i == 2) savedKey.currentState?.refresh();
           if (i == 0) homeKey.currentState?.load();
+          if (i == 1) mapRefreshToken++;
           setState(() => tab = i);
         }
       },
@@ -236,6 +260,30 @@ class _HomePageState extends State<HomePage> {
     } finally {
       if (mounted && id == epoch) setState(() => busy = false);
     }
+  }
+
+  Future<void> showCreated(RecordData row) async {
+    setState(() {
+      artist = row['artist_name'] ?? '';
+      agency =
+          widget.data.artists
+              .where((a) => a['english_name'] == artist)
+              .firstOrNull?['agency']?['name'] ??
+          '';
+      event = row['event_id'];
+      state = '전체';
+      page = 0;
+      rows = [row];
+    });
+    await load(reset: true);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() {
+        rows = [row];
+        more = false;
+      });
+    }
+    if (scroll.hasClients) scroll.jumpTo(0);
   }
 
   @override
@@ -586,6 +634,7 @@ class SavedPage extends StatefulWidget {
 }
 
 class _SavedPageState extends State<SavedPage> {
+  String ownState = '전체';
   @override
   void dispose() {
     widget.data.removeListener(refresh);
@@ -610,7 +659,7 @@ class _SavedPageState extends State<SavedPage> {
       return;
     }
     result = widget.own
-        ? widget.data.feed(own: true, size: 500)
+        ? widget.data.feed(own: true, size: 500, state: ownState)
         : widget.data.wishes.isEmpty
         ? Future.value([])
         : widget.data.client
@@ -640,6 +689,21 @@ class _SavedPageState extends State<SavedPage> {
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
+            if (widget.own)
+              Wrap(
+                spacing: 6,
+                children: [
+                  for (final state in states)
+                    ChoiceChip(
+                      label: Text(state),
+                      selected: ownState == state,
+                      onSelected: (_) => setState(() {
+                        ownState = state;
+                        load();
+                      }),
+                    ),
+                ],
+              ),
             for (final row in s.data!)
               GiveawayCard(
                 row: row,
@@ -677,10 +741,12 @@ class MyPage extends StatelessWidget {
     required this.data,
     required this.requireLogin,
     required this.updated,
+    this.create,
   });
   final NanumiData data;
   final Future<bool> Function() requireLogin;
   final VoidCallback updated;
+  final Future<void> Function()? create;
   @override
   Widget build(BuildContext c) => ListView(
     padding: const EdgeInsets.all(20),
@@ -691,14 +757,34 @@ class MyPage extends StatelessWidget {
       ),
       Card(
         child: ListTile(
+          leading: ClipOval(
+            child: photo(
+              data.profile?['photo_url'],
+              width: 48,
+              height: 48,
+              fit: BoxFit.cover,
+            ),
+          ),
           title: Text(data.profile?['nickname'] ?? '로그인이 필요해요'),
-          subtitle: Text(data.giver ? '나눔하는 팬' : '나눔 받는 팬'),
+          subtitle: Text(
+            '${data.giver ? '나눔하는 팬' : '나눔 받는 팬'}\n${data.client.auth.currentUser?.email ?? ''}',
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            if (!await requireLogin() || !c.mounted) return;
+            await route(c, ProfileSettingsPage(data: data));
+            updated();
+          },
         ),
       ),
       for (final item in [
+        ('프로필 수정', Icons.person_outline),
         ('관심 아티스트 설정', Icons.star_border),
         ('이용 역할 변경', Icons.person_outline),
-        ('내 나눔 관리', Icons.card_giftcard),
+        if (data.giver) ('내가 등록한 나눔', Icons.card_giftcard),
+        ('알림 설정', Icons.notifications_outlined),
+        ('계정 관리', Icons.manage_accounts_outlined),
+        ('문의사항', Icons.help_outline),
         ('커뮤니티 게시판', Icons.forum_outlined),
         ('로그아웃', Icons.logout),
       ])
@@ -710,6 +796,15 @@ class MyPage extends StatelessWidget {
             onTap: () async {
               if (!await requireLogin() || !c.mounted) return;
               switch (item.$1) {
+                case '프로필 수정':
+                  await route(c, ProfileSettingsPage(data: data));
+                  updated();
+                case '알림 설정':
+                  await route(c, NotificationSettingsPage(data: data));
+                case '계정 관리':
+                  await route(c, AccountSettingsPage(data: data));
+                case '문의사항':
+                  await route(c, RequestsPage(data: data, title: '문의사항'));
                 case '관심 아티스트 설정':
                   await route(c, ArtistsPage(data: data));
                   updated();
@@ -739,13 +834,19 @@ class MyPage extends StatelessWidget {
                       if (c.mounted) notice(c, '역할을 저장하지 못했어요.');
                     }
                   }
-                case '내 나눔 관리':
+                case '내가 등록한 나눔':
                   await route(
                     c,
                     Scaffold(
                       appBar: AppBar(
                         title: const Text('내 나눔'),
                         actions: [
+                          if (data.giver && create != null)
+                            IconButton(
+                              tooltip: '나눔 등록',
+                              onPressed: create,
+                              icon: const Icon(Icons.add),
+                            ),
                           TextButton(
                             onPressed: () => Navigator.pop(c),
                             child: const Text('나가기'),

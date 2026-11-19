@@ -1,0 +1,24 @@
+/* Shared giveaway-status palette. Never target buttons, stock or status filters. */
+:root{
+  --status-live:#D97878;--status-live-bg:#FBECEC;--status-live-text:#883D3D;
+  --status-away:#D9A06C;--status-away-bg:#FCF0E5;--status-away-text:#805022;
+  --status-upcoming:#7FAF91;--status-upcoming-bg:#ECF5EF;--status-upcoming-text:#365F46;
+  --status-ended:#A9ADB3;--status-ended-bg:#EFF0F2;--status-ended-text:#565D66;
+}
+:root .badge.live{background:var(--status-live-bg);color:var(--status-live-text)}
+:root .badge.away{background:var(--status-away-bg);color:var(--status-away-text)}
+:root .badge.upcoming{background:var(--status-upcoming-bg);color:var(--status-upcoming-text)}
+:root .badge.ended{background:var(--status-ended-bg);color:var(--status-ended-text)}
+.giveaway-map-screen{
+  --pin-live:var(--status-live);--pin-live-ribbon:var(--status-live);
+  --pin-away:var(--status-away);--pin-away-ribbon:var(--status-away);
+  --pin-upcoming:var(--status-upcoming);--pin-upcoming-ribbon:var(--status-upcoming);
+  --pin-closed:var(--status-ended);--pin-closed-ribbon:var(--status-ended);
+}
+.giveaway-pin.live .map-gift{box-shadow:0 3px 7px #d9787866}
+/* Keep the legacy sold style outside this four-state recoloring. */
+.giveaway-pin.sold .map-gift{--gift:#BFC5CC;--lid:#BFC5CC}
+.status-choice[data-status=live],.status-choice option[data-status=live]{background:var(--status-live-bg);color:var(--status-live-text)}
+.status-choice[data-status=away],.status-choice option[data-status=away]{background:var(--status-away-bg);color:var(--status-away-text)}
+.status-choice[data-status=upcoming],.status-choice option[data-status=upcoming]{background:var(--status-upcoming-bg);color:var(--status-upcoming-text)}
+.status-choice[data-status=ended],.status-choice option[data-status=ended]{background:var(--status-ended-bg);color:var(--status-ended-text)}

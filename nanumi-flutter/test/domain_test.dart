@@ -30,30 +30,27 @@ void main() {
     expect(stockError(10, 0), isNull);
     expect(stockError(10, 10), isNull);
   });
-  test(
-    'photos grouped by type, preserve within-type order, no lost photos',
-    () {
-      final photos = photosOf({
-        'photo_gallery': [
-          {'url': 'place', 'kind': '장소'},
-          {'url': 'goods1', 'kind': '물품'},
-          {'url': 'outfit', 'kind': '착장'},
-          {'url': 'goods2', 'kind': '물품'},
-        ],
-      });
-      expect(photos.map((p) => p['url']), [
-        'goods1',
-        'goods2',
-        'outfit',
-        'place',
-      ]);
-      expect(
-        photosOf({'photo': 'legacy', 'location_photo': 'venue'})
-            .map((p) => p['kind']),
-        ['물품', '장소'],
-      );
-    },
-  );
+  test('photos preserve author order across all types, no lost photos', () {
+    final photos = photosOf({
+      'photo_gallery': [
+        {'url': 'place', 'kind': '장소'},
+        {'url': 'goods1', 'kind': '물품'},
+        {'url': 'outfit', 'kind': '착장'},
+        {'url': 'goods2', 'kind': '물품'},
+      ],
+    });
+    expect(photos.map((p) => p['url']), [
+      'place',
+      'goods1',
+      'outfit',
+      'goods2',
+    ]);
+    expect(
+      photosOf({'photo': 'legacy', 'location_photo': 'venue'})
+          .map((p) => p['kind']),
+      ['물품', '장소'],
+    );
+  });
   test('Korean English aliases partial and case insensitive', () {
     final a = {
       'english_name': 'Stray Kids',

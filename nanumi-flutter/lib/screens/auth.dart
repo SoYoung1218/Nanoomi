@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -263,6 +265,40 @@ class _EmailAuthState extends State<EmailAuth> {
   final passwordConfirm = TextEditingController();
   final form = GlobalKey<FormState>();
   bool signup = false, busy = false;
+  bool rememberLogin = false, rememberReady = false;
+  @override
+  void initState() {
+    super.initState();
+    loadRememberedLogin();
+  }
+  Future<void> loadRememberedLogin() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      setState(() {
+        rememberLogin = preferences.getBool('nanumi_remember_login') ?? false;
+        if (rememberLogin && email.text.isEmpty) email.text = preferences.getString('nanumi_login_email') ?? '';
+        rememberReady = true;
+      });
+    } catch (_) { if (mounted) setState(() => rememberReady = true); }
+  }
+  Future<void> toggleRememberedLogin() async {
+    final next = !rememberLogin;
+    setState(() => rememberLogin = next);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool('nanumi_remember_login', next);
+      if (!next) await preferences.remove('nanumi_login_email');
+    } catch (_) { /* Storage failure must not block login. */ }
+  }
+  Future<void> rememberSuccessfulLogin() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (rememberLogin) { await preferences.setString('nanumi_login_email', email.text.trim()); }
+      else { await preferences.remove('nanumi_login_email'); }
+    } catch (_) { /* The OS password manager is separate from email storage. */ }
+    TextInput.finishAutofillContext(shouldSave: rememberLogin);
+  }
   bool passwordVisible = false, confirmVisible = false;
   Widget passwordSuffix({bool confirm = false, bool valid = false}) {
     final visible = confirm ? confirmVisible : passwordVisible;
@@ -360,6 +396,8 @@ class _EmailAuthState extends State<EmailAuth> {
       } else if (response.session == null) {
         setState(() => message = '인증 메일을 확인한 뒤 로그인해 주세요.');
       } else {
+        if (!signup) await rememberSuccessfulLogin();
+        if (!mounted) return;
         Navigator.pop(context);
       }
     } on AuthException catch (e) {
@@ -389,7 +427,9 @@ class _EmailAuthState extends State<EmailAuth> {
   @override
   Widget build(BuildContext c) => Scaffold(
     appBar: AppBar(title: Text(signup ? '이메일 회원가입' : '이메일 로그인')),
-    body: Form(
+    body: AutofillGroup(
+      onDisposeAction: AutofillContextAction.cancel,
+      child: Form(
       key: form,
       child: ListView(
         padding: const EdgeInsets.all(24),
@@ -437,7 +477,7 @@ class _EmailAuthState extends State<EmailAuth> {
           TextFormField(
             controller: email,
             keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
+            autofillHints: const [AutofillHints.username, AutofillHints.email],
             decoration: const InputDecoration(
               labelText: '이메일',
               hintText: 'myday@example.com',
@@ -523,6 +563,14 @@ class _EmailAuthState extends State<EmailAuth> {
               validator: (v) => v == password.text ? null : '비밀번호가 일치하지 않아요.',
             ),
           ],
+          if (!signup) ...[
+            OutlinedButton.icon(
+              onPressed: busy || !rememberReady ? null : toggleRememberedLogin,
+              icon: Icon(rememberLogin ? Icons.check_box : Icons.check_box_outline_blank, color: primary),
+              label: const Text('이메일·비밀번호 저장'),
+            ),
+            const Text('비밀번호는 기기의 비밀번호 관리자로 저장해요.', style: TextStyle(fontSize: 12, color: Color(0xff78867b))),
+          ],
           if (message.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
@@ -555,6 +603,7 @@ class _EmailAuthState extends State<EmailAuth> {
           ),
         ],
       ),
+    ),
     ),
   );
 }

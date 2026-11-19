@@ -78,3 +78,12 @@ Flutter 소스는 nanumi-flutter/, 웹 목업 소스는 nanumi-threads-mockup/�
 비밀번호·인증 링크는 사용자에게 직접 입력/클릭하도록 하고 채팅으로 받지 마. 브라우저 차단은 우회하지 마.
 실제 테스트한 것과 미검증·목업 기능을 구분해 보고해줘. 코드 수정 후 적절한 분석·테스트·빌드를 수행해줘.
 ```
+
+## 2026-11-19 후속 변경
+- 지도 상세 보완/143개 아티스트의 1,716개 로컬 목업/상태 공통 팔레트/현재 화면 새로고침 복원은 docs/map-audit-20261119.md 참고
+- 마이페이지 프로필·알림·계정·문의 보완은 docs/my-page-audit-20261119.md 참고
+- 새 Flutter 파일: lib/screens/settings.dart, lib/account_preferences.dart, lib/status_colors.dart
+- 알림은 Supabase Auth user_metadata.nanumi_notifications에 저장. 실제 Push/Threads API 연동은 미완료
+- 현재 변경은 로컬에 있으며 마지막 푸시 207e005 이후 후속 변경을 아직 푸시하지 않음
+- 마이페이지 최초 Flutter 분석에는 기능 오류가 없었으나 스타일 경고 6개가 있었고 수정함. 새 위젯 테스트 종료 처리를 수정했으나 재검증 승인이 거절되어 최종 Flutter 분석/테스트 통과는 미확인
+- 새 테스트: test/my_settings_test.dart 및 웹 tools/verify-my-account.cjs. 실제 사용자 탈퇴 테스트는 실행하지 말고 명시적으로 허용된 테스트 계정만 사용할 것
