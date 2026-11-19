@@ -87,6 +87,7 @@ class AppGate extends StatefulWidget {
 
 class _AppGateState extends State<AppGate> {
   bool ready = false, intro = true, guest = false;
+  bool welcoming = false;
   Object? error;
   StreamSubscription<AuthState>? sub;
   @override
@@ -96,7 +97,7 @@ class _AppGateState extends State<AppGate> {
     sub = store.client.auth.onAuthStateChange.listen((s) {
       if (s.event == AuthChangeEvent.signedIn ||
           s.event == AuthChangeEvent.signedOut) {
-        member();
+        member(welcome: s.event == AuthChangeEvent.signedIn);
       }
     });
   }
@@ -119,13 +120,14 @@ class _AppGateState extends State<AppGate> {
     }
   }
 
-  Future<void> member() async {
+  Future<void> member({bool welcome = false}) async {
     await store.loadMember();
     if (mounted) {
       setState(() {
         intro = false;
         guest = false;
       });
+      if (welcome && store.profile != null) setState(() => welcoming = true);
     }
   }
 
@@ -154,8 +156,135 @@ class _AppGateState extends State<AppGate> {
       return LoginPage(data: store, guest: () => setState(() => guest = true));
     }
     if (store.uid != null && store.profile == null) {
-      return RegistrationPage(data: store, done: member);
+      return RegistrationPage(data: store, done: () => member(welcome: true));
+    }
+    if (welcoming) {
+      return LoginWelcome(done: () => setState(() => welcoming = false));
     }
     return AppShell(data: store, login: () => setState(() => guest = false));
   }
+}
+
+class LoginWelcome extends StatefulWidget {
+  const LoginWelcome({super.key, required this.done});
+  final VoidCallback done;
+  @override
+  State<LoginWelcome> createState() => _LoginWelcomeState();
+}
+
+class _LoginWelcomeState extends State<LoginWelcome> {
+  Timer? timer;
+  bool finished = false;
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer(const Duration(milliseconds: 3500), finish);
+  }
+
+  void finish() {
+    if (!mounted || finished) return;
+    finished = true;
+    timer?.cancel();
+    widget.done();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Container(
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
+          colors: [Color(0xffe7f2e7), Color(0xfffbfaf6)],
+          radius: 1,
+        ),
+      ),
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: Duration(
+                    milliseconds: MediaQuery.of(context).disableAnimations
+                        ? 0
+                        : 1000,
+                  ),
+                  curve: Curves.easeOutBack,
+                  builder: (context, value, child) => Transform.translate(
+                    offset: Offset(0, (1 - value) * 28),
+                    child: Transform.scale(
+                      scale: .8 + value * .2,
+                      child: child,
+                    ),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Image.asset(
+                        'assets/nanumi-welcome.png',
+                        width: 280,
+                        fit: BoxFit.contain,
+                      ),
+                      const Positioned(
+                        top: 8,
+                        right: 0,
+                        child: Text('🍀', style: TextStyle(fontSize: 26)),
+                      ),
+                      const Positioned(
+                        left: 0,
+                        top: 64,
+                        child: Text(
+                          '✦',
+                          style: TextStyle(
+                            fontSize: 28,
+                            color: Color(0xfffe998e),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  '나누미',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xff303d35),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  '환영합니다!',
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xff28543d),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text('누미와 함께 나눔을 만나러 가요.', textAlign: TextAlign.center),
+                const SizedBox(height: 32),
+                SizedBox(
+                  width: 300,
+                  child: FilledButton(
+                    onPressed: finish,
+                    child: const Text('홈으로 가기'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

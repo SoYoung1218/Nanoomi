@@ -19,6 +19,8 @@ const glyph = {
   location:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
 };
 const icon = (name) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+glyph[name]+'</svg>';
+const passwordEye = shown => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(shown?'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M3 3l18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a21 21 0 0 1-3.1 3.9M6.1 6.1A22 22 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 5.3-1.4M10 10a3 3 0 0 0 4 4"/>')+'</svg>';
+const passwordToggle = name => '<button type="button" class="password-toggle" data-action="password-visibility:'+name+'" aria-label="'+(name==='passwordConfirm'?'비밀번호 확인':'비밀번호')+' 보기" aria-pressed="false">'+passwordEye(false)+'</button>';
 const esc = (value='') => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const storagePrefix = 'nanumi-threads-demo-';
 const read = (key,fallback) => {try{return JSON.parse(localStorage.getItem(storagePrefix+key)) ?? fallback;}catch{return fallback;}};
@@ -642,8 +644,8 @@ function auth() {
   }
   return '<div class="auth account-entry"><header class="account-top">'+button('이전','login','soft')+'<span>나누미</span></header><div class="account-intro"><div><span class="account-eyebrow">'+(signup?'반가워요, 새로운 나눔 친구':'다시 만나 반가워요')+'</span><h1>'+(signup?'나누미에서 함께할<br>계정을 만들어 주세요':'이메일로<br>다시 만나요')+'</h1><p>'+(signup?'이메일을 인증하면 나만의 프로필을 만들 수 있어요.':'가입한 이메일과 비밀번호를 입력해 주세요.')+'</p></div><img src="nanumi-mascot.png" alt="반겨 주는 누미"></div>'
     +'<form class="form form-panel" data-form="'+(signup?'signup':'login')+'"><label>이메일<input type="email" name="email" autocomplete="email" placeholder="myday@example.com" required></label>'
-    +'<label>비밀번호<span class="password-input-wrap"><input type="password" name="password" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="'+(signup?'password-guide ':'')+'auth-error" required>'+(signup?'<span class="password-clover" data-password-clover hidden role="img" aria-label="비밀번호 조건 충족">🍀</span>':'')+'</span></label>'
-    +(signup?'<small id="password-guide" class="password-feedback" aria-live="polite">영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.</small><label>비밀번호 확인<span class="password-input-wrap"><input type="password" name="passwordConfirm" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" aria-describedby="password-match" required><span class="password-clover" data-confirm-clover hidden role="img" aria-label="비밀번호 일치">🍀</span></span></label><small id="password-match" class="password-feedback" aria-live="polite"></small>':'')+'<p id="auth-error" class="error" role="alert"></p>'
+    +'<label>비밀번호<span class="password-input-wrap"><input type="password" name="password" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="'+(signup?'password-guide ':'')+'auth-error" required>'+passwordToggle('password')+(signup?'<span class="password-clover" data-password-clover hidden role="img" aria-label="비밀번호 조건 충족">🍀</span>':'')+'</span></label>'
+    +(signup?'<small id="password-guide" class="password-feedback" aria-live="polite">영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.</small><label>비밀번호 확인<span class="password-input-wrap"><input type="password" name="passwordConfirm" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" aria-describedby="password-match" required>'+passwordToggle('passwordConfirm')+'<span class="password-clover" data-confirm-clover hidden role="img" aria-label="비밀번호 일치">🍀</span></span></label><small id="password-match" class="password-feedback" aria-live="polite"></small>':'')+'<p id="auth-error" class="error" role="alert"></p>'
     +'<div class="account-submit"><button class="btn primary">'+(signup?'인증 메일 받기':'로그인')+'</button>'+(signup?'<small>이메일 인증 후 약관 동의와 프로필 설정이 이어져요.</small>':'')+'</div></form>'
     +'<div class="auth-links">'+(signup?button('이메일 로그인','email-login'):button('소셜 로그인','login'))
     +button('둘러보기','tab:home')+'</div></div>';
@@ -1045,6 +1047,16 @@ function joinRole(){
 function joinComplete(){
   return '<section class="join-screen join-complete"><img src="nanumi-mascot.png" alt="환영하는 누미"><h1>'+esc(memberProfile()?.nickname||'누미')+'님, 반가워요!</h1><p>나누미에 오신 것을 환영해요.</p>'+button('나누미 시작하기','join-start','primary')+'</section>';
 }
+let welcomeTimer;
+function loginWelcome(){
+  return '<section class="login-welcome" aria-labelledby="welcome-title"><div class="welcome-art"><span class="welcome-clover c1" aria-hidden="true">✦</span><span class="welcome-clover c2" aria-hidden="true">🍀</span><span class="welcome-clover c3" aria-hidden="true">✦</span><img src="nanumi-welcome.png" alt="반겨 주는 누미"></div><p class="welcome-brand">나누미</p><h1 id="welcome-title">환영합니다!</h1><p>누미와 함께 나눔을 만나러 가요.</p><button type="button" class="btn primary" data-action="welcome-home">홈으로 가기</button></section>';
+}
+function showLoginWelcome(){
+  clearTimeout(welcomeTimer);
+  authReturn={screen:'home',current:0};
+  move('loginWelcome');
+  welcomeTimer=setTimeout(()=>{if(screen==='loginWelcome')returnAfterAuth();},3500);
+}
 function openContact(){
   const item=post();
   if(!user||!item)return;
@@ -1080,7 +1092,7 @@ async function finishRegistration(nextArtists){
   localStorage.removeItem(storagePrefix+'signup-draft:'+user);
 }
 const screens={
-  joinTerms,joinProfile,joinRole,joinComplete,postComplete,
+  loginWelcome,joinTerms,joinProfile,joinRole,joinComplete,postComplete,
   boot:()=>'<div class="startup-loading" role="status">나누미를 준비하고 있어요…</div>',
   onboarding,
   home,map:mapScreen,detail,login:auth,'email-login':auth,signup:auth,my,interests,form:editForm,community,communityThreads,request:requestForm,requests:requestList,requestDetail,admin:adminReview,catalog:adminCatalog,
@@ -1093,8 +1105,8 @@ function render() {
     rail.dataset.filterRail, {left:rail.scrollLeft, active:rail.querySelector('.on')?.dataset.action}
   ]));
   const choosingInterests=screen==='interests';
-  const authScreen=['login','email-login','signup','onboarding','boot','interests','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen);
-  const header=choosingInterests||['login','signup','email-login','onboarding','boot','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen)?'':'<header class="top"><div class="wrap"><button class="brand" data-action="tab:home"><span class="brand-mark">'+icon('gift')+'</span>나누미</button>'
+  const authScreen=['loginWelcome','login','email-login','signup','onboarding','boot','interests','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen);
+  const header=choosingInterests||['loginWelcome','login','signup','email-login','onboarding','boot','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen)?'':'<header class="top"><div class="wrap"><button class="brand" data-action="tab:home"><span class="brand-mark">'+icon('gift')+'</span>나누미</button>'
     +'<div class="top-actions">'+(!authScreen&&screen!=='form'&&sharingFan()?button(icon('plus'),'register','primary icon-btn','aria-label="나눔 등록"'):'')+'</div></div></header>';
   const mainLayout=choosingInterests?' interest-main':screen==='login'?' login-main':screen==='onboarding'?' onboarding-main':screen==='home'?' home-main':'';
   app.innerHTML=header+'<main class="wrap main'+mainLayout+'">'+banner()+screens[screen]()+'</main>'+(authScreen?'':nav());
@@ -1469,8 +1481,7 @@ function completeLogin(email,signup=false) {
     move('joinTerms');return;
   }
   if(previewInterests){authReturn={screen:'home',current:0};openInterests(false);return;}
-  returnAfterAuth();
-  flash('로그인했습니다.');
+  showLoginWelcome();
 }
 async function localPasswordVerifier(password,salt) {
   const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
@@ -1689,6 +1700,16 @@ document.addEventListener('click',async e=>{
   const arg=parameters.join(':');
   const p=post();
   switch(action){
+    case 'password-visibility': {
+      const field=target.closest('.password-input-wrap')?.querySelector('input');
+      if(!field)break;
+      const shown=field.type==='password';
+      field.type=shown?'text':'password';
+      target.setAttribute('aria-pressed',String(shown));
+      target.setAttribute('aria-label',(arg==='passwordConfirm'?'비밀번호 확인':'비밀번호')+(shown?' 숨기기':' 보기'));
+      target.innerHTML=passwordEye(shown);
+      break;
+    }
     case 'tab': if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='detail')selected=[];if(arg==='map'&&feedStore&&concert){try{replaceEventFeed(concert,await feedStore.forEvent(concert));}catch{flash('지도를 새로 불러오지 못했어요.');}}move(arg);break;
     case 'auth-prompt-login':closeModal();move('login');break;
     case 'browse':sessionStorage.removeItem('nanumi-mock-social-user');user='';authReturn={screen:'home',current:0};move('home');break;
@@ -1721,7 +1742,8 @@ document.addEventListener('click',async e=>{
       if(screen==='joinTerms'){user='';move('login');}
       else move(screen==='joinProfile'?'joinTerms':'joinProfile');
       break;
-    case 'join-start':registration=null;returnAfterAuth();break;
+    case 'join-start':registration=null;showLoginWelcome();break;
+    case 'welcome-home':clearTimeout(welcomeTimer);returnAfterAuth();break;
     case 'nickname-check': {
       const form=target.closest('form'),name=form.elements.nickname.value.trim();
       target.disabled=true;

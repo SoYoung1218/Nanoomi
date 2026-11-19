@@ -263,6 +263,36 @@ class _EmailAuthState extends State<EmailAuth> {
   final passwordConfirm = TextEditingController();
   final form = GlobalKey<FormState>();
   bool signup = false, busy = false;
+  bool passwordVisible = false, confirmVisible = false;
+  Widget passwordSuffix({bool confirm = false, bool valid = false}) {
+    final visible = confirm ? confirmVisible : passwordVisible;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (valid)
+          Semantics(
+            label: confirm ? '비밀번호 일치' : '비밀번호 조건 충족',
+            child: const Text('🍀', style: TextStyle(fontSize: 23)),
+          ),
+        IconButton(
+          tooltip: '${confirm ? "비밀번호 확인" : "비밀번호"} ${visible ? "숨기기" : "보기"}',
+          isSelected: visible,
+          onPressed: () => setState(() {
+            if (confirm) {
+              confirmVisible = !confirmVisible;
+            } else {
+              passwordVisible = !passwordVisible;
+            }
+          }),
+          icon: Icon(
+            visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            color: primary,
+          ),
+        ),
+      ],
+    );
+  }
+
   String message = '';
   bool get passwordUsable =>
       password.text.length >= 8 &&
@@ -422,22 +452,14 @@ class _EmailAuthState extends State<EmailAuth> {
           TextFormField(
             controller: password,
             onChanged: (_) => setState(() {}),
-            obscureText: true,
+            obscureText: !passwordVisible,
             autofillHints: [
               signup ? AutofillHints.newPassword : AutofillHints.password,
             ],
             decoration: InputDecoration(
               labelText: '비밀번호',
               prefixIcon: const Icon(Icons.lock_outline, size: 20),
-              suffixIcon: signup && passwordUsable
-                  ? Semantics(
-                      label: '비밀번호 조건 충족',
-                      child: const Center(
-                        widthFactor: 1,
-                        child: Text('🍀', style: TextStyle(fontSize: 23)),
-                      ),
-                    )
-                  : null,
+              suffixIcon: passwordSuffix(valid: signup && passwordUsable),
               helperMaxLines: 3,
               helperText: signup
                   ? password.text.isEmpty
@@ -473,23 +495,18 @@ class _EmailAuthState extends State<EmailAuth> {
             TextFormField(
               controller: passwordConfirm,
               onChanged: (_) => setState(() {}),
-              obscureText: true,
+              obscureText: !confirmVisible,
               autofillHints: const [AutofillHints.newPassword],
               decoration: InputDecoration(
                 labelText: '비밀번호 확인',
                 helperMaxLines: 2,
-                suffixIcon:
-                    passwordUsable &&
-                        passwordConfirm.text.isNotEmpty &&
-                        passwordConfirm.text == password.text
-                    ? Semantics(
-                        label: '비밀번호 일치',
-                        child: const Center(
-                          widthFactor: 1,
-                          child: Text('🍀', style: TextStyle(fontSize: 23)),
-                        ),
-                      )
-                    : null,
+                suffixIcon: passwordSuffix(
+                  confirm: true,
+                  valid:
+                      passwordUsable &&
+                      passwordConfirm.text.isNotEmpty &&
+                      passwordConfirm.text == password.text,
+                ),
                 helperText: passwordConfirm.text.isEmpty
                     ? null
                     : passwordConfirm.text != password.text
