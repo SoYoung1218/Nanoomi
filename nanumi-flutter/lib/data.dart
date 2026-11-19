@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'account_preferences.dart';
+
 typedef RecordData = Map<String, dynamic>;
 const green = 0xff305c42;
 const states = ['전체', '진행 중', '자리 비움', '예정', '종료'];
@@ -32,11 +34,7 @@ List<RecordData> photosOf(RecordData row) {
       }
     }
   }
-  // Stable ordering inside each type preserves the author's arrangement.
-  return [
-    for (final kind in ['물품', '착장', '장소'])
-      ...list.where((p) => p['kind'] == kind),
-  ];
+  return list;
 }
 
 String normalize(String value) =>
@@ -70,11 +68,15 @@ class NanumiData extends ChangeNotifier {
   NanumiData(this.client);
   final SupabaseClient client;
   RecordData? profile;
+  RecordData? lastCreatedGiveaway;
   List<RecordData> artists = [], events = [];
   Set<int> wishes = {};
   List<String> interests = [];
   String? pendingDestination;
   int? pendingWish;
+  int mapRadius = 500;
+  bool mapWishesOnly = false, mapIncludeClosed = true;
+  String? mapVenueId;
   String lastChange = 'member';
   void changed(String kind) {
     lastChange = kind;
@@ -143,6 +145,62 @@ class NanumiData extends ChangeNotifier {
     changed('member');
   }
 
+  Future<Map<String, bool>> getNotificationPreferences() async {
+    final user = (await client.auth.getUser()).user;
+    if (user == null) throw StateError('로그인해 주세요.');
+    return notificationPreferences(user.userMetadata?['nanumi_notifications']);
+  }
+
+  Future<Map<String, bool>> saveNotificationPreferences(
+    Map<String, bool> value,
+  ) async {
+    if (uid == null) throw StateError('로그인해 주세요.');
+    final preferences = notificationPreferences(value);
+    await client.auth.updateUser(
+      UserAttributes(data: {'nanumi_notifications': preferences}),
+    );
+    changed('member');
+    return preferences;
+  }
+
+  Future<void> saveProfile({
+    required String nickname,
+    required String photoUrl,
+  }) async {
+    if (uid == null) throw StateError('로그인해 주세요.');
+    final name = nickname.trim();
+    if (!RegExp(r'^[가-힣a-zA-Z0-9_]{2,12}$').hasMatch(name)) {
+      throw StateError('닉네임은 한글·영문·숫자·밑줄 2~12자로 입력해 주세요.');
+    }
+    if (await client.rpc(
+          'nanumi_nickname_available',
+          params: {'candidate': name},
+        ) !=
+        true) {
+      throw StateError('이미 사용 중인 닉네임이에요.');
+    }
+    final saved = await client
+        .from('nanumi_profiles')
+        .update({'nickname': name, 'photo_url': photoUrl})
+        .eq('id', uid!)
+        .select()
+        .single();
+    profile = saved;
+    changed('member');
+  }
+
+  Future<void> deleteAccount() async {
+    if (uid == null) throw StateError('로그인해 주세요.');
+    final result = await client.functions.invoke(
+      'delete-account',
+      body: {'confirmation': 'DELETE_MY_ACCOUNT'},
+    );
+    if (result.data is! Map || result.data['deleted'] != true) {
+      throw StateError('탈퇴를 처리하지 못했어요. 다시 시도해 주세요.');
+    }
+    await client.auth.signOut(scope: SignOutScope.local);
+  }
+
   Future<List<RecordData>> feed({
     String? event,
     String? artist,
@@ -179,6 +237,46 @@ class NanumiData extends ChangeNotifier {
       .select()
       .eq('id', id)
       .maybeSingle();
+  Future<List<RecordData>> ownFeed() async {
+    final owner = uid;
+    if (owner == null) return [];
+    final rows = <int, RecordData>{};
+    for (var offset = 0; ; offset += 500) {
+      final batch = await client
+          .from('nanumi_giveaway_feed')
+          .select()
+          .eq('owner_id', owner)
+          .order('created_at', ascending: false)
+          .order('id', ascending: false)
+          .range(offset, offset + 499);
+      if (uid != owner) return [];
+      for (final row in batch) {
+        rows[(row['id'] as num).toInt()] = row;
+      }
+      if (batch.length < 500) return rows.values.toList();
+    }
+  }
+
+  Future<List<RecordData>> mapFeed(String eventId) async {
+    // Read every batch: Supabase caps a single response, even for map queries.
+    final rows = <int, RecordData>{};
+    const batchSize = 500;
+    for (var offset = 0; ; offset += batchSize) {
+      final batch = await client
+          .from('nanumi_giveaway_feed')
+          .select()
+          .or(
+            'event_id.eq.$eventId,and(event_id.is.null,map_venue_id.eq.$eventId)',
+          )
+          .order('id')
+          .range(offset, offset + batchSize - 1);
+      for (final row in batch) {
+        rows[(row['id'] as num).toInt()] = row;
+      }
+      if (batch.length < batchSize) return rows.values.toList();
+    }
+  }
+
   Future<void> wish(int id) async {
     if (uid == null) throw StateError('로그인해 주세요.');
     if (wishes.contains(id)) {
@@ -220,6 +318,9 @@ class NanumiData extends ChangeNotifier {
           .maybeSingle();
     }
     if (result == null) throw StateError('다른 곳에서 먼저 수정했어요. 최신 정보를 확인해 주세요.');
+    if (original == null) {
+      lastCreatedGiveaway = Map<String, dynamic>.from(result);
+    }
     changed('giveaways');
     return result;
   }

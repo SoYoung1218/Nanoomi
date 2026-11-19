@@ -1,10 +1,13 @@
 import 'dart:typed_data';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data.dart';
 import '../ui.dart';
+import '../status_colors.dart';
 import 'map.dart';
 import 'detail.dart';
 
@@ -45,6 +48,127 @@ class _PostEditorState extends State<PostEditor> {
       end = const TimeOfDay(hour: 14, minute: 0);
   bool busy = false;
   bool paused = false, ended = false;
+  bool draftBusy = false;
+  String? draftStatus;
+  String get draftKey =>
+      'nanumi_post_draft:${widget.data.uid}:${widget.original?['id'] ?? 'new'}';
+
+  Future<void> saveTemporary() async {
+    if (busy || draftBusy || widget.data.uid == null) return;
+    final savedKey = draftKey;
+    setState(() => draftBusy = true);
+    try {
+      final snapshot = jsonEncode({
+        'name': name.text,
+        'description': description.text,
+        'place': place.text,
+        'total': total.text,
+        'remaining': remaining.text,
+        'artist': artist,
+        'event': event,
+        'venue': venue['id'],
+        'lat': lat,
+        'lng': lng,
+        'date': date.toIso8601String(),
+        'start': [start.hour, start.minute],
+        'end': [end.hour, end.minute],
+        'paused': paused,
+        'ended': ended,
+        'photos': photos
+            .map(
+              (p) => {
+                'kind': p.kind,
+                'url': p.url,
+                'name': p.name,
+                'bytes': p.bytes == null ? null : base64Encode(p.bytes!),
+              },
+            )
+            .toList(),
+      });
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setString(savedKey, snapshot)) {
+        throw StateError('임시저장 실패');
+      }
+      if (mounted) {
+        setState(() => draftStatus = '이 기기에 임시저장했어요.');
+        notice(context, draftStatus!);
+      }
+    } catch (_) {
+      if (mounted) notice(context, '임시저장하지 못했어요. 저장 공간을 확인해 주세요.');
+    } finally {
+      if (mounted) setState(() => draftBusy = false);
+    }
+  }
+
+  Future<void> loadTemporary() async {
+    if (busy || draftBusy || widget.data.uid == null) return;
+    final savedKey = draftKey;
+    setState(() => draftBusy = true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(savedKey);
+      if (!mounted || savedKey != draftKey) return;
+      if (saved == null) {
+        notice(context, '저장된 작성 내용이 없어요.');
+        return;
+      }
+      final d = jsonDecode(saved) as Map<String, dynamic>;
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('임시저장을 불러올까요?'),
+          content: const Text('현재 작성 중인 내용 대신 저장한 내용을 불러와요.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('계속 작성'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('불러오기'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || yes != true || savedKey != draftKey) return;
+      setState(() {
+        name.text = d['name'];
+        description.text = d['description'];
+        place.text = d['place'];
+        total.text = d['total'];
+        remaining.text = d['remaining'];
+        artist = d['artist'];
+        event = d['event'];
+        venue = widget.data.events.firstWhere(
+          (e) => e['id'] == d['venue'],
+          orElse: () => venue,
+        );
+        lat = (d['lat'] as num?)?.toDouble();
+        lng = (d['lng'] as num?)?.toDouble();
+        date = DateTime.parse(d['date']);
+        start = TimeOfDay(hour: d['start'][0], minute: d['start'][1]);
+        end = TimeOfDay(hour: d['end'][0], minute: d['end'][1]);
+        paused = d['paused'];
+        ended = d['ended'];
+        photos = (d['photos'] as List)
+            .map(
+              (p) => DraftPhoto(
+                kind: p['kind'],
+                url: p['url'],
+                name: p['name'],
+                bytes: p['bytes'] == null ? null : base64Decode(p['bytes']),
+              ),
+            )
+            .toList();
+        draftStatus = '저장한 작성 내용을 불러왔어요.';
+      });
+    } catch (_) {
+      if (mounted) notice(context, '임시저장을 불러오지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      if (mounted) setState(() => draftBusy = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -114,7 +238,7 @@ class _PostEditorState extends State<PostEditor> {
       (value?.trim().isEmpty ?? true) ? '팬에게 알려줄 내용을 입력해 주세요.' : null;
   Future<void> publish() async {
     if (busy || !form.currentState!.validate()) return;
-    if (!photos.any((p) => p.kind == '물품')) {
+    if (photos.isEmpty) {
       notice(context, '물품 사진을 한 장 이상 추가해 주세요.');
       return;
     }
@@ -160,6 +284,13 @@ class _PostEditorState extends State<PostEditor> {
               Text('$artist · ${place.text}'),
               Text('${when(at(start).toIso8601String())} ~ ${end.format(c)}'),
               Text('남은 수량 ${remaining.text} / ${total.text}개'),
+              StatusBadge({
+                'starts_at': at(start).toIso8601String(),
+                'ends_at': at(end).toIso8601String(),
+                'remaining': int.tryParse(remaining.text) ?? 0,
+                'paused': paused,
+                'ended': ended,
+              }),
             ],
           ),
         ),
@@ -179,27 +310,25 @@ class _PostEditorState extends State<PostEditor> {
     setState(() => busy = true);
     try {
       final gallery = <RecordData>[];
-      for (final kind in ['물품', '착장', '장소']) {
-        for (final p in photos.where((p) => p.kind == kind)) {
-          var url = p.url;
-          if (p.bytes != null) {
-            final ext = p.name!.split('.').last.toLowerCase();
-            url = await widget.data.upload(
-              p.bytes!,
-              ext,
-              {
-                'jpg': 'image/jpeg',
-                'jpeg': 'image/jpeg',
-                'png': 'image/png',
-                'webp': 'image/webp',
-                'gif': 'image/gif',
-              }[ext]!,
-            );
-            p.url = url;
-            p.bytes = null;
-          }
-          gallery.add({'kind': kind, 'url': url});
+      for (final p in photos) {
+        var url = p.url;
+        if (p.bytes != null) {
+          final ext = p.name!.split('.').last.toLowerCase();
+          url = await widget.data.upload(
+            p.bytes!,
+            ext,
+            {
+              'jpg': 'image/jpeg',
+              'jpeg': 'image/jpeg',
+              'png': 'image/png',
+              'webp': 'image/webp',
+              'gif': 'image/gif',
+            }[ext]!,
+          );
+          p.url = url;
+          p.bytes = null;
         }
+        gallery.add({'kind': p.kind, 'url': url});
       }
       final point = pointToStorage(lat!, lng!, venue);
       final saved = await widget.data.save({
@@ -223,6 +352,12 @@ class _PostEditorState extends State<PostEditor> {
         'ended': ended,
         'source': widget.original?['source'] ?? widget.source,
       }, original: widget.original);
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(draftKey);
+      } catch (_) {
+        /* The post is already saved; do not retry publishing. */
+      }
       if (!mounted) return;
       if (widget.original != null) {
         Navigator.pop(context);
@@ -250,13 +385,44 @@ class _PostEditorState extends State<PostEditor> {
     canPop: !busy,
     child: Scaffold(
       appBar: AppBar(
-        title: Text(widget.original == null ? '새 나눔 작성' : '나눔 수정'),
+        titleSpacing: 0,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            widget.original == null ? '새 나눔 작성' : '나눔 수정',
+            style: const TextStyle(fontSize: 18),
+          ),
+        ),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              minimumSize: const Size(0, 44),
+              textStyle: const TextStyle(fontSize: 11),
+            ),
+            onPressed: busy || draftBusy ? null : loadTemporary,
+            child: const Text('임시저장 불러오기'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              minimumSize: const Size(0, 44),
+              textStyle: const TextStyle(fontSize: 11),
+            ),
+            onPressed: busy || draftBusy ? null : saveTemporary,
+            child: Text(draftBusy ? '저장 중…' : '임시저장'),
+          ),
+        ],
       ),
       body: Form(
         key: form,
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            Text(
+              draftStatus ?? '임시저장은 이 기기에만 보관돼요.',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
             if (widget.source == 'threads') ...[
               const Text(
                 'Threads 내용 붙여넣기',
@@ -320,70 +486,88 @@ class _PostEditorState extends State<PostEditor> {
             const SizedBox(height: 12),
             if (photos.isNotEmpty)
               SizedBox(
-                height: 290,
-                child: PageView(
-                  children: [
-                    for (final p in photos)
-                      Column(
-                        children: [
-                          Expanded(
-                            child: p.bytes != null
-                                ? Image.memory(p.bytes!, fit: BoxFit.contain)
-                                : photo(p.url),
-                          ),
-                          Row(
-                            children: [
-                              DropdownButton<String>(
-                                value: p.kind,
-                                items: ['물품', '착장', '장소']
-                                    .map(
-                                      (k) => DropdownMenuItem(
-                                        value: k,
-                                        child: Text(k),
+                height: 174,
+                child: ReorderableListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  buildDefaultDragHandles: false,
+                  itemCount: photos.length,
+                  onReorderItem: (from, to) {
+                    if (busy || draftBusy) return;
+                    setState(() {
+                      photos.insert(to, photos.removeAt(from));
+                    });
+                  },
+                  itemBuilder: (c, i) {
+                    final p = photos[i];
+                    return Padding(
+                      key: ObjectKey(p),
+                      padding: const EdgeInsets.only(right: 10),
+                      child: SizedBox(
+                        width: 116,
+                        child: Column(
+                          children: [
+                            ReorderableDelayedDragStartListener(
+                              index: i,
+                              enabled: !busy && !draftBusy,
+                              child: Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: SizedBox(
+                                      width: 116,
+                                      height: 116,
+                                      child: p.bytes != null
+                                          ? Image.memory(
+                                              p.bytes!,
+                                              fit: BoxFit.contain,
+                                            )
+                                          : photo(p.url),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 4,
+                                    left: 4,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: primary,
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
-                                    )
-                                    .toList(),
-                                onChanged: (v) => setState(() => p.kind = v!),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 7,
+                                          vertical: 3,
+                                        ),
+                                        child: Text(
+                                          i == 0 ? '대표 사진' : (i + 1).toString(),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const Spacer(),
-                              IconButton(
-                                tooltip: '앞으로',
-                                onPressed: photos.indexOf(p) == 0
-                                    ? null
-                                    : () => setState(() {
-                                        final i = photos.indexOf(p);
-                                        photos.removeAt(i);
-                                        photos.insert(i - 1, p);
-                                      }),
-                                icon: const Icon(Icons.arrow_back),
-                              ),
-                              IconButton(
-                                tooltip: '뒤로',
-                                onPressed:
-                                    photos.indexOf(p) == photos.length - 1
-                                    ? null
-                                    : () => setState(() {
-                                        final i = photos.indexOf(p);
-                                        photos.removeAt(i);
-                                        photos.insert(i + 1, p);
-                                      }),
-                                icon: const Icon(Icons.arrow_forward),
-                              ),
-                              IconButton(
-                                tooltip: '삭제',
-                                onPressed: () =>
-                                    setState(() => photos.remove(p)),
-                                icon: const Icon(Icons.close),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                            TextButton(
+                              onPressed: busy || draftBusy
+                                  ? null
+                                  : () => setState(() => photos.removeAt(i)),
+                              child: const Text('삭제'),
+                            ),
+                          ],
+                        ),
                       ),
-                  ],
+                    );
+                  },
                 ),
               ),
-            NButton('＋ 사진 추가', busy ? null : add, outlined: true),
-            const Text('물품 사진 필수 · 착장·장소 선택 · 사진당 최대 2MB'),
+            NButton('＋ 사진 추가', busy || draftBusy ? null : add, outlined: true),
+            const Text(
+              '물품 사진을 먼저 올리고, 착장·장소 사진도 함께 추가해 주세요. 첫 사진이 대표 사진이에요. 길게 눌러 순서를 바꿀 수 있어요. 최대 10장 · 사진당 2MB',
+              style: TextStyle(fontSize: 12),
+            ),
             const SizedBox(height: 24),
             ListTile(
               title: const Text('나눔 날짜'),
@@ -425,6 +609,8 @@ class _PostEditorState extends State<PostEditor> {
                 event = v;
                 if (v != null) {
                   venue = widget.data.events.firstWhere((e) => e['id'] == v);
+                  lat = null;
+                  lng = null;
                 }
               }),
             ),
@@ -435,21 +621,49 @@ class _PostEditorState extends State<PostEditor> {
               decoration: const InputDecoration(labelText: '나눔 장소'),
               validator: requiredText,
             ),
-            NButton(lat == null ? '지도에서 위치 선택' : '지도 위치를 지정했어요 · 변경', () async {
-              final p = await route<(double, double)>(
-                c,
-                Scaffold(
-                  appBar: AppBar(title: const Text('만날 위치 선택')),
-                  body: MapPicker(venue: venue, lat: lat, lng: lng),
+            const Text(
+              '나눔 위치 지정',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 320,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: MapPicker(
+                  key: ValueKey('${venue['id']}:$lat:$lng'),
+                  venue: venue,
+                  lat: lat,
+                  lng: lng,
+                  onSelected: (selectedLat, selectedLng) {
+                    setState(() {
+                      lat = selectedLat;
+                      lng = selectedLng;
+                    });
+                    notice(c, '나눔 위치를 지정했어요.');
+                  },
                 ),
-              );
-              if (p != null) {
-                setState(() {
-                  lat = p.$1;
-                  lng = p.$2;
-                });
-              }
-            }, outlined: true),
+              ),
+            ),
+            NButton(
+              lat == null ? '지도 크게 열기' : '지도 위치를 지정했어요 · 크게 열기',
+              () async {
+                final p = await route<(double, double)>(
+                  c,
+                  Scaffold(
+                    appBar: AppBar(title: const Text('만날 위치 선택')),
+                    body: MapPicker(venue: venue, lat: lat, lng: lng),
+                  ),
+                );
+                if (p != null) {
+                  setState(() {
+                    lat = p.$1;
+                    lng = p.$2;
+                  });
+                }
+              },
+              outlined: true,
+            ),
             Row(
               children: [
                 Expanded(
@@ -506,11 +720,15 @@ class _PostEditorState extends State<PostEditor> {
             const SizedBox(height: 16),
             SwitchListTile(
               title: const Text('자리 비움'),
+              activeThumbColor: colorsForStatus('자리 비움').foreground,
+              activeTrackColor: colorsForStatus('자리 비움').background,
               value: paused,
               onChanged: (v) => setState(() => paused = v),
             ),
             SwitchListTile(
               title: const Text('나눔 종료'),
+              activeThumbColor: colorsForStatus('종료').foreground,
+              activeTrackColor: colorsForStatus('종료').background,
               value: ended,
               onChanged: (v) => setState(() => ended = v),
             ),

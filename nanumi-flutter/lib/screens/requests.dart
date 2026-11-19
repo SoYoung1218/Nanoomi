@@ -4,8 +4,9 @@ import '../data.dart';
 import '../ui.dart';
 
 class RequestsPage extends StatefulWidget {
-  const RequestsPage({super.key, required this.data});
+  const RequestsPage({super.key, required this.data, this.title = '커뮤니티 게시판'});
   final NanumiData data;
+  final String title;
   @override
   State<RequestsPage> createState() => _RequestsPageState();
 }
@@ -23,14 +24,20 @@ class _RequestsPageState extends State<RequestsPage> {
   }
 
   Future<void> create() async {
-    final saved = await route<bool>(context, RequestForm(data: widget.data));
+    final saved = await route<bool>(
+      context,
+      RequestForm(
+        data: widget.data,
+        title: widget.title == '문의사항' ? '문의 작성' : '요청 작성',
+      ),
+    );
     if (saved == true && mounted) setState(load);
   }
 
   @override
   Widget build(BuildContext c) => Scaffold(
     appBar: AppBar(
-      title: const Text('커뮤니티 게시판'),
+      title: Text(widget.title),
       actions: [
         TextButton(onPressed: () => exitToMy(c), child: const Text('나가기')),
       ],
@@ -39,15 +46,18 @@ class _RequestsPageState extends State<RequestsPage> {
       children: [
         Padding(
           padding: const EdgeInsets.all(18),
-          child: NButton('요청 작성', create),
+          child: NButton(widget.title == '문의사항' ? '문의 작성' : '요청 작성', create),
         ),
         Row(
           children: [
             const SizedBox(width: 18),
-            const Expanded(
+            Expanded(
               child: Text(
-                '내 요청',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                widget.title == '문의사항' ? '문의 내역' : '내 요청',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             IconButton(
@@ -101,8 +111,9 @@ class _RequestsPageState extends State<RequestsPage> {
 }
 
 class RequestForm extends StatefulWidget {
-  const RequestForm({super.key, required this.data});
+  const RequestForm({super.key, required this.data, this.title = '요청 작성'});
   final NanumiData data;
+  final String title;
   @override
   State<RequestForm> createState() => _RequestFormState();
 }
@@ -114,6 +125,12 @@ class _RequestFormState extends State<RequestForm> {
       link = TextEditingController();
   String type = '아티스트 추가';
   bool busy = false;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.title == '문의 작성') type = '앱 이용 의견';
+  }
+
   @override
   void dispose() {
     title.dispose();
@@ -144,7 +161,7 @@ class _RequestFormState extends State<RequestForm> {
   @override
   Widget build(BuildContext c) => Scaffold(
     appBar: AppBar(
-      title: const Text('요청 작성'),
+      title: Text(widget.title),
       actions: [
         TextButton(
           onPressed: busy ? null : () => exitToMy(c),

@@ -1,6 +1,31 @@
 import 'dart:math';
 
 const earthRadiusMeters = 6371008.8;
+// Cluster in logical screen pixels, so zooming in separates nearby giveaways.
+List<List<int>> clusterScreenPoints(
+  List<(double, double)?> points, {
+  double distance = 40,
+}) {
+  final groups = <List<int>>[];
+  for (var i = 0; i < points.length; i++) {
+    final p = points[i];
+    final group = p == null
+        ? null
+        : groups.where((g) {
+            final anchor = points[g.first];
+            return anchor != null &&
+                sqrt(pow(anchor.$1 - p.$1, 2) + pow(anchor.$2 - p.$2, 2)) <
+                    distance;
+          }).firstOrNull;
+    if (group == null) {
+      groups.add([i]);
+    } else {
+      group.add(i);
+    }
+  }
+  return groups;
+}
+
 double distanceMeters(double lat1, double lng1, double lat2, double lng2) {
   final a = lat1 * pi / 180,
       b = lat2 * pi / 180,

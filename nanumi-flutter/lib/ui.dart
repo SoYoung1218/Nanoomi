@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'dart:convert';
 
 import 'data.dart';
+import 'status_colors.dart';
 
 const ink = Color(0xff303d35),
     primary = Color(green),
@@ -135,12 +136,16 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext c) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
     decoration: BoxDecoration(
-      color: stateOf(row) == '종료' ? const Color(0xffeceeed) : mint,
+      color: colorsForStatus(stateOf(row)).background,
       borderRadius: BorderRadius.circular(9),
     ),
     child: Text(
       stateOf(row),
-      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        color: colorsForStatus(stateOf(row)).foreground,
+      ),
     ),
   );
 }

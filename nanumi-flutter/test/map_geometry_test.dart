@@ -2,6 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nanumi/map_geometry.dart';
 
 void main() {
+  test('screen clustering splits gifts on zoom and never drops a point', () {
+    expect(clusterScreenPoints([(0.0, 0.0), (20.0, 0.0), (120.0, 0.0)]), [
+      [0, 1],
+      [2],
+    ]);
+    expect(clusterScreenPoints([(0.0, 0.0), (80.0, 0.0), (480.0, 0.0)]), [
+      [0],
+      [1],
+      [2],
+    ]);
+    expect(clusterScreenPoints([null, (0.0, 0.0), (5.0, 0.0)]), [
+      [0],
+      [1, 2],
+    ]);
+    expect(clusterScreenPoints([]), isEmpty);
+  });
   test(
     'radius polygons preserve metres at all supported radii and centres',
     () {
