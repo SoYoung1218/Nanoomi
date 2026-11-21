@@ -130,8 +130,9 @@ class NButton extends StatelessWidget {
 }
 
 class StatusBadge extends StatelessWidget {
-  const StatusBadge(this.row, {super.key});
+  const StatusBadge(this.row, {super.key, this.fontSize = 11});
   final RecordData row;
+  final double fontSize;
   @override
   Widget build(BuildContext c) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
@@ -142,7 +143,7 @@ class StatusBadge extends StatelessWidget {
     child: Text(
       stateOf(row),
       style: TextStyle(
-        fontSize: 11,
+        fontSize: fontSize,
         fontWeight: FontWeight.w700,
         color: colorsForStatus(stateOf(row)).foreground,
       ),
@@ -167,8 +168,8 @@ class GiveawayCard extends StatelessWidget {
     child: InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: open,
-      child: SizedBox(
-        height: 118,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 128),
         child: Padding(
           padding: const EdgeInsets.all(11),
           child: Row(
@@ -180,10 +181,11 @@ class GiveawayCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    StatusBadge(row),
+                    StatusBadge(row, fontSize: 12),
                     const SizedBox(height: 4),
                     Text(
                       row['name'],
@@ -191,20 +193,27 @@ class GiveawayCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: 16,
+                        height: 1.35,
                       ),
                     ),
                     Text(
                       row['nickname'],
                       maxLines: 1,
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: Colors.grey,
+                      ),
                     ),
                     Text(
                       '남은 수량 ${row['remaining']}개',
                       style: const TextStyle(
                         color: primary,
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: 16,
+                        height: 1.35,
                       ),
                     ),
                   ],

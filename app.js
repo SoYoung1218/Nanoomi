@@ -1266,7 +1266,7 @@ function render() {
   const header=choosingInterests||['loginWelcome','login','signup','email-login','onboarding','boot','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen)?'':'<header class="top"><div class="wrap"><button class="brand" data-action="tab:home"><span class="brand-mark">'+icon('gift')+'</span>나누미</button>'
     +'<div class="top-actions">'+(!authScreen&&screen!=='form'&&(screen==='home'||sharingFan())?button(icon('plus'),'register','primary icon-btn','aria-label="나눔 등록"'):'')+'</div></div></header>';
   const mainLayout=choosingInterests?' interest-main':screen==='login'?' login-main':screen==='onboarding'?' onboarding-main':screen==='home'?' home-main':'';
-  app.innerHTML=header+'<main class="wrap main'+mainLayout+'">'+banner()+screens[screen]()+'</main>'+(authScreen?'':nav());
+  app.innerHTML=header+'<main class="wrap main'+mainLayout+'" data-screen="'+screen+'">'+banner()+screens[screen]()+'</main>'+(authScreen?'':nav());
   if(['community','communityThreads','requests','request','requestDetail','mine','profileSettings','notificationSettings','accountSettings'].includes(screen)){
     const main=app.querySelector('main'),existing=main.querySelector('.back');
     if(existing){existing.classList.add('my-subnav');existing.insertAdjacentHTML('beforeend',button('나가기','my-exit','soft my-exit'));}
