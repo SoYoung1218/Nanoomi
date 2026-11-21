@@ -179,13 +179,23 @@ class _DetailPageState extends State<DetailPage> {
             ),
           ],
           const SizedBox(height: 20),
-          Align(alignment: Alignment.centerLeft, child: StatusBadge(r)),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: StatusBadge(r, fontSize: 13),
+          ),
           Text(
             r['name'],
-            style: const TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontSize: 28,
+              height: 1.4,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 14),
-          Text(r['description'], style: const TextStyle(height: 1.7)),
+          Text(
+            r['description'],
+            style: const TextStyle(fontSize: 16, height: 1.8),
+          ),
           const SizedBox(height: 18),
           Card(
             child: Padding(
@@ -219,13 +229,21 @@ class _DetailPageState extends State<DetailPage> {
                             width: 112,
                             child: Text(
                               pair.$1,
-                              style: const TextStyle(color: Colors.grey),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                height: 1.65,
+                                color: Colors.grey,
+                              ),
                             ),
                           ),
                           Expanded(
                             child: Text(
                               '${pair.$2}',
                               textAlign: TextAlign.right,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                height: 1.65,
+                              ),
                             ),
                           ),
                         ],

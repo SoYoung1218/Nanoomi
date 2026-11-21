@@ -1,0 +1,80 @@
+/* Give content room to breathe. Keep product cards, filters and brand controls. */
+.home-main .home-concert-group{background:transparent;border:0;border-radius:0;padding:0;margin:20px 0 24px;box-shadow:none}
+.home-main .home-concert-group .home-concert{border:0;border-left:3px solid #8caf91;border-radius:0;background:#f3f7f0;padding:12px 14px;gap:5px;box-shadow:none}
+.home-main .home-concert-group .concert-heading{font-size:12px;color:#708375}
+.home-main .home-concert-group .home-concert h2{font-size:16px;font-weight:750;line-height:1.5}
+.home-main .home-concert-group .home-concert p{font-size:12px;color:#738077}
+.home-main .home-concert-footer{min-height:42px;padding:0 2px}
+.home-main .home-concert-tags{gap:8px}
+.home-main .home-concert-tags>span{background:transparent;border:0;border-radius:0;padding:2px 0;font-size:12px;color:#738077}
+.home-main .home-concert-tags>span+span::before{content:'·';margin-right:8px;color:#a4afa5}
+
+/* Registration: open sections, with familiar input boundaries. */
+main[data-screen=form] .post-editor .form-panel{border:0;border-radius:0;padding:0;background:transparent;box-shadow:none;gap:0}
+main[data-screen=form] .post-editor .post-section{border:0;border-radius:0;padding:0;margin:30px 0 0;gap:16px;box-shadow:none}
+main[data-screen=form] .post-editor .post-section legend{padding:0;margin:0 0 18px;font-size:18px;font-weight:800;line-height:1.5;color:#303d35}
+main[data-screen=form] .post-editor .post-section legend small{margin-left:6px;font-size:12px;font-weight:500;color:#7a887e}
+main[data-screen=form] .post-editor .post-section+ .post-section{padding-top:22px;border-top:1px solid #e9ede7}
+main[data-screen=form] .post-editor .post-section label{font-size:13px;line-height:1.6;font-weight:650}
+main[data-screen=form] .post-editor .post-section input[readonly]{background:#f7f8f4;border-color:#e9ede7}
+main[data-screen=form] .post-editor .post-submit-actions{margin-top:28px;padding-top:20px;border-top:1px solid #e9ede7;gap:10px}
+main[data-screen=form] .post-editor .post-draft-status{margin:0;font-size:11px}
+main[data-screen=form] .unified-photo-strip .post-photo-slide{border:0;background:transparent;padding:0}
+main[data-screen=form] .post-photo-delete{background:transparent;border:0;color:#79847c}
+main[data-screen=form] .photo-sort-handle{background:#f7f8f4}
+
+/* My: one calm list, rather than a separate card around every destination. */
+main[data-screen=my] .narrow>.stack{gap:0}
+main[data-screen=my] .my-profile-card{border:0;border-radius:0;padding:16px 0 24px;margin:0 0 10px;background:transparent;box-shadow:none}
+main[data-screen=my] .my-profile-card>img{width:56px;height:56px;border-radius:50%;background:#f4f7ef;object-fit:contain;flex-shrink:0}
+main[data-screen=my] .my-profile-card strong{font-size:21px;line-height:1.45;letter-spacing:-.03em}
+main[data-screen=my] .my-profile-card small{font-size:12px;line-height:1.7;color:#7b887e;overflow-wrap:anywhere}
+main[data-screen=my] .menu-row{border:0;border-bottom:1px solid #eef0eb;border-radius:0;background:transparent;padding:17px 0;min-height:60px;box-shadow:none}
+main[data-screen=my] .menu-row strong{font-size:14px;font-weight:650;color:#344139}
+main[data-screen=my] .menu-row small{display:inline-block;padding-top:3px;font-size:12px;color:#889187}
+main[data-screen=my] .menu-row>.icon,main[data-screen=my] .my-profile-card>.icon{width:17px;height:17px;color:#9ba69d;flex-shrink:0}
+main[data-screen=my] .menu-row[data-action=notification-settings],main[data-screen=my] .menu-row[data-action=logout]{margin-top:14px;border-top:1px solid #e5eae1}
+main[data-screen=my] .menu-row[data-action=delete-account]{border-bottom:0}
+main[data-screen=my] .menu-row[data-action=delete-account] strong{font-size:13px;color:#92998f}
+
+/* Detail: typography and dividers establish hierarchy; the photos stay prominent. */
+main[data-screen=detail] .detail-copy{gap:20px}
+main[data-screen=detail] .detail-copy>h1{font-size:27px;line-height:1.4;letter-spacing:-.035em;color:#303d35}
+main[data-screen=detail] .detail-copy>p{font-size:14px;line-height:1.85;color:#6c796f}
+main[data-screen=detail] .detail-copy>.panel{border:0;border-radius:0;padding:0;background:transparent;box-shadow:none}
+main[data-screen=detail] .detail-copy>.panel dl{gap:0}
+main[data-screen=detail] .detail-copy>.panel dl>div{padding:13px 0;border-bottom:1px solid #edf0e9;align-items:flex-start;gap:18px;font-size:13px;line-height:1.7}
+main[data-screen=detail] .detail-copy>.panel dt{flex-shrink:0;color:#839080;font-weight:400}
+main[data-screen=detail] .detail-copy>.panel dd{min-width:0;max-width:68%;overflow-wrap:anywhere;color:#35453a;font-weight:600}
+main[data-screen=detail] .detail-copy>section.panel{border-top:1px solid #e5eae1;padding-top:24px;margin-top:4px}
+
+/* Account subpages share the same open layout. */
+main:is([data-screen=profileSettings],[data-screen=request]) .form-panel{border:0;border-radius:0;padding:0;background:transparent;box-shadow:none}
+main:is([data-screen=notificationSettings],[data-screen=accountSettings]) .narrow>.stack{gap:0}
+main:is([data-screen=notificationSettings],[data-screen=accountSettings]) .menu-row{border:0;border-bottom:1px solid #eef0eb;border-radius:0;background:transparent;padding:18px 0;min-height:60px}
+main[data-screen=accountSettings] section.panel{border:0;border-radius:0;padding:8px 0 26px;background:transparent}
+main[data-screen=profileSettings] .profile-photo-panel{padding:10px 0 24px;background:transparent;border:0}
+
+@media(hover:hover){main[data-screen=my] .menu-row:hover{background:#fafbf7}}
+main[data-screen=my] .menu-row:active{background:#f3f7ef}
+@media(max-width:360px){main[data-screen=detail] .detail-copy>h1{font-size:24px}main[data-screen=detail] .detail-copy>.panel dl>div{gap:10px;font-size:12px}}
+
+/* More legible giveaway summaries and details; allow long titles room to wrap. */
+.card.home-giveaway{height:auto;min-height:128px}
+.home-giveaway .badge{font-size:12px;line-height:1.25}
+.home-giveaway .card-body h3{font-weight:700;font-size:16px;line-height:1.35;margin:4px 0 3px}
+.home-giveaway .home-giver{font-size:13px;line-height:1.4}
+.home-giveaway .home-stock{font-size:13px;line-height:1.35;margin-top:4px;flex-wrap:wrap;column-gap:4px;row-gap:0}
+.home-giveaway .home-stock strong{font-size:16px;line-height:1.35}
+main[data-screen=detail] .detail-copy>h1{font-weight:700;font-size:28px;line-height:1.4;overflow-wrap:anywhere}
+main[data-screen=detail] .detail-copy>p{font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+main[data-screen=detail] .detail-copy .badge{font-size:13px;line-height:1.35}
+main[data-screen=detail] .detail-copy>.row small{font-size:14px;line-height:1.5}
+main[data-screen=detail] .detail-copy>.panel dl>div{font-size:15px;line-height:1.65;gap:14px}
+main[data-screen=detail] .detail-copy>.panel dt{font-size:14px}
+main[data-screen=detail] .detail-copy .qty{font-size:16px}
+main[data-screen=detail] .detail-copy>.btn{font-size:16px;min-height:48px;white-space:normal}
+main[data-screen=detail] .detail-gallery-actions .btn{font-size:13px;min-height:42px}
+@media(max-width:340px){main[data-screen=detail] .detail-copy>h1{font-size:26px}main[data-screen=detail] .detail-copy>.panel dl>div{gap:10px}}
+
+main:is([data-screen=wishes],[data-screen=mine]) .card-body h3{font-weight:700}
