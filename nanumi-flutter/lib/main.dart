@@ -50,24 +50,26 @@ class NanumiApp extends StatelessWidget {
     theme: ThemeData(
       brightness: Brightness.light,
       fontFamily: 'SUIT',
-      scaffoldBackgroundColor: cream,
+      scaffoldBackgroundColor: paper,
       colorScheme:
           ColorScheme.fromSeed(
             seedColor: primary,
             brightness: Brightness.light,
           ).copyWith(
-            secondary: const Color(0xfffe998e),
-            tertiary: const Color(0xfff7e5ae),
-            surface: cream,
+            primary: primary,
+            onPrimary: Colors.white,
+            secondary: coral,
+            tertiary: sunlight,
+            surface: paper,
           ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: cream,
+        backgroundColor: paper,
         foregroundColor: ink,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
       ),
       cardTheme: CardThemeData(
-        color: const Color(0xfffffffd),
+        color: Colors.white,
         elevation: 1,
         shadowColor: const Color(0x1428543d),
         surfaceTintColor: Colors.transparent,
@@ -101,7 +103,7 @@ class NanumiApp extends StatelessWidget {
       ),
       navigationBarTheme: const NavigationBarThemeData(
         backgroundColor: Colors.white,
-        indicatorColor: mint,
+        indicatorColor: cloverSoft,
         surfaceTintColor: Colors.transparent,
       ),
       inputDecorationTheme: InputDecorationTheme(

@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'account_preferences.dart';
 
 typedef RecordData = Map<String, dynamic>;
-const green = 0xff305c42;
+const green = 0xff287347;
 const states = ['전체', '진행 중', '자리 비움', '예정', '종료'];
 String stateOf(RecordData row, [DateTime? now]) {
   final time = now ?? DateTime.now();
