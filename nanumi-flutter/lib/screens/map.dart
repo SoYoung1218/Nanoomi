@@ -35,10 +35,36 @@ Future<void> koreanLabels(MapboxMap map) async {
   }
 }
 
-Future<Uint8List> giftImage(Color color) async {
+Future<Uint8List> giftImage(Color color, {bool selected = false}) async {
   final rec = ui.PictureRecorder();
   final paint = Paint()..color = color;
   final c = Canvas(rec);
+  if (selected) {
+    const center = Offset(48, 48);
+    c.drawCircle(
+      center,
+      42,
+      Paint()..color = Color.lerp(Colors.white, color, .25)!,
+    );
+    c.drawCircle(
+      center,
+      44,
+      Paint()
+        ..color = Colors.white.withValues(alpha: .94)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4,
+    );
+    c.drawCircle(
+      center,
+      41,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+  }
+  // Equal padding in both states keeps the gift centered at its registered coordinate.
+  c.translate(16, 16);
   c.drawShadow(
     Path()..addRRect(
       RRect.fromRectAndRadius(
@@ -89,7 +115,7 @@ Future<Uint8List> giftImage(Color color) async {
   paint.strokeWidth = 4;
   c.drawOval(const Rect.fromLTWH(17, 5, 16, 14), paint);
   c.drawOval(const Rect.fromLTWH(32, 5, 16, 14), paint);
-  final image = await rec.endRecording().toImage(64, 64);
+  final image = await rec.endRecording().toImage(96, 96);
   final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
   image.dispose();
   return bytes!.buffer.asUint8List();
@@ -293,7 +319,7 @@ class _MapPageState extends State<MapPage> {
   final markerRows = <String, List<RecordData>>{};
   bool pendingReload = false;
   final gestureSubscriptions = <StreamSubscription<dynamic>>[];
-  final giftImages = <Color, Uint8List>{};
+  final giftImages = <(Color, bool), Uint8List>{};
   double? clusterZoom;
   Future<void> refreshZoomClusters() async {
     if (!mounted || map == null) return;
@@ -574,22 +600,25 @@ class _MapPageState extends State<MapPage> {
     for (final group in groups) {
       final p = storedPoint(group.first, venue), state = stateOf(group.first);
       final color = colorsForStatus(state).marker;
-      final image = giftImages[color] ??= await giftImage(color);
+      final isSelected =
+          group.length == 1 &&
+          group.any((r) => selected.any((v) => v['id'] == r['id']));
+      final image = giftImages[(color, isSelected)] ??= await giftImage(
+        color,
+        selected: isSelected,
+      );
       final annotation = await manager!.create(
         PointAnnotationOptions(
           geometry: point(p.$1, p.$2),
           image: image,
-          iconSize: group.any((r) => selected.any((v) => v['id'] == r['id']))
+          iconSize: isSelected
               ? (state == '진행 중' ? 0.82 : 0.72)
               : (state == '진행 중' ? 0.69 : 0.6),
           iconOpacity: state == '종료' ? .55 : 1,
           textField: group.length > 1 ? '${group.length}' : null,
           textOffset: const [1.1, -1.1],
           textSize: 12,
-          symbolSortKey:
-              group.any((r) => selected.any((v) => v['id'] == r['id']))
-              ? 10
-              : 1,
+          symbolSortKey: isSelected ? 10 : 1,
         ),
       );
       markerRows[annotation.id] = group;

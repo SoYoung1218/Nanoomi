@@ -271,7 +271,7 @@ document.addEventListener('error',e=>{
 function cloverIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 11C1 13 1 2 7 3c3-3 7 1 5 8Zm1 1c-2-11 9-11 8-5 3 3-1 7-8 5Zm-1 1c11-2 11 9 5 8-3 3-7-1-5-8Zm-1-1c2 11-9 11-8 5-3-3 1-7 8-5Z"/><path d="m12 12 7 9" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';}
 const heading = (title,subtitle='') => '<div class="heading"><h1>'+title+'</h1>'+(subtitle?'<p class="muted">'+subtitle+'</p>':'')+'</div>';
 const back = (action='back') => '<div class="back">'+button(icon('back')+' 뒤로',action)+'</div>';
-const empty = (label,action='') => '<div class="empty">'+label+action+'</div>';
+const empty = (label,action='') => '<div class="empty"><img src="nanumi-mascot.png" alt="" width="88" height="96" loading="lazy">'+label+action+'</div>';
 const art = p => p.photo ? '<img class="art" src="'+esc(p.photo)+'" alt="'+esc(p.name)+'">' : '<div class="art a'+p.art+'" role="img" aria-label="DAY6 데니멀즈 굿즈"></div>';
 const qty = p => '<span class="qty">'+p.remaining+'개</span>';
 const hasWish = p => (wishes[user]||[]).includes(p.id);
@@ -1021,7 +1021,7 @@ async function preparePublishedHome(saved){
 }
 function postComplete(){
   const p=post();if(!p)return empty('등록한 나눔을 찾을 수 없어요.');
-  return '<section class="post-complete narrow stack"><img class="post-complete-mascot" src="nanumi-mascot.png" alt="나눔을 축하하는 누미"><h1>'+(localPostPreview?'등록 완료 화면 미리보기':'나눔이 등록되었어요!')+'</h1>'+homeGiveawayCard(p)+button('등록한 나눔 보기','post-complete-detail','primary')+button('나눔 목록으로 이동','post-complete-home','soft')+'</section>';
+  return '<section class="post-complete narrow stack"><img class="post-complete-mascot" src="nanumi-mascot.png" alt="나눔을 축하하는 누미"><span class="completion-gift" aria-hidden="true">'+icon('gift')+'</span><h1>'+(localPostPreview?'등록 완료 화면 미리보기':'나눔이 등록되었어요!')+'</h1>'+homeGiveawayCard(p)+button('등록한 나눔 보기','post-complete-detail','primary')+button('나눔 목록으로 이동','post-complete-home','soft')+'</section>';
 }
 function community() {
   return '<div class="narrow">'+back('tab:my')+heading('커뮤니티 게시판','공연·아티스트 정보 추가나 수정, 앱 이용 의견을 보낼 수 있어요.')
@@ -1412,8 +1412,8 @@ function mapPins(entry) {
     badge.className='marker '+pin.kind+(pin.posts?' giveaway-pin':'')+(pin.posts?.length>1?' cluster':'');
     badge.title=label;
     badge.setAttribute('aria-label',label);
+    const active=pin.posts?.length===1&&pin.posts[0].id===mapSelection.activeId;
     if(pin.posts){
-      const active=pin.posts.some(p=>p.id===mapSelection.activeId);
       badge.type='button';
       badge.classList.toggle('selected',active);
       badge.setAttribute('aria-pressed',String(active));
@@ -1433,7 +1433,7 @@ function mapPins(entry) {
       badge.append(count);
     }
     wrapper.append(badge);
-    wrapper.style.zIndex=pin.posts?.some(p=>p.id===mapSelection.activeId)?'10':pin.posts?.length>1?'2':'1';
+    wrapper.style.zIndex=active?'10':pin.posts?.length>1?'2':'1';
     return new (entry.lib||window.maplibregl).Marker({element:wrapper}).setLngLat(pinCoordinates(pin,venue)).addTo(map);
   });
   entry.lastPulse=mapSelection.pulse;

@@ -1,0 +1,63 @@
+/* Decorative surfaces only: preserve layouts, status tokens and filter geometry. */
+:root{
+  --green:#28543D;--text:#303D35;--muted:#68766C;
+  --line:#E2E8DE;--wash:#F5F8F1;--pale:#E7F2E7;
+  --brand-cream:#FBFAF6;--brand-coral:#FE998E;--brand-yellow:#F7E5AE;
+  --brand-shadow:0 4px 14px #28543d08;
+}
+#app{background:var(--brand-cream)}
+.top{background:#fbfaf6f5;border-bottom-color:#e3e9df;backdrop-filter:blur(12px)}
+.brand-mark{background:#e7f2e7;color:#28543d;border-radius:13px;box-shadow:inset 0 0 0 1px #28543d08}
+.main{background:var(--brand-cream)}
+.main.home-main{background:linear-gradient(180deg,#e7f2e7 0,#f3f7ed 170px,#fbfaf6 330px)}
+.home-main .home-heading{position:relative;isolation:isolate;min-height:120px;gap:12px;margin-bottom:18px;padding:8px 0 12px}
+.home-heading h1{position:relative;z-index:1;max-width:calc(100% - 104px);font-size:clamp(24px,6.2vw,29px);line-height:1.35;word-break:keep-all}
+.home-heading .home-mascot{position:relative;z-index:1;flex:none;width:84px;height:92px;object-fit:contain}
+.home-main .home-heading::before{content:"";position:absolute;z-index:-1;right:0;top:13px;width:105px;height:55px;border-radius:55px;background:#ffffffa8;box-shadow:-26px 17px 0 -5px #ffffffa8,8px 23px 0 -6px #ffffffa8;pointer-events:none}
+.home-main .home-heading::after{content:"✦";position:absolute;z-index:-1;right:100px;top:11px;color:#e9c780;font-size:21px;transform:rotate(-12deg);pointer-events:none}
+.btn:not(.pill){border-radius:15px}
+.btn.primary{box-shadow:0 4px 10px #28543d12}
+.btn.primary:active{filter:brightness(.96)}
+.btn.soft{background:#eaf3e6;border-color:#dde9d8;color:#305c42}
+.card{background:#fffffd;border-color:#e4e9df;border-radius:20px;box-shadow:var(--brand-shadow)}
+.card .art{border-radius:13px}
+.home-giveaway .wish-button,.card>.wish-button{background:transparent;box-shadow:none}
+.panel,.form-panel{border-color:#e4e9df;background:#fffffd;box-shadow:var(--brand-shadow)}
+.detail-copy>.panel,.post-editor .form-panel{box-shadow:none}
+.form :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:#fffefb;border-color:#dfe6d9;border-radius:13px}
+.form :is(input,textarea,select):focus-visible{outline:2px solid #7faf9166;outline-offset:2px;border-color:#7faf91}
+.post-section legend,.heading h1,.detail-copy>h1{color:#303d35}
+.nav{background:#fffffff5;border-top-color:#e3e9df;box-shadow:0 -4px 18px #28543d05;backdrop-filter:blur(12px)}
+.nav button.active span:first-child{background:#e7f2e7;box-shadow:inset 0 0 0 1px #dcebd9}
+.nav button.active{color:#28543d}
+.empty{padding:26px 18px;background:#f4f7ef;border-color:#e4ebdf;border-radius:22px;line-height:1.7}
+.empty>img{display:block;width:88px;height:96px;object-fit:contain;margin:0 auto 12px;mix-blend-mode:multiply}
+.empty>.btn{display:flex;width:fit-content;max-width:100%;margin:14px auto 0}
+.main:is([data-screen=postComplete],[data-screen=joinComplete]){background:radial-gradient(ellipse at 50% 15%,#e7f2e7,transparent 50%),#fbfaf6}
+.post-complete,.join-complete{position:relative;text-align:center}
+.post-complete .post-complete-mascot,.join-complete>img{align-self:center;width:176px;max-width:60%;height:190px;object-fit:contain;margin:8px auto 0;mix-blend-mode:multiply}
+.completion-gift{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 4px;border:1px solid #f3dfa6;border-radius:15px;background:#fff3d2;color:#9a762d;transform:rotate(-6deg)}
+.completion-gift .icon{width:24px;height:24px}
+.post-complete h1,.join-complete h1{font-size:clamp(23px,6vw,28px);line-height:1.5;color:#28543d}
+.post-complete .home-giveaway{text-align:left}
+.wrap.main.onboarding-main{background:linear-gradient(180deg,#eef5e9,#fbfaf6 65%)}
+.intro-art--discover,.intro-art--share{background:radial-gradient(ellipse,#dcefdc,transparent 72%)}
+.intro-art--wish{background:radial-gradient(ellipse,#fbe4df,transparent 72%)}
+.intro-orbit-one{background:#fff1cc;color:#95712d}
+.intro-mini-card{background:#fffffff2;box-shadow:0 5px 18px #28543d0a;border-color:#fff;border-radius:19px}
+.intro-copy h1{color:#303d35}
+.intro-next.btn{background:#28543d;border-color:#28543d}
+.main.login-main{background:radial-gradient(ellipse at 85% 6%,#e7f2e7,transparent 45%),linear-gradient(165deg,#fbfaf6 20%,#edf4e7)}
+.main:is([data-screen=signup],[data-screen=email-login]) .account-entry{background:transparent}
+.interest-screen{background:#fbfaf6}
+.interest-screen .interest-type-card{box-shadow:0 2px 7px #28543d04}
+.my-profile-card{background:transparent}
+dialog{background:#fffefb;border-color:#e1e8db;border-radius:22px;box-shadow:0 12px 40px #203b2a1c}
+dialog::backdrop{background:#203b2a52}
+#toast{background:#303d35;box-shadow:0 4px 14px #28543d18}
+@media(max-width:360px){
+  .home-main .home-heading{min-height:106px}
+  .home-heading .home-mascot{width:72px;height:80px}
+  .home-heading h1{max-width:calc(100% - 84px);font-size:24px}
+  .home-main .home-heading::after{right:83px;font-size:17px}
+}
