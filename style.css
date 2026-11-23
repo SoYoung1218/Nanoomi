@@ -389,7 +389,7 @@ body:has(.home-main){overflow-y:auto;overscroll-behavior-y:contain}
 .intro-art{position:relative;isolation:isolate;width:100%;max-width:340px;height:clamp(220px,40dvh,340px);flex-shrink:0;display:grid;place-items:center;border-radius:45%;background:radial-gradient(ellipse,#dcebcf 0%,#f7faf300 72%)}
 .intro-art--wish{background:radial-gradient(ellipse,#f6e3e5 0%,#f7faf300 72%)}
 .intro-art--share{background:radial-gradient(ellipse,#d4ece5 0%,#f7faf300 72%)}
-.intro-pose{position:relative;z-index:1;display:block;width:70%;aspect-ratio:1;margin-bottom:40px;background-image:url('onboarding-numi-poses.png');background-size:300% 100%;background-repeat:no-repeat;mix-blend-mode:multiply}
+.intro-pose{position:relative;z-index:1;display:block;width:70%;aspect-ratio:1;margin-bottom:40px;background-image:url('onboarding-numi-poses-transparent.png');background-size:300% 100%;background-repeat:no-repeat;mix-blend-mode:normal}
 .intro-pose--discover{background-position:0% 50%}
 .intro-pose--wish{background-position:50% 50%}
 .intro-pose--share{background-position:100% 50%}

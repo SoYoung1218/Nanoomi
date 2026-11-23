@@ -454,7 +454,7 @@ function home() {
   const rows=cloud?feedRows:list.slice((homePage-1)*homePageSize,homePage*homePageSize);
   const todayCount=cloud?feedTodayCount:posts.filter(p=>homeEventIds().includes(p.event)&&sameDay(p.start,Date.now())&&status(p)!=='ended').length;
   const e = event();
-  return '<div class="heading home-heading"><h1>나눔 둘러보기</h1><img class="home-mascot" src="nanumi-mascot.png" alt="" width="40" height="44"></div>'
+  return '<div class="heading home-heading"><h1>나눔 둘러보기</h1><span class="home-heading-decoration home-heading-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="home-heading-decoration home-heading-gift" aria-hidden="true">'+icon('gift')+'</span><img class="home-mascot" src="nanumi-welcome.png" alt="" width="40" height="44"></div>'
     +'<div class="artist-filters"><div class="filter-rail" role="group" aria-label="소속사" data-filter-rail="agency"'+(pinnedAgencies.length?' data-pinned-artists':'')+'>'
     +companies.map(company=>homeLogoPill(company,'home-agency:'+company,selectedAgency===company,pinnedAgencies.includes(company))).join('')+'</div>'
     +homeArtistList(pinned,orderedGroups,selectedArtist)+'</div>'

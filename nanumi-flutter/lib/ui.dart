@@ -10,14 +10,24 @@ import 'status_colors.dart';
 
 const ink = Color(0xff303d35),
     primary = Color(green),
-    cream = Color(0xfffbfaf6),
-    mint = Color(0xffe7f2e7);
+    cream = Color(0xfffff0d2),
+    mint = Color(0xffa8d59b),
+    paper = Color(0xfffffcf6),
+    cloverSoft = Color(0xffdceecf),
+    coral = Color(0xffed927c),
+    sunlight = Color(0xfff4c86a);
 
 // Brand illustrations belong in welcoming, completion and empty states.
 class NumiScene extends StatelessWidget {
-  const NumiScene({super.key, this.size = 160, this.showGift = true});
+  const NumiScene({
+    super.key,
+    this.size = 160,
+    this.showGift = true,
+    this.showBackdrop = true,
+  });
   final double size;
   final bool showGift;
+  final bool showBackdrop;
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
@@ -26,24 +36,21 @@ class NumiScene extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(size / 2),
-                gradient: const RadialGradient(
-                  colors: [mint, Color(0x00e7f2e7)],
+          if (showBackdrop)
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(size / 2),
+                  gradient: const RadialGradient(
+                    colors: [mint, Color(0x00a8d59b)],
+                  ),
                 ),
               ),
             ),
-          ),
           Positioned(
             top: size * .08,
             left: 0,
-            child: Icon(
-              Icons.auto_awesome,
-              size: size * .16,
-              color: const Color(0xffe8c77c),
-            ),
+            child: Icon(Icons.auto_awesome, size: size * .16, color: coral),
           ),
           Image.asset(
             'assets/nanumi-welcome.png',
@@ -58,14 +65,14 @@ class NumiScene extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: const Color(0xfffff3d2),
+                  color: cream,
                   borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: const Color(0xfff3dfa6)),
+                  border: Border.all(color: sunlight),
                 ),
                 child: const Icon(
                   Icons.card_giftcard,
                   size: 24,
-                  color: Color(0xff9a762d),
+                  color: primary,
                 ),
               ),
             ),
@@ -73,6 +80,222 @@ class NumiScene extends StatelessWidget {
       ),
     ),
   );
+}
+
+class ConcertTicket extends StatelessWidget {
+  const ConcertTicket({
+    super.key,
+    required this.title,
+    required this.date,
+    required this.venue,
+    required this.round,
+    required this.onTap,
+  });
+  final String title, date, venue, round;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      final stubWidth = bounds.maxWidth < 330 ? 76.0 : 88.0;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x24287347),
+              blurRadius: 14,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipPath(
+          clipper: _TicketClipper(stubWidth),
+          child: Material(
+            color: primary,
+            child: InkWell(
+              onTap: onTap,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          const Positioned(
+                            right: -12,
+                            bottom: -22,
+                            child: ExcludeSemantics(
+                              child: Opacity(
+                                opacity: .2,
+                                child: Text(
+                                  '🍀',
+                                  style: TextStyle(fontSize: 94),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Row(
+                                  children: [
+                                    Icon(
+                                      Icons.confirmation_number_outlined,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        '선택한 공연',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  title,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17,
+                                    height: 1.45,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  date,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    height: 1.5,
+                                  ),
+                                ),
+                                if (venue.isNotEmpty)
+                                  Text(
+                                    venue,
+                                    style: const TextStyle(
+                                      color: Color(0xffeff8e6),
+                                      fontSize: 12,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: stubWidth,
+                      color: cream,
+                      child: Stack(
+                        children: [
+                          const Positioned(
+                            left: 0,
+                            top: 8,
+                            bottom: 8,
+                            width: 2,
+                            child: CustomPaint(painter: _TicketDashes()),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 16,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const ExcludeSemantics(
+                                  child: Text(
+                                    '🍀',
+                                    style: TextStyle(fontSize: 23),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  round,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: primary,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  '회차 변경 ›',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Color(0xff506542),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _TicketClipper extends CustomClipper<Path> {
+  const _TicketClipper(this.stubWidth);
+  final double stubWidth;
+  @override
+  Path getClip(Size size) {
+    final ticket = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(20)),
+      );
+    final seam = size.width - stubWidth;
+    final cuts = Path()
+      ..addOval(Rect.fromCircle(center: Offset(seam, 0), radius: 7))
+      ..addOval(Rect.fromCircle(center: Offset(seam, size.height), radius: 7));
+    return Path.combine(PathOperation.difference, ticket, cuts);
+  }
+
+  @override
+  bool shouldReclip(_TicketClipper oldClipper) =>
+      oldClipper.stubWidth != stubWidth;
+}
+
+class _TicketDashes extends CustomPainter {
+  const _TicketDashes();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xffcfbd8d)
+      ..strokeWidth = 1.5;
+    for (double y = 0; y < size.height; y += 8) {
+      canvas.drawLine(
+        Offset(1, y),
+        Offset(1, (y + 4).clamp(0, size.height)),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TicketDashes oldDelegate) => false;
 }
 
 Map<String, dynamic> officialLogos = {};

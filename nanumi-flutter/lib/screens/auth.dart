@@ -51,16 +51,23 @@ class _OnboardingState extends State<Onboarding> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Flexible(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: mint,
-                          borderRadius: BorderRadius.circular(36),
-                        ),
+                      child: Padding(
                         padding: const EdgeInsets.all(28),
-                        child: Image.asset(
-                          'assets/nanumi-mascot.png',
-                          fit: BoxFit.contain,
-                        ),
+                        child: LayoutBuilder(builder: (context, bounds) {
+                          final side = bounds.biggest.shortestSide.clamp(0.0, 280.0);
+                          return SizedBox.square(
+                            dimension: side,
+                            child: ClipRect(child: OverflowBox(
+                              alignment: Alignment(i - 1.0, 0),
+                              minWidth: side * 3, maxWidth: side * 3,
+                              minHeight: side, maxHeight: side,
+                              child: Image.asset(
+                                'assets/onboarding-numi-poses-transparent.png',
+                                width: side * 3, height: side, fit: BoxFit.fill,
+                              ),
+                            )),
+                          );
+                        }),
                       ),
                     ),
                     const SizedBox(height: 30),
@@ -692,7 +699,7 @@ class _ArtistsPageState extends State<ArtistsPage> {
                       duration: const Duration(milliseconds: 180),
                       decoration: BoxDecoration(
                         color: on
-                            ? const Color(0xffeef6ea)
+                            ? cloverSoft
                             : const Color(0xfffcfcf8),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(

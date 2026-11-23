@@ -329,14 +329,18 @@ class _HomePageState extends State<HomePage> {
           duration: const Duration(milliseconds: 180),
           width: pinned ? 91 : 83,
           decoration: BoxDecoration(
-            color: pinned ? mint : Colors.white,
+            color: pinned ? cloverSoft : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? primary : const Color(0xffd9ded8),
+              color: selected
+                  ? primary
+                  : pinned
+                  ? mint
+                  : const Color(0xffd9ded8),
               width: selected ? 2 : 1,
             ),
             boxShadow: pinned
-                ? [const BoxShadow(color: Color(0x12305c42), blurRadius: 8)]
+                ? [const BoxShadow(color: Color(0x1c287347), blurRadius: 10)]
                 : null,
           ),
           child: InkWell(
@@ -421,7 +425,7 @@ class _HomePageState extends State<HomePage> {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [mint, Color(0xfff4f7ed)],
+                        colors: [mint, cream],
                       ),
                     ),
                     child: const Row(
@@ -437,7 +441,11 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         SizedBox(width: 10),
-                        NumiScene(size: 84, showGift: false),
+                        NumiScene(
+                          size: 84,
+                          showGift: false,
+                          showBackdrop: false,
+                        ),
                       ],
                     ),
                   ),
@@ -467,45 +475,39 @@ class _HomePageState extends State<HomePage> {
                       ),
                   ]),
                   const SizedBox(height: 16),
-                  Card(
-                    color: mint,
-                    child: ListTile(
-                      title: Text(concert?['name'] ?? '공연 회차 선택'),
-                      subtitle: Text(
-                        concert == null
-                            ? '공연 일정과 장소를 확인해요.'
-                            : '${concert['date']} · ${concert['round']} · ${concert['venue']}',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () async {
-                        final value = await showModalBottomSheet<String>(
-                          context: c,
-                          builder: (c) => SafeArea(
-                            child: ListView(
-                              shrinkWrap: true,
-                              children: [
-                                for (final e in widget.data.events.where(
-                                  (e) =>
-                                      artist.isEmpty ||
-                                      e['artist_name'] == artist,
-                                ))
-                                  ListTile(
-                                    title: Text(e['name']),
-                                    subtitle: Text(
-                                      '${e['date']} · ${e['round']}',
-                                    ),
-                                    onTap: () => Navigator.pop(c, e['id']),
+                  ConcertTicket(
+                    title: concert?['name'] ?? '공연 회차 선택',
+                    date: concert?['date'] ?? '공연 일정과 장소를 확인해요.',
+                    venue: concert?['venue'] ?? '',
+                    round: concert?['round'] ?? '선택',
+                    onTap: () async {
+                      final value = await showModalBottomSheet<String>(
+                        context: c,
+                        builder: (c) => SafeArea(
+                          child: ListView(
+                            shrinkWrap: true,
+                            children: [
+                              for (final e in widget.data.events.where(
+                                (e) =>
+                                    artist.isEmpty ||
+                                    e['artist_name'] == artist,
+                              ))
+                                ListTile(
+                                  title: Text(e['name']),
+                                  subtitle: Text(
+                                    '${e['date']} · ${e['round']}',
                                   ),
-                              ],
-                            ),
+                                  onTap: () => Navigator.pop(c, e['id']),
+                                ),
+                            ],
                           ),
-                        );
-                        if (value != null) {
-                          event = value;
-                          load(reset: true);
-                        }
-                      },
-                    ),
+                        ),
+                      );
+                      if (value != null) {
+                        event = value;
+                        load(reset: true);
+                      }
+                    },
                   ),
                   Align(
                     alignment: Alignment.centerRight,
