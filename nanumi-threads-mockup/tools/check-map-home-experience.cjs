@@ -43,7 +43,15 @@ for(const id of [11,10,11]){
   const cards=posts.slice(0,2).map(ctx.mapGiveawayCard).join('');assert.equal((cards.match(/map-result is-active/g)||[]).length,1);assert.ok(cards.includes('map-result is-active" data-map-card="'+id+'"'));
   const same=entry.markers;ctx.mapPins(entry);assert.equal(entry.markers,same,'camera redraw must keep marker nodes and avoid replaying pulse');
 }
+ctx.mapSelection.collapse();ctx.mapPins(entry);
+assert.equal(ctx.mapSelection.activeId,11,'regrouping preserves the selected giveaway/card');
+const grouped=entry.markers.find(m=>m.element.children[0].className.includes('multiple'));
+assert.ok(grouped);assert.equal(grouped.element.children[0].attributes['aria-pressed'],'false');
+assert.doesNotMatch(grouped.element.children[0].className,/selected|map-pulse/);
+assert.equal(grouped.element.style.zIndex,'2');
+const ordinaryGroupClass=grouped.element.children[0].className;
 ctx.mapSelection.clear();ctx.mapPins(entry);assert.equal(entry.markers.filter(m=>m.element.children[0].attributes['aria-pressed']==='true').length,0);
+assert.equal(entry.markers.find(m=>m.element.children[0].className.includes('multiple')).element.children[0].className,ordinaryGroupClass,'group looks exactly the same before and after closing the card');
 
 const home=vm.createContext({app:{clientWidth:360},homeLogoPill:(name,action,active,pinned)=>'<button data-pinned="'+pinned+'">'+name+'</button>',artistLabel:String,cloverIcon:()=>'<svg></svg>',icon:()=>'',esc:String,button:(name,action)=>'<button data-action="'+action+'">'+name+'</button>'});
 vm.runInContext(source.slice(source.indexOf('function homeArtistList('),source.indexOf('function home()')),home);

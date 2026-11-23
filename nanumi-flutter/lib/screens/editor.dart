@@ -756,7 +756,7 @@ class PostComplete extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Image.asset('assets/nanumi-mascot.png', height: 170),
+        const Center(child: NumiScene(size: 170)),
         const Text(
           '나눔이 등록되었어요!',
           textAlign: TextAlign.center,

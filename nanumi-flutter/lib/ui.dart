@@ -12,6 +12,69 @@ const ink = Color(0xff303d35),
     primary = Color(green),
     cream = Color(0xfffbfaf6),
     mint = Color(0xffe7f2e7);
+
+// Brand illustrations belong in welcoming, completion and empty states.
+class NumiScene extends StatelessWidget {
+  const NumiScene({super.key, this.size = 160, this.showGift = true});
+  final double size;
+  final bool showGift;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      width: size,
+      height: size * 1.1,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(size / 2),
+                gradient: const RadialGradient(
+                  colors: [mint, Color(0x00e7f2e7)],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: size * .08,
+            left: 0,
+            child: Icon(
+              Icons.auto_awesome,
+              size: size * .16,
+              color: const Color(0xffe8c77c),
+            ),
+          ),
+          Image.asset(
+            'assets/nanumi-welcome.png',
+            width: size * .90,
+            height: size,
+            fit: BoxFit.contain,
+          ),
+          if (showGift)
+            Positioned(
+              right: 0,
+              bottom: size * .03,
+              child: Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: const Color(0xfffff3d2),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: const Color(0xfff3dfa6)),
+                ),
+                child: const Icon(
+                  Icons.card_giftcard,
+                  size: 24,
+                  color: Color(0xff9a762d),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 Map<String, dynamic> officialLogos = {};
 Future<void> loadLogos() async {
   officialLogos = jsonDecode(
@@ -166,7 +229,7 @@ class GiveawayCard extends StatelessWidget {
   Widget build(BuildContext c) => Card(
     margin: const EdgeInsets.only(bottom: 11),
     child: InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(20),
       onTap: open,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 128),

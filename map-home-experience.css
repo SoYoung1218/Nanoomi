@@ -1,10 +1,17 @@
 :root{--map-multiple:#BCA6DD;--selection-green:#28543D}
 /* Map libraries own the position of the outer wrapper. Only the visual scales. */
 .map .marker.giveaway-pin,.map .marker.giveaway-pin.selected{width:38px;height:38px;transform:translate(-50%,-50%);background:transparent;border:0;outline:none;filter:none;box-shadow:none}
-.giveaway-pin .map-pin-visual{display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;border:2px solid transparent;border-radius:11px;transform:scale(1);transform-origin:center;transition:transform .15s ease,border-color .15s ease,outline-color .15s ease}
+.giveaway-pin .map-pin-visual{position:relative;isolation:isolate;display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;border:2px solid transparent;border-radius:11px;transform:scale(1);transform-origin:center;transition:transform .15s ease,border-color .15s ease,outline-color .15s ease}
+.giveaway-pin{--pin-selection-color:var(--status-live)}
+.giveaway-pin.away{--pin-selection-color:var(--status-away)}
+.giveaway-pin.upcoming{--pin-selection-color:var(--status-upcoming)}
+.giveaway-pin:is(.ended,.closed){--pin-selection-color:var(--status-ended)}
+.giveaway-pin.sold{--pin-selection-color:#BFC5CC}
+.giveaway-pin.multiple{--pin-selection-color:var(--map-multiple)}
+.map .marker.giveaway-pin.selected:not(.multiple) .map-pin-visual::before{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;box-sizing:border-box;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;border:2px solid var(--pin-selection-color);background:color-mix(in srgb,var(--pin-selection-color) 25%,#fff);box-shadow:0 0 0 3px #fffffff0,0 3px 9px color-mix(in srgb,var(--pin-selection-color) 35%,transparent);pointer-events:none}
 .giveaway-pin .map-pin-visual .map-gift{outline:none;outline-offset:0;flex:none}
-.map .marker.giveaway-pin.selected .map-pin-visual{transform:scale(1.12);border-color:transparent;outline:none;box-shadow:none}
-.map .marker.giveaway-pin.selected .map-gift{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px #28543d66)}
+.map .marker.giveaway-pin.selected:not(.multiple) .map-pin-visual{transform:scale(1.12);border-color:transparent;outline:none;box-shadow:none}
+.map .marker.giveaway-pin.selected:not(.multiple) .map-gift{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px #28543d66)}
 .map .marker.giveaway-pin:is(.selected,:focus-visible) .map-gift{outline:none;outline-offset:0}
 .map .marker.giveaway-pin:focus-visible .map-pin-visual{outline:2px solid var(--selection-green);outline-offset:2px}
 .giveaway-map-screen :is(.maplibregl-canvas,.mapboxgl-canvas,.venue-map-pin):focus{outline:none}
@@ -13,7 +20,7 @@
 .map .marker.giveaway-pin.ended{opacity:1}
 .giveaway-pin.ended .map-gift{opacity:.55}
 .giveaway-pin.multiple .pin-count{position:absolute;right:-3px;top:-3px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border:2px solid #fff;border-radius:20px;background:#f8f3ff;color:#604a7e;font-size:11px;line-height:1;font-weight:800;box-shadow:0 2px 6px #68507d20;pointer-events:none}
-.map .marker.giveaway-pin.map-pulse .map-pin-visual{animation:nanumi-map-select .2s ease-out 1}
+.map .marker.giveaway-pin.map-pulse:not(.multiple) .map-pin-visual{animation:nanumi-map-select .2s ease-out 1}
 @keyframes nanumi-map-select{0%{transform:scale(1)}55%{transform:scale(1.3)}100%{transform:scale(1.12)}}
 .giveaway-map-screen .map-dock{height:220px;grid-template-rows:minmax(0,1fr);grid-auto-rows:100%;gap:0;overflow:hidden;scroll-snap-type:none;scrollbar-width:none}
 .giveaway-map-screen .map-dock::-webkit-scrollbar{display:none}
@@ -107,4 +114,4 @@
 .concert-ticket:active{filter:brightness(.97)}
 .concert-ticket:focus-visible{outline:3px solid #92b988;outline-offset:3px}
 @media(max-width:360px){.home-artist-layout{gap:7px}.home-fixed-artists{padding-right:7px;gap:5px}.home-main .home-artist-layout .home-filter-card--artist{width:62px;min-width:62px;flex-basis:62px}.home-main .home-fixed-artists .home-filter-card--artist{width:68px;min-width:68px;flex-basis:68px}.concert-ticket{grid-template-columns:minmax(0,1fr) 76px}.ticket-main{padding:15px 13px}.ticket-title{font-size:16px}.ticket-date{font-size:12px}.ticket-round{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.giveaway-pin .map-pin-visual{transition:none!important}.map .marker.giveaway-pin.map-pulse .map-pin-visual{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.giveaway-pin .map-pin-visual{transition:none!important}.map .marker.giveaway-pin.map-pulse:not(.multiple) .map-pin-visual{animation:none!important}}
