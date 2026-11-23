@@ -1,0 +1,29 @@
+/* Favorite affiliation and the current filter use independent visual cues. */
+.home-main .home-filter-card.home-filter-card--agency{
+  --agency-idle:#FFFFFF;--agency-favorite:#F0F7ED;--agency-selected:#FFFBF2;
+  box-sizing:border-box;background:var(--agency-idle);border:1px solid #DCE4DB;
+  padding:9px 5px 6px;box-shadow:0 1px 3px #28734705;transform:scale(1);
+  transition:background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease;
+}
+.home-main .home-filter-card--agency.is-favorite{
+  background:var(--agency-favorite);border:1px solid #DCE4DB;box-shadow:0 1px 3px #28734705;
+}
+.home-main .home-filter-card--agency.is-current{
+  background:var(--agency-selected);border:2.5px solid #287347;padding:7.5px 3.5px 4.5px;
+  box-shadow:0 3px 7px #28734724;transform:scale(1.025);
+}
+.home-main .home-filter-card--agency.is-favorite.is-current{background:var(--agency-favorite)}
+.home-main .home-filter-card--agency .home-clover{
+  top:3px;left:3px;display:grid;place-items:center;width:16px;height:16px;
+  color:#287347;background:#E0EFD9;border-radius:6px;pointer-events:none;
+}
+.home-main .home-filter-card--agency .home-clover svg{width:12px;height:12px}
+.home-main .home-filter-card--agency .home-filter-check{
+  top:3px;right:3px;width:15px;height:15px;background:#287347;color:#FFF;
+  border:1px solid #FFF;box-sizing:border-box;font-size:10px;pointer-events:none;
+}
+.home-main .home-filter-card--agency:active{transform:scale(.98)}
+.home-main .home-filter-card--agency:focus-visible{outline:2px solid #287347;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .home-main .home-filter-card.home-filter-card--agency{transition:none;transform:none}
+}

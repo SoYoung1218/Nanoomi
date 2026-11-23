@@ -24,4 +24,25 @@ assert.deepEqual([...classes],['is-current','is-favorite','is-text-only']);
 assert.doesNotMatch(render('BTS',true,true),/<img |has-logo/);
 assert.match(render('BTS',true,true),/home-filter-check/);
 assert.match(render('BTS',true,true),/home-clover/);
+for(const selected of [false,true])for(const favorite of [false,true]){
+  const html=context.homeLogoPill('SM','home-agency:SM',selected,favorite);
+  assert.equal(html.includes('is-favorite'),favorite);
+  assert.equal(html.includes('is-current'),selected);
+  assert.equal(html.includes('home-clover'),favorite);
+  assert.equal(html.includes('home-filter-check'),selected);
+  assert.match(html,new RegExp('aria-pressed="'+selected+'"'));
+}
+const motions=[],effects=[];
+let reduceMotion=false,selected=true,now=0;
+const animate=(_frames,options)=>{motions.push(options.duration);const effect={};effects.push(effect);return effect;};
+const check={animate};
+context.performance={now:()=>now};
+context.window.matchMedia=()=>({matches:reduceMotion});
+context.app={querySelectorAll:()=>[{dataset:{action:'home-agency:SM'},getAttribute:()=>String(selected),animate,querySelector:()=>check}]};
+context.animateAgencyTap('SM');assert.deepEqual(motions,[180,180]);
+now=90;context.resumeAgencyTap();assert.equal(effects.at(-1).currentTime,90,'a data redraw resumes the original animation instead of restarting it');
+now=181;context.resumeAgencyTap();assert.equal(motions.length,4,'the same selection does not replay after its animation ends');
+selected=false;context.animateAgencyTap('SM');assert.equal(motions.length,4);
+selected=true;reduceMotion=true;context.animateAgencyTap('SM');assert.equal(motions.length,4);
 console.log('PASS: logo + label, text-only cards, image-error fallback, cached fallback, independent favorite/selection states');
+console.log('PASS: all four agency states; selected-only 180ms pop/check; reduced-motion and deselection skip animation');

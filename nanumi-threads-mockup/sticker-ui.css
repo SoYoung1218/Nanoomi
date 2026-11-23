@@ -1,0 +1,36 @@
+/* Shared shape tokens; application data, routes and map styling are untouched. */
+:root{--sticker-card-radius:24px;--sticker-small-radius:22px;--sticker-input-radius:18px;--sticker-border:#D2E4CF;--sticker-muted:#59695F;--sticker-shadow:0 3px 10px #28734710;--sticker-duration:190ms}
+.interest-screen{background:#f0f7f1}
+.interest-screen #artist-list.interest-artist-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 3px 10px}
+.interest-screen .interest-type-card{border-radius:var(--sticker-small-radius);padding:12px 10px;border:1px solid var(--sticker-border);background:#fff;box-shadow:var(--sticker-shadow);transition:background-color var(--sticker-duration),border-color var(--sticker-duration),box-shadow var(--sticker-duration)}
+.interest-screen .interest-type-card[aria-pressed=true]{background:#dceecf;border-color:#287347;box-shadow:inset 0 0 0 1px #287347,0 3px 10px #28734716}
+.interest-screen .interest-type-agency,.interest-screen .interest-type-caption{color:var(--sticker-muted)}
+.interest-screen .interest-type-card[aria-pressed=true] .interest-type-agency,.interest-screen .interest-type-card[aria-pressed=true] .interest-type-caption{color:var(--sticker-muted)}
+.interest-screen .interest-type-agency{font-size:10px;max-width:calc(100% - 24px)}
+.interest-screen .interest-type-card .interest-artist-check{top:7px;right:7px;width:22px;height:22px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.interest-artist-check>img{width:22px;height:22px;display:block;filter:drop-shadow(0 1px 1px #28734712)}
+.interest-screen #interest-agencies .pill{border-radius:999px;border-color:var(--sticker-border);background:#fff;transition:background-color var(--sticker-duration),color var(--sticker-duration)}
+.interest-screen #interest-agencies .pill.on{background:#287347;border-color:#287347;color:#fff}
+.interest-screen .artist-search-box{border-radius:var(--sticker-input-radius);background:#fffaf0;border-color:var(--sticker-border)}
+.interest-screen .artist-search-box>input{border-radius:var(--sticker-input-radius);background:transparent}
+.interest-screen .artist-search-box>.icon{stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:#287347}
+.interest-screen .interest-footer{background:#f0f7f1}
+.interest-screen .interest-footer .primary{border-radius:20px;box-shadow:0 4px 10px #2873471c;transition:transform var(--sticker-duration),box-shadow var(--sticker-duration)}
+.interest-screen .interest-footer .primary:active{transform:scale(.98);box-shadow:0 1px 4px #28734718}
+.interest-screen .interest-footer .interest-skip{color:#5d6d62}
+.home-main .card.home-giveaway{border:1px solid var(--sticker-border);border-radius:var(--sticker-card-radius);padding:11px;box-shadow:var(--sticker-shadow);background:#fff}
+.home-main .home-feed>.cards{gap:12px}
+.home-main .home-goods-image{border-radius:17px}
+.home-main .home-goods-image .art{border-radius:13px}
+.home-main .badge{border-radius:999px}
+.home-main .badge.live{background:#FBE2D9;color:#874C3E;border-color:#ED927C}
+.home-main .home-stock{display:inline-flex;max-width:100%;width:fit-content;padding:2px 8px;border:1px solid #c5ddba;border-radius:999px;background:#DCEECF;font-size:12px;line-height:1.35;gap:4px}
+.home-main .home-stock strong{font-size:14px;line-height:1.35}
+.home-main .wish-button>.icon{width:22px;height:22px;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.home-main .wish-button.is-saved{color:#ED927C}
+.home-main .wish-button.is-saved>.icon{stroke:#287347}
+.home-main .home-list-section>.chips{gap:9px}
+.home-main .home-list-section>.chips>.pill{border-radius:999px;transition:background-color var(--sticker-duration),border-color var(--sticker-duration),color var(--sticker-duration)}
+.home-main .home-list-section>.chips>.pill:not(.on){border-color:var(--sticker-border)}
+@media(max-width:360px){.home-main .card.home-giveaway{padding:10px 8px;gap:8px}.interest-screen .interest-type-card{padding:11px 8px}}
+@media(prefers-reduced-motion:reduce){.interest-screen .interest-type-card,.interest-screen #interest-agencies .pill,.interest-screen .interest-footer .primary,.home-main .home-list-section>.chips>.pill{transition:none!important}.interest-screen .interest-footer .primary:active{transform:none}}

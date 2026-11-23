@@ -59,7 +59,7 @@ dialog::backdrop{background:#203b2a52}
 /* Concentrate stronger colors on choices, tickets and decoration, never status indicators. */
 .home-heading-decoration{position:absolute;z-index:0;pointer-events:none;display:grid;place-items:center}
 .home-heading-decoration>.icon,.home-heading-decoration>svg{width:100%;height:100%}
-.home-heading-gift{right:-2px;bottom:8px;width:28px;height:28px;padding:5px;border-radius:9px;background:var(--brand-cream);color:var(--brand-green);box-shadow:0 2px 0 #f4c86a66;transform:rotate(10deg)}
+.home-heading-gift{z-index:2;right:0;bottom:2px;width:28px;height:28px;padding:5px;border-radius:9px;background:var(--brand-cream);color:var(--brand-green);box-shadow:0 2px 0 #f4c86a66;transform:rotate(10deg)}
 .home-heading-clover{right:68px;top:4px;width:18px;height:18px;color:#287347a6;transform:rotate(-18deg)}
 .concert-ticket{background:var(--brand-green);box-shadow:0 5px 15px #28734722}
 .ticket-watermark{color:var(--brand-clover);opacity:.23}

@@ -1,0 +1,46 @@
+/* Compact information stays in place; the surface and heart get softer cues. */
+.home-main .card.home-giveaway{border:1px solid #D9E8D5;border-radius:26px;box-shadow:0 3px 11px #52765a12;padding:12px;background:#FFF;overflow:hidden;grid-template-columns:78px minmax(0,1fr) 44px}
+.card:has(.wish-button){overflow:hidden}
+.home-main .home-goods-image{padding:5px;border-radius:19px}
+.home-main .home-goods-image .art{border-radius:14px;object-fit:contain}
+.home-main .home-giveaway .badge{border-radius:999px;padding:3px 8px;font-size:12px;line-height:1.25;border-width:1px}
+.home-main .badge.live{background:#FBE2D9;color:#874C3E;border-color:#F0C5B8}
+.home-main .badge.away{background:#FFF0D2;color:#6B542D;border-color:#EFDDB2}
+.home-main .badge.upcoming{background:#E8F3E3;color:#365D40;border-color:#CDE1C5}
+.home-main .badge.ended{background:#EFF0F2;color:#565D66;border-color:#DFE2E5}
+.home-main .home-stock{padding:2px 8px;font-size:12px;background:#E8F3E3;border-color:#CDE1C5}
+.home-main .home-stock strong{font-size:14px;color:#28543D;font-weight:800}
+.home-main .home-giver{margin-top:3px}
+.wish-button{touch-action:manipulation;isolation:isolate}
+.home-main .home-giveaway .wish-button{width:44px;min-width:44px;height:44px;min-height:44px;padding:7px;border:0;background:transparent;box-shadow:none;align-self:start;justify-self:end}
+.home-main .home-giveaway .wish-button>.wish-heart-icon{width:30px;height:30px;stroke-width:2.4;fill:#FFF}
+.home-main .home-giveaway .wish-button.is-saved{background:transparent;box-shadow:none}
+.home-main .home-giveaway .wish-button.is-saved>.wish-heart-icon{fill:#E995B2}
+.wish-button>.wish-heart-icon{display:block;width:24px;height:24px;stroke:#287347;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.wish-button.is-saved>.wish-heart-icon{fill:#E995B2;stroke:#287347}
+.wish-button[disabled]{opacity:1;cursor:default}
+.wish-button.wish-add>.wish-heart-icon{animation:nanumi-wish-add 420ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+.wish-button.wish-remove>.wish-heart-icon{animation:nanumi-wish-remove 300ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+.wish-particles{position:absolute;inset:0;pointer-events:none;z-index:2}
+.home-main .home-giveaway{position:relative}
+.home-giveaway>.wish-card-particles{border-radius:inherit;overflow:hidden}
+.wish-card-particles>.wish-particle{top:auto;bottom:9px;left:var(--x);width:15px;height:15px;animation-name:nanumi-wish-rise}
+.wish-card-particles>.wish-particle:nth-child(even){width:11px;height:11px}
+.wish-card-particles>.wish-spark{width:9px;height:9px}
+.wish-particle{position:absolute;top:50%;left:50%;width:9px;height:9px;color:#E995B2;pointer-events:none;animation:nanumi-wish-spread 420ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+.wish-particle:nth-child(even){width:7px;height:7px}
+.wish-particle svg{display:block;width:100%;height:100%;fill:currentColor}
+.wish-particle.wish-spark{color:#F4C86A}
+.wish-remove .wish-particle{animation-name:nanumi-wish-fall;animation-duration:300ms}
+.wish-remove .wish-spark:nth-child(2){color:#E995B2}
+.home-main .home-giveaway.wish-card-glow{animation:nanumi-wish-card-glow 420ms ease-out 1 both;animation-delay:var(--wish-elapsed,0ms)}
+@keyframes nanumi-wish-card-glow{0%,100%{border-color:#D9E8D5;box-shadow:0 3px 11px #52765a12}45%{border-color:#F0B7CA;box-shadow:0 0 0 2px #F8DCE680,0 3px 12px #E995B238}}
+@keyframes nanumi-wish-add{0%{transform:scale(.82)}45%{transform:scale(1.24)}72%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes nanumi-wish-remove{0%{transform:scale(1);fill:#E995B2}40%{transform:scale(.8);fill:#E995B2}100%{transform:scale(1);fill:transparent}}
+@keyframes nanumi-wish-spread{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--turn)) scale(.55)}}
+@keyframes nanumi-wish-rise{0%{opacity:0;transform:translate(-50%,0) scale(.45)}22%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--turn)) scale(.8)}}
+@keyframes nanumi-wish-fall{0%{opacity:.7;transform:translate(-50%,-50%) scale(.75)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3)}}
+.wish-button.wish-reduced>.wish-heart-icon{animation:nanumi-wish-fade 120ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+@keyframes nanumi-wish-fade{from{opacity:.65;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+@media(max-width:360px){.home-main .card.home-giveaway{grid-template-columns:68px minmax(0,1fr) 44px;gap:8px;padding:11px 9px}.home-main .home-giver{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.wish-particles{display:none}.home-main .home-giveaway.wish-card-glow{animation:none}.wish-button.wish-add>.wish-heart-icon,.wish-button.wish-remove>.wish-heart-icon{animation-name:nanumi-wish-fade;animation-duration:120ms}}

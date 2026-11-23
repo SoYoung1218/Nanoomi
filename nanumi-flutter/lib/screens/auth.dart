@@ -8,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 
 import '../data.dart';
 import '../ui.dart';
+import '../sticker_styles.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class Onboarding extends StatefulWidget {
   const Onboarding({super.key, required this.done});
@@ -658,6 +660,12 @@ class _ArtistsPageState extends State<ArtistsPage> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
+                        shape: const StadiumBorder(),
+                        selectedColor: primary,
+                        backgroundColor: Colors.white,
+                        side: BorderSide(color: a == agency ? primary : StickerStyle.border),
+                        labelStyle: TextStyle(color: a == agency ? Colors.white : ink),
+                        checkmarkColor: Colors.white,
                         label: Text(a),
                         selected: a == agency,
                         onSelected: (_) => setState(() => agency = a),
@@ -669,9 +677,13 @@ class _ArtistsPageState extends State<ArtistsPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: TextField(
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  prefixIcon: Padding(padding: const EdgeInsets.all(12),
+                    child: SvgPicture.asset('assets/ui-search.svg', width: 24, height: 24)),
                   hintText: '한글 또는 영문으로 검색',
+                  filled: true, fillColor: const Color(0xfffffaf0),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(StickerStyle.inputRadius), borderSide: const BorderSide(color: StickerStyle.border)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(StickerStyle.inputRadius), borderSide: const BorderSide(color: primary, width: 1.5)),
                 ),
                 onChanged: (v) => setState(() => query = v),
               ),
@@ -682,72 +694,19 @@ class _ArtistsPageState extends State<ArtistsPage> {
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   childAspectRatio: 1,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
                 ),
                 itemCount: rows.length,
                 itemBuilder: (c, i) {
                   final a = rows[i],
                       name = a['english_name'] as String,
                       on = selected.contains(name);
-                  return InkWell(
-                    borderRadius: BorderRadius.circular(18),
+                  return ArtistStickerCard(
+                    key: ValueKey(name),
+                    agency: a['agency']['name'], name: name, caption: a['korean_name'], selected: on,
                     onTap: () => setState(
                       () => on ? selected.remove(name) : selected.add(name),
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      decoration: BoxDecoration(
-                        color: on
-                            ? cloverSoft
-                            : const Color(0xfffcfcf8),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: on ? primary : const Color(0xffd8ded6),
-                          width: on ? 2 : 1,
-                        ),
-                      ),
-                      padding: const EdgeInsets.all(10),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  a['agency']['name'],
-                                  style: const TextStyle(fontSize: 9),
-                                ),
-                              ),
-                              if (on)
-                                const Icon(
-                                  Icons.check_circle,
-                                  size: 15,
-                                  color: primary,
-                                ),
-                            ],
-                          ),
-                          Expanded(
-                            child: Center(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  name,
-                                  style: const TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Text(
-                            a['korean_name'],
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 10),
-                          ),
-                        ],
-                      ),
                     ),
                   );
                 },
@@ -759,7 +718,7 @@ class _ArtistsPageState extends State<ArtistsPage> {
                 children: [
                   Text('${selected.length}개 선택됨'),
                   const SizedBox(height: 8),
-                  NButton('선택 완료', busy ? null : () => save(false)),
+                  NButton(selected.isEmpty ? '선택 완료' : '${selected.length}개 선택 완료', busy ? null : () => save(false), sticker: true),
                   TextButton(
                     onPressed: busy ? null : () => save(true),
                     child: const Text(

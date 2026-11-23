@@ -57,6 +57,18 @@ const home=vm.createContext({app:{clientWidth:360},homeLogoPill:(name,action,act
 vm.runInContext(source.slice(source.indexOf('function homeArtistList('),source.indexOf('function home()')),home);
 const rail=home.homeArtistList(['DAY6','BTS'],['DAY6','TWICE','BTS'],'DAY6');
 assert.match(rail,/home-fixed-artists/);assert.match(rail,/pinned-artists/);assert.match(rail,/data-drag-rail/);assert.doesNotMatch(rail,/data-action="artists"/);
+const interests=['BTS','DAY6','TWICE','Stray Kids','NMIXX','aespa'];
+const jyp=home.homeArtistList(interests,['DAY6','TWICE','Stray Kids','NMIXX','ITZY'],'DAY6','JYP');
+assert.doesNotMatch(jyp,/BTS|aespa/,'other agencies must not leak into fixed favorites');
+assert.equal((jyp.match(/data-pinned="true"/g)||[]).length,4,'every matching favorite is directly available');
+assert.match(jyp,/data-pinned="false">ITZY/);assert.match(jyp,/data-filter-rail="pinned-JYP"/);
+assert.doesNotMatch(jyp,/home-pinned-more|data-action="pinned-artists"|\+\d/,'no collapsed +N button');
+const sm=home.homeArtistList(interests,['aespa','EXO'],'aespa','SM');
+assert.match(sm,/data-pinned="true">aespa/);assert.doesNotMatch(sm,/DAY6|TWICE|Stray Kids|NMIXX|BTS/);
+const yg=home.homeArtistList(interests,['BLACKPINK','TREASURE'],'','YG');
+assert.doesNotMatch(yg,/home-fixed-artists/);assert.match(yg,/data-pinned="false">BLACKPINK/);
+const allPinned=home.homeArtistList(interests,['DAY6','TWICE'],'DAY6','JYP');
+assert.match(allPinned,/only-pinned/);assert.doesNotMatch(allPinned,/home-artist-scroll/);
 const first=home.concertTicket({name:'콘서트',artist:'DAY6',date:'11.23 · 18:00',round:'1회차',venue:'KSPO DOME'}),second=home.concertTicket({name:'콘서트',artist:'DAY6',date:'11.24 · 19:00',round:'2회차',venue:'KSPO DOME'});
 assert.match(first,/data-ticket-date>11.23/);assert.match(first,/data-ticket-round>1회차/);assert.match(second,/data-ticket-date>11.24/);assert.match(second,/data-ticket-round>2회차/);
 console.log('PASS: 30m geographic groups, persistent expansion, exclusive marker/card selection, exact coordinates, one-shot pulse on redraw, fixed favorites and date/round ticket updates');

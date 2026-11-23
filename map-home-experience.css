@@ -76,17 +76,16 @@
 .home-main .artist-filters .filter-rail{scrollbar-width:none;-ms-overflow-style:none}
 .home-main .artist-filters .filter-rail::-webkit-scrollbar{display:none;width:0;height:0}
 .home-artist-layout{display:flex;align-items:center;gap:10px;min-width:0;width:100%;padding:7px 0 10px}
-.home-fixed-artists{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding:4px 10px 4px 0;border-right:1px solid #e3e9df;max-width:64%}
+.home-fixed-artists{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0;padding:4px 10px 4px 0;border-right:1px solid #e3e9df;max-width:64%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+.home-artist-layout.only-pinned .home-fixed-artists{max-width:100%;border-right:0}
 .home-main .home-artist-layout .home-filter-card--artist{width:68px;min-width:68px;height:74px;flex:0 0 68px;padding:8px 5px;box-sizing:border-box}
 .home-main .home-fixed-artists .home-filter-card--artist{width:72px;min-width:72px;height:80px;flex-basis:72px}
 .home-main .home-artist-scroll[data-filter-rail=artist]{flex:1;min-width:0;min-height:92px;align-items:center;gap:8px;padding:5px 3px;touch-action:pan-x pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
-.home-artist-scroll.is-dragging{cursor:grabbing}
-.home-artist-scroll.is-dragging *{cursor:grabbing!important}
-.home-artist-scroll img{pointer-events:none;-webkit-user-drag:none}
+.home-artist-layout .is-dragging{cursor:grabbing}
+.home-artist-layout .is-dragging *{cursor:grabbing!important}
+.home-artist-layout img{pointer-events:none;-webkit-user-drag:none}
 .home-main .home-artist-layout .home-filter-symbol{height:28px;max-height:28px}
 .home-main .home-artist-layout .home-filter-label{font-size:10px;line-height:1.3}
-.home-pinned-more{flex:0 0 26px;width:26px;min-height:44px;border:0;background:transparent;padding:0;color:#47684e;font-size:12px;font-weight:750}
-.pinned-artist-options .menu-row>span>.icon{width:16px;height:16px;color:#477452}
 
 /* A single horizontal ticket, with a calm, detachable stub. */
 .home-main .home-concert-group{padding:0;margin:14px 0 24px;background:transparent;border:0;border-radius:0;box-shadow:none}

@@ -1,0 +1,43 @@
+/* Home color surfaces; existing dimensions, scrolling and actions stay intact. */
+:root{
+  --home-mint:#F0F7F1;--home-header:#E2EFDF;--home-butter:#FFF0BD;
+  --home-lavender:#E7DDF7;--home-peach:#FBE2D9;
+  --home-ink:#263E32;--home-muted:#718177;--home-muted-readable:#5D6D62;
+}
+body:has(.home-main),#app:has(.home-main){background:var(--home-mint)}
+body:has(.home-main) .top{background:var(--home-header);border-bottom-color:#d8e6d6}
+.main.home-main{position:relative;isolation:isolate;background:var(--home-mint);color:var(--home-ink)}
+.home-main::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:320px;border-radius:0 0 28px 28px;background:var(--home-header);pointer-events:none}
+.home-main .home-heading h1,.home-main .card-body h3,.home-main .home-list-heading h2{color:var(--home-ink)}
+.home-main .home-giver,.home-main .home-refreshed-at,.home-main .ticket-footer .home-concert-reset{color:var(--home-muted-readable)}
+.home-main .home-filter-label{color:var(--home-ink)}
+.home-main .home-heading-gift{background:var(--home-butter)}
+.home-main .home-filter-card{background:#fff;box-shadow:0 2px 5px #28734708}
+.home-main .home-filter-card.is-current,.home-main .home-filter-card.is-favorite.is-current{background:#A8D59B;border-color:#287347}
+.home-main .home-filter-card.is-favorite{background:#dceecf}
+/* Artist selection adds an outline/check, preserving the idle or favorite surface. */
+.home-main .home-filter-card--artist.is-current{background:#fff;box-shadow:0 2px 5px #28734708}
+.home-main .home-filter-card--artist.is-favorite.is-current{background:#dceecf}
+.home-main .concert-ticket{background:#287347;box-shadow:0 3px 9px #28734718}
+.home-main .ticket-stub{background:var(--home-lavender);border-left-color:#b5a4cc;color:#287347}
+.home-main .ticket-stub::before,.home-main .ticket-stub::after{background:var(--home-mint)}
+.home-main .ticket-watermark{top:16px;right:14px;bottom:auto;width:16px;height:16px;opacity:.7}
+.home-main .ticket-change{color:#435541}
+.home-main .home-list-section>.chips>.pill.on{background:#DCEECF;border-color:#287347;color:#287347;box-shadow:inset 0 0 0 1px #287347}
+.home-main .home-list-section>.chips>.pill:not(.on){background:#fff;color:var(--home-ink)}
+.home-main .home-giveaway{background:#fff;box-shadow:0 2px 7px #28734709}
+.home-main .home-goods-image{background:var(--home-mint);padding:4px}
+.home-main .home-giveaway:nth-child(3n+2) .home-goods-image{background:var(--home-butter)}
+.home-main .home-giveaway:nth-child(3n) .home-goods-image{background:var(--home-peach)}
+.home-main .home-goods-image .art{background:transparent;object-fit:contain;border-radius:9px}
+.home-main .home-stock,.home-main .home-stock strong{color:#287347;font-weight:700}
+.home-main .badge{border:1px solid transparent}
+.home-main .badge.live{background:#DCEECF;color:#287347;border-color:#87b77e}
+.home-main .badge.away{background:var(--home-butter);color:#6B542D;border-color:#e8d99b}
+.home-main .badge.upcoming{background:var(--home-lavender);color:#5D4679;border-color:#cfbee7}
+.home-main .badge.ended{background:#EFF0F2;color:#565D66;border-color:#d8dbe0}
+.home-main .home-empty{background:#e7f0e3;color:var(--home-muted-readable)}
+.nav{box-shadow:0 -2px 8px #28734708}
+.nav button.active>.nav-icon-slot{background:#A8D59B;color:#287347}
+.nav button.active{color:#287347}
+.nav button.active .brand-heart-shape{fill:#287347;stroke:#287347}
