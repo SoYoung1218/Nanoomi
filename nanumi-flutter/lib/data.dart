@@ -277,23 +277,29 @@ class NanumiData extends ChangeNotifier {
     }
   }
 
+  final _wishInFlight = <int>{};
   Future<void> wish(int id) async {
     if (uid == null) throw StateError('로그인해 주세요.');
-    if (wishes.contains(id)) {
-      await client
-          .from('nanumi_wishes')
-          .delete()
-          .eq('user_id', uid!)
-          .eq('giveaway_id', id);
-      wishes.remove(id);
-    } else {
-      await client.from('nanumi_wishes').insert({
-        'user_id': uid,
-        'giveaway_id': id,
-      });
-      wishes.add(id);
+    if (!_wishInFlight.add(id)) return;
+    try {
+      if (wishes.contains(id)) {
+        await client
+            .from('nanumi_wishes')
+            .delete()
+            .eq('user_id', uid!)
+            .eq('giveaway_id', id);
+        wishes.remove(id);
+      } else {
+        await client.from('nanumi_wishes').insert({
+          'user_id': uid,
+          'giveaway_id': id,
+        });
+        wishes.add(id);
+      }
+      changed('wishes');
+    } finally {
+      _wishInFlight.remove(id);
     }
-    changed('wishes');
   }
 
   Future<RecordData> save(RecordData row, {RecordData? original}) async {

@@ -86,7 +86,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byTooltip('찜하기'));
+      await tester.scrollUntilVisible(
+        find.byTooltip('찜하기'),
+        250,
+        scrollable: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('공개 포토카드'), findsOneWidget);
       await tester.tap(find.byTooltip('찜하기'));
@@ -98,7 +106,7 @@ void main() {
       data.wishes.add(1);
       data.changed('wishes');
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.favorite), findsOneWidget);
+      expect(find.byTooltip('찜 해제'), findsOneWidget);
       expect(data.reads, before);
       expect(find.text('공개 포토카드'), findsOneWidget);
       expect(tester.takeException(), isNull);

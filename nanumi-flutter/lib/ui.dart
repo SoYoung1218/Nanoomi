@@ -4,9 +4,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 
 import 'dart:convert';
+import 'dart:async';
 
 import 'data.dart';
 import 'status_colors.dart';
+import 'sticker_styles.dart';
+import 'wish_button.dart';
 
 const ink = Color(0xff303d35),
     primary = Color(green),
@@ -15,7 +18,23 @@ const ink = Color(0xff303d35),
     paper = Color(0xfffffcf6),
     cloverSoft = Color(0xffdceecf),
     coral = Color(0xffed927c),
-    sunlight = Color(0xfff4c86a);
+    sunlight = Color(0xfff4c86a),
+    homeSurface = Color(0xfff0f7f1),
+    homeHeader = Color(0xffe2efdf),
+    homeButter = Color(0xfffff0bd),
+    homeLavender = Color(0xffe7ddf7),
+    homePeach = Color(0xfffbe2d9),
+    homeInk = Color(0xff263e32),
+    homeMuted = Color(0xff718177),
+    homeMutedReadable = Color(0xff5d6d62);
+
+// Home badge surfaces are independent of the shared map-marker palette.
+const homeBadgePalette = <String, (Color, Color)>{
+  '진행 중': (homePeach, Color(0xff874c3e)),
+  '자리 비움': (homeButter, Color(0xff6b542d)),
+  '예정': (Color(0xffe8f3e3), Color(0xff365d40)),
+  '종료': (Color(0xffeff0f2), Color(0xff565d66)),
+};
 
 // Brand illustrations belong in welcoming, completion and empty states.
 class NumiScene extends StatelessWidget {
@@ -123,14 +142,14 @@ class ConcertTicket extends StatelessWidget {
                       child: Stack(
                         children: [
                           const Positioned(
-                            right: -12,
-                            bottom: -22,
+                            right: 14,
+                            top: 14,
                             child: ExcludeSemantics(
                               child: Opacity(
-                                opacity: .2,
+                                opacity: .7,
                                 child: Text(
                                   '🍀',
-                                  style: TextStyle(fontSize: 94),
+                                  style: TextStyle(fontSize: 16),
                                 ),
                               ),
                             ),
@@ -195,7 +214,7 @@ class ConcertTicket extends StatelessWidget {
                     ),
                     Container(
                       width: stubWidth,
-                      color: cream,
+                      color: homeLavender,
                       child: Stack(
                         children: [
                           const Positioned(
@@ -401,40 +420,79 @@ Widget photo(
       );
 
 class NButton extends StatelessWidget {
-  const NButton(this.text, this.onPressed, {super.key, this.outlined = false});
+  const NButton(
+    this.text,
+    this.onPressed, {
+    super.key,
+    this.outlined = false,
+    this.sticker = false,
+  });
   final String text;
   final VoidCallback? onPressed;
   final bool outlined;
+  final bool sticker;
   @override
-  Widget build(BuildContext c) => SizedBox(
-    height: 50,
-    width: double.infinity,
-    child: outlined
+  Widget build(BuildContext c) {
+    final button = outlined
         ? OutlinedButton(onPressed: onPressed, child: Text(text))
-        : FilledButton(onPressed: onPressed, child: Text(text)),
-  );
+        : FilledButton(
+            onPressed: onPressed,
+            style: sticker
+                ? FilledButton.styleFrom(
+                    elevation: 1,
+                    shadowColor: const Color(0x24287347),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  )
+                : null,
+            child: Text(text),
+          );
+    return SizedBox(
+      height: 50,
+      width: double.infinity,
+      child: sticker
+          ? StickerPress(enabled: onPressed != null, child: button)
+          : button,
+    );
+  }
 }
 
 class StatusBadge extends StatelessWidget {
-  const StatusBadge(this.row, {super.key, this.fontSize = 11});
+  const StatusBadge(
+    this.row, {
+    super.key,
+    this.fontSize = 11,
+    this.homeStyle = false,
+  });
   final RecordData row;
   final double fontSize;
+  final bool homeStyle;
   @override
-  Widget build(BuildContext c) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-    decoration: BoxDecoration(
-      color: colorsForStatus(stateOf(row)).background,
-      borderRadius: BorderRadius.circular(9),
-    ),
-    child: Text(
-      stateOf(row),
-      style: TextStyle(
-        fontSize: fontSize,
-        fontWeight: FontWeight.w700,
-        color: colorsForStatus(stateOf(row)).foreground,
+  Widget build(BuildContext c) {
+    final state = stateOf(row), standard = colorsForStatus(state);
+    final palette = homeStyle ? homeBadgePalette[state] : null;
+    final background = palette?.$1 ?? standard.background;
+    final foreground = palette?.$2 ?? standard.foreground;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(homeStyle ? 999 : 9),
+        border: homeStyle
+            ? Border.all(color: foreground.withValues(alpha: .24))
+            : null,
       ),
-    ),
-  );
+      child: Text(
+        stateOf(row),
+        style: TextStyle(
+          fontSize: fontSize,
+          fontWeight: FontWeight.w700,
+          color: foreground,
+        ),
+      ),
+    );
+  }
 }
 
 class GiveawayCard extends StatelessWidget {
@@ -444,81 +502,124 @@ class GiveawayCard extends StatelessWidget {
     required this.data,
     required this.open,
     required this.wish,
+    this.homeStyle = false,
+    this.thumbnailTone,
   });
   final RecordData row;
   final NanumiData data;
-  final VoidCallback open, wish;
+  final VoidCallback open;
+  final FutureOr<void> Function() wish;
+  final bool homeStyle;
+  final Color? thumbnailTone;
   @override
-  Widget build(BuildContext c) => Card(
-    margin: const EdgeInsets.only(bottom: 11),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: open,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 128),
-        child: Padding(
-          padding: const EdgeInsets.all(11),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: photo(row['photo'], width: 80, height: 80),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    StatusBadge(row, fontSize: 12),
-                    const SizedBox(height: 4),
-                    Text(
-                      row['name'],
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        height: 1.35,
-                      ),
+  Widget build(BuildContext c) => WishCardFeedback(
+    radius: homeStyle ? 26 : 20,
+    builder: (onGlow) => Card(
+      color: homeStyle ? Colors.white : null,
+      surfaceTintColor: homeStyle ? Colors.transparent : null,
+      elevation: homeStyle ? 1.5 : null,
+      shape: homeStyle
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(26),
+              side: const BorderSide(color: Color(0xffd9e8d5)),
+            )
+          : null,
+      shadowColor: homeStyle ? const Color(0x10287347) : null,
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: 11),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(homeStyle ? 26 : 20),
+        onTap: open,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 128),
+          child: Padding(
+            padding: const EdgeInsets.all(11),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(homeStyle ? 19 : 12),
+                  child: Container(
+                    color: homeStyle
+                        ? thumbnailTone ?? homeSurface
+                        : Colors.transparent,
+                    padding: EdgeInsets.all(homeStyle ? 5 : 0),
+                    child: photo(
+                      row['photo'],
+                      width: homeStyle ? 72 : 80,
+                      height: homeStyle ? 72 : 80,
                     ),
-                    Text(
-                      row['nickname'],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.4,
-                        color: Colors.grey,
-                      ),
-                    ),
-                    Text(
-                      '남은 수량 ${row['remaining']}개',
-                      style: const TextStyle(
-                        color: primary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Align(
-                alignment: Alignment.topRight,
-                child: IconButton(
-                  tooltip: '찜하기',
-                  onPressed: wish,
-                  icon: Icon(
-                    data.wishes.contains(row['id'])
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                    color: primary,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      StatusBadge(row, fontSize: 12, homeStyle: homeStyle),
+                      const SizedBox(height: 4),
+                      Text(
+                        row['name'],
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          height: 1.35,
+                          color: homeStyle ? homeInk : null,
+                        ),
+                      ),
+                      Container(
+                        margin: EdgeInsets.only(top: homeStyle ? 3 : 0),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: homeStyle ? 8 : 0,
+                          vertical: homeStyle ? 2 : 0,
+                        ),
+                        decoration: homeStyle
+                            ? BoxDecoration(
+                                color: cloverSoft,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: const Color(0xffc5ddba),
+                                ),
+                              )
+                            : null,
+                        child: Text(
+                          '남은 수량 ${row['remaining']}개',
+                          style: TextStyle(
+                            color: primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: homeStyle ? 14 : 16,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        row['nickname'],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: homeStyle ? homeMutedReadable : Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.topRight,
+                  child: NanumiWishButton(
+                    key: ValueKey('wish-${row['id']}'),
+                    saved: data.wishes.contains(row['id']),
+                    onPressed: wish,
+                    onGlow: onGlow,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

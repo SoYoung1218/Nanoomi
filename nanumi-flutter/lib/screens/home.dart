@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
 import '../data.dart';
 import '../ui.dart';
+import '../brand_icons.dart';
+import '../agency_card.dart';
 import 'auth.dart';
 import 'detail.dart';
 import 'editor.dart';
@@ -145,36 +149,55 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext c) => Scaffold(
     appBar: AppBar(
-      title: const Text(
-        '🎁 나누미',
-        style: TextStyle(color: ink, fontWeight: FontWeight.w800),
+      backgroundColor: tab == 0 ? homeHeader : paper,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (tab != 0) ...[
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: mint,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const NanumiIcon(name: 'gift'),
+            ),
+            const SizedBox(width: 10),
+          ],
+          const Text(
+            '나누미',
+            style: TextStyle(color: ink, fontWeight: FontWeight.w800),
+          ),
+        ],
       ),
       actions: [
-        if (tab == 0 || widget.data.giver)
-          IconButton(
-            tooltip: '나눔 등록',
-            onPressed: create,
-            icon: const Icon(Icons.add),
-          ),
+        if (tab == 0 || widget.data.giver) NanumiWriteButton(onPressed: create),
       ],
     ),
-    body: IndexedStack(
-      index: tab,
-      children: [
-        HomePage(key: homeKey, data: widget.data, requireLogin: requireLogin),
-        MapPage(
-          data: widget.data,
-          requireLogin: requireLogin,
-          refreshToken: mapRefreshToken,
-        ),
-        SavedPage(key: savedKey, data: widget.data, requireLogin: requireLogin),
-        MyPage(
-          data: widget.data,
-          requireLogin: requireLogin,
-          updated: () => setState(() {}),
-          create: create,
-        ),
-      ],
+    body: ColoredBox(
+      color: tab == 0 ? homeSurface : paper,
+      child: IndexedStack(
+        index: tab,
+        children: [
+          HomePage(key: homeKey, data: widget.data, requireLogin: requireLogin),
+          MapPage(
+            data: widget.data,
+            requireLogin: requireLogin,
+            refreshToken: mapRefreshToken,
+          ),
+          SavedPage(
+            key: savedKey,
+            data: widget.data,
+            requireLogin: requireLogin,
+          ),
+          MyPage(
+            data: widget.data,
+            requireLogin: requireLogin,
+            updated: () => setState(() {}),
+            create: create,
+          ),
+        ],
+      ),
     ),
     bottomNavigationBar: NavigationBar(
       selectedIndex: tab,
@@ -190,11 +213,23 @@ class _AppShellState extends State<AppShell> {
           setState(() => tab = i);
         }
       },
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.home_outlined), label: '홈'),
-        NavigationDestination(icon: Icon(Icons.map_outlined), label: '지도'),
-        NavigationDestination(icon: Icon(Icons.favorite_border), label: '찜'),
-        NavigationDestination(icon: Icon(Icons.person_outline), label: '마이'),
+      destinations: [
+        NavigationDestination(
+          icon: NanumiIcon(name: 'home', selected: tab == 0),
+          label: '홈',
+        ),
+        NavigationDestination(
+          icon: NanumiIcon(name: 'map', selected: tab == 1),
+          label: '지도',
+        ),
+        NavigationDestination(
+          icon: NanumiIcon(name: 'heart', selected: tab == 2),
+          label: '찜',
+        ),
+        NavigationDestination(
+          icon: NanumiIcon(name: 'my', selected: tab == 3),
+          label: '마이',
+        ),
       ],
     ),
   );
@@ -322,71 +357,84 @@ class _HomePageState extends State<HomePage> {
     height: 85,
     child: ListView(scrollDirection: Axis.horizontal, children: children),
   );
-  Widget chip(String name, bool selected, bool pinned, VoidCallback tap) =>
-      Padding(
-        padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          width: pinned ? 91 : 83,
-          decoration: BoxDecoration(
-            color: pinned ? cloverSoft : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected
-                  ? primary
-                  : pinned
-                  ? mint
-                  : const Color(0xffd9ded8),
-              width: selected ? 2 : 1,
+  Widget chip(
+    String name,
+    bool selected,
+    bool pinned,
+    VoidCallback tap, {
+    bool isAgency = false,
+  }) => isAgency
+      ? NanumiAgencyCard(
+          name: name,
+          selected: selected,
+          favorite: pinned,
+          logo: artistLogo(name),
+          onTap: tap,
+        )
+      : Padding(
+          padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: pinned ? 91 : 83,
+            decoration: BoxDecoration(
+              color: pinned ? cloverSoft : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: selected
+                    ? primary
+                    : pinned
+                    ? mint
+                    : const Color(0xffd9ded8),
+                width: selected ? 2 : 1,
+              ),
+              boxShadow: pinned
+                  ? [const BoxShadow(color: Color(0x1c287347), blurRadius: 10)]
+                  : null,
             ),
-            boxShadow: pinned
-                ? [const BoxShadow(color: Color(0x1c287347), blurRadius: 10)]
-                : null,
-          ),
-          child: InkWell(
-            onTap: tap,
-            borderRadius: BorderRadius.circular(16),
-            child: Stack(
-              children: [
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        artistLogo(name),
-                        const SizedBox(height: 4),
-                        Text(
-                          name,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+            child: InkWell(
+              onTap: tap,
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                children: [
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          artistLogo(name),
+                          const SizedBox(height: 4),
+                          Text(
+                            name,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                if (pinned)
-                  const Positioned(
-                    left: 5,
-                    top: 2,
-                    child: Text('🍀', style: TextStyle(fontSize: 12)),
-                  ),
-                if (selected)
-                  const Positioned(
-                    right: 4,
-                    top: 3,
-                    child: Icon(Icons.check_circle, size: 14, color: primary),
-                  ),
-              ],
+                  if (pinned)
+                    const Positioned(
+                      left: 5,
+                      top: 2,
+                      child: Text('🍀', style: TextStyle(fontSize: 12)),
+                    ),
+                  if (selected)
+                    const Positioned(
+                      right: 4,
+                      top: 3,
+                      child: Icon(Icons.check_circle, size: 14, color: primary),
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
   @override
   Widget build(BuildContext c) {
     final favorites = <String>{};
@@ -422,11 +470,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(26),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [mint, cream],
-                      ),
+                      color: homeHeader,
                     ),
                     child: const Row(
                       children: [
@@ -436,7 +480,7 @@ class _HomePageState extends State<HomePage> {
                             style: TextStyle(
                               fontSize: 27,
                               fontWeight: FontWeight.w800,
-                              color: ink,
+                              color: homeInk,
                             ),
                           ),
                         ),
@@ -457,7 +501,7 @@ class _HomePageState extends State<HomePage> {
                         artist = '';
                         event = null;
                         load(reset: true);
-                      }),
+                      }, isAgency: true),
                   ]),
                   rail([
                     for (final a in artists)
@@ -536,7 +580,7 @@ class _HomePageState extends State<HomePage> {
                           '${refreshed!.hour.toString().padLeft(2, '0')}:${refreshed!.minute.toString().padLeft(2, '0')} 갱신',
                           style: const TextStyle(
                             fontSize: 11,
-                            color: Colors.grey,
+                            color: homeMutedReadable,
                           ),
                         ),
                       IconButton(
@@ -555,6 +599,17 @@ class _HomePageState extends State<HomePage> {
                           Padding(
                             padding: const EdgeInsets.only(right: 7),
                             child: ChoiceChip(
+                              selectedColor: cloverSoft,
+                              backgroundColor: Colors.white,
+                              checkmarkColor: primary,
+                              side: BorderSide(
+                                color: state == f
+                                    ? primary
+                                    : const Color(0xffe2e8de),
+                              ),
+                              labelStyle: TextStyle(
+                                color: state == f ? primary : homeInk,
+                              ),
                               label: Text(
                                 f,
                                 style: const TextStyle(fontSize: 12),
@@ -581,7 +636,14 @@ class _HomePageState extends State<HomePage> {
             sliver: SliverList.builder(
               itemCount: rows.length,
               itemBuilder: (c, i) => GiveawayCard(
+                key: ValueKey(rows[i]['id']),
                 row: rows[i],
+                homeStyle: true,
+                thumbnailTone: const [
+                  homeSurface,
+                  homeButter,
+                  homePeach,
+                ][i % 3],
                 data: widget.data,
                 open: () => open(rows[i]),
                 wish: () async {
@@ -664,14 +726,25 @@ class SavedPage extends StatefulWidget {
 
 class _SavedPageState extends State<SavedPage> {
   String ownState = '전체';
+  Timer? wishRefreshTimer;
   @override
   void dispose() {
+    wishRefreshTimer?.cancel();
     widget.data.removeListener(refresh);
     super.dispose();
   }
 
   void refresh() {
-    if (mounted) setState(load);
+    if (!mounted) return;
+    if (!widget.own && widget.data.lastChange == 'wishes') {
+      setState(() {});
+      wishRefreshTimer?.cancel();
+      wishRefreshTimer = Timer(const Duration(milliseconds: 350), () {
+        if (mounted) setState(load);
+      });
+    } else {
+      setState(load);
+    }
   }
 
   late Future<List<RecordData>> result;
@@ -735,6 +808,7 @@ class _SavedPageState extends State<SavedPage> {
               ),
             for (final row in s.data!)
               GiveawayCard(
+                key: ValueKey(row['id']),
                 row: row,
                 data: widget.data,
                 open: () async {
@@ -751,7 +825,7 @@ class _SavedPageState extends State<SavedPage> {
                 wish: () async {
                   try {
                     await widget.data.wish(row['id']);
-                    if (mounted) setState(load);
+                    refresh();
                   } catch (_) {
                     if (mounted) notice(context, '찜을 저장하지 못했어요.');
                   }

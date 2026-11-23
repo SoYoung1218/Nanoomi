@@ -1,12 +1,13 @@
 'use strict';
 // Local preview fixtures only. Nothing in this adapter writes fixtures to Supabase.
-if (['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+if (location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
   window.NanumiLocalFeed = class {
     constructor(real, artists, fallbackEvents) {
       this.real=real;this.artists=artists;this.fallbackEvents=fallbackEvents;this.rows=[];
     }
     async events(){
-      const original=await this.real.events();
+      let original=[];
+      if(this.real){try{original=await this.real.events();}catch{/* Keep local previews readable when the server is unavailable. */}}
       const events=[...(original.length?original:this.fallbackEvents.map(e=>({...e,artist_name:e.artist})))];
       const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
       this.artists.forEach(([artist],i)=>{
@@ -33,12 +34,14 @@ if (['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
     async combined(query){
       const real=[];
       const isLocal=query.event?.startsWith('local-artist-');
-      if(!isLocal){
+      if(this.real&&!isLocal){
+        try{
         for(let page=1;;page++){
           const batch=await this.real.page({...query,page,size:500});
           real.push(...batch.rows);
           if(real.length>=batch.total||!batch.rows.length)break;
         }
+        }catch{/* Only the local preview adapter falls back to its bundled fixtures. */}
       }
       return [...new Map([...real,...this.matching(query)].map(r=>[r.id,r])).values()].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)||b.id-a.id);
     }
@@ -46,12 +49,12 @@ if (['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
     async window(query){const rows=await this.combined(query);return {rows:rows.slice(0,query.size||10),total:rows.length};}
     async todayCount(ids){return (await this.combined({eventIds:ids,today:true})).filter(r=>r.state!=='ended'&&r.state!=='sold').length;}
     async forEvent(event){return this.combined({event});}
-    async get(id){return this.rows.find(r=>r.id===id)||this.real.get(id);}
-    async byIds(ids){return [...this.rows.filter(r=>ids.includes(r.id)),...(ids.some(id=>id>0)?await this.real.byIds(ids.filter(id=>id>0)):[])];}
-    wishes(uid){return this.real.wishes(uid);}
-    own(uid){return this.real.own(uid);}
-    wish(uid,id,on){if(id<0)throw new Error('목업은 로컬에서만 찜할 수 있어요.');return this.real.wish(uid,id,on);}
-    save(row,existing){if(existing?.mock)throw new Error('목업 게시물은 수정할 수 없어요.');return this.real.save(row,existing);}
-    remove(id){if(id<0)throw new Error('목업 게시물은 삭제할 수 없어요.');return this.real.remove(id);}
+    async get(id){return this.rows.find(r=>r.id===id)||(this.real?this.real.get(id):null);}
+    async byIds(ids){return [...this.rows.filter(r=>ids.includes(r.id)),...(this.real&&ids.some(id=>id>0)?await this.real.byIds(ids.filter(id=>id>0)):[])];}
+    wishes(uid){return this.real?this.real.wishes(uid):Promise.resolve([]);}
+    own(uid){return this.real?this.real.own(uid):Promise.resolve([]);}
+    wish(uid,id,on){if(id<0)throw new Error('목업은 로컬에서만 찜할 수 있어요.');if(!this.real)throw new Error('로그인 서버에 연결한 뒤 다시 시도해 주세요.');return this.real.wish(uid,id,on);}
+    save(row,existing){if(existing?.mock)throw new Error('목업 게시물은 수정할 수 없어요.');if(!this.real)throw new Error('로그인 서버에 연결한 뒤 다시 시도해 주세요.');return this.real.save(row,existing);}
+    remove(id){if(id<0)throw new Error('목업 게시물은 삭제할 수 없어요.');if(!this.real)throw new Error('로그인 서버에 연결한 뒤 다시 시도해 주세요.');return this.real.remove(id);}
   };
 }
