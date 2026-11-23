@@ -682,7 +682,6 @@ function detail() {
 const socialProviders = [
   {id:'kakao',name:'카카오톡',symbol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4C6.8 4 3 7 3 10.7c0 2.3 1.4 4.2 3.7 5.4l-.8 3.1a.4.4 0 0 0 .6.4l3.5-2.4c.6.1 1.3.2 2 .2 5 0 9-3 9-6.7S17 4 12 4Z"/></svg>'},
   {id:'apple',name:'Apple',symbol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.2 5.1c.7-.9 1.1-1.9 1-2.9-1 .1-2.2.7-2.9 1.5-.7.7-1.2 1.8-1 2.8 1.1.1 2.2-.6 2.9-1.4ZM19.8 17.7c-.5 1.1-1.2 2.5-2.1 3.3-.8.7-1.5.6-2.6.1-.9-.4-1.7-.5-2.6-.1-1.1.5-2 .7-2.8-.1-1.5-1.4-3-4.1-3.3-6.7-.4-3.2 1.3-5.4 3.5-5.8 1.3-.2 2.3.7 3.3.7s2.1-1 3.5-.8c1.3.1 2.4.8 3.1 1.8-2.8 1.7-2.6 5.7 0 7.1Z"/></svg>'},
-  {id:'threads',provider:'custom:threads',name:'Threads',symbol:'<img src="login-threads.svg" alt="" width="24" height="24">'},
   {id:'google',name:'Google',symbol:'<img src="login-google.png" alt="" width="24" height="24">'},
 ];
 function socialLogin() {
