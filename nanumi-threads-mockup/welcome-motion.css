@@ -1,0 +1,22 @@
+/* A single welcome sequence; authentication and the 3.5-second handoff stay in app.js. */
+.login-welcome .welcome-art{isolation:isolate}
+.login-welcome .welcome-art::before{content:"";position:absolute;inset:12% 5% 1%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#c0f9cc70,transparent 68%);animation:welcome-glow 2.8s .15s ease-out both}
+.welcome-mascot{display:block;animation:welcome-greeting .95s 1s ease-in-out 2}
+.login-welcome .welcome-clover{z-index:1;pointer-events:none;animation:welcome-twinkle .9s .5s ease-out 2 both}
+.login-welcome .welcome-clover.c2{animation-delay:.75s}
+.login-welcome .welcome-clover.c3{animation-delay:1s}
+.welcome-spark{position:absolute;z-index:1;color:#7faf91;font-size:20px;pointer-events:none;animation:welcome-sparkle 1.4s .6s ease-out both}
+.welcome-spark.s1{left:8%;bottom:16%}
+.welcome-spark.s2{right:10%;top:31%;color:#fe998e;animation-delay:.9s}
+.login-welcome .welcome-brand{animation:welcome-in .45s .35s ease-out both}
+.login-welcome h1{animation:welcome-in .5s .5s ease-out both}
+.login-welcome .welcome-message{animation:welcome-in .5s .65s ease-out both}
+.login-welcome>.btn{animation:welcome-in .45s .8s ease-out both}
+@keyframes welcome-greeting{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-2deg)}65%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes welcome-glow{0%,100%{opacity:0;transform:scale(.85)}30%,65%{opacity:1;transform:scale(1.08)}}
+@keyframes welcome-twinkle{0%{opacity:0;transform:scale(.55) rotate(-15deg)}45%{opacity:1;transform:scale(1.15) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes welcome-sparkle{0%,100%{opacity:0;transform:translateY(8px) scale(.6)}40%{opacity:1;transform:translateY(-4px) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){
+  .login-welcome,.login-welcome *,.login-welcome .welcome-art::before{animation:none!important;transition:none!important}
+  .welcome-spark,.login-welcome .welcome-art::before{display:none}
+}

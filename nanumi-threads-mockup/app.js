@@ -1242,7 +1242,7 @@ function joinComplete(){
 }
 let welcomeTimer;
 function loginWelcome(){
-  return '<section class="login-welcome" aria-labelledby="welcome-title"><div class="welcome-art"><span class="welcome-clover c1" aria-hidden="true">✦</span><span class="welcome-clover c2" aria-hidden="true">🍀</span><span class="welcome-clover c3" aria-hidden="true">✦</span><img src="nanumi-welcome.png" alt="반겨 주는 누미"></div><p class="welcome-brand">나누미</p><h1 id="welcome-title">환영합니다!</h1><p>누미와 함께 나눔을 만나러 가요.</p><button type="button" class="btn primary" data-action="welcome-home">홈으로 가기</button></section>';
+  return '<section class="login-welcome" aria-labelledby="welcome-title"><div class="welcome-art"><span class="welcome-clover c1" aria-hidden="true">✦</span><span class="welcome-clover c2" aria-hidden="true">🍀</span><span class="welcome-clover c3" aria-hidden="true">✦</span><span class="welcome-mascot"><img src="nanumi-welcome.png" alt="반겨 주는 누미"></span><span class="welcome-spark s1" aria-hidden="true">✧</span><span class="welcome-spark s2" aria-hidden="true">✧</span></div><p class="welcome-brand">나누미</p><h1 id="welcome-title">환영합니다!</h1><p class="welcome-message">누미와 함께 나눔을 만나러 가요.</p><button type="button" class="btn primary" data-action="welcome-home">홈으로 가기</button></section>';
 }
 function showLoginWelcome(){
   clearTimeout(welcomeTimer);
@@ -1751,17 +1751,25 @@ async function startSocialLogin(id,loginButton) {
   const provider=socialProviders.find(item=>item.id===id);
   const message=document.querySelector('#social-login-status');
   if(!provider||!message||loginButton.disabled)return;
-  if(id==='apple'||id==='threads'){
-    const account=id==='apple'?'numi_demo@apple.test':'@myday_fan';
-    showModal(provider.name+' 로그인 미리보기','<div class="stack"><p>실제 '+provider.name+' 계정과 연결되지 않는 미리보기예요.</p><strong>'+account+'</strong>'+button('미리보기로 계속하기','mock-social-login:'+id,'primary')+'</div>');
-    return;
-  }
   if(!authConfig){message.textContent='소셜 로그인 설정이 아직 연결되지 않았어요.';return;}
   loginButton.disabled=true;
   message.textContent=provider.name+' 로그인으로 이동하고 있어요.';
   try {
     await authReady;
     if(!authClient)throw new Error('Authentication unavailable');
+    if(id==='apple'){
+      const response=await fetch(new URL('/auth/v1/settings',authConfig.url),{
+        headers:{apikey:authConfig.publishableKey},
+        signal:AbortSignal.timeout(12000),
+      });
+      if(!response.ok)throw new Error('Apple provider settings unavailable');
+      const settings=await response.json();
+      if(settings.external?.apple!==true){
+        message.textContent='Apple 로그인 연결을 준비하고 있어요. 다른 로그인 방법을 이용해 주세요.';
+        loginButton.disabled=false;
+        return;
+      }
+    }
     sessionStorage.removeItem('nanumi-mock-social-user');
     const {data,error}=await authClient.auth.signInWithOAuth({
       provider:provider.provider||provider.id,
@@ -1802,7 +1810,8 @@ async function initializeAuth() {
     authUserId=data.session?.user?.id||null;
     await loadArtistCatalog();
     const mockSession=sessionStorage.getItem('nanumi-mock-social-user');
-    if(['numi_demo@apple.test','myday_demo@threads.test'].includes(mockSession)){
+    if(mockSession==='numi_demo@apple.test')sessionStorage.removeItem('nanumi-mock-social-user');
+    if(mockSession==='myday_demo@threads.test'){
       user=mockSession;
       await initializeFeed();
       if(params.get('onboarding')!=='preview'&&!memberProfile()?.completed)completeLogin(user);
@@ -2028,10 +2037,10 @@ document.addEventListener('click',async e=>{
       move(action);break;
     case 'social-login': await startSocialLogin(arg,target);break;
     case 'mock-social-login':
-      if(!['apple','threads'].includes(arg))break;
+      if(arg!=='threads')break;
       closeModal();
-      sessionStorage.setItem('nanumi-mock-social-user',arg==='apple'?'numi_demo@apple.test':'myday_demo@threads.test');
-      completeLogin(arg==='apple'?'numi_demo@apple.test':'myday_demo@threads.test');
+      sessionStorage.setItem('nanumi-mock-social-user','myday_demo@threads.test');
+      completeLogin('myday_demo@threads.test');
       break;
     case 'demo-threads-post': {
       const entry=demoThreadsPosts[Number(arg)];

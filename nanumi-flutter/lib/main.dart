@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -172,12 +173,18 @@ class LoginWelcome extends StatefulWidget {
   State<LoginWelcome> createState() => _LoginWelcomeState();
 }
 
-class _LoginWelcomeState extends State<LoginWelcome> {
+class _LoginWelcomeState extends State<LoginWelcome>
+    with SingleTickerProviderStateMixin {
   Timer? timer;
+  late final AnimationController motion;
   bool finished = false;
   @override
   void initState() {
     super.initState();
+    motion = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3500),
+    )..forward();
     timer = Timer(const Duration(milliseconds: 3500), finish);
   }
 
@@ -191,7 +198,30 @@ class _LoginWelcomeState extends State<LoginWelcome> {
   @override
   void dispose() {
     timer?.cancel();
+    motion.dispose();
     super.dispose();
+  }
+
+  Widget reveal(Widget child, double begin) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+    return AnimatedBuilder(
+      animation: motion,
+      child: child,
+      builder: (context, child) {
+        final value = Interval(
+          begin,
+          begin + .14,
+          curve: Curves.easeOut,
+        ).transform(motion.value);
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, (1 - value) * 12),
+            child: child,
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -210,21 +240,28 @@ class _LoginWelcomeState extends State<LoginWelcome> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
-                  duration: Duration(
-                    milliseconds: MediaQuery.of(context).disableAnimations
-                        ? 0
-                        : 1000,
-                  ),
-                  curve: Curves.easeOutBack,
-                  builder: (context, value, child) => Transform.translate(
-                    offset: Offset(0, (1 - value) * 28),
-                    child: Transform.scale(
-                      scale: .8 + value * .2,
-                      child: child,
-                    ),
-                  ),
+                AnimatedBuilder(
+                  animation: motion,
+                  builder: (context, child) {
+                    final reduced = MediaQuery.of(context).disableAnimations;
+                    final value = reduced ? 1.0 : motion.value;
+                    final entry = Curves.easeOutBack.transform(
+                      (value / .28).clamp(0.0, 1.0),
+                    );
+                    final greeting = value >= .28 && value <= .82
+                        ? math.sin((value - .28) / .54 * math.pi * 4)
+                        : 0.0;
+                    return Transform.translate(
+                      offset: Offset(0, (1 - entry) * 28 - greeting.abs() * 6),
+                      child: Transform.rotate(
+                        angle: greeting * .025,
+                        child: Transform.scale(
+                          scale: .8 + entry * .2,
+                          child: child,
+                        ),
+                      ),
+                    );
+                  },
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -253,32 +290,44 @@ class _LoginWelcomeState extends State<LoginWelcome> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
-                  '나누미',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xff303d35),
+                reveal(
+                  const Text(
+                    '나누미',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xff303d35),
+                    ),
                   ),
+                  .10,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  '환영합니다!',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xff28543d),
+                reveal(
+                  const Text(
+                    '환영합니다!',
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xff28543d),
+                    ),
                   ),
+                  .14,
                 ),
                 const SizedBox(height: 12),
-                const Text('누미와 함께 나눔을 만나러 가요.', textAlign: TextAlign.center),
+                reveal(
+                  const Text('누미와 함께 나눔을 만나러 가요.', textAlign: TextAlign.center),
+                  .18,
+                ),
                 const SizedBox(height: 32),
-                SizedBox(
-                  width: 300,
-                  child: FilledButton(
-                    onPressed: finish,
-                    child: const Text('홈으로 가기'),
+                reveal(
+                  SizedBox(
+                    width: 300,
+                    child: FilledButton(
+                      onPressed: finish,
+                      child: const Text('홈으로 가기'),
+                    ),
                   ),
+                  .23,
                 ),
               ],
             ),
