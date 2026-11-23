@@ -168,7 +168,6 @@ class _LoginPageState extends State<LoginPage> {
                       ('카카오톡', '●', OAuthProvider.kakao),
                       ('Apple', '', OAuthProvider.apple),
                       ('Google', 'G', OAuthProvider.google),
-                      ('Threads', '@', null),
                     ])
                       Expanded(
                         child: Padding(
@@ -188,26 +187,7 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                                   onPressed: busy
                                       ? null
-                                      : () => item.$3 == null
-                                            ? showDialog(
-                                                context: c,
-                                                builder: (c) => AlertDialog(
-                                                  title: const Text(
-                                                    'Threads 로그인',
-                                                  ),
-                                                  content: const Text(
-                                                    '현재 목업으로 제공 중이에요. 실제 연결에는 Meta 앱과 OAuth 설정이 필요해요.',
-                                                  ),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(c),
-                                                      child: const Text('확인'),
-                                                    ),
-                                                  ],
-                                                ),
-                                              )
-                                            : social(item.$3!),
+                                      : () => social(item.$3),
                                   child: Stack(
                                     alignment: Alignment.center,
                                     children: [
