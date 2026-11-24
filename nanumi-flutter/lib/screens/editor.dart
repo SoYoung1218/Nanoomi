@@ -1,3 +1,4 @@
+import '../compact_photos.dart';
 import 'dart:typed_data';
 import 'dart:convert';
 
@@ -417,8 +418,27 @@ class _PostEditorState extends State<PostEditor> {
       body: Form(
         key: form,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(18, 6, 18, 20),
           children: [
+            const Text('사진 등록', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            if (photos.isNotEmpty) CompactPhotoGrid(
+              images: [for(final p in photos) p.bytes != null ? Image.memory(p.bytes!, fit: BoxFit.contain) : photo(p.url)],
+              disabled: busy || draftBusy,
+              onRemove: (i) => setState(() => photos.removeAt(i)),
+              onReorder: (from, to) => setState(() => photos.insert(to, photos.removeAt(from))),
+            ),
+            SizedBox(height: photos.isEmpty ? 104 : 48, child: OutlinedButton.icon(
+              onPressed: busy || draftBusy ? null : add,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              label: Text('사진 추가 · ' + photos.length.toString() + ' / 10'),
+              style: OutlinedButton.styleFrom(backgroundColor: const Color(0xffeaf2ea),
+                side: const BorderSide(color: Color(0xffa8c8a5)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+            )),
+            const SizedBox(height: 6),
+            const Text('첫 사진이 대표 사진이에요. 길게 눌러 순서를 바꿀 수 있어요. 최대 10장 · 사진당 2MB', style: TextStyle(fontSize: 11, color: Colors.grey)),
+            const SizedBox(height: 16),
+
             Text(
               draftStatus ?? '임시저장은 이 기기에만 보관돼요.',
               style: const TextStyle(fontSize: 12, color: Colors.grey),
@@ -477,96 +497,6 @@ class _PostEditorState extends State<PostEditor> {
                 event = null;
               }),
               validator: (v) => v == null ? '관련 아티스트를 선택해 주세요.' : null,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              '사진 등록 ${photos.length} / 10',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-            ),
-            const SizedBox(height: 12),
-            if (photos.isNotEmpty)
-              SizedBox(
-                height: 174,
-                child: ReorderableListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  buildDefaultDragHandles: false,
-                  itemCount: photos.length,
-                  onReorderItem: (from, to) {
-                    if (busy || draftBusy) return;
-                    setState(() {
-                      photos.insert(to, photos.removeAt(from));
-                    });
-                  },
-                  itemBuilder: (c, i) {
-                    final p = photos[i];
-                    return Padding(
-                      key: ObjectKey(p),
-                      padding: const EdgeInsets.only(right: 10),
-                      child: SizedBox(
-                        width: 116,
-                        child: Column(
-                          children: [
-                            ReorderableDelayedDragStartListener(
-                              index: i,
-                              enabled: !busy && !draftBusy,
-                              child: Stack(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: SizedBox(
-                                      width: 116,
-                                      height: 116,
-                                      child: p.bytes != null
-                                          ? Image.memory(
-                                              p.bytes!,
-                                              fit: BoxFit.contain,
-                                            )
-                                          : photo(p.url),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 4,
-                                    left: 4,
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: primary,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 7,
-                                          vertical: 3,
-                                        ),
-                                        child: Text(
-                                          i == 0 ? '대표 사진' : (i + 1).toString(),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: busy || draftBusy
-                                  ? null
-                                  : () => setState(() => photos.removeAt(i)),
-                              child: const Text('삭제'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            NButton('＋ 사진 추가', busy || draftBusy ? null : add, outlined: true),
-            const Text(
-              '물품 사진을 먼저 올리고, 착장·장소 사진도 함께 추가해 주세요. 첫 사진이 대표 사진이에요. 길게 눌러 순서를 바꿀 수 있어요. 최대 10장 · 사진당 2MB',
-              style: TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 24),
             ListTile(

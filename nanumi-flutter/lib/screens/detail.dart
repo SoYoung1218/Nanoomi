@@ -1,3 +1,4 @@
+import '../compact_photos.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data.dart';
@@ -23,19 +24,12 @@ class _DetailPageState extends State<DetailPage> {
   RecordData? row;
   Object? error;
   bool busy = false;
-  int index = 0;
-  final pages = PageController();
   @override
   void initState() {
     super.initState();
     load();
   }
 
-  @override
-  void dispose() {
-    pages.dispose();
-    super.dispose();
-  }
 
   Future<void> load() async {
     try {
@@ -149,36 +143,10 @@ class _DetailPageState extends State<DetailPage> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
         children: [
-          if (photos.isNotEmpty) ...[
-            SizedBox(
-              height: 280,
-              child: PageView.builder(
-                controller: pages,
-                itemCount: photos.length,
-                onPageChanged: (v) => setState(() => index = v),
-                itemBuilder: (c, i) => InkWell(
-                  onTap: () => showDialog(
-                    context: c,
-                    builder: (c) => Dialog(
-                      child: InteractiveViewer(
-                        minScale: 1,
-                        maxScale: 5,
-                        child: photo(photos[i]['url']),
-                      ),
-                    ),
-                  ),
-                  child: photo(photos[i]['url'], height: 280),
-                ),
-              ),
-            ),
-            Text(
-              '사진 ${index + 1} / ${photos.length}',
-              textAlign: TextAlign.center,
-            ),
-          ],
-          const SizedBox(height: 20),
+          CompactPhotoGallery(urls: photos.map((p) => p['url'] as String).toList(), label: r['name']),
+          const SizedBox(height: 14),
           Align(
             alignment: Alignment.centerLeft,
             child: StatusBadge(r, fontSize: 13),

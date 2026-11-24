@@ -28,9 +28,6 @@ window.NanumiPhotoSort=(()=>{
       if(!g.active){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>8)clear();return;}
       if(e.cancelable)e.preventDefault();
       g.ghost.style.left=e.clientX+'px';g.ghost.style.top=e.clientY+'px';
-      const bounds=g.area.getBoundingClientRect();
-      if(e.clientX<bounds.left+28)g.area.scrollLeft-=20;
-      else if(e.clientX>bounds.right-28)g.area.scrollLeft+=20;
       const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-photo-index]');
       if(target&&g.area.contains(target)){g.target?.classList.remove('sort-target');g.target=target;g.to=Number(target.dataset.photoIndex);target.classList.add('sort-target');}
     },{passive:false});

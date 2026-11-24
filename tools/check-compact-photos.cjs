@@ -1,0 +1,20 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('app.js','utf8');
+const row={id:1,event:'day1',name:'포토카드',description:'한 장씩 나눠요',photos:[{url:'a.png'},{url:'b.png'}],x:500,y:450,place:'동문',start:1,end:2,version:1,total:10,remaining:8};
+const context=vm.createContext({window:{},Date,Intl,Math,Number,record:row,events:[{id:'day1',round:'1회차',name:'콘서트'}],
+  post:()=>row,esc:String,back:()=>'<div class="back">뒤로</div>',art:()=>'<div>물품 사진</div>',badge:()=>'',wishBtn:()=>'',postArtist:()=>'',postNickname:()=>'',date:()=>'',qty:()=>'',iconButton:()=>'',icon:()=>'',button:()=>'',own:()=>false});
+vm.runInContext(fs.readFileSync('post-editor.js','utf8'),context);
+vm.runInContext(source.slice(source.indexOf('let detailPhotoSelection='),source.indexOf('const socialProviders =')),context);
+const visible=html=>[...html.matchAll(/<div class="detail-slide"([^>]*)>/g)].filter(match=>!match[1].includes('hidden'));
+let html=context.detail();assert.equal(visible(html).length,1);assert.match(visible(html)[0][1],/사진 1/);
+assert(html.indexOf('class="back"')<html.indexOf('class="detail-gallery"'));
+vm.runInContext('detailPhotoSelection.index=1',context);html=context.detail();assert.equal(visible(html).length,1);assert.match(visible(html)[0][1],/사진 2/);
+vm.runInContext('detailPhotoSelection.index=2',context);html=context.detail();assert.match(visible(html)[0][1],/나눔 위치/);
+assert.match(context.detail(),/aria-pressed="true"/,'refresh retains selection');
+row.photos=[];vm.runInContext('detailPhotoSelection.index=1',context);assert.match(visible(context.detail())[0][1],/나눔 위치/,'legacy entries without photos keep the map accessible');
+const editor=context.window.NanumiPostEditor;
+const draft={...row,artist:'DAY6',photos:[{url:'a.png'}]};
+html=editor.render(draft,{artists:[['DAY6','JYP']],events:[],nickname:'팬',back:()=>'',heading:()=>'',button:()=>'',icon:()=>''});
+assert(html.indexOf('사진 등록')<html.indexOf('기본 정보'),'photos appear before information fields');
+assert.equal(editor.photos({...draft,photos:[]}), '');
+console.log('PASS: only selected photo is visible; thumbnail selection, refresh and map fallback remain; editor photos come first with no duplicate empty panel.');
