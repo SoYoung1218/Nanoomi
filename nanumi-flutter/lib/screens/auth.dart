@@ -503,209 +503,263 @@ class _EmailAuthState extends State<EmailAuth> {
           onDisposeAction: AutofillContextAction.cancel,
           child: Form(
             key: form,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 102),
+            child: Column(
               children: [
-                WorldEntrance(child: AccountWelcomeCard(signup: signup)),
-                const SizedBox(height: 14),
-                Text(
-                  signup
-                      ? '이메일을 인증하면 나만의 프로필을 만들 수 있어요.'
-                      : '가입한 이메일과 비밀번호를 입력해 주세요.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xff65726b),
-                    height: 1.6,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 30),
-                WorldEntrance(
-                  delay: 40,
-                  child: TextFormField(
-                    controller: email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [
-                      AutofillHints.username,
-                      AutofillHints.email,
-                    ],
-                    decoration: const InputDecoration(
-                      labelText: '이메일',
-                      hintText: 'myday@example.com',
-                      prefixIcon: Icon(Icons.mail_outline, size: 20),
-                    ),
-                    validator: (v) =>
-                        v != null &&
-                            RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v)
-                        ? null
-                        : '이메일 주소를 확인해 주세요.',
-                  ),
-                ),
-                const SizedBox(height: 18),
-                WorldEntrance(
-                  delay: 75,
-                  child: TextFormField(
-                    controller: password,
-                    onChanged: (_) => setState(() {}),
-                    obscureText: !passwordVisible,
-                    autofillHints: [
-                      signup
-                          ? AutofillHints.newPassword
-                          : AutofillHints.password,
-                    ],
-                    decoration: InputDecoration(
-                      labelText: '비밀번호',
-                      prefixIcon: const Icon(Icons.lock_outline, size: 20),
-                      suffixIcon: passwordSuffix(
-                        valid: signup && passwordUsable,
-                      ),
-                      helperMaxLines: 3,
-                      helperText: signup
-                          ? password.text.isEmpty
-                                ? '영문·숫자·특수문자 3종류 조합 · 최소 8자 이상'
-                                : passwordUsable
-                                ? '사용 가능한 비밀번호예요.'
-                                : '사용할 수 없는 비밀번호예요. 영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.'
-                          : null,
-                      helperStyle: TextStyle(
-                        color: password.text.isEmpty
-                            ? const Color(0xff78867b)
-                            : passwordUsable
-                            ? primary
-                            : const Color(0xffa85e4f),
-                      ),
-                    ),
-                    validator: (v) {
-                      if (!signup) {
-                        return (v?.isNotEmpty ?? false)
-                            ? null
-                            : '비밀번호를 입력해 주세요.';
-                      }
-                      final value = v ?? '';
-                      return value.length >= 8 &&
-                              RegExp(r'[A-Za-z]').hasMatch(value) &&
-                              RegExp(r'[0-9]').hasMatch(value) &&
-                              RegExp(
-                                r'''[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]''',
-                              ).hasMatch(value)
-                          ? null
-                          : '영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.';
-                    },
-                  ),
-                ),
-                if (signup) ...[
-                  const SizedBox(height: 18),
-                  WorldEntrance(
-                    delay: 110,
-                    child: TextFormField(
-                      controller: passwordConfirm,
-                      onChanged: (_) => setState(() {}),
-                      obscureText: !confirmVisible,
-                      autofillHints: const [AutofillHints.newPassword],
-                      decoration: InputDecoration(
-                        labelText: '비밀번호 확인',
-                        helperMaxLines: 2,
-                        suffixIcon: passwordSuffix(
-                          confirm: true,
-                          valid:
-                              passwordUsable &&
-                              passwordConfirm.text.isNotEmpty &&
-                              passwordConfirm.text == password.text,
-                        ),
-                        helperText: passwordConfirm.text.isEmpty
-                            ? null
-                            : passwordConfirm.text != password.text
-                            ? '비밀번호가 달라요. 다시 확인해 주세요.'
-                            : passwordUsable
-                            ? '비밀번호가 일치해요.'
-                            : '위 비밀번호의 조건을 먼저 확인해 주세요.',
-                        helperStyle: TextStyle(
-                          color:
-                              passwordUsable &&
-                                  passwordConfirm.text == password.text
-                              ? primary
-                              : const Color(0xffa85e4f),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                    children: [
+                      WorldEntrance(child: AccountWelcomeCard(signup: signup)),
+                      const SizedBox(height: 14),
+                      Text(
+                        signup
+                            ? '이메일을 인증하면 나만의 프로필을 만들 수 있어요.'
+                            : '가입한 이메일과 비밀번호를 입력해 주세요.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xff65726b),
+                          height: 1.6,
+                          fontSize: 13,
                         ),
                       ),
-                      validator: (v) =>
-                          v == password.text ? null : '비밀번호가 일치하지 않아요.',
-                    ),
-                  ),
-                ],
-                if (!signup) ...[
-                  OutlinedButton.icon(
-                    onPressed: busy || !rememberReady
-                        ? null
-                        : toggleRememberedLogin,
-                    icon: Icon(
-                      rememberLogin
-                          ? Icons.check_box
-                          : Icons.check_box_outline_blank,
-                      color: primary,
-                    ),
-                    label: const Text('이메일·비밀번호 저장'),
-                  ),
-                  const Text(
-                    '비밀번호는 기기의 비밀번호 관리자로 저장해요.',
-                    style: TextStyle(fontSize: 12, color: Color(0xff78867b)),
-                  ),
-                ],
-                if (message.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text(
-                      message,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  ),
-                const SizedBox(height: 20),
-                AccountSubmitButton(
-                  label: busy
-                      ? '연결 중…'
-                      : signup
-                      ? '인증 메일 받기'
-                      : '로그인',
-                  onPressed: busy ? null : submit,
-                  mail: signup && !busy,
-                ),
-                if (signup)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Text(
-                      '이메일 인증 후 약관 동의와 프로필 설정이 이어져요.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: Color(0xff78867b)),
-                    ),
-                  ),
-                TextButton(
-                  onPressed: () => setState(() {
-                    signup = !signup;
-                    message = '';
-                  }),
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xff527760),
-                    textStyle: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                  child: Text(signup ? '이메일 로그인' : '이메일로 회원가입'),
-                ),
-                if (widget.guest != null)
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(c);
-                      widget.guest!();
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xff527760),
-                      textStyle: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.underline,
+                      const SizedBox(height: 30),
+                      WorldEntrance(
+                        delay: 40,
+                        child: TextFormField(
+                          controller: email,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [
+                            AutofillHints.username,
+                            AutofillHints.email,
+                          ],
+                          decoration: const InputDecoration(
+                            labelText: '이메일',
+                            hintText: 'myday@example.com',
+                            prefixIcon: Icon(Icons.mail_outline, size: 20),
+                          ),
+                          validator: (v) =>
+                              v != null &&
+                                  RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                                      .hasMatch(v)
+                              ? null
+                              : '이메일 주소를 확인해 주세요.',
+                        ),
                       ),
-                    ),
-                    child: const Text('둘러보기'),
+                      const SizedBox(height: 18),
+                      WorldEntrance(
+                        delay: 75,
+                        child: TextFormField(
+                          controller: password,
+                          onChanged: (_) => setState(() {}),
+                          obscureText: !passwordVisible,
+                          autofillHints: [
+                            signup
+                                ? AutofillHints.newPassword
+                                : AutofillHints.password,
+                          ],
+                          decoration: InputDecoration(
+                            labelText: '비밀번호',
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                              size: 20,
+                            ),
+                            suffixIcon: passwordSuffix(
+                              valid: signup && passwordUsable,
+                            ),
+                            helperMaxLines: 3,
+                            helperText: signup
+                                ? password.text.isEmpty
+                                      ? '영문·숫자·특수문자 3종류 조합 · 최소 8자 이상'
+                                      : passwordUsable
+                                      ? '사용 가능한 비밀번호예요.'
+                                      : '사용할 수 없는 비밀번호예요. 영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.'
+                                : null,
+                            helperStyle: TextStyle(
+                              color: password.text.isEmpty
+                                  ? const Color(0xff78867b)
+                                  : passwordUsable
+                                  ? primary
+                                  : const Color(0xffa85e4f),
+                            ),
+                          ),
+                          validator: (v) {
+                            if (!signup) {
+                              return (v?.isNotEmpty ?? false)
+                                  ? null
+                                  : '비밀번호를 입력해 주세요.';
+                            }
+                            final value = v ?? '';
+                            return value.length >= 8 &&
+                                    RegExp(r'[A-Za-z]').hasMatch(value) &&
+                                    RegExp(r'[0-9]').hasMatch(value) &&
+                                    RegExp(
+                                      r'''[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]''',
+                                    ).hasMatch(value)
+                                ? null
+                                : '영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.';
+                          },
+                        ),
+                      ),
+                      if (signup) ...[
+                        const SizedBox(height: 18),
+                        WorldEntrance(
+                          delay: 110,
+                          child: TextFormField(
+                            controller: passwordConfirm,
+                            onChanged: (_) => setState(() {}),
+                            obscureText: !confirmVisible,
+                            autofillHints: const [AutofillHints.newPassword],
+                            decoration: InputDecoration(
+                              labelText: '비밀번호 확인',
+                              helperMaxLines: 2,
+                              suffixIcon: passwordSuffix(
+                                confirm: true,
+                                valid:
+                                    passwordUsable &&
+                                    passwordConfirm.text.isNotEmpty &&
+                                    passwordConfirm.text == password.text,
+                              ),
+                              helperText: passwordConfirm.text.isEmpty
+                                  ? null
+                                  : passwordConfirm.text != password.text
+                                  ? '비밀번호가 달라요. 다시 확인해 주세요.'
+                                  : passwordUsable
+                                  ? '비밀번호가 일치해요.'
+                                  : '위 비밀번호의 조건을 먼저 확인해 주세요.',
+                              helperStyle: TextStyle(
+                                color:
+                                    passwordUsable &&
+                                        passwordConfirm.text == password.text
+                                    ? primary
+                                    : const Color(0xffa85e4f),
+                              ),
+                            ),
+                            validator: (v) =>
+                                v == password.text ? null : '비밀번호가 일치하지 않아요.',
+                          ),
+                        ),
+                      ],
+                      if (!signup) ...[
+                        OutlinedButton.icon(
+                          onPressed: busy || !rememberReady
+                              ? null
+                              : toggleRememberedLogin,
+                          icon: Icon(
+                            rememberLogin
+                                ? Icons.check_box
+                                : Icons.check_box_outline_blank,
+                            color: primary,
+                          ),
+                          label: const Text('이메일·비밀번호 저장'),
+                        ),
+                        const Text(
+                          '비밀번호는 기기의 비밀번호 관리자로 저장해요.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xff78867b),
+                          ),
+                        ),
+                      ],
+                      if (message.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: Text(
+                            message,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      AccountSubmitButton(
+                        label: busy
+                            ? '연결 중…'
+                            : signup
+                            ? '인증 메일 받기'
+                            : '로그인',
+                        onPressed: busy ? null : submit,
+                        mail: signup && !busy,
+                      ),
+                      const SizedBox(height: 18),
+
+                      TextButton(
+                        onPressed: () {
+                          if (signup) {
+                            setState(() {
+                              signup = false;
+                              message = '';
+                            });
+                          } else {
+                            Navigator.maybePop(c);
+                          }
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xff50715a),
+                          overlayColor: const Color(0xffdceed8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Color(0xffaccfa2),
+                            decorationThickness: 1.5,
+                          ),
+                        ),
+                        child: Text(signup ? '이메일 로그인' : '소셜 로그인'),
+                      ),
+                      if (signup)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 12),
+                          child: Text(
+                            '이메일 인증 후 약관 동의와 프로필 설정이 이어져요.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xff78867b),
+                            ),
+                          ),
+                        ),
+                      if (!signup)
+                        TextButton(
+                          onPressed: () => setState(() {
+                            signup = true;
+                            message = '';
+                          }),
+                          child: const Text('이메일로 회원가입'),
+                        ),
+                    ],
                   ),
+                ),
+                SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (widget.guest != null)
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(c);
+                            widget.guest!();
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: const Color(0xff50715a),
+                            overlayColor: const Color(0xffdceed8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            textStyle: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                              decorationColor: Color(0xffaccfa2),
+                              decorationThickness: 1.5,
+                            ),
+                          ),
+                          child: const Text('둘러보기'),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -716,9 +770,15 @@ class _EmailAuthState extends State<EmailAuth> {
 }
 
 class ArtistsPage extends StatefulWidget {
-  const ArtistsPage({super.key, required this.data, this.onSave});
+  const ArtistsPage({
+    super.key,
+    required this.data,
+    this.onSave,
+    this.onComplete,
+  });
   final NanumiData data;
   final Future<void> Function(List<String>)? onSave;
+  final VoidCallback? onComplete;
   @override
   State<ArtistsPage> createState() => _ArtistsPageState();
 }
@@ -744,7 +804,13 @@ class _ArtistsPageState extends State<ArtistsPage> {
       } else {
         await widget.data.saveInterests(next);
       }
-      if (mounted) Navigator.pop(context);
+      if (mounted) {
+        if (widget.onComplete != null) {
+          widget.onComplete!();
+        } else {
+          Navigator.pop(context);
+        }
+      }
     } catch (_) {
       if (mounted) notice(context, '관심 아티스트를 저장하지 못했어요. 다시 시도해 주세요.');
     } finally {
@@ -916,6 +982,31 @@ class _RegistrationPageState extends State<RegistrationPage> {
     super.dispose();
   }
 
+  Future<void> persistRegistration(List<String> names) async {
+    setState(() => busy = true);
+    try {
+      await widget.data.client.from('nanumi_profiles').upsert({
+        'id': widget.data.uid,
+        'nickname': nick.text,
+        'photo_url': avatar == null
+            ? ''
+            : await widget.data.upload(
+                await avatar!.readAsBytes(),
+                avatar!.name.split('.').last.toLowerCase(),
+                avatar!.mimeType ?? 'image/jpeg',
+              ),
+        'role': role,
+        'marketing': marketing,
+        'terms_accepted_at': DateTime.now().toUtc().toIso8601String(),
+        'privacy_accepted_at': DateTime.now().toUtc().toIso8601String(),
+      });
+      await widget.data.saveInterests(names);
+      await widget.data.loadMember();
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> next() async {
     if (step == 0) {
       if (!terms || !privacy) {
@@ -945,36 +1036,19 @@ class _RegistrationPageState extends State<RegistrationPage> {
       }
       return;
     }
-    await route(
-      context,
-      ArtistsPage(
-        data: widget.data,
-        onSave: (names) async {
-          setState(() => busy = true);
-          try {
-            await widget.data.client.from('nanumi_profiles').upsert({
-              'id': widget.data.uid,
-              'nickname': nick.text,
-              'photo_url': avatar == null
-                  ? ''
-                  : await widget.data.upload(
-                      await avatar!.readAsBytes(),
-                      avatar!.name.split('.').last.toLowerCase(),
-                      avatar!.mimeType ?? 'image/jpeg',
-                    ),
-              'role': role,
-              'marketing': marketing,
-              'terms_accepted_at': DateTime.now().toUtc().toIso8601String(),
-              'privacy_accepted_at': DateTime.now().toUtc().toIso8601String(),
-            });
-            await widget.data.saveInterests(names);
-            await widget.data.loadMember();
-          } finally {
-            if (mounted) setState(() => busy = false);
-          }
-        },
-      ),
-    );
+    try {
+      if (widget.data.interestsCompleted) {
+        await persistRegistration(widget.data.interests);
+      } else {
+        await route(
+          context,
+          ArtistsPage(data: widget.data, onSave: persistRegistration),
+        );
+      }
+    } catch (e) {
+      if (mounted) notice(context, e);
+      return;
+    }
     if (widget.data.profile != null && mounted) {
       await showDialog(
         context: context,
@@ -1010,7 +1084,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
         child: NButton(
           step == 2
-              ? '관심 아티스트 선택'
+              ? (widget.data.interestsCompleted ? '가입 완료' : '관심 아티스트 선택')
               : step == 1
               ? '이 이름으로 계속하기'
               : '동의하고 계속하기',
@@ -1029,23 +1103,38 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 children: [
                   CircleAvatar(
                     radius: 12,
-                    backgroundColor: i == step
+                    backgroundColor:
+                        i == (widget.data.interestsCompleted ? step + 1 : step)
                         ? primary
                         : const Color(0xffe7f2e7),
                     child: Text(
-                      i < step ? '✓' : '${i + 1}',
+                      i < (widget.data.interestsCompleted ? step + 1 : step)
+                          ? '✓'
+                          : '${i + 1}',
                       style: TextStyle(
                         fontSize: 11,
-                        color: i == step ? Colors.white : primary,
+                        color:
+                            i ==
+                                (widget.data.interestsCompleted
+                                    ? step + 1
+                                    : step)
+                            ? Colors.white
+                            : primary,
                       ),
                     ),
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    ['약관 동의', '프로필', '이용 역할', '아티스트'][i],
+                    (widget.data.interestsCompleted
+                        ? ['아티스트', '약관 동의', '프로필', '이용 역할']
+                        : ['약관 동의', '프로필', '이용 역할', '아티스트'])[i],
                     style: TextStyle(
                       fontSize: 10,
-                      color: i == step ? primary : const Color(0xff89968d),
+                      color:
+                          i ==
+                              (widget.data.interestsCompleted ? step + 1 : step)
+                          ? primary
+                          : const Color(0xff89968d),
                     ),
                   ),
                 ],

@@ -14,7 +14,7 @@ void main() {
               home: Scaffold(
                 body: SizedBox(
                   width: 320,
-                  height: 85,
+                  height: 94,
                   child: Row(
                     children: [
                       NanumiAgencyCard(
@@ -45,12 +45,16 @@ void main() {
             find.byKey(const ValueKey('agency-selected')),
             selected ? findsOneWidget : findsNothing,
           );
-          expect(decoration.boxShadow?.isNotEmpty ?? false, selected);
+          expect(decoration.boxShadow?.isNotEmpty ?? false, false);
+          expect(
+            tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale,
+            1,
+          );
           expect(
             tester
                 .getSize(find.byKey(const ValueKey('agency-surface-SM')))
                 .width,
-            112,
+            84,
           );
           surfaces.add(decoration.color!);
           expect(tester.takeException(), isNull);
@@ -58,7 +62,7 @@ void main() {
       }
       expect(
         surfaces.length,
-        3,
+        2,
       ); // Both interest states keep the same gentle tint.
     },
   );
@@ -78,7 +82,7 @@ void main() {
           ),
           home: Scaffold(
             body: SizedBox(
-              height: 85,
+              height: 94,
               child: Row(
                 children: [
                   NanumiAgencyCard(

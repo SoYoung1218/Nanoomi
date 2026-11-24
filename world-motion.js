@@ -41,7 +41,7 @@ window.NanumiWorldMotion=(()=>{
       setTimeout(()=>delete mascot.dataset.playing,500);
     });
     document.addEventListener('pointerdown',e=>{
-      const target=e.target.closest('.home-goods-image,.home-giveaway .card-body,.home-filter-card--artist,.write-giveaway');
+      const target=e.target.closest('.home-goods-image,.home-giveaway .card-body,.write-giveaway');
       if(!target||reduced()||e.button>0)return;
       target.animate([{transform:'scale(1)'},{transform:'scale(.96)',offset:.35},{transform:'scale(1)'}],{duration:190,easing:'ease-out'});
       if(target.matches('.write-giveaway'))target.querySelector('svg,.brand-ui-icon')?.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)',offset:.5},{transform:'rotate(0)'}],{duration:200});

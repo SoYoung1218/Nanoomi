@@ -72,6 +72,9 @@ class NanumiData extends ChangeNotifier {
   List<RecordData> artists = [], events = [];
   Set<int> wishes = {};
   List<String> interests = [];
+  bool get interestsCompleted =>
+      client.auth.currentUser?.userMetadata?['nanumi_interests_completed'] ==
+      true;
   String? pendingDestination;
   int? pendingWish;
   int mapRadius = 500;

@@ -199,6 +199,13 @@ class _AppGateState extends State<AppGate> {
     if (store.uid == null && !guest) {
       return LoginPage(data: store, guest: () => setState(() => guest = true));
     }
+    if (store.uid != null && !store.interestsCompleted) {
+      return ArtistsPage(
+        data: store,
+        onSave: store.saveInterests,
+        onComplete: () => member(),
+      );
+    }
     if (store.uid != null && store.profile == null) {
       return RegistrationPage(data: store, done: () => member(welcome: true));
     }
