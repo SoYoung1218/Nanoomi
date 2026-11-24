@@ -31,69 +31,53 @@ class NanumiAgencyCard extends StatelessWidget {
         selected: selected,
         label: '$name${favorite ? ' · 관심 등록' : ''}',
         child: StickerSelection(
-          selected: selected,
+          selected: false,
           child: AnimatedScale(
-            scale: selected && !reduceMotion ? 1.025 : 1,
+            scale: 1,
             duration: duration,
             child: AnimatedContainer(
               key: ValueKey('agency-surface-$name'),
               duration: duration,
-              width: 112,
-              height: 50,
+              width: 84,
+              height: 86,
               decoration: BoxDecoration(
-                color: selected
-                    ? const Color(0xffe2f1dc)
-                    : favorite
-                    ? const Color(0xfff0f7ed)
-                    : selected
-                    ? const Color(0xfffffbf2)
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(25),
+                color: favorite ? const Color(0xfff0f7ed) : Colors.white,
+                borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: selected
                       ? StickerStyle.green
                       : const Color(0xffdce4db),
                   width: selected ? 2.5 : 1,
                 ),
-                boxShadow: selected
-                    ? const [
-                        BoxShadow(
-                          color: Color(0x24287347),
-                          blurRadius: 7,
-                          offset: Offset(0, 3),
-                        ),
-                      ]
-                    : null,
               ),
               child: InkWell(
                 onTap: onTap,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(22),
                 child: Stack(
                   children: [
                     Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Row(
+                        padding: const EdgeInsets.fromLTRB(8, 18, 8, 7),
+                        child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
+                            Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                height: 1.15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
                             SizedBox(
-                              width: 26,
-                              height: 22,
+                              width: 64,
+                              height: 26,
                               child: FittedBox(
                                 fit: BoxFit.contain,
                                 child: logo,
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            Flexible(
-                              child: Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
                               ),
                             ),
                           ],

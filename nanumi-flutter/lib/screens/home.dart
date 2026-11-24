@@ -407,12 +407,12 @@ class _HomePageState extends State<HomePage> {
       : Padding(
           padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
           child: StickerSelection(
-            selected: selected,
+            selected: false,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               width: pinned ? 91 : 83,
               decoration: BoxDecoration(
-                color: selected || pinned ? cloverSoft : Colors.white,
+                color: pinned ? cloverSoft : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: selected
@@ -551,7 +551,7 @@ class _HomePageState extends State<HomePage> {
                         event = null;
                         load(reset: true);
                       }, isAgency: true),
-                  ], height: 58),
+                  ], height: 94),
                   artistRail(),
                   const SizedBox(height: 16),
                   ConcertTicket(

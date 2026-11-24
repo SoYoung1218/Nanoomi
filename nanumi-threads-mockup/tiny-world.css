@@ -15,12 +15,16 @@
 .motion-paused .numi-float,.motion-paused .world-spark{animation-play-state:paused}
 .numi-clover-particle{position:absolute;width:13px;height:13px;left:40px;top:48px;pointer-events:none;color:#8ABB7B}
 .living-numi:focus-visible{outline:2px solid var(--world-green);outline-offset:3px;border-radius:24px}
-.home-main .home-filter-card.home-filter-card--agency{width:108px;min-width:108px;height:50px;min-height:50px;border-radius:999px;padding:10px 12px;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px}
-.home-main .home-filter-card--agency .home-filter-symbol{width:26px;height:22px;min-height:0;flex:none}
-.home-main .home-filter-card--agency .home-filter-logo{width:26px;height:22px;min-height:0;flex:none}
-.home-main .home-filter-card--agency .home-filter-label{font-size:12px;line-height:1.2;white-space:nowrap}
-.home-main .home-filter-card--agency.is-current,.home-main .home-filter-card--agency.is-favorite.is-current,.home-main .home-filter-card--artist.is-current,.home-main .home-filter-card--artist.is-favorite.is-current{background:#E2F1DC;border-color:var(--world-green);box-shadow:0 3px 8px #2873471c}
-.home-main .home-filter-card--agency .home-clover{top:-2px;left:4px}.home-main .home-filter-card--agency .home-filter-check{top:-2px;right:4px}
+.home-main .home-filter-card.home-filter-card--agency{flex:0 0 84px;width:84px;min-width:84px;height:86px;min-height:86px;border-radius:22px;padding:18px 8px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px}
+.home-main .home-filter-card--agency .home-filter-symbol{order:2;width:64px;height:28px;min-height:0;flex:none}
+.home-main .home-filter-card--agency .home-filter-logo{width:64px;max-width:100%;height:28px;min-height:0;flex:none;object-fit:contain}
+.home-main .home-filter-card--agency .home-filter-label{display:block;order:1;font-size:14px;font-weight:800;line-height:1.2;white-space:nowrap;text-align:center}
+.home-main .home-filter-card--agency.is-current{background:#FFFFFF;border-color:var(--world-green);box-shadow:0 1px 3px #28734705;transform:none}
+.home-main .home-filter-card--agency.is-favorite.is-current{background:#F0F7ED;border-color:var(--world-green);box-shadow:0 1px 3px #28734705;transform:none}
+.home-main .home-filter-card--artist.is-current{background:#FFFFFF;border-color:var(--world-green);box-shadow:0 2px 5px #28734708;transform:none}
+.home-main .home-filter-card--artist.is-favorite.is-current{background:#DCEECF;border-color:var(--world-green);box-shadow:0 2px 5px #28734708;transform:none}
+.home-main .home-filter-card--agency:active,.home-main .home-filter-card--artist:active{transform:none}
+.home-main .home-filter-card--agency .home-clover{top:5px;left:5px}.home-main .home-filter-card--agency .home-filter-check{top:5px;right:5px}
 .home-main .filter-rail{padding-block:5px 7px;scroll-padding-inline:4px}
 .home-main .home-filter-card--artist{border-radius:20px;transition:background-color 180ms,border-color 180ms,box-shadow 180ms}
 .nav>.wrap{position:relative;isolation:isolate}
@@ -36,15 +40,15 @@
 .top .top-actions .write-giveaway{background:#287347;border-color:#287347}
 body:has(.account-entry),#app:has(.account-entry),.main:is([data-screen=signup],[data-screen=email-login]){background:var(--world-bg)}
 .account-entry .account-intro{animation:world-enter 330ms ease-out both}
-.account-entry form>label,.account-entry form>.password-field,.account-entry .account-mascot-group{animation:world-enter 350ms ease-out both}
-.account-entry form>label:nth-of-type(2){animation-delay:40ms}.account-entry form>label:nth-of-type(3){animation-delay:80ms}
+.account-entry .form-panel>label,.account-entry .form-panel>.password-field,.account-entry .account-mascot-group{animation:world-enter 350ms ease-out both}
+.account-entry .form-panel>label:nth-of-type(2){animation-delay:40ms}.account-entry .form-panel>label:nth-of-type(3){animation-delay:80ms}
 .account-entry input{transition:border-color 180ms,box-shadow 180ms}
 .account-entry input:focus{border-color:#287347;box-shadow:0 0 0 3px #A8D59B2B;outline:none}
 .account-entry button:active{transform:scale(.98)}
 @keyframes world-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes world-twinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:.85;transform:scale(1.08)}}
 @keyframes world-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.living-numi *, .account-entry .account-intro,.account-entry form>label,.account-entry form>.password-field,.account-entry .account-mascot-group{animation:none!important;transition:none!important}.account-entry button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.living-numi *, .account-entry .account-intro,.account-entry .form-panel>label,.account-entry .form-panel>.password-field,.account-entry .account-mascot-group{animation:none!important;transition:none!important}.account-entry button:active{transform:none}}
 
 .nav .nav-menu-pop .brand-ui-icon{animation:nanumi-nav-heart-pop 220ms ease-out 1}
 @media(prefers-reduced-motion:reduce){.nav .nav-menu-pop .brand-ui-icon{animation:none}}

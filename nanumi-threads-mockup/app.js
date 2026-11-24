@@ -170,7 +170,8 @@ const localPostPreview=localMapPreview&&new URLSearchParams(location.search).get
 const previewInterestsKey='nanumi-preview-interests-after-login';
 if(localMapPreview&&new URLSearchParams(location.search).get('flow')==='interests')sessionStorage.setItem(previewInterestsKey,String(Date.now()));
 const interestDemo = localMapPreview && new URLSearchParams(location.search).get('demo')==='interests';
-const authConfig = interestDemo ? null : window.nanumiAuthConfig;
+const mapCloverDemo = localMapPreview && new URLSearchParams(location.search).get('demo')==='map-clovers';
+const authConfig = interestDemo||mapCloverDemo ? null : window.nanumiAuthConfig;
 const oauthReturnKey = 'nanumi-oauth-return';
 const demoAuth = !authConfig;
 let authClient = null;
@@ -253,9 +254,8 @@ function resumeAgencyTap(){
   if(elapsed>=180)return;
   const card=[...app.querySelectorAll('.home-filter-card--agency')].find(el=>el.dataset.action==='home-agency:'+agencyTap.name);
   if(!card||card.getAttribute('aria-pressed')!=='true'||!card.animate)return;
-  card.animate([{transform:'scale(.98)'},{transform:'scale(1.055)',offset:.55},{transform:'scale(1.025)'}],{duration:180,easing:'ease-out'}).currentTime=elapsed;
   const check=card.querySelector('.home-filter-check');
-  if(check)check.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}],{duration:180,easing:'ease-out'}).currentTime=elapsed;
+  if(check)check.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'}).currentTime=elapsed;
 }
 function homeLogoPill(name,action,active,pinned){
   const pin=pinned?'<span class="home-clover" aria-label="관심 등록">'+cloverIcon()+'</span>':'';
@@ -336,6 +336,7 @@ function move(next,reset=true) {
   saveCurrentView();
 }
 function saveCurrentView(){
+  if(mapCloverDemo)return;
   if(!['home','map','detail','wishes','my','profileSettings','notificationSettings','accountSettings','login','email-login','signup','onboarding'].includes(screen))return;
   try{sessionStorage.setItem(currentViewKey,JSON.stringify({
     screen,current,concert,artist,homeAgency,filter,homeToday,homePage,introPage,
@@ -348,7 +349,7 @@ async function restoreReloadedView(){
   const saved=reloadedView;
   if(!saved||!['home','map','detail','wishes','my','profileSettings','notificationSettings','accountSettings','login','email-login','signup','onboarding'].includes(saved.screen))return false;
   if(['joinTerms','joinProfile','joinRole','interests','joinComplete','loginWelcome'].includes(screen))return false;
-  if(user&&!memberProfile()?.completed)return false;
+  if(user&&(!memberProfile()?.completed||!read('onboarded:'+user,false)))return false;
   if(user&&['login','email-login','signup'].includes(saved.screen))return false;
   if(concert!==saved.concert)resetMapCamera();
   concert=events.some(e=>e.id===saved.concert)?saved.concert:null;
@@ -646,14 +647,27 @@ function mapGiveawayCard(p) {
     +'<p class="map-dock-time">'+esc(new Date(p.start).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'}))+' · '+esc(clock(p.start))+'–'+esc(clock(p.end))+'</p><p class="map-dock-quantity">남은 수량 <strong>'+esc(String(p.remaining))+'개</strong></p>'
     +button('상세 보기 →','detail:'+p.id,'primary','aria-label="'+esc(p.name+' 상세 보기')+'"')+'</article>';
 }
+function mapCloverCapacity(){
+  const panel=app.querySelector('.venue-map-panel');
+  const width=panel?.clientWidth||Math.max(200,Math.min(app.clientWidth||360,480)-60);
+  return Math.max(2,Math.floor((width-64)/40));
+}
 function mapCardNavigation(items){
   if(items.length<2)return '';
-  if(items.length>5)return '<div class="map-group-navigation map-place-entry">'+button('<span>이 장소 나눔 전체보기</span><small>'+items.length+'개</small>','map-place-list','map-place-open','aria-haspopup="dialog"')+'</div>';
-  return '<nav class="map-group-navigation map-clover-nav" aria-label="묶인 나눔 선택">'+items.map(p=>button(cloverIcon(),'map-card-select:'+p.id,'map-clover-button'+(p.id===mapSelection.activeId?' is-active':''),'data-map-clover="'+p.id+'" aria-label="'+esc(p.name)+' 보기" title="'+esc(p.name)+'" aria-pressed="'+(p.id===mapSelection.activeId)+'"')).join('')+'</nav>';
+  const capacity=mapCloverCapacity(),active=items.findIndex(p=>p.id===mapSelection.activeId);
+  const start=active>=capacity?Math.min(active-capacity+1,items.length-capacity):0;
+  return '<nav class="map-group-navigation map-clover-nav" aria-label="묶인 나눔 선택">'+items.slice(start,start+capacity).map(p=>button(cloverIcon(),'map-card-select:'+p.id,'map-clover-button'+(p.id===mapSelection.activeId?' is-active':''),'data-map-clover="'+p.id+'" aria-label="'+esc(p.name)+' 보기" title="'+esc(p.name)+'" aria-pressed="'+(p.id===mapSelection.activeId)+'"')).join('')+'</nav>'
+    +(items.length>capacity?'<div class="map-group-navigation map-place-entry map-clover-overflow">'+button('<span>이 장소 나눔 전체보기</span><small>'+items.length+'개</small>','map-place-list','map-place-open','aria-haspopup="dialog"')+'</div>':'');
 }
 function mapPlaceItems(){
   const visible=mapPosts('full');
   return selected.map(id=>visible.find(p=>p.id===id)).filter(Boolean);
+}
+function updateMapCloverNavigation(){
+  if(screen!=='map')return;
+  const panel=app.querySelector('.venue-map-panel');if(!panel)return;
+  panel.querySelectorAll('.map-group-navigation').forEach(el=>el.remove());
+  panel.insertAdjacentHTML('beforeend',mapCardNavigation(mapPlaceItems()));
 }
 function openMapPlaceList(){
   const items=mapPlaceItems();
@@ -793,14 +807,16 @@ function auth() {
       +(interestDemo?'<div class="demo auth-demo">'+button('관심 아티스트 설정 체험','demo-interests','primary')+'</div>':'')
       +'</div>';
   }
-  return '<div class="auth account-entry"><header class="account-top">'+button(icon('back'),'login','account-back','aria-label="뒤로가기" title="뒤로가기"')+'<span>나누미</span></header><div class="account-intro"><div class="account-intro-copy"><h1>주머니는 작아도<br>나눌 마음은 한가득!</h1><span class="account-title-rays" aria-hidden="true"><i></i><i></i></span></div><span class="account-mascot-group"><img src="nanumi-welcome.png" alt="반겨 주는 누미"><span class="account-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="account-spark account-spark-one" aria-hidden="true">✦</span><span class="account-spark account-spark-two" aria-hidden="true">✦</span></span></div><p class="account-guidance">'+(signup?'이메일을 인증하면 나만의 프로필을 만들 수 있어요.':'가입한 이메일과 비밀번호를 입력해 주세요.')+'</p>'
-    +'<form class="form form-panel" data-form="'+(signup?'signup':'login')+'"><label>이메일<input type="email" name="email" autocomplete="'+(signup?'email':'username')+'" value="'+esc(signup?'':window.NanumiLoginMemory.email())+'" placeholder="myday@example.com" required></label>'
+  return '<form class="auth account-entry" data-form="'+(signup?'signup':'login')+'"><div class="account-scroll"><header class="account-top">'+button(icon('back'),'login','account-back','aria-label="뒤로가기" title="뒤로가기"')+'<span>나누미</span></header><div class="account-intro"><div class="account-intro-copy"><h1>주머니는 작아도<br>나눌 마음은 한가득!</h1><span class="account-title-rays" aria-hidden="true"><i></i><i></i></span></div><span class="account-mascot-group"><img src="nanumi-welcome.png" alt="반겨 주는 누미"><span class="account-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="account-spark account-spark-one" aria-hidden="true">✦</span><span class="account-spark account-spark-two" aria-hidden="true">✦</span></span></div><p class="account-guidance">'+(signup?'이메일을 인증하면 나만의 프로필을 만들 수 있어요.':'가입한 이메일과 비밀번호를 입력해 주세요.')+'</p>'
+    +'<div class="form form-panel"><label>이메일<input type="email" name="email" autocomplete="'+(signup?'email':'username')+'" value="'+esc(signup?'':window.NanumiLoginMemory.email())+'" placeholder="myday@example.com" required></label>'
     +'<label>비밀번호<span class="password-input-wrap"><input type="password" name="password" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="'+(signup?'password-guide ':'')+'auth-error" required>'+passwordToggle('password')+(signup?'<span class="password-clover" data-password-clover hidden role="img" aria-label="비밀번호 조건 충족">🍀</span>':'')+'</span></label>'
     +(signup?'<small id="password-guide" class="password-feedback" aria-live="polite">영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.</small><label>비밀번호 확인<span class="password-input-wrap"><input type="password" name="passwordConfirm" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" aria-describedby="password-match" required>'+passwordToggle('passwordConfirm')+'<span class="password-clover" data-confirm-clover hidden role="img" aria-label="비밀번호 일치">🍀</span></span></label><small id="password-match" class="password-feedback" aria-live="polite"></small>':'')+'<p id="auth-error" class="error" role="alert"></p>'
     +(signup?'':'<button type="button" class="remember-login" data-action="remember-login" aria-pressed="'+window.NanumiLoginMemory.enabled()+'"><span aria-hidden="true">'+(window.NanumiLoginMemory.enabled()?'☑':'☐')+'</span> 이메일·비밀번호 저장</button><small class="remember-login-guide">비밀번호는 기기의 비밀번호 관리자로 저장해요.</small>')
-    +'<div class="account-submit"><button class="btn primary">'+(signup?'<img class="account-mail-icon" src="ui-mail-spark.svg" alt="" aria-hidden="true">인증 메일 받기':'로그인')+'</button>'+(signup?'<small>이메일 인증 후 약관 동의와 프로필 설정이 이어져요.</small>':'')+'</div></form>'
-    +'<div class="auth-links account-footer">'+(signup?button('이메일 로그인','email-login'):button('소셜 로그인','login'))
-    +button('둘러보기','tab:home')+'</div></div>';
+    +'</div><div class="account-submit"><button type="submit" class="btn primary">'+(signup?'<img class="account-mail-icon" src="ui-mail-spark.svg" alt="" aria-hidden="true">인증 메일 받기':'로그인')+'</button>'
+    +button(signup?'이메일 로그인':'소셜 로그인',signup?'email-login':'login','account-social-login')+'</div>'
+    +(signup?'<small class="account-submit-note">이메일 인증 후 약관 동의와 프로필 설정이 이어져요.</small>':'')+'</div><div class="account-actions">'
+    +'<div class="auth-links account-footer">'+button('둘러보기','tab:home')+'</div></div></form>';
+
 }
 function menu(label,action,caption='') {
   return '<button class="menu-row" data-action="'+action+'"><span><strong>'+label+'</strong>'+(caption?'<br><small>'+caption+'</small>':'')+'</span>'+icon('right')+'</button>';
@@ -1280,7 +1296,9 @@ function adminReview() {
 function joinLayout(step,title,body){
   if(registration?.editRole)return '<section class="join-screen">'+myExitNav()+'<h1>'+title+'</h1>'+body+'</section>';
   const descriptions=['나눔을 시작하기 전에 필요한 내용을 확인해 주세요.','나눔 친구들에게 보여 줄 프로필을 만들어 주세요.','나에게 맞는 역할로 시작해 보세요. 마이에서 바꿀 수 있어요.'];
-  return '<section class="join-screen"><header>'+button('이전','join-back','soft')+'<span>회원가입 · '+step+' / 4</span></header><div class="join-steps" aria-label="'+step+' / 4단계">'+['약관 동의','프로필','이용 역할','아티스트'].map((label,i)=>'<span class="'+(i+1===step?'current':i+1<step?'done':'')+'"><i>'+(i+1<step?'✓':i+1)+'</i>'+label+'</span>').join('')+'</div><div class="join-intro"><h1>'+title+'</h1><p>'+descriptions[step-1]+'</p></div>'+body+'</section>';
+  const displayStep=registration?.interestsChosen?step+1:step;
+  const labels=registration?.interestsChosen?['아티스트','약관 동의','프로필','이용 역할']:['약관 동의','프로필','이용 역할','아티스트'];
+  return '<section class="join-screen"><header>'+button('이전','join-back','soft')+'<span>회원가입 · '+displayStep+' / 4</span></header><div class="join-steps" aria-label="'+displayStep+' / 4단계">'+labels.map((label,i)=>'<span class="'+(i+1===displayStep?'current':i+1<displayStep?'done':'')+'"><i>'+(i+1<displayStep?'✓':i+1)+'</i>'+label+'</span>').join('')+'</div><div class="join-intro"><h1>'+title+'</h1><p>'+descriptions[step-1]+'</p></div>'+body+'</section>';
 }
 function joinTerms(){
   const check=(key,label)=>'<label class="join-check"><input type="checkbox" name="'+key+'" '+(registration?.[key]?'checked':'')+'>'+label+'</label>';
@@ -1293,7 +1311,7 @@ function joinProfile(){
 }
 function joinRole(){
   return joinLayout(3,'나누미를 어떻게 이용할까요?',
-    '<form class="form" data-form="join-role"><label class="join-role"><input type="radio" name="role" value="receiver" '+(registration?.role!=='giver'?'checked':'')+'><strong>나눔 받는 팬</strong><span>나눔을 둘러보고 마음에 드는 나눔을 찜해요.</span></label><label class="join-role"><input type="radio" name="role" value="giver" '+(registration?.role==='giver'?'checked':'')+'><strong>나눔하는 팬</strong><span>내 나눔을 등록·관리하고 다른 나눔도 찜해요.</span></label><p class="error" role="alert"></p><button class="btn primary">관심 아티스트 선택</button></form>');
+    '<form class="form" data-form="join-role"><label class="join-role"><input type="radio" name="role" value="receiver" '+(registration?.role!=='giver'?'checked':'')+'><strong>나눔 받는 팬</strong><span>나눔을 둘러보고 마음에 드는 나눔을 찜해요.</span></label><label class="join-role"><input type="radio" name="role" value="giver" '+(registration?.role==='giver'?'checked':'')+'><strong>나눔하는 팬</strong><span>내 나눔을 등록·관리하고 다른 나눔도 찜해요.</span></label><p class="error" role="alert"></p><button class="btn primary">'+(registration?.interestsChosen?'가입 완료':'관심 아티스트 선택')+'</button></form>');
 }
 function joinComplete(){
   return '<section class="join-screen join-complete"><img src="nanumi-mascot.png" alt="환영하는 누미"><h1>'+esc(memberProfile()?.nickname||'누미')+'님, 반가워요!</h1><p>나누미에 오신 것을 환영해요.</p>'+button('나누미 시작하기','join-start','primary')+'</section>';
@@ -1660,7 +1678,7 @@ function hideMapGiveaways(){
   mapSelection.clear();
   app.querySelector('.map-dock')?.remove();
   app.querySelector('.map-card-close')?.remove();
-  app.querySelector('.map-group-navigation')?.remove();
+  app.querySelectorAll('.map-group-navigation').forEach(el=>el.remove());
   const count=app.querySelector('.map-count');
   if(count)count.textContent='공연장 주변 나눔 '+mapPosts('full').length+'건';
   const entry=liveMaps.get('full');
@@ -1671,7 +1689,20 @@ function selectMapPost(id,{expand=null}={}){
   if(!visible.has(id))return;
   selected=(expand?mapSelection.expand(expand.filter(value=>visible.has(value))):mapSelection.choose(id)).filter(value=>visible.has(value));
   render();
+  pulseMapClover();
   if(expand&&selected.length<=5)focusExpandedGroup(selected);
+}
+function pulseMapClover(){
+  pulseMapClover.motion?.cancel();
+  pulseMapClover.motion=null;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const clover=app.querySelector('.map-clover-button.is-active>svg');
+  if(!clover?.animate)return;
+  pulseMapClover.motion=clover.animate([
+    {transform:'translateY(0) scale(1)'},
+    {transform:'translateY(-2px) scale(1.12)',offset:.45},
+    {transform:'translateY(0) scale(1)'}
+  ],{duration:190,easing:'ease-out',iterations:1});
 }
 function updateMapCardNavigation(){
   app.querySelectorAll('[data-map-clover]').forEach(button=>{
@@ -1763,7 +1794,7 @@ function restoreArtistPreferences(account){
       }
     }
   }
-  if(metadata.nanumi_interests_completed)write('onboarded:'+key,true);
+  write('onboarded:'+key,metadata.nanumi_interests_completed===true);
 }
 async function restoreServerProfile(account){
   const {data,error}=await authClient.from('nanumi_profiles').select('*').eq('id',account.id).maybeSingle();
@@ -1790,11 +1821,13 @@ function completeLogin(email,signup=false) {
   const previewStarted=Number(sessionStorage.getItem(previewInterestsKey));
   sessionStorage.removeItem(previewInterestsKey);
   const previewInterests=localMapPreview&&previewStarted>0&&Date.now()-previewStarted<30*minute;
-  if(!memberProfile()?.completed){
+  const needsProfile=!memberProfile()?.completed;
+  if(needsProfile){
     registration=read('signup-draft:'+email,{nickname:'',photo:'',role:'receiver',terms:false,privacy:false,marketing:false});
-    move('joinTerms');return;
   }
   if(previewInterests){authReturn={screen:'home',current:0};openInterests(false);return;}
+  if(!read('onboarded:'+email,false)){openInterests(false);return;}
+  if(needsProfile){registration.interestsChosen=true;move('joinTerms');return;}
   showLoginWelcome();
 }
 async function localPasswordVerifier(password,salt) {
@@ -1911,7 +1944,7 @@ async function initializeAuth() {
         sessionStorage.removeItem('nanumi-signup-return');
       }
       if(localMapPreview&&(params.get('onboarding')==='preview'||params.get('view')==='interests'))return;
-      if(!memberProfile()?.completed)completeLogin(accountKey,true);
+      if(!memberProfile()?.completed||!read('onboarded:'+accountKey,false))completeLogin(accountKey,true);
       else if(!['login','signup'].includes(screen))render();
     }else if(callback){
       move('login');
@@ -2245,6 +2278,13 @@ document.addEventListener('click',async e=>{
         }
       }
       write('onboarded:'+user,true);
+      if(!memberProfile()?.completed){
+        registration=registration||read('signup-draft:'+user,{nickname:'',photo:'',role:'receiver',terms:false,privacy:false,marketing:false});
+        registration.interestsChosen=true;
+        write('signup-draft:'+user,registration);
+        signupFlow=false;
+        move('joinTerms');break;
+      }
       const justJoined=signupFlow&&registration;
       signupFlow=false;
       if(justJoined){move('joinComplete');break;}
@@ -2633,6 +2673,8 @@ document.addEventListener('submit',async e=>{
         registration.role=role;
         if(registration.editRole){
           await finishRegistration(favorites[user]||[]);registration=null;move('my');flash('역할을 변경했어요.');
+        }else if(registration.interestsChosen||read('onboarded:'+user,false)){
+          await finishRegistration(favorites[user]||[]);signupFlow=false;move('joinComplete');
         }else{write('signup-draft:'+user,registration);openInterests(true);}
       }
     }catch(problem){error(problem.message||'저장하지 못했어요. 다시 시도해주세요.');}
@@ -2812,7 +2854,7 @@ window.addEventListener('online',()=>{offline=false;posts=read('posts',posts);ch
 window.addEventListener('resize',()=>{
   if(screen==='onboarding')render();
   else if(screen==='interests')fitArtistTypeNames();
-  else drawMaps();
+  else {updateMapCloverNavigation();drawMaps();}
 });
 function updateTime(){
   if(!modal.open&&['home','detail','map','wishes','mine'].includes(screen))render();
@@ -2832,6 +2874,16 @@ restore=function(target){
 };
 render();
 startupReady.finally(async()=>{
+  if(mapCloverDemo){
+    const sample=posts.find(p=>p.mock&&events.some(e=>e.id===p.event));
+    if(sample){
+      concert=sample.event;radius=1000;includeClosed=true;mapWishOnly=false;mapCenterMode='venue';resetMapCamera();mapSelection.reset();
+      selected=[];move('map');
+      const items=mapPosts('full').filter(p=>p.mock).slice(0,mapCloverCapacity());
+      if(items.length){current=items[0].id;selected=mapSelection.expand(items.map(p=>p.id));}
+      move('map');return;
+    }
+  }
   if(await restoreReloadedView())return;
   if(localMapPreview&&new URLSearchParams(location.search).get('view')==='my'){
     if(user&&!memberProfile()?.completed)return;
@@ -2861,7 +2913,7 @@ startupReady.finally(async()=>{
     move('login');
     return;
   }
-  if(user){write('intro-completed',true);move('home');return;}
+  if(user){write('intro-completed',true);if(!memberProfile()?.completed||!read('onboarded:'+user,false))completeLogin(user);else move('home');return;}
   move('onboarding');
 });
 

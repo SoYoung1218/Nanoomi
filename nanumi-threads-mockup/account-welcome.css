@@ -38,6 +38,20 @@ body:has(.account-entry),#app:has(.account-entry){background:#F0F8F2}
 .account-entry .account-mail-icon{width:30px;height:30px;object-fit:contain;flex:none}
 .account-entry .account-submit small{font-size:12px;color:#65726B}
 .account-entry .account-footer{align-items:center;gap:10px;padding-top:28px}
-.account-entry .account-footer .btn{color:#527760;font-size:14px;font-weight:750;text-decoration:underline;text-decoration-color:#A9CDA0;text-underline-offset:6px;text-decoration-thickness:1.5px}
+.account-entry :is(.account-footer .btn,.account-social-login){color:#527760;font-size:14px;font-weight:750;text-decoration:underline;text-decoration-color:#A9CDA0;text-underline-offset:6px;text-decoration-thickness:1.5px}
 @media(max-width:360px){.account-entry .account-intro{padding:17px 13px 15px;gap:7px}.account-entry .account-intro h1{font-size:clamp(18px,7cqi,22px)}.account-entry .account-guidance{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.account-entry .account-top .account-back:active{transform:none}}
+/* Primary actions follow their fields; secondary links follow by 18px; browse stays pinned. */
+.wrap.main:is([data-screen=signup],[data-screen=email-login]){height:100dvh;min-height:0;padding:0 18px;overflow:hidden}
+.auth.account-entry{height:100%;min-height:0;max-width:440px;margin:0 auto;padding:0;display:flex;flex-direction:column}
+.account-entry .account-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:16px;scroll-padding-block:16px}
+.account-entry .account-actions{position:relative;flex:0 0 auto;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:transparent}
+.account-entry .account-submit{display:flex;flex-direction:column;margin-top:8px;gap:18px}
+.account-entry[data-form=login] .account-submit{gap:18px}
+.account-entry .account-submit-note{display:block;text-align:center;padding-top:8px;line-height:1.6}
+.account-entry .account-footer{margin:0;padding-top:8px;gap:6px}
+.account-entry :is(.account-footer .btn,.account-social-login){display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0;border:0;border-radius:18px;background:transparent;box-shadow:none;color:#50715A;text-decoration-color:#ACCFA2}
+.account-entry :is(.account-footer .btn,.account-social-login):active{background:#DCEED866}
+.account-entry :is(.account-footer .btn,.account-social-login):focus-visible{outline:2px solid #8EAF83;outline-offset:-3px}
+.account-entry::after{height:90px;background-position:center bottom;background-size:100% 90px}
+.account-entry .account-submit .primary{box-shadow:inset 0 1px 0 #ffffff29,0 4px 10px #52765a20}
