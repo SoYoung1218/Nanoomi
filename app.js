@@ -1443,6 +1443,7 @@ function reuseMaps() {
 }
 function mapPins(entry) {
   const {map,mode,venue}=entry;
+  entry.node?.querySelectorAll?.('.map-spread-thread').forEach(line=>line.remove());
   const pins=[];
   if(mode==='full'&&map.isStyleLoaded())updateMapRadius(entry);
   if(mode==='full'&&mapCenterMode==='venue')pins.push({...mapSearchCenter(),kind:'center-pin',label:'반경 검색 중심',symbol:'location'});
@@ -1498,7 +1499,6 @@ function mapPins(entry) {
     const offset=pin.posts?.length===1?offsets.get(pin.posts[0].id):null;
     if(offset){
       badge.style.left=offset[0]+'px';badge.style.top=offset[1]+'px';
-      if(Math.hypot(...offset)>1){const line=document.createElement('span');line.className='map-spread-thread';line.setAttribute('aria-hidden','true');line.style.width=Math.hypot(...offset)+'px';line.style.transform='rotate('+Math.atan2(offset[1],offset[0])+'rad)';wrapper.append(line);}
     }
     if(pin.posts?.length===1&&mapSelection.expanded.has(pin.posts[0].id)&&mapSelection.recentExpanded.has(pin.posts[0].id)&&entry.lastSpread!==mapSelection.spreadPulse)badge.classList.add('map-spread-pop');
     wrapper.style.zIndex=active?'10':pin.posts?.length>1?'2':'1';

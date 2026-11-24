@@ -20,5 +20,5 @@ const selection=new Selection();selection.expand([1,2]);
 const apart=[{point:{x:40,y:40},posts:[{id:1}]},{point:{x:200,y:200},posts:[{id:2}]}];
 assert.equal(spreadOffsets(apart,p=>p.point,p=>p,selection).size,0,'naturally separated gifts stay at their coordinates');
 selection.expand([1,2,3,4,5,6]);assert.equal(selection.expanded.size,0,'six or more retain the existing full-place list');
-const css=fs.readFileSync('map-spread.css','utf8');assert.match(css,/width:48px;height:48px/);assert.match(css,/pointer-events:none/);assert.match(css,/prefers-reduced-motion:reduce/);
+const css=fs.readFileSync('map-spread.css','utf8');assert.match(css,/width:48px;height:48px/);assert.match(css,/prefers-reduced-motion:reduce/);
 console.log('PASS: 2–5 overlapping gifts separate into non-overlapping 48px touch targets; compact viewports; immutable coordinates; stable selection; zoom-out regroup; six-item list; reduced motion.');
