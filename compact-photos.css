@@ -1,0 +1,33 @@
+/* A single photo stage and wrapping thumbnails; no nested photo scrollers. */
+main[data-screen=detail]{padding-top:10px}
+main[data-screen=detail]>.back{margin-bottom:8px}
+main[data-screen=detail] .detail-grid{display:block}
+main[data-screen=detail] .detail-copy{margin-top:14px}
+main[data-screen=detail] .detail-slides{display:block;overflow:visible;scroll-snap-type:none;border-radius:18px;background:#EAF2EA}
+main[data-screen=detail] .detail-slide[hidden]{display:none!important}
+main[data-screen=detail] .detail-photo-open{display:grid;place-items:center;width:100%;padding:0;border:0;border-radius:18px;overflow:hidden;background:transparent;min-height:0}
+main[data-screen=detail] .detail-slide .art{display:block;max-width:100%;width:auto;height:auto;min-height:0;max-height:250px;aspect-ratio:auto;object-fit:contain;margin:auto;border-radius:0;background:none}
+main[data-screen=detail] .detail-location-map{height:250px;min-height:0;aspect-ratio:auto}
+main[data-screen=detail] .detail-gallery-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin-top:8px}
+main[data-screen=detail] .detail-photo-tab{box-sizing:border-box;display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;min-height:44px;padding:2px;border:1px solid #D9E5D6;border-radius:11px;background:#F0F7F1;overflow:hidden;color:#28543D;font-size:11px}
+main[data-screen=detail] .detail-photo-tab img{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px}
+main[data-screen=detail] .detail-photo-tab[aria-pressed=true]{border:2px solid #287347;background:#E2F1DC;box-shadow:0 0 0 1px #A8D59B44}
+main[data-screen=form]{padding-top:10px}
+main[data-screen=form] .post-editor>.back{margin-bottom:8px}
+main[data-screen=form] .post-editor-header{margin-bottom:8px}
+main[data-screen=form] .post-editor .form-panel{gap:16px}
+main[data-screen=form] .post-editor .post-section.post-photo-section{padding-top:0;border:0}
+main[data-screen=form] .post-editor .post-section legend{margin-bottom:8px}
+main[data-screen=form] .post-editor .post-photo-section+.post-section{padding-top:14px}
+main[data-screen=form] .post-editor .post-photo-section legend{font-size:15px}
+main[data-screen=form] .post-photo-slides.unified-photo-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;scroll-snap-type:none;gap:8px;padding:0}
+main[data-screen=form] .unified-photo-strip .post-photo-slide{min-width:0;width:auto;max-width:100%;margin:0;padding:0}
+main[data-screen=form] .photo-sort-handle{background:#EAF2EA;border-radius:14px;touch-action:pan-y}
+main[data-screen=form] .photo-sort-handle>img{background:transparent;object-fit:contain}
+main[data-screen=form] .post-photo-badge{top:4px;left:4px;font-size:10px;padding:2px 5px}
+main[data-screen=form] .post-photo-delete{min-height:32px!important;margin-top:2px;padding:3px}
+main[data-screen=form] #post-photo-area:empty{display:none}
+main[data-screen=form] .post-gallery-add{margin-top:8px;min-height:48px}
+main[data-screen=form] .post-photo-section.is-empty .post-gallery-add{min-height:104px;margin-top:0;display:flex;align-items:center;justify-content:center;gap:8px;background:#EAF2EA;border:1px dashed #A8C8A5;border-radius:18px}
+main[data-screen=form] #post-photo-help{font-size:11px;line-height:1.5}
+main[data-screen=form] .post-draft-status{margin:0}

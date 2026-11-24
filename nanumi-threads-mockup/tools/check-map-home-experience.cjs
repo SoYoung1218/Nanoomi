@@ -31,12 +31,14 @@ const ctx=vm.createContext({window:context.window,mapSelection:new Selection(),m
 });
 vm.runInContext(source.slice(source.indexOf('function mapPins('),source.indexOf('function updateMapRadius(')),ctx);
 vm.runInContext(source.slice(source.indexOf('function mapGiveawayCard('),source.indexOf('function mapScreen(')),ctx);
-const entry={map:{isStyleLoaded:()=>false,project(){throw Error('Must not use pixel clustering');}},mode:'full',venue,lib:{Marker},markers:[],lastPulse:0};
+const entry={map:{isStyleLoaded:()=>false,project(p){return {x:180+(p[0]-origin[0])*10000,y:180-(p[1]-origin[1])*10000};}},mode:'full',venue,lib:{Marker},markers:[],lastPulse:0};
 ctx.mapPins(entry);assert.equal(entry.markers.length,2);assert.match(entry.markers[0].element.children[0].className,/multiple/);
 ctx.mapSelection.expand([10,11]);ctx.mapPins(entry);assert.equal(entry.markers.length,3);
+assert.equal(entry.markers.filter(m=>m.element.children[0].className.includes('map-spread-pop')).length,2,'only newly expanded gifts pop');
 for(const id of [11,10,11]){
   ctx.mapSelection.choose(id);ctx.mapPins(entry);
   const active=entry.markers.filter(m=>m.element.children[0].attributes['aria-pressed']==='true');
+  assert.equal(entry.markers.filter(m=>m.element.children[0].className.includes('map-spread-pop')).length,0,'choosing another giveaway never replays expansion');
   assert.equal(active.length,1);assert.equal(active[0].element.children[0].dataset.mapPost,id);
   assert.deepEqual(Array.from(active[0].point),point(posts.find(p=>p.id===id),venue));
   assert.equal(entry.markers.filter(m=>m.element.children[0].className.includes('map-pulse')).length,1);

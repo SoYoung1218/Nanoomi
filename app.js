@@ -704,6 +704,7 @@ function threadsPostUrl(text) {
   const draft = characters.length > 500 ? characters.slice(0,499).join('')+'…' : text;
   return 'https://www.threads.com/intent/post?text='+encodeURIComponent(draft);
 }
+let detailPhotoSelection={id:null,index:0};
 function detail() {
   const p=post();
   if(!p)return back()+empty('나눔 게시글을 찾을 수 없습니다.');
@@ -711,14 +712,16 @@ function detail() {
   const info = (key,value)=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>';
   const hasLocation = e && Number.isFinite(p.x) && Number.isFinite(p.y);
   const photos=window.NanumiPostEditor.gallery(p).map((photo,i)=>['사진 '+(i+1),photo.url]);
+  if(detailPhotoSelection.id!==p.id)detailPhotoSelection={id:p.id,index:0};
+  const active=Math.min(detailPhotoSelection.index,Math.max(1,photos.length)+(hasLocation?1:0)-1);
   const gallery = hasLocation||photos.length>0
-    ? '<section class="detail-gallery" aria-label="나눔 사진과 위치"><div class="detail-slides" tabindex="0" aria-label="옆으로 넘겨 사진과 위치 보기">'
-      +(photos.length?photos.map(([label,url],i)=>'<div class="detail-slide" aria-label="'+label+'"><button type="button" class="detail-photo-open" data-action="photo-zoom:'+i+'" aria-label="'+label+' 확대"><img class="art" src="'+esc(url)+'" alt="'+esc(p.name+' '+label)+'"></button></div>').join(''):'<div class="detail-slide" aria-label="물품 사진">'+art(p)+'</div>')
+    ? '<section class="detail-gallery" aria-label="나눔 사진과 위치"><div class="detail-slides" aria-label="선택한 나눔 사진">'
+      +(photos.length?photos.map(([label,url],i)=>'<div class="detail-slide"'+(active===i?'':' hidden')+' aria-label="'+label+'"><button type="button" class="detail-photo-open" data-action="photo-zoom:'+i+'" aria-label="'+label+' 확대"><img class="art" src="'+esc(url)+'" alt="'+esc(p.name+' '+label)+'"></button></div>').join(''):'<div class="detail-slide"'+(active===0?'':' hidden')+' aria-label="물품 사진">'+art(p)+'</div>')
       +(hasLocation?
-      '<div class="detail-slide" aria-label="나눔 위치"><div class="map detail-location-map" data-map="detail" data-venue="'+esc(e.id)+'" data-post="'+p.id+'">'
+      '<div class="detail-slide"'+(active===(photos.length||1)?'':' hidden')+' aria-label="나눔 위치"><div class="map detail-location-map" data-map="detail" data-venue="'+esc(e.id)+'" data-post="'+p.id+'">'
       +'<div class="venue-map-surface" aria-label="나눔 장소 지도"></div><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요.</p>'
       +'<span class="detail-location-label">'+esc(p.place)+'</span></div></div>':'')+'</div>'
-      +'<div class="detail-gallery-actions">'+[...(photos.length?photos.map(([label])=>label):['물품 사진']),...(hasLocation?['나눔 위치']:[])].map((label,index)=>button(label,'detail-slide:'+index,'soft')).join('')+'</div></section>'
+      +'<div class="detail-gallery-actions">'+[...(photos.length?photos.map(([label])=>label):['물품 사진']),...(hasLocation?['나눔 위치']:[])].map((label,index)=>'<button type="button" class="detail-photo-tab" data-action="detail-slide:'+index+'" aria-label="'+label+' 선택" aria-pressed="'+(index===active)+'">'+(photos[index]?'<img src="'+esc(photos[index][1])+'" alt="">':label)+'</button>').join('')+'</div></section>'
     : art(p);
   return back()+'<div class="detail-grid">'+gallery+'<section class="detail-copy"><div class="row between"><div>'+badge(p)+' <small>'+esc(postArtist(p))+(p.concertEvent===null?'':e?' · '+e.round:'')+'</small></div>'+wishBtn(p)+'</div><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'
     +'<div class="panel"><dl>'+info('나눔자',esc(postNickname(p)))+info('공연 회차',p.concertEvent===null?'선택 안 함':e?esc(e.name)+' · '+e.round:'선택 안 함')+info('나눔 시간',date(p.start)+' ~ '+date(p.end))+info('전체 수량',p.total+'개')
@@ -1027,7 +1030,7 @@ function updatePostPhotos(index=0){
   area.innerHTML=window.NanumiPostEditor.photos(formDraft);
   app.querySelector('#post-photo-count').textContent=formDraft.photos.length+' / 10';
   const hint=app.querySelector('#post-error-gallery');if(hint)hint.textContent='';
-  const slides=area.querySelector('.post-photo-slides');slides.querySelectorAll('.post-photo-slide')[index]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  area.closest('.post-photo-section')?.classList.toggle('is-empty',!formDraft.photos.length);
 }
 function showPostPreview(){
   const form=app.querySelector('[data-form="post"]');saveDraft(form);
@@ -1457,7 +1460,9 @@ function mapPins(entry) {
       pins.push({x:post.x,y:post.y,kind:group.posts.length>1?'multiple':status(post),posts:group.posts,symbol:'gift'});
     }
   }
-  const signature=JSON.stringify([mapSelection.activeId,mapSelection.pulse,pins.map(pin=>[pin.x,pin.y,pin.kind,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])])]);
+  const dockHeight=entry.node?.querySelector?.('.map-dock')?.clientHeight||0;
+  const offsets=mode==='full'?window.NanumiMapInteraction.spreadOffsets(pins,pin=>pinCoordinates(pin,venue),point=>map.project(point),mapSelection,entry.node?.clientWidth&&entry.node?.clientHeight?{width:entry.node.clientWidth,height:Math.max(112,entry.node.clientHeight-dockHeight-12)}:null):new Map();
+  const signature=JSON.stringify([mapSelection.activeId,mapSelection.pulse,[...offsets],pins.map(pin=>[pin.x,pin.y,pin.kind,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])])]);
   if(entry.signature===signature)return;
   entry.signature=signature;
   entry.markers.forEach(marker=>marker.remove());
@@ -1490,10 +1495,17 @@ function mapPins(entry) {
       badge.append(count);
     }
     wrapper.append(badge);
+    const offset=pin.posts?.length===1?offsets.get(pin.posts[0].id):null;
+    if(offset){
+      badge.style.left=offset[0]+'px';badge.style.top=offset[1]+'px';
+      if(Math.hypot(...offset)>1){const line=document.createElement('span');line.className='map-spread-thread';line.setAttribute('aria-hidden','true');line.style.width=Math.hypot(...offset)+'px';line.style.transform='rotate('+Math.atan2(offset[1],offset[0])+'rad)';wrapper.append(line);}
+    }
+    if(pin.posts?.length===1&&mapSelection.expanded.has(pin.posts[0].id)&&mapSelection.recentExpanded.has(pin.posts[0].id)&&entry.lastSpread!==mapSelection.spreadPulse)badge.classList.add('map-spread-pop');
     wrapper.style.zIndex=active?'10':pin.posts?.length>1?'2':'1';
     return new (entry.lib||window.maplibregl).Marker({element:wrapper}).setLngLat(pinCoordinates(pin,venue)).addTo(map);
   });
   entry.lastPulse=mapSelection.pulse;
+  entry.lastSpread=mapSelection.spreadPulse;
 }
 function updateMapRadius(entry){
   const {map,venue}=entry,center=pinCoordinates(mapSearchCenter(),venue);
@@ -2349,9 +2361,11 @@ document.addEventListener('click',async e=>{
       break;
     }
     case 'detail-slide':{
-      const slides=target.closest('.detail-gallery').querySelector('.detail-slides');
-      const slide=slides.children[Number(arg)];
-      if(slide)slides.scrollTo({left:slide.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      const gallery=target.closest('.detail-gallery'),index=Number(arg);
+      detailPhotoSelection={id:post()?.id,index};
+      [...gallery.querySelector('.detail-slides').children].forEach((slide,i)=>slide.hidden=i!==index);
+      gallery.querySelectorAll('.detail-photo-tab').forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
+      drawMaps();
       break;
     }
     case 'map-list':if(arg==='wishes'&&requireUser({screen:'map',current,action:'map-wishes'}))break;mapWishOnly=arg==='wishes';selected=[];mapSelection.clear();render();break;
