@@ -1,10 +1,9 @@
 /* Keep MapLibre's geographic wrapper untouched; move only its child hit target. */
+.map .map-spread-thread,.map .map-spread-thread::before{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .map .marker.giveaway-pin,.map .marker.giveaway-pin.selected{box-sizing:border-box;display:grid;place-items:center;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;touch-action:manipulation}
 .giveaway-pin.multiple .pin-count{right:0;top:0}
 .map .marker.giveaway-pin{--spread-rest:1}
 .map .marker.giveaway-pin.selected{--spread-rest:1.12}
 .map .marker.giveaway-pin.map-spread-pop .map-pin-visual{animation:nanumi-map-unfold 240ms cubic-bezier(.2,.7,.3,1) both}
-.map-spread-thread{position:absolute;left:0;top:0;height:1.5px;background:#7C9B8190;transform-origin:left center;pointer-events:none;z-index:-1;border-radius:2px}
-.map-spread-thread::before{content:"";position:absolute;left:-2px;top:-1px;width:4px;height:4px;border-radius:50%;background:#7C9B81}
 @keyframes nanumi-map-unfold{0%{opacity:.6;transform:scale(.75)}65%{opacity:1;transform:scale(calc(var(--spread-rest)*1.12))}100%{opacity:1;transform:scale(var(--spread-rest))}}
 @media(prefers-reduced-motion:reduce){.map .marker.giveaway-pin.map-spread-pop .map-pin-visual{animation:none!important}}
