@@ -19,25 +19,25 @@
 .wish-button>.wish-heart-icon{display:block;width:24px;height:24px;stroke:#287347;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .wish-button.is-saved>.wish-heart-icon{fill:#E995B2;stroke:#287347}
 .wish-button[disabled]{opacity:1;cursor:default}
-.wish-button.wish-add>.wish-heart-icon{animation:nanumi-wish-add 420ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
-.wish-button.wish-remove>.wish-heart-icon{animation:nanumi-wish-remove 300ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+.wish-button.wish-add>.wish-heart-icon{animation:nanumi-wish-add 800ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+.wish-button.wish-remove>.wish-heart-icon{animation:nanumi-wish-remove 400ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
 .wish-particles{position:absolute;inset:0;pointer-events:none;z-index:2}
 .home-main .home-giveaway{position:relative}
-.home-giveaway>.wish-card-particles{border-radius:inherit;overflow:hidden}
-.wish-card-particles>.wish-particle{top:auto;bottom:9px;left:var(--x);width:15px;height:15px;animation-name:nanumi-wish-rise}
-.wish-card-particles>.wish-particle:nth-child(even){width:11px;height:11px}
+.home-giveaway>.wish-card-particles{border-radius:inherit;overflow:hidden;container-type:size}
+.wish-card-particles>.wish-particle{top:34px;bottom:auto;left:calc(100% - 34px);width:18px;height:18px;animation-name:nanumi-wish-spread}
+.wish-card-particles>.wish-particle:nth-child(even){width:13.2px;height:13.2px}
 .wish-card-particles>.wish-spark{width:9px;height:9px}
-.wish-particle{position:absolute;top:50%;left:50%;width:9px;height:9px;color:#E995B2;pointer-events:none;animation:nanumi-wish-spread 420ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+.wish-particle{position:absolute;top:50%;left:50%;width:9px;height:9px;color:var(--particle-color,#E995B2);pointer-events:none;animation:nanumi-wish-spread 800ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
 .wish-particle:nth-child(even){width:7px;height:7px}
 .wish-particle svg{display:block;width:100%;height:100%;fill:currentColor}
 .wish-particle.wish-spark{color:#F4C86A}
-.wish-remove .wish-particle{animation-name:nanumi-wish-fall;animation-duration:300ms}
+.wish-remove .wish-particle{animation-name:nanumi-wish-fall;animation-duration:400ms}
 .wish-remove .wish-spark:nth-child(2){color:#E995B2}
-.home-main .home-giveaway.wish-card-glow{animation:nanumi-wish-card-glow 420ms ease-out 1 both;animation-delay:var(--wish-elapsed,0ms)}
+.home-main .home-giveaway.wish-card-glow{animation:nanumi-wish-card-glow 800ms ease-out 1 both;animation-delay:var(--wish-elapsed,0ms)}
 @keyframes nanumi-wish-card-glow{0%,100%{border-color:#D9E8D5;box-shadow:0 3px 11px #52765a12}45%{border-color:#F0B7CA;box-shadow:0 0 0 2px #F8DCE680,0 3px 12px #E995B238}}
-@keyframes nanumi-wish-add{0%{transform:scale(.82)}45%{transform:scale(1.24)}72%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes nanumi-wish-add{0%{transform:scale(.85)}45%{transform:scale(1.25)}72%{transform:scale(.96)}100%{transform:scale(1)}}
 @keyframes nanumi-wish-remove{0%{transform:scale(1);fill:#E995B2}40%{transform:scale(.8);fill:#E995B2}100%{transform:scale(1);fill:transparent}}
-@keyframes nanumi-wish-spread{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--turn)) scale(.55)}}
+@keyframes nanumi-wish-spread{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:.5}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--turn)) scale(.55)}}
 @keyframes nanumi-wish-rise{0%{opacity:0;transform:translate(-50%,0) scale(.45)}22%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--turn)) scale(.8)}}
 @keyframes nanumi-wish-fall{0%{opacity:.7;transform:translate(-50%,-50%) scale(.75)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3)}}
 .wish-button.wish-reduced>.wish-heart-icon{animation:nanumi-wish-fade 120ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}

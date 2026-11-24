@@ -1,3 +1,6 @@
+import '../world_widgets.dart';
+import '../sticker_styles.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'dart:async';
@@ -353,10 +356,40 @@ class _HomePageState extends State<HomePage> {
     return list;
   }
 
-  Widget rail(List<Widget> children) => SizedBox(
-    height: 85,
-    child: ListView(scrollDirection: Axis.horizontal, children: children),
-  );
+  Widget rail(List<Widget> children, {double height = 85}) =>
+      ArtistDragRail(height: height, children: children);
+  Widget artistRail() {
+    final fixed = artists
+        .where((a) => widget.data.interests.contains(a['english_name']))
+        .toList();
+    final others = artists
+        .where((a) => !widget.data.interests.contains(a['english_name']))
+        .toList();
+    Widget item(RecordData a) => chip(
+      a['english_name'],
+      artist == a['english_name'],
+      widget.data.interests.contains(a['english_name']),
+      () {
+        artist = artist == a['english_name'] ? '' : a['english_name'];
+        event = null;
+        load(reset: true);
+      },
+    );
+    if (fixed.isEmpty) return rail(others.map(item).toList());
+    if (others.isEmpty) return rail(fixed.map(item).toList());
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          SizedBox(
+            width: (fixed.length * 99.0).clamp(0.0, box.maxWidth * .60),
+            child: rail(fixed.map(item).toList()),
+          ),
+          Expanded(child: rail(others.map(item).toList())),
+        ],
+      ),
+    );
+  }
+
   Widget chip(
     String name,
     bool selected,
@@ -373,64 +406,76 @@ class _HomePageState extends State<HomePage> {
         )
       : Padding(
           padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: pinned ? 91 : 83,
-            decoration: BoxDecoration(
-              color: pinned ? cloverSoft : Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: selected
-                    ? primary
-                    : pinned
-                    ? mint
-                    : const Color(0xffd9ded8),
-                width: selected ? 2 : 1,
+          child: StickerSelection(
+            selected: selected,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: pinned ? 91 : 83,
+              decoration: BoxDecoration(
+                color: selected || pinned ? cloverSoft : Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: selected
+                      ? primary
+                      : pinned
+                      ? mint
+                      : const Color(0xffd9ded8),
+                  width: selected ? 2 : 1,
+                ),
+                boxShadow: pinned
+                    ? [
+                        const BoxShadow(
+                          color: Color(0x1c287347),
+                          blurRadius: 10,
+                        ),
+                      ]
+                    : null,
               ),
-              boxShadow: pinned
-                  ? [const BoxShadow(color: Color(0x1c287347), blurRadius: 10)]
-                  : null,
-            ),
-            child: InkWell(
-              onTap: tap,
-              borderRadius: BorderRadius.circular(16),
-              child: Stack(
-                children: [
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          artistLogo(name),
-                          const SizedBox(height: 4),
-                          Text(
-                            name,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
+              child: InkWell(
+                onTap: tap,
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            artistLogo(name),
+                            const SizedBox(height: 4),
+                            Text(
+                              name,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (pinned)
-                    const Positioned(
-                      left: 5,
-                      top: 2,
-                      child: Text('🍀', style: TextStyle(fontSize: 12)),
-                    ),
-                  if (selected)
-                    const Positioned(
-                      right: 4,
-                      top: 3,
-                      child: Icon(Icons.check_circle, size: 14, color: primary),
-                    ),
-                ],
+                    if (pinned)
+                      const Positioned(
+                        left: 5,
+                        top: 2,
+                        child: NanumiIcon(name: 'clover', size: 12),
+                      ),
+                    if (selected)
+                      const Positioned(
+                        right: 4,
+                        top: 3,
+                        child: Icon(
+                          Icons.check_circle,
+                          size: 14,
+                          color: primary,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -470,9 +515,11 @@ class _HomePageState extends State<HomePage> {
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(26),
-                      color: homeHeader,
+                      gradient: const LinearGradient(
+                        colors: [Color(0xffe4f2e4), Color(0xffdaedd7)],
+                      ),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Expanded(
                           child: Text(
@@ -485,10 +532,12 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         SizedBox(width: 10),
-                        NumiScene(
-                          size: 84,
-                          showGift: false,
-                          showBackdrop: false,
+                        ListenableBuilder(
+                          listenable: scroll,
+                          builder: (context, _) => TickerMode(
+                            enabled: !scroll.hasClients || scroll.offset < 180,
+                            child: const LivingNumi(),
+                          ),
                         ),
                       ],
                     ),
@@ -502,22 +551,8 @@ class _HomePageState extends State<HomePage> {
                         event = null;
                         load(reset: true);
                       }, isAgency: true),
-                  ]),
-                  rail([
-                    for (final a in artists)
-                      chip(
-                        a['english_name'],
-                        artist == a['english_name'],
-                        widget.data.interests.contains(a['english_name']),
-                        () {
-                          artist = artist == a['english_name']
-                              ? ''
-                              : a['english_name'];
-                          event = null;
-                          load(reset: true);
-                        },
-                      ),
-                  ]),
+                  ], height: 58),
+                  artistRail(),
                   const SizedBox(height: 16),
                   ConcertTicket(
                     title: concert?['name'] ?? '공연 회차 선택',
@@ -739,7 +774,7 @@ class _SavedPageState extends State<SavedPage> {
     if (!widget.own && widget.data.lastChange == 'wishes') {
       setState(() {});
       wishRefreshTimer?.cancel();
-      wishRefreshTimer = Timer(const Duration(milliseconds: 350), () {
+      wishRefreshTimer = Timer(const Duration(milliseconds: 450), () {
         if (mounted) setState(load);
       });
     } else {

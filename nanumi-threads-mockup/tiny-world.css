@@ -1,0 +1,50 @@
+/* Shared, restrained world surfaces. Status colours and map styling stay separate. */
+:root{--world-bg:#F0F7F1;--world-ink:#263E32;--world-green:#287347;--world-clover:#A8D59B;--world-lavender:#E7DDF7}
+.home-main{background:var(--world-bg);color:var(--world-ink)}
+.home-main .home-heading{isolation:isolate;overflow:visible;min-height:104px;border-radius:26px;background:linear-gradient(115deg,#E4F2E4,#DAEDD7);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-main .home-heading::after{content:"";position:absolute;inset:auto 0 0;height:30px;border-radius:50% 65% 26px 26px;background:#A8D59B26;z-index:-1;pointer-events:none}
+.home-main .home-heading h1{font-size:clamp(22px,5.8vw,28px);margin:0}
+.home-main .home-heading-decoration{display:none}
+.living-numi{flex:none;position:relative;width:88px;height:96px;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible;touch-action:manipulation}
+.living-numi .numi-float{display:block;width:84px;height:92px;animation:world-float 3.6s ease-in-out infinite;animation-play-state:paused}
+.living-numi .home-mascot{position:static;display:block;width:84px;height:92px;object-fit:contain;transform:none;background:none;box-shadow:none}
+.world-spark{position:absolute;display:block;width:12px;height:12px;pointer-events:none;color:#F4C86A;animation:world-twinkle 3s ease-in-out infinite;animation-play-state:paused}
+.world-spark svg,.numi-clover-particle svg{display:block;width:100%;height:100%}
+.spark-0{left:-3px;top:17px}.spark-1{right:-2px;top:5px;color:#CBB5E7;animation-delay:-1s}.spark-2{right:0;bottom:10px;animation-delay:-2s}
+.motion-visible .numi-float,.motion-visible .world-spark{animation-play-state:running}
+.motion-paused .numi-float,.motion-paused .world-spark{animation-play-state:paused}
+.numi-clover-particle{position:absolute;width:13px;height:13px;left:40px;top:48px;pointer-events:none;color:#8ABB7B}
+.living-numi:focus-visible{outline:2px solid var(--world-green);outline-offset:3px;border-radius:24px}
+.home-main .home-filter-card.home-filter-card--agency{width:108px;min-width:108px;height:50px;min-height:50px;border-radius:999px;padding:10px 12px;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px}
+.home-main .home-filter-card--agency .home-filter-symbol{width:26px;height:22px;min-height:0;flex:none}
+.home-main .home-filter-card--agency .home-filter-logo{width:26px;height:22px;min-height:0;flex:none}
+.home-main .home-filter-card--agency .home-filter-label{font-size:12px;line-height:1.2;white-space:nowrap}
+.home-main .home-filter-card--agency.is-current,.home-main .home-filter-card--agency.is-favorite.is-current,.home-main .home-filter-card--artist.is-current,.home-main .home-filter-card--artist.is-favorite.is-current{background:#E2F1DC;border-color:var(--world-green);box-shadow:0 3px 8px #2873471c}
+.home-main .home-filter-card--agency .home-clover{top:-2px;left:4px}.home-main .home-filter-card--agency .home-filter-check{top:-2px;right:4px}
+.home-main .filter-rail{padding-block:5px 7px;scroll-padding-inline:4px}
+.home-main .home-filter-card--artist{border-radius:20px;transition:background-color 180ms,border-color 180ms,box-shadow 180ms}
+.nav>.wrap{position:relative;isolation:isolate}
+.nav .nav-moving-capsule{position:absolute;pointer-events:none;z-index:-1;width:calc(100% / 4);left:0;top:5px;height:38px;background:transparent}
+.nav .nav-moving-capsule::before{content:"";display:block;height:38px;width:54px;max-width:80%;margin:auto;border-radius:999px;background:#DDEDD5}
+.nav button.active>.nav-icon-slot{background:transparent;box-shadow:none}
+.nav .wrap{position:relative;isolation:isolate}
+.nav .nav-moving-capsule{z-index:0}
+.nav .nav-moving-capsule{width:calc((100% - 14px) / 4);left:7px}
+.nav button{position:relative;z-index:1}
+.home-main .home-heading-clover{display:block;position:absolute;left:16px;right:auto;bottom:5px;top:auto;width:14px;height:14px;opacity:.55;color:#8ABB7B;background:none;pointer-events:none}
+.nav .nav-heart-pop .brand-ui-icon{animation:none}
+.top .top-actions .write-giveaway{background:#287347;border-color:#287347}
+body:has(.account-entry),#app:has(.account-entry),.main:is([data-screen=signup],[data-screen=email-login]){background:var(--world-bg)}
+.account-entry .account-intro{animation:world-enter 330ms ease-out both}
+.account-entry form>label,.account-entry form>.password-field,.account-entry .account-mascot-group{animation:world-enter 350ms ease-out both}
+.account-entry form>label:nth-of-type(2){animation-delay:40ms}.account-entry form>label:nth-of-type(3){animation-delay:80ms}
+.account-entry input{transition:border-color 180ms,box-shadow 180ms}
+.account-entry input:focus{border-color:#287347;box-shadow:0 0 0 3px #A8D59B2B;outline:none}
+.account-entry button:active{transform:scale(.98)}
+@keyframes world-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes world-twinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:.85;transform:scale(1.08)}}
+@keyframes world-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.living-numi *, .account-entry .account-intro,.account-entry form>label,.account-entry form>.password-field,.account-entry .account-mascot-group{animation:none!important;transition:none!important}.account-entry button:active{transform:none}}
+
+.nav .nav-menu-pop .brand-ui-icon{animation:nanumi-nav-heart-pop 220ms ease-out 1}
+@media(prefers-reduced-motion:reduce){.nav .nav-menu-pop .brand-ui-icon{animation:none}}

@@ -10,6 +10,10 @@ void main() {
   testWidgets(
     'password clovers reflect strength, confirmation and later edits',
     (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1400);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         MaterialApp(home: EmailAuth(data: NanumiData(client))),
       );

@@ -50,7 +50,7 @@ void main() {
             tester
                 .getSize(find.byKey(const ValueKey('agency-surface-SM')))
                 .width,
-            83,
+            112,
           );
           surfaces.add(decoration.color!);
           expect(tester.takeException(), isNull);
