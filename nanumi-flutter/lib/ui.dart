@@ -1,3 +1,5 @@
+import 'world_widgets.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -179,22 +181,28 @@ class ConcertTicket extends StatelessWidget {
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                Text(
-                                  title,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 17,
-                                    height: 1.45,
-                                    fontWeight: FontWeight.w800,
+                                WorldEntrance(
+                                  signature: '$title|$date|$venue|$round',
+                                  child: Text(
+                                    title,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 17,
+                                      height: 1.45,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Text(
-                                  date,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    height: 1.5,
+                                WorldEntrance(
+                                  signature: '$title|$date|$venue|$round',
+                                  child: Text(
+                                    date,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      height: 1.5,
+                                    ),
                                   ),
                                 ),
                                 if (venue.isNotEmpty)
@@ -233,21 +241,29 @@ class ConcertTicket extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 const ExcludeSemantics(
-                                  child: Text(
-                                    '🍀',
-                                    style: TextStyle(fontSize: 23),
+                                  child: SizedBox(
+                                    width: 23,
+                                    height: 23,
+                                    child: Icon(
+                                      Icons.local_florist_outlined,
+                                      color: primary,
+                                      size: 23,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Text(
-                                  round,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: primary,
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w800,
+                                WorldEntrance(
+                                  signature: '$title|$date|$venue|$round',
+                                  child: Text(
+                                    round,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: primary,
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 8),

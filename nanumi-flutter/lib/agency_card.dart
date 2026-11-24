@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'sticker_styles.dart';
 
+import 'package:flutter_svg/flutter_svg.dart';
+
 /// The clover denotes a saved interest; the outline and check denote a filter.
 class NanumiAgencyCard extends StatelessWidget {
   const NanumiAgencyCard({
@@ -36,14 +38,17 @@ class NanumiAgencyCard extends StatelessWidget {
             child: AnimatedContainer(
               key: ValueKey('agency-surface-$name'),
               duration: duration,
-              width: 83,
+              width: 112,
+              height: 50,
               decoration: BoxDecoration(
-                color: favorite
+                color: selected
+                    ? const Color(0xffe2f1dc)
+                    : favorite
                     ? const Color(0xfff0f7ed)
                     : selected
                     ? const Color(0xfffffbf2)
                     : Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(25),
                 border: Border.all(
                   color: selected
                       ? StickerStyle.green
@@ -68,18 +73,27 @@ class NanumiAgencyCard extends StatelessWidget {
                     Center(
                       child: Padding(
                         padding: const EdgeInsets.all(8),
-                        child: Column(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            logo,
-                            const SizedBox(height: 4),
-                            Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
+                            SizedBox(
+                              width: 26,
+                              height: 22,
+                              child: FittedBox(
+                                fit: BoxFit.contain,
+                                child: logo,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -101,10 +115,11 @@ class NanumiAgencyCard extends StatelessWidget {
                                   color: const Color(0xffe0efd9),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const ExcludeSemantics(
-                                  child: Text(
-                                    '🍀',
-                                    style: TextStyle(fontSize: 12),
+                                child: ExcludeSemantics(
+                                  child: SvgPicture.asset(
+                                    'assets/ui-clover.svg',
+                                    width: 12,
+                                    height: 12,
                                   ),
                                 ),
                               )

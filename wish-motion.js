@@ -7,7 +7,7 @@ window.NanumiWishMotion=class {
   start(id,on){
     const old=this.items.get(id);if(old){clearTimeout(old.timer);old.resolve();}
     const state={on,started:this.now(),reduced:this.reduced()};
-    state.duration=state.reduced?120:on?420:300;
+    state.duration=state.reduced?120:on?800:400;
     state.finished=new Promise(resolve=>{state.resolve=resolve;});
     this.items.set(id,state);
     state.timer=setTimeout(()=>{
@@ -16,6 +16,7 @@ window.NanumiWishMotion=class {
     },state.duration);
   }
   state(id){return this.items.get(id)||null;}
+  cancel(id){const state=this.items.get(id);if(!state)return;clearTimeout(state.timer);this.items.delete(id);state.resolve();this.onEnd(id);}
   locked(id){return this.items.has(id);}
   finished(id){return this.items.get(id)?.finished||Promise.resolve();}
   attributes(id){
@@ -25,11 +26,10 @@ window.NanumiWishMotion=class {
   }
   particles(id,insideCard=false){
     const state=this.state(id);if(!state||state.reduced)return '';
-    const rising=insideCard&&state.on;
-    const offsets=state.on?(rising?[[-10,-62],[8,-88],[-6,-70],[12,-92],[-8,-76],[-4,-58],[5,-68]]:[[-9,-16],[-25,-10],[-42,3],[-37,25],[-18,38],[-3,24],[-46,32]]):[[-8,15],[-20,27],[-3,34]];
-    const origins=[42,54,66,79,90,70,88];
+    const across=insideCard&&state.on;
+    const offsets=state.on?(across?[[-12,-12],[-22,6],[-34,23],[-48,40],[-60,59],[-28,-5],[-42,32],[-54,53],[-64,14],[-16,70]]:[[-9,-16],[-25,-10],[-42,3],[-37,25],[-18,38],[-3,24],[-46,32],[-32,-18],[-10,43],[-49,15]]):[[-8,15],[-20,27],[-3,34],[-30,12],[7,22]];
     const heart='<path d="M6 10.5C4.5 9.3 1 6.8 1 3.8a2.7 2.7 0 0 1 5-1.5 2.7 2.7 0 0 1 5 1.5c0 3-3.5 5.5-5 6.7Z"/>';
     const star='<path d="m6 0 1.7 4.3L12 6l-4.3 1.7L6 12 4.3 7.7 0 6l4.3-1.7Z"/>';
-    return '<span class="wish-particles'+(rising?' wish-card-particles':'')+'"'+this.attributes(id).style+' aria-hidden="true">'+offsets.map(([x,y],i)=>'<span class="wish-particle'+(!state.on||i===6?' wish-spark':'')+'" style="--x:'+origins[i]+'%;--dx:'+x+'px;--dy:'+y+'px;--turn:'+(i%2?18:-16)+'deg"><svg viewBox="0 0 12 12">'+(!state.on||i===6?star:heart)+'</svg></span>').join('')+'</span>';
+    return '<span class="wish-particles'+(across?' wish-card-particles':'')+'"'+this.attributes(id).style+' aria-hidden="true">'+offsets.map(([x,y],i)=>'<span class="wish-particle'+(!state.on?' wish-spark':'')+'" style="--dx:'+x+(across?'cqw':'px')+';--dy:'+y+'px;--turn:'+(i%2?18+i:-16-i)+'deg;--particle-color:'+(i%2?'#CBB5E7':'#E995B2')+'"><svg viewBox="0 0 12 12">'+(!state.on?star:heart)+'</svg></span>').join('')+'</span>';
   }
 };

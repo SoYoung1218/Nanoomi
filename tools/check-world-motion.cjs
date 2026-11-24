@@ -1,0 +1,21 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let now=1000,reduced=false,index=0;
+const labelAnimations=[],indicatorAnimations=[];
+const indicator={style:{},animate:(frames,options)=>indicatorAnimations.push({frames,options})};
+const labels=[0,1,2,3].map(()=>({animate:(frames,options)=>{const result={frames,options,currentTime:0};labelAnimations.push(result);return result;}}));
+const ticket={textContent:'DAY6 · 11.14 · 1회차',querySelectorAll:()=>labels};
+const root={querySelector:selector=>selector==='.concert-ticket'?ticket:indicator,
+  querySelectorAll:selector=>selector==='.living-numi'?[]:[0,1,2,3].map(i=>({classList:{contains:()=>i===index}}))};
+const ctx=vm.createContext({window:{},Date:{now:()=>now},matchMedia:()=>({matches:reduced})});
+vm.runInContext(fs.readFileSync('world-motion.js','utf8'),ctx);
+const motion=ctx.window.NanumiWorldMotion;
+motion.mount(root);assert.equal(labelAnimations.length,0,'first ticket stays stable');
+ticket.textContent='DAY6 · 11.15 · 2회차';now+=100;motion.mount(root);
+assert.equal(labelAnimations.length,4);assert.equal(labelAnimations[0].frames[0].transform,'translateY(8px)');
+now+=80;motion.mount(root);assert.equal(labelAnimations.at(-1).currentTime,80,'a redraw resumes the same transition');
+now+=350;motion.mount(root);assert.equal(labelAnimations.length,8,'unchanged content never restarts the transition');
+index=1;motion.mount(root);assert.equal(indicator.style.transform,'translateX(100%)');assert.equal(indicatorAnimations.length,1);
+reduced=true;index=2;ticket.textContent='new concert';motion.mount(root);assert.equal(labelAnimations.length,8);assert.equal(indicatorAnimations.length,1);
+assert.equal(indicator.style.transform,'translateX(200%)','reduced motion updates selection immediately');
+assert.match(motion.mascot(),/aria-label="나누미 마스코트와 인사하기"/);
+console.log('PASS: stable ticket dimensions via paint-only transitions; resume without replay; moving nav capsule; reduced-motion instant state; accessible mascot.');

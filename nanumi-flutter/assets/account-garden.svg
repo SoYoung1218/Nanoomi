@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 100" fill="none">
+  <defs><g id="clover"><path d="M0 14q-9 13-8 28" stroke="#A1CC8C" stroke-width="3"/><g fill="#9CC995"><ellipse cx="-6" cy="-6" rx="6" ry="10" transform="rotate(-30 -6 -6)"/><ellipse cx="6" cy="-6" rx="6" ry="10" transform="rotate(30 6 -6)"/><ellipse cx="-8" cy="5" rx="10" ry="6" transform="rotate(20 -8 5)"/><ellipse cx="8" cy="5" rx="10" ry="6" transform="rotate(-20 8 5)"/></g></g><g id="flower" fill="#D7B7EF"><circle cy="-5" r="5"/><circle cx="5" r="5"/><circle cy="5" r="5"/><circle cx="-5" r="5"/><circle r="3" fill="#F4D56D"/></g></defs>
+  <use href="#clover" transform="translate(47 31) rotate(-8)"/><use href="#clover" transform="translate(434 30) rotate(10)"/>
+  <use href="#flower" transform="translate(79 57)"/><use href="#flower" transform="translate(402 57)"/>
+  <path d="M0 47Q27 47 44 72Q62 57 82 82Q109 61 132 87Q153 76 169 100H0Z" fill="#D3ECCF"/>
+  <path d="M480 47Q453 47 436 72Q418 57 398 82Q371 61 348 87Q327 76 311 100H480Z" fill="#D3ECCF"/>
+</svg>

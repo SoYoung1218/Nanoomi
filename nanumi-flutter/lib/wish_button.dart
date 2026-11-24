@@ -20,13 +20,17 @@ class NanumiWishButton extends StatefulWidget {
 class _NanumiWishButtonState extends State<NanumiWishButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController motion;
-  bool pending = false, played = false, adding = true, reduced = false;
+  bool pending = false,
+      played = false,
+      adding = true,
+      reduced = false,
+      beforeRequest = false;
   @override
   void initState() {
     super.initState();
     motion = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 420),
+      duration: const Duration(milliseconds: 800),
     );
     motion.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) {
@@ -50,8 +54,8 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
       milliseconds: reduced
           ? 120
           : adding
-          ? 420
-          : 300,
+          ? 800
+          : 400,
     );
     motion.forward(from: 0);
   }
@@ -59,12 +63,20 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
   @override
   void didUpdateWidget(NanumiWishButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (pending && oldWidget.saved != widget.saved) play();
+    if (pending && oldWidget.saved != widget.saved) {
+      if (played && widget.saved == beforeRequest) {
+        motion.stop();
+        widget.onGlow?.call(null);
+      } else {
+        play();
+      }
+    }
   }
 
   Future<void> press() async {
     if (pending || motion.isAnimating) return;
     final before = widget.saved;
+    beforeRequest = before;
     setState(() {
       pending = true;
       played = false;
@@ -73,6 +85,10 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
       await widget.onPressed();
       await WidgetsBinding.instance.endOfFrame;
       if (mounted && widget.saved != before) play();
+      if (mounted && widget.saved == before && played) {
+        motion.stop();
+        widget.onGlow?.call(null);
+      }
     } finally {
       if (mounted) setState(() => pending = false);
     }
@@ -97,42 +113,45 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
             : reduced
             ? .98 + .02 * t
             : adding
-            ? (t < .45 ? .82 + .42 * t / .45 : 1.24 - .24 * (t - .45) / .55)
+            ? (t < .45 ? .85 + .40 * t / .45 : 1.25 - .25 * (t - .45) / .55)
             : (t < .4 ? 1 - .2 * t / .4 : .8 + .2 * (t - .4) / .6);
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            IconButton(
-              tooltip: widget.saved ? '찜 해제' : '찜하기',
-              onPressed: pending || active ? null : press,
-              padding: const EdgeInsets.all(7),
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                disabledBackgroundColor: Colors.transparent,
-                elevation: 0,
-                shape: const CircleBorder(),
-              ),
-              icon: Transform.scale(
-                scale: scale,
-                child: Opacity(
-                  opacity: active && reduced ? .65 + .35 * t : 1,
-                  child: Stack(
-                    children: [
-                      SvgPicture.asset(
-                        'assets/ui-heart.svg',
-                        width: 30,
-                        height: 30,
-                      ),
-                      if (widget.saved || active && !adding)
-                        Opacity(
-                          opacity: active && !adding ? 1 - t : 1,
-                          child: SvgPicture.asset(
-                            'assets/ui-heart-saved.svg',
-                            width: 30,
-                            height: 30,
-                          ),
+            Semantics(
+              toggled: widget.saved,
+              child: IconButton(
+                tooltip: widget.saved ? '찜 해제' : '찜하기',
+                onPressed: pending || active ? null : press,
+                padding: const EdgeInsets.all(7),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  elevation: 0,
+                  shape: const CircleBorder(),
+                ),
+                icon: Transform.scale(
+                  scale: scale,
+                  child: Opacity(
+                    opacity: active && reduced ? .65 + .35 * t : 1,
+                    child: Stack(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/ui-heart.svg',
+                          width: 30,
+                          height: 30,
                         ),
-                    ],
+                        if (widget.saved || active && !adding)
+                          Opacity(
+                            opacity: active && !adding ? 1 - t : 1,
+                            child: SvgPicture.asset(
+                              'assets/ui-heart-saved.svg',
+                              width: 30,
+                              height: 30,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -250,52 +269,63 @@ class _WishParticles extends CustomPainter {
       Offset(-18, 38),
       Offset(-3, 24),
       Offset(-46, 32),
+      Offset(-32, -18),
+      Offset(-10, 43),
+      Offset(-49, 15),
     ];
-    const fall = [Offset(-8, 15), Offset(-20, 27), Offset(-3, 34)];
-    const rise = [
-      Offset(-10, -62),
-      Offset(8, -88),
-      Offset(-6, -70),
-      Offset(12, -92),
-      Offset(-8, -76),
-      Offset(-4, -58),
-      Offset(5, -68),
+    const fall = [
+      Offset(-8, 15),
+      Offset(-20, 27),
+      Offset(-3, 34),
+      Offset(-30, 12),
+      Offset(7, 22),
     ];
-    const origins = [.42, .54, .66, .79, .90, .70, .88];
-    final points = adding ? (fromCard ? rise : spread) : fall;
+    const across = [
+      Offset(-.12, -12),
+      Offset(-.22, 6),
+      Offset(-.34, 23),
+      Offset(-.48, 40),
+      Offset(-.60, 59),
+      Offset(-.28, -5),
+      Offset(-.42, 32),
+      Offset(-.54, 53),
+      Offset(-.64, 14),
+      Offset(-.16, 70),
+    ];
+    final points = adding ? (fromCard ? across : spread) : fall;
     for (var i = 0; i < points.length; i++) {
       final paint = Paint()
         ..color =
-            (i == 6 || !adding && i.isEven
-                    ? const Color(0xfff4c86a)
-                    : const Color(0xffe995b2))
+            (adding
+                    ? (i.isEven
+                          ? const Color(0xffe995b2)
+                          : const Color(0xffcbb5e7))
+                    : (i.isEven
+                          ? const Color(0xfff4c86a)
+                          : const Color(0xffe995b2)))
                 .withValues(
-                  alpha: (progress < .15 ? progress / .15 : 1 - progress) * .85,
+                  alpha: (progress < .15 ? progress / .15 : 1 - progress) * .5,
                 );
       final origin = fromCard
-          ? Offset(size.width * origins[i], size.height - 10)
+          ? Offset(size.width - 34, 34)
           : size.center(Offset.zero);
       final delta = fromCard
           ? Offset(
-              points[i].dx,
-              points[i].dy * (size.height / 128).clamp(.25, 1.5),
+              points[i].dx * size.width,
+              points[i].dy * (size.height / 128).clamp(.25, 1.0),
             )
           : points[i];
       final position = origin + delta * Curves.easeOut.transform(progress);
       canvas.save();
       canvas.translate(position.dx, position.dy);
-      final scale = fromCard
-          ? (i == 6
-                    ? 9.0
-                    : i.isEven
-                    ? 15.0
-                    : 11.0) *
-                (.9 - .15 * progress)
-          : (i.isEven ? 8.0 : 6.0) * (.75 - .25 * progress);
+      canvas.rotate((i.isEven ? -.28 : .34) * progress);
+      final scale =
+          (fromCard ? (i.isEven ? 18.0 : 13.2) : (i.isEven ? 8.0 : 6.0)) *
+          (.9 - .15 * progress);
       canvas.scale(scale / 12);
       canvas.translate(-6, -6);
       final shape = Path();
-      if (i == 6 || !adding) {
+      if (!adding) {
         shape.moveTo(6, 0);
         shape.lineTo(7.7, 4.3);
         shape.lineTo(12, 6);

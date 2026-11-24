@@ -221,7 +221,7 @@ let checkedAt = Date.now(), toastTimer, homeRefreshedAt=null;
 let authUserId=null,homeAgency=null,homeToday=false,homePage=1;
 const homePageSize=5;
 let feedReady=false,feedLoading=false,feedTotal=0,feedRows=[],feedEpoch=0,feedError='',feedTodayCount=0;
-let feedChannel,feedStore=null,feedObserver,feedCursor=null,feedMore=false,feedAppendError='',wishBusy=new Set();
+let feedChannel,feedStore=null,feedObserver,feedCursor=null,feedMore=false,feedAppendError='',wishBusy=new Set(),wishPending=new Map(),wishRevision=0;
 const wishMotion=new window.NanumiWishMotion({onEnd:updateWishControls});
 const event = () => events.find(e=>e.id===concert);
 const post = () => posts.find(p=>p.id===current);
@@ -458,9 +458,9 @@ function paginate(items, key) {
 function nav() {
   const tabs = [['home','홈','home'],['map','지도','map'],['wishes','찜','heart'],['my','마이','my']];
   const active = ['community','requests','request','requestDetail','communityThreads','mine','interests','admin','catalog','profileSettings','notificationSettings','accountSettings'].includes(screen)?'my':screen==='detail'?previous.screen:screen;
-  const heartPop=active==='wishes'&&nav.lastActive!==active;
+  const heartPop=nav.lastActive!==active;
   nav.lastActive=active;
-  return '<nav class="nav" aria-label="하단 메뉴"><div class="wrap">'+tabs.map(([id,label,symbol])=>'<button type="button" data-action="tab:'+id+'" class="'+(active===id?'active':'')+(id==='wishes'&&heartPop?' nav-heart-pop':'')+'" '+(active===id?'aria-current="page"':'')+'><span class="nav-icon-slot">'+brandIcon(symbol,active===id)+'</span>'+label+'</button>').join('')+'</div></nav>';
+  return '<nav class="nav" aria-label="하단 메뉴"><div class="wrap"><span class="nav-moving-capsule" aria-hidden="true"></span>'+tabs.map(([id,label,symbol])=>'<button type="button" data-action="tab:'+id+'" class="'+(active===id?'active':'')+(id===active&&heartPop?' nav-menu-pop':'')+'" '+(active===id?'aria-current="page"':'')+'><span class="nav-icon-slot">'+brandIcon(symbol,active===id)+'</span>'+label+'</button>').join('')+'</div></nav>';
 }
 function banner() {
   return offline||simulatedOffline?'<div class="notice">연결 끊김 · 마지막 확인 '+clock(checkedAt)+' '+button('다시 연결','reconnect','soft')+'</div>':'';
@@ -490,7 +490,7 @@ function home() {
   const rows=cloud?feedRows:list.slice((homePage-1)*homePageSize,homePage*homePageSize);
   const todayCount=cloud?feedTodayCount:posts.filter(p=>homeEventIds().includes(p.event)&&sameDay(p.start,Date.now())&&status(p)!=='ended').length;
   const e = event();
-  return '<div class="heading home-heading"><h1>나눔 둘러보기</h1><span class="home-heading-decoration home-heading-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="home-heading-decoration home-heading-gift" aria-hidden="true">'+icon('gift')+'</span><img class="home-mascot" src="nanumi-welcome.png" alt="" width="40" height="44"></div>'
+  return '<div class="heading home-heading"><h1>나눔 둘러보기</h1><span class="home-heading-decoration home-heading-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="home-heading-decoration home-heading-gift" aria-hidden="true">'+icon('gift')+'</span>'+window.NanumiWorldMotion.mascot()+'</div>'
     +'<div class="artist-filters"><div class="filter-rail" role="group" aria-label="소속사" data-filter-rail="agency"'+(pinnedAgencies.length?' data-pinned-artists':'')+'>'
     +companies.map(company=>homeLogoPill(company,'home-agency:'+company,selectedAgency===company,pinnedAgencies.includes(company))).join('')+'</div>'
     +homeArtistList(pinned,orderedGroups,selectedArtist,selectedAgency)+'</div>'
@@ -579,20 +579,32 @@ async function changeHomePage(page){
   }catch{if(epoch===feedEpoch)flash('목록을 불러오지 못했어요. 다시 시도해 주세요.');}
   finally{if(epoch===feedEpoch){feedLoading=false;updateHomeTail();}}
 }
-async function syncCloudWishes(){if(!feedStore||!authUserId||!user||isMockSocialUser())return;wishes[user]=[...new Set([...(await feedStore.wishes(authUserId)),...(window.NanumiLocalFeed?(wishes[user]||[]).filter(id=>id<0):[])])];mergeFeed(await feedStore.byIds(wishes[user]));write('wishes',wishes);}
+async function syncCloudWishes(){
+  if(!feedStore||!authUserId||!user||isMockSocialUser())return;
+  const account=user,owner=authUserId,revision=wishRevision;
+  const remote=await feedStore.wishes(owner);
+  const ids=[...new Set([...remote,...(window.NanumiLocalFeed?(wishes[account]||[]).filter(id=>id<0):[])])];
+  const rows=await feedStore.byIds(ids);
+  if(user!==account||authUserId!==owner||revision!==wishRevision)return;
+  mergeFeed(rows);wishes[account]=ids;
+  for(const [id,pending] of wishPending)if(pending.account===account){const values=new Set(wishes[account]||[]);pending.on?values.add(id):values.delete(id);wishes[account]=[...values];}
+  write('wishes',wishes);
+}
 async function setWish(item,on){
   if(!user||wishBusy.has(item.id)||wishMotion.locked(item.id))return false;
-  wishBusy.add(item.id);
-  updateWishControls(item.id);
+  const account=user,before=(wishes[account]||[]).includes(item.id);
+  const apply=value=>{const ids=new Set(wishes[account]||[]);value?ids.add(item.id):ids.delete(item.id);wishes[account]=[...ids];};
+  wishRevision++;wishBusy.add(item.id);wishPending.set(item.id,{account,on});
+  apply(on);wishMotion.start(item.id,on);updateWishControls(item.id);
   try{
     if(item.remote&&!isMockSocialUser()){
-      if(!authUserId||!feedStore)throw new Error('로그인 상태를 다시 확인해주세요.');
-      await feedStore.wish(authUserId,item.id,on);
+      if(!authUserId)throw Error('로그인 상태를 다시 확인해 주세요.');
+      await feedStore.wish(item.id,on);
     }
-    const ids=new Set(wishes[user]||[]);on?ids.add(item.id):ids.delete(item.id);wishes[user]=[...ids];write('wishes',wishes);
-    wishMotion.start(item.id,on);
+    write('wishes',wishes);
     return true;
-  }finally{wishBusy.delete(item.id);updateWishControls(item.id);}
+  }catch(error){apply(before);write('wishes',wishes);wishMotion.cancel(item.id);throw error;}
+  finally{wishRevision++;wishPending.delete(item.id);wishBusy.delete(item.id);updateWishControls(item.id);}
 }
 function feedRecord(p){return {event_id:p.concertEvent===undefined?p.event:p.concertEvent,artist_name:postArtist(p),map_venue_id:p.mapVenue||p.event,photo_gallery:(p.photos||[]).map(({url,kind})=>({url,kind})),owner_id:authUserId,nickname:memberProfile()?.nickname||'나눔하는 팬',name:p.name.trim(),description:p.description.trim(),place:p.place.trim(),starts_at:new Date(p.start).toISOString(),ends_at:new Date(p.end).toISOString(),remaining:p.remaining,total:p.total,photo:p.photo||'',outfit_photo:p.outfitPhoto||'',location_photo:p.locationPhoto||'',x:p.x,y:p.y,paused:Boolean(p.paused),ended:Boolean(p.ended),source:p.source==='threads'?'threads':'direct'};}
 async function initializeFeed(){
@@ -778,12 +790,12 @@ function auth() {
       +(interestDemo?'<div class="demo auth-demo">'+button('관심 아티스트 설정 체험','demo-interests','primary')+'</div>':'')
       +'</div>';
   }
-  return '<div class="auth account-entry"><header class="account-top">'+button('이전','login','soft')+'<span>나누미</span></header><div class="account-intro"><div><span class="account-eyebrow">'+(signup?'반가워요, 새로운 나눔 친구':'다시 만나 반가워요')+'</span><h1>'+(signup?'나누미에서 함께할<br>계정을 만들어 주세요':'이메일로<br>다시 만나요')+'</h1><p>'+(signup?'이메일을 인증하면 나만의 프로필을 만들 수 있어요.':'가입한 이메일과 비밀번호를 입력해 주세요.')+'</p></div><img src="nanumi-mascot.png" alt="반겨 주는 누미"></div>'
+  return '<div class="auth account-entry"><header class="account-top">'+button(icon('back'),'login','account-back','aria-label="뒤로가기" title="뒤로가기"')+'<span>나누미</span></header><div class="account-intro"><div class="account-intro-copy"><h1>주머니는 작아도<br>나눌 마음은 한가득!</h1><span class="account-title-rays" aria-hidden="true"><i></i><i></i></span></div><span class="account-mascot-group"><img src="nanumi-welcome.png" alt="반겨 주는 누미"><span class="account-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="account-spark account-spark-one" aria-hidden="true">✦</span><span class="account-spark account-spark-two" aria-hidden="true">✦</span></span></div><p class="account-guidance">'+(signup?'이메일을 인증하면 나만의 프로필을 만들 수 있어요.':'가입한 이메일과 비밀번호를 입력해 주세요.')+'</p>'
     +'<form class="form form-panel" data-form="'+(signup?'signup':'login')+'"><label>이메일<input type="email" name="email" autocomplete="'+(signup?'email':'username')+'" value="'+esc(signup?'':window.NanumiLoginMemory.email())+'" placeholder="myday@example.com" required></label>'
     +'<label>비밀번호<span class="password-input-wrap"><input type="password" name="password" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="'+(signup?'password-guide ':'')+'auth-error" required>'+passwordToggle('password')+(signup?'<span class="password-clover" data-password-clover hidden role="img" aria-label="비밀번호 조건 충족">🍀</span>':'')+'</span></label>'
     +(signup?'<small id="password-guide" class="password-feedback" aria-live="polite">영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.</small><label>비밀번호 확인<span class="password-input-wrap"><input type="password" name="passwordConfirm" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" aria-describedby="password-match" required>'+passwordToggle('passwordConfirm')+'<span class="password-clover" data-confirm-clover hidden role="img" aria-label="비밀번호 일치">🍀</span></span></label><small id="password-match" class="password-feedback" aria-live="polite"></small>':'')+'<p id="auth-error" class="error" role="alert"></p>'
     +(signup?'':'<button type="button" class="remember-login" data-action="remember-login" aria-pressed="'+window.NanumiLoginMemory.enabled()+'"><span aria-hidden="true">'+(window.NanumiLoginMemory.enabled()?'☑':'☐')+'</span> 이메일·비밀번호 저장</button><small class="remember-login-guide">비밀번호는 기기의 비밀번호 관리자로 저장해요.</small>')
-    +'<div class="account-submit"><button class="btn primary">'+(signup?'인증 메일 받기':'로그인')+'</button>'+(signup?'<small>이메일 인증 후 약관 동의와 프로필 설정이 이어져요.</small>':'')+'</div></form>'
+    +'<div class="account-submit"><button class="btn primary">'+(signup?'<img class="account-mail-icon" src="ui-mail-spark.svg" alt="" aria-hidden="true">인증 메일 받기':'로그인')+'</button>'+(signup?'<small>이메일 인증 후 약관 동의와 프로필 설정이 이어져요.</small>':'')+'</div></form>'
     +'<div class="auth-links account-footer">'+(signup?button('이메일 로그인','email-login'):button('소셜 로그인','login'))
     +button('둘러보기','tab:home')+'</div></div>';
 }
@@ -1151,7 +1163,7 @@ function listPage(title,items,none,backAction='') {
 }
 function wishlist(){
   if(!user)return '<div class="narrow">'+heading('찜')+empty('로그인하면 저장한 나눔을 모아볼 수 있어요.',button('로그인','login','primary'))+'</div>';
-  const groups=window.NanumiCollections.dayGroups(posts.filter(hasWish));
+  const groups=window.NanumiCollections.dayGroups(posts.filter(p=>hasWish(p)||wishMotion.state(p.id)?.on===false));
   return '<div class="narrow">'+heading('찜한 나눔')+button(icon('refresh')+' 새로고침','wishes-refresh','soft')+(groups.length?groups.map(group=>'<section class="wish-date-group"><div class="row section-heading"><h2>'+esc(group.label)+'</h2><span class="muted">'+group.items.length+'개</span></div><div class="cards">'+group.items.map(p=>card(p,true)).join('')+'</div></section>').join(''):empty('찜한 나눔이 없습니다.'))+'</div>';
 }
 function myGiveaways(){
@@ -1349,6 +1361,7 @@ function render() {
     +'<div class="top-actions">'+(!authScreen&&screen!=='form'&&(screen==='home'||sharingFan())?button(brandIcon('write'),'register','primary icon-btn write-giveaway','aria-label="나눔글 작성" title="나눔글 작성"'):'')+'</div></div></header>';
   const mainLayout=choosingInterests?' interest-main':screen==='login'?' login-main':screen==='onboarding'?' onboarding-main':screen==='home'?' home-main':'';
   app.innerHTML=header+'<main class="wrap main'+mainLayout+'" data-screen="'+screen+'">'+banner()+screens[screen]()+'</main>'+(authScreen?'':nav());
+  window.NanumiWorldMotion?.mount(app);
   if(screen==='home')resumeAgencyTap();
   if(['community','communityThreads','requests','request','requestDetail','mine','profileSettings','notificationSettings','accountSettings'].includes(screen)){
     const main=app.querySelector('main'),existing=main.querySelector('.back');
@@ -2841,6 +2854,7 @@ startupReady.finally(async()=>{
 window.NanumiPhotoSort.install({getPhotos:()=>formDraft?.photos||[],onChange:index=>updatePostPhotos(index)});
 
 window.NanumiArtistRail.install();
+window.NanumiWorldMotion.install();
 document.addEventListener('keydown',event=>{
   if(event.target.matches('.map-result[data-map-card]')&&['Enter',' '].includes(event.key)){
     event.preventDefault();selectMapPost(Number(event.target.dataset.mapCard));

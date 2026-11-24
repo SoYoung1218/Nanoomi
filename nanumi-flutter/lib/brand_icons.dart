@@ -42,13 +42,18 @@ class _NanumiIconState extends State<NanumiIcon>
         weight: 45,
       ),
     ]).animate(controller);
-    if (widget.name == 'heart' && widget.selected) controller.forward();
+    if (['home', 'map', 'heart', 'my'].contains(widget.name) &&
+        widget.selected) {
+      controller.forward();
+    }
   }
 
   @override
   void didUpdateWidget(NanumiIcon oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.name == 'heart' && widget.selected && !oldWidget.selected) {
+    if (['home', 'map', 'heart', 'my'].contains(widget.name) &&
+        widget.selected &&
+        !oldWidget.selected) {
       controller.forward(from: 0);
     }
   }
@@ -71,7 +76,7 @@ class _NanumiIconState extends State<NanumiIcon>
         height: widget.size,
       ),
     );
-    if (widget.name != 'heart' ||
+    if (!['home', 'map', 'heart', 'my'].contains(widget.name) ||
         !widget.selected ||
         MediaQuery.of(context).disableAnimations) {
       return image;
@@ -119,12 +124,18 @@ class _NanumiWriteButtonState extends State<NanumiWriteButton> {
                 tooltip: '나눔글 작성',
                 onPressed: widget.onPressed,
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xff6b9878),
+                  backgroundColor: const Color(0xff287347),
                   fixedSize: const Size.square(44),
                   padding: const EdgeInsets.all(10),
                   shape: const CircleBorder(),
                 ),
-                icon: const NanumiIcon(name: 'write'),
+                icon: TweenAnimationBuilder<double>(
+                  tween: Tween(end: pressed ? -.12 : 0),
+                  duration: Duration(milliseconds: reduced ? 0 : 180),
+                  builder: (context, angle, child) =>
+                      Transform.rotate(angle: angle, child: child),
+                  child: const NanumiIcon(name: 'write'),
+                ),
               ),
             ),
           ),

@@ -1,0 +1,43 @@
+/* Reference-inspired account surfaces; existing authentication actions stay intact. */
+body:has(.account-entry),#app:has(.account-entry){background:#F0F8F2}
+.main:is([data-screen=signup],[data-screen=email-login]){background:#F0F8F2;padding-top:20px}
+.auth.account-entry{position:relative;isolation:isolate;max-width:440px;padding-bottom:94px;min-height:calc(100dvh - 40px)}
+.account-entry::after{content:"";position:absolute;left:-18px;right:-18px;bottom:0;height:90px;z-index:-1;pointer-events:none;background:url('account-garden.svg') center bottom/100% 100% no-repeat}
+.account-entry .account-top{margin-bottom:18px}
+.account-entry .account-top>span{visibility:hidden}
+.account-entry .account-top .account-back{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:10px;border:0;border-radius:50%;background:#D8EFD9;color:#17543A;box-shadow:none}
+.account-back>.icon{width:23px;height:23px;stroke-width:2.2}
+.account-entry .account-top .account-back:active{background:#D8EBD5;transform:scale(.96)}
+.account-entry .account-top .account-back:focus-visible{outline:2px solid #287347;outline-offset:3px}
+.account-entry .account-intro{container-type:inline-size;gap:8px;padding:20px 17px 18px;margin-bottom:18px;border:0;border-radius:28px;background:linear-gradient(110deg,#E1F3E2,#E7F5E7);overflow:hidden}
+.account-entry .account-intro-copy{position:relative;z-index:1}
+.account-entry .account-eyebrow{font-size:12px;font-weight:750;color:#215E40;line-height:1.5}
+.account-entry .account-intro h1{position:relative;font-size:clamp(18px,7cqi,26px);line-height:1.32;letter-spacing:-.9px;margin:0 0 7px;padding-bottom:10px;color:#174F36;word-break:keep-all;overflow-wrap:break-word;font-weight:850}
+.account-entry .account-intro h1::after{content:"";position:absolute;left:12%;bottom:0;width:68%;height:8px;border-top:4px solid #FFE17B;border-radius:50%;transform:rotate(-2deg);pointer-events:none}
+.account-title-rays{position:absolute;right:0;bottom:17px;display:flex;gap:4px;transform:rotate(30deg);pointer-events:none}
+.account-title-rays i{width:4px;height:12px;border-radius:5px;background:#FFE17B}
+.account-title-rays i:last-child{height:9px;transform:translateY(7px) rotate(25deg)}
+.account-mascot-group{position:relative;isolation:isolate;display:block;flex:0 0 32%;width:32%;height:clamp(105px,29vw,140px);align-self:flex-end}
+.account-mascot-group::before{content:"";position:absolute;left:-8px;right:-8px;bottom:0;height:18px;background:#BFE5BC80;border-radius:50%;z-index:-1}
+.account-intro .account-mascot-group img{width:100%;height:100%;object-fit:contain;display:block}
+.account-clover{position:absolute;left:-2px;top:8px;width:17px;height:17px;color:#A1CE7D;transform:rotate(-15deg)}
+.account-clover svg{width:100%;height:100%}
+.account-spark{position:absolute;font-size:17px;line-height:1;pointer-events:none}
+.account-spark-one{right:0;top:9px;color:#C4A5E8}
+.account-spark-two{right:-3px;bottom:25px;color:#F4C86A;font-size:15px}
+.account-entry .account-guidance{font-size:14px;line-height:1.65;color:#65726B;margin:0 2px 28px;text-align:center}
+.account-entry .form-panel{gap:22px}
+.account-entry .form-panel label{font-size:15px;font-weight:750;color:#20553D;gap:9px}
+.account-entry .form-panel input:not([type=checkbox]){min-height:56px;padding:15px 16px;font-size:16px;border-radius:18px;border:1px solid #C4DEC3;background:#FFF}
+.account-entry .form-panel .password-input-wrap input{padding-right:84px}
+.account-entry .form-panel input::placeholder{font-size:15px;color:#87968E}
+.account-entry .form-panel input:focus{border-color:#287347;box-shadow:0 0 0 3px #E7F2E7}
+.account-entry .form-panel input[aria-invalid=true]{border-color:#D97878}
+.account-entry .account-submit{margin-top:14px;gap:13px}
+.account-entry .account-submit .primary{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:auto;min-height:58px;padding:13px 18px;border-radius:22px;background:linear-gradient(110deg,#287347,#2E8050);box-shadow:0 6px 14px #28734720;font-size:17px;line-height:1.4}
+.account-entry .account-mail-icon{width:30px;height:30px;object-fit:contain;flex:none}
+.account-entry .account-submit small{font-size:12px;color:#65726B}
+.account-entry .account-footer{align-items:center;gap:10px;padding-top:28px}
+.account-entry .account-footer .btn{color:#527760;font-size:14px;font-weight:750;text-decoration:underline;text-decoration-color:#A9CDA0;text-underline-offset:6px;text-decoration-thickness:1.5px}
+@media(max-width:360px){.account-entry .account-intro{padding:17px 13px 15px;gap:7px}.account-entry .account-intro h1{font-size:clamp(18px,7cqi,22px)}.account-entry .account-guidance{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.account-entry .account-top .account-back:active{transform:none}}

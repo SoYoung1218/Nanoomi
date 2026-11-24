@@ -5,6 +5,55 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nanumi/wish_button.dart';
 
 void main() {
+  testWidgets('immediate feedback is cancelled when persistence rolls back', (
+    tester,
+  ) async {
+    var saved = false;
+    final server = Completer<void>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => SizedBox(
+              width: 320,
+              height: 128,
+              child: WishCardFeedback(
+                radius: 26,
+                builder: (glow) => NanumiWishButton(
+                  saved: saved,
+                  onGlow: glow,
+                  onPressed: () async {
+                    setState(() => saved = true);
+                    try {
+                      await server.future;
+                    } catch (_) {
+                      setState(() => saved = false);
+                    }
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(IconButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 30));
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(saved, true);
+    expect(find.byKey(const ValueKey('wish-card-particles')), findsOneWidget);
+    server.completeError(StateError('offline'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(saved, false);
+    expect(find.byKey(const ValueKey('wish-card-particles')), findsNothing);
+    expect(find.byKey(const ValueKey('wish-card-glow')), findsNothing);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
   testWidgets(
     'only tapped heart animates after success; requests and motion are locked',
     (tester) async {
@@ -64,7 +113,7 @@ void main() {
       expect(find.byKey(const ValueKey('wish-card-particles')), findsOneWidget);
       expect(find.byKey(const ValueKey('wish-card-glow')), findsOneWidget);
       expect(tester.widget<IconButton>(first).onPressed, isNull);
-      await tester.pump(const Duration(milliseconds: 420));
+      await tester.pump(const Duration(milliseconds: 800));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('wish-particles')), findsNothing);
       expect(find.byKey(const ValueKey('wish-card-particles')), findsNothing);
@@ -78,7 +127,7 @@ void main() {
       expect(find.byKey(const ValueKey('wish-card-particles')), findsNothing);
       expect(find.byKey(const ValueKey('wish-particles')), findsOneWidget);
       expect(find.byKey(const ValueKey('wish-card-glow')), findsNothing);
-      await tester.pump(const Duration(milliseconds: 310));
+      await tester.pump(const Duration(milliseconds: 410));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('wish-particles')), findsNothing);
       expect(requests, 2);

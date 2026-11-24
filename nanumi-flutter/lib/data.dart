@@ -100,8 +100,10 @@ class NanumiData extends ChangeNotifier {
   }
 
   Future<void> loadMember() async {
+    final owner = uid, revision = _wishRevision;
+
     profile = null;
-    wishes = {};
+    if (uid == null) wishes = {};
     interests = [];
     if (uid != null) {
       profile = await client
@@ -112,13 +114,19 @@ class NanumiData extends ChangeNotifier {
       interests = List<String>.from(
         client.auth.currentUser?.userMetadata?['nanumi_interests'] ?? [],
       );
-      wishes =
+      final remoteWishes =
           (await client
                   .from('nanumi_wishes')
                   .select('giveaway_id')
                   .eq('user_id', uid!))
               .map((r) => (r['giveaway_id'] as num).toInt())
               .toSet();
+      if (uid == owner && revision == _wishRevision) wishes = remoteWishes;
+    }
+    for (final entry in _wishInFlight.entries) {
+      if (entry.value.owner == uid) {
+        entry.value.on ? wishes.add(entry.key) : wishes.remove(entry.key);
+      }
     }
     changed('member');
   }
@@ -277,27 +285,38 @@ class NanumiData extends ChangeNotifier {
     }
   }
 
-  final _wishInFlight = <int>{};
+  int _wishRevision = 0;
+  final _wishInFlight = <int, ({String owner, bool on})>{};
   Future<void> wish(int id) async {
-    if (uid == null) throw StateError('로그인해 주세요.');
-    if (!_wishInFlight.add(id)) return;
+    final owner = uid;
+    if (owner == null) throw StateError('로그인해 주세요.');
+    if (_wishInFlight.containsKey(id)) return;
+    final before = wishes.contains(id);
+    _wishRevision++;
+    _wishInFlight[id] = (owner: owner, on: !before);
+    before ? wishes.remove(id) : wishes.add(id);
+    changed('wishes');
     try {
-      if (wishes.contains(id)) {
+      if (before) {
         await client
             .from('nanumi_wishes')
             .delete()
-            .eq('user_id', uid!)
+            .eq('user_id', owner)
             .eq('giveaway_id', id);
-        wishes.remove(id);
       } else {
         await client.from('nanumi_wishes').insert({
-          'user_id': uid,
+          'user_id': owner,
           'giveaway_id': id,
         });
-        wishes.add(id);
       }
-      changed('wishes');
+    } catch (_) {
+      if (uid == owner) {
+        before ? wishes.add(id) : wishes.remove(id);
+        changed('wishes');
+      }
+      rethrow;
     } finally {
+      _wishRevision++;
       _wishInFlight.remove(id);
     }
   }
