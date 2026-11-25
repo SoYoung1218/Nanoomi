@@ -579,8 +579,8 @@ class _PostEditorState extends State<PostEditor> {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            SizedBox(
-              height: 320,
+            AspectRatio(
+              aspectRatio: 1,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: MapPicker(

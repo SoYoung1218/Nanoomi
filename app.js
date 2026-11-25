@@ -1731,7 +1731,7 @@ function drawMaps() {
           ...(useMapbox?{style:window.nanumiMapboxConfig.style,accessToken:window.nanumiMapboxConfig.accessToken,attributionControl:false}:{style:venueMapStyle,transformStyle:styleVenueMap,attributionControl:false}),
           localIdeographFontFamily:'sans-serif',
           center:mode==='detail'?pinCoordinates(post(),venue):mode==='pick'&&pickedPoint?pinCoordinates(pickedPoint,venue):mode==='editor'&&Number.isFinite(formDraft?.x)?pinCoordinates(formDraft,venue):camera?.center||(mode==='full'?pinCoordinates({x:425,y:390},venue):venueCenter(venue)),
-          zoom:mode==='detail'?16:camera?.zoom||initialMapZoom,interactive:mode!=='detail',
+          zoom:picking?17:mode==='detail'?16:camera?.zoom||initialMapZoom,interactive:mode!=='detail',
           minZoom:picking?2:4,maxZoom:22,dragRotate:false,pitchWithRotate:false,touchPitch:false});
         map.touchZoomRotate.disableRotation();
         entry={node,mode,venue,map,lib,markers:[],lastPulse:mapSelection.pulse};

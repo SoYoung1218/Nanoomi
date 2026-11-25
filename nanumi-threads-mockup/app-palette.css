@@ -386,3 +386,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
   60% { transform: scale(1.2); }
   100% { transform: scale(1); }
 }
+
+/* Keep the writing map square at every mobile width. */
+#app .post-location-map{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:1 / 1;box-sizing:border-box}
+#modal.location-pick-dialog .map[data-map="pick"]{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:1 / 1;box-sizing:border-box}
