@@ -26,6 +26,8 @@
 .home-giveaway>.wish-card-particles{border-radius:inherit;overflow:hidden;container-type:size}
 .wish-card-particles>.wish-particle{top:34px;bottom:auto;left:calc(100% - 34px);width:18px;height:18px;animation-name:nanumi-wish-spread}
 .wish-card-particles>.wish-particle:nth-child(even){width:13.2px;height:13.2px}
+.home-giveaway>.wish-card-particles>.wish-particle{width:26px;height:26px;animation-name:nanumi-wish-card-hearts;filter:drop-shadow(0 1px 1px #FFF)}
+.home-giveaway>.wish-card-particles>.wish-particle:nth-child(even){width:20px;height:20px}
 .wish-card-particles>.wish-spark{width:9px;height:9px}
 .wish-particle{position:absolute;top:50%;left:50%;width:9px;height:9px;color:var(--particle-color,#E995B2);pointer-events:none;animation:nanumi-wish-spread 800ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
 .wish-particle:nth-child(even){width:7px;height:7px}
@@ -38,6 +40,7 @@
 @keyframes nanumi-wish-add{0%{transform:scale(.85)}45%{transform:scale(1.25)}72%{transform:scale(.96)}100%{transform:scale(1)}}
 @keyframes nanumi-wish-remove{0%{transform:scale(1);fill:#E995B2}40%{transform:scale(.8);fill:#E995B2}100%{transform:scale(1);fill:transparent}}
 @keyframes nanumi-wish-spread{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:.5}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--turn)) scale(.55)}}
+@keyframes nanumi-wish-card-hearts{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}20%{opacity:.9}60%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--turn)) scale(.9)}}
 @keyframes nanumi-wish-rise{0%{opacity:0;transform:translate(-50%,0) scale(.45)}22%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--turn)) scale(.8)}}
 @keyframes nanumi-wish-fall{0%{opacity:.7;transform:translate(-50%,-50%) scale(.75)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3)}}
 .wish-button.wish-reduced>.wish-heart-icon{animation:nanumi-wish-fade 120ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}

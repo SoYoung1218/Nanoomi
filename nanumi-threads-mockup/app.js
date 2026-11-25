@@ -629,7 +629,7 @@ async function initializeFeed(){
   }catch{feedStore=null;feedReady=false;feedError='실제 나눔 서버에 연결하지 못했어요. 다시 시도해 주세요.';}
 }
 const venueMapStyle='https://tiles.openfreemap.org/styles/liberty';
-const initialMapZoom=15;
+const initialMapZoom=15.6;
 const liveMaps=new Map();
 let mapCamera=null;
 function mapView(mode) {
@@ -1612,7 +1612,7 @@ function drawMaps() {
         const map=new lib.Map({container:node.querySelector('.venue-map-surface'),
           ...(useMapbox?{style:window.nanumiMapboxConfig.style,accessToken:window.nanumiMapboxConfig.accessToken,attributionControl:{compact:true}}:{style:venueMapStyle,...(picking?{attributionControl:{compact:true}}:{transformStyle:styleVenueMap,attributionControl:false})}),
           localIdeographFontFamily:'sans-serif',
-          center:mode==='detail'?pinCoordinates(post(),venue):mode==='editor'&&Number.isFinite(formDraft?.x)?pinCoordinates(formDraft,venue):camera?.center||venueCenter(venue),
+          center:mode==='detail'?pinCoordinates(post(),venue):mode==='editor'&&Number.isFinite(formDraft?.x)?pinCoordinates(formDraft,venue):camera?.center||(mode==='full'?pinCoordinates({x:425,y:390},venue):venueCenter(venue)),
           zoom:mode==='detail'?16:camera?.zoom||initialMapZoom,interactive:mode!=='detail',
           minZoom:picking?2:11,maxZoom:22,dragRotate:false,pitchWithRotate:false,touchPitch:false});
         map.touchZoomRotate.disableRotation();
@@ -2076,7 +2076,7 @@ document.addEventListener('click',async e=>{
       target.innerHTML=passwordEye(shown);
       break;
     }
-    case 'tab': if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='detail'){selected=[];mapSelection.clear();}if(arg==='map'&&feedStore&&concert){try{replaceEventFeed(concert,await feedStore.forEvent(concert));}catch{flash('지도를 새로 불러오지 못했어요.');}}move(arg);break;
+    case 'tab': if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map'&&screen!=='detail'){selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&feedStore&&concert){try{replaceEventFeed(concert,await feedStore.forEvent(concert));}catch{flash('지도를 새로 불러오지 못했어요.');}}move(arg);break;
     case 'auth-prompt-login':closeModal();move('login');break;
     case 'browse':sessionStorage.removeItem('nanumi-mock-social-user');user='';authReturn={screen:'home',current:0};move('home');break;
     case 'profile-settings':if(!requireUser({screen:'my',current})){profileDraft={...memberProfile()};move('profileSettings');}break;
@@ -2877,11 +2877,8 @@ startupReady.finally(async()=>{
   if(mapCloverDemo){
     const sample=posts.find(p=>p.mock&&events.some(e=>e.id===p.event));
     if(sample){
-      concert=sample.event;radius=1000;includeClosed=true;mapWishOnly=false;mapCenterMode='venue';resetMapCamera();mapSelection.reset();
-      selected=[];move('map');
-      const items=mapPosts('full').filter(p=>p.mock).slice(0,mapCloverCapacity());
-      if(items.length){current=items[0].id;selected=mapSelection.expand(items.map(p=>p.id));}
-      move('map');return;
+      concert=sample.event;radius=500;includeClosed=true;mapWishOnly=false;mapCenterMode='venue';resetMapCamera();mapSelection.reset();
+      selected=[];move('map');return;
     }
   }
   if(await restoreReloadedView())return;

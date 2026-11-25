@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:geolocator/geolocator.dart' as geo;
 
@@ -382,8 +383,12 @@ class _MapPageState extends State<MapPage> {
       orElse: () => widget.data.events.first,
     );
     initialViewport = CameraViewportState(
-      center: point(venue['lat'], venue['lng']),
-      zoom: 16,
+      center: point(
+        (venue['lat'] as num).toDouble() + 60 / 111320,
+        (venue['lng'] as num).toDouble() -
+            75 / (111320 * math.cos((venue['lat'] as num) * math.pi / 180)),
+      ),
+      zoom: 15.6,
     );
     widget.data.addListener(onDataChanged);
     load();
