@@ -1,3 +1,5 @@
+import 'package:flutter_svg/flutter_svg.dart';
+
 import '../home_concert_link.dart';
 import '../app_palette.dart';
 import '../world_widgets.dart';
@@ -156,25 +158,37 @@ class _AppShellState extends State<AppShell> {
     backgroundColor: tab == 0 ? NanumiPalette.homeBg : paper,
     appBar: AppBar(
       backgroundColor: tab == 0 ? NanumiPalette.homeBg : paper,
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (tab != 0) ...[
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: mint,
-                borderRadius: BorderRadius.circular(13),
+      title: Semantics(
+        label: '나누미',
+        image: true,
+        child: SizedBox(
+          width: 116,
+          height: 56,
+          child: Stack(
+            children: [
+              SvgPicture.asset(
+                'assets/santa-brand.svg',
+                width: 116,
+                height: 56,
               ),
-              child: const NanumiIcon(name: 'gift'),
-            ),
-            const SizedBox(width: 10),
-          ],
-          const Text(
-            '나누미',
-            style: TextStyle(color: ink, fontWeight: FontWeight.w800),
+              const Positioned(
+                left: 18,
+                top: 26,
+                width: 57,
+                child: Text(
+                  '나누미',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 19,
+                    height: 1.15,
+                    color: ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
       actions: [
         if (tab == 0 || widget.data.giver) NanumiWriteButton(onPressed: create),
@@ -205,38 +219,46 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
     ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: tab,
-      onDestinationSelected: (i) async {
-        if (widget.data.uid == null && (i == 2 || i == 3)) {
-          widget.data.pendingDestination = i == 2 ? 'wishes' : 'my';
-        }
-        if ((i == 2 || i == 3) && !await requireLogin()) return;
-        if (mounted) {
-          if (i == 2) savedKey.currentState?.refresh();
-          if (i == 0) homeKey.currentState?.load();
-          if (i == 1) mapRefreshToken++;
-          setState(() => tab = i);
-        }
-      },
-      destinations: [
-        NavigationDestination(
-          icon: NanumiIcon(name: 'home', selected: tab == 0),
-          label: '홈',
+    bottomNavigationBar: DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Color(0xffdde5e0), width: 1)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 1),
+        child: NavigationBar(
+          selectedIndex: tab,
+          onDestinationSelected: (i) async {
+            if (widget.data.uid == null && (i == 2 || i == 3)) {
+              widget.data.pendingDestination = i == 2 ? 'wishes' : 'my';
+            }
+            if ((i == 2 || i == 3) && !await requireLogin()) return;
+            if (mounted) {
+              if (i == 2) savedKey.currentState?.refresh();
+              if (i == 0) homeKey.currentState?.load();
+              if (i == 1) mapRefreshToken++;
+              setState(() => tab = i);
+            }
+          },
+          destinations: [
+            NavigationDestination(
+              icon: NanumiIcon(name: 'home', selected: tab == 0),
+              label: '홈',
+            ),
+            NavigationDestination(
+              icon: NanumiIcon(name: 'map', selected: tab == 1),
+              label: '지도',
+            ),
+            NavigationDestination(
+              icon: NanumiIcon(name: 'heart', selected: tab == 2),
+              label: '찜',
+            ),
+            NavigationDestination(
+              icon: NanumiIcon(name: 'my', selected: tab == 3),
+              label: '마이',
+            ),
+          ],
         ),
-        NavigationDestination(
-          icon: NanumiIcon(name: 'map', selected: tab == 1),
-          label: '지도',
-        ),
-        NavigationDestination(
-          icon: NanumiIcon(name: 'heart', selected: tab == 2),
-          label: '찜',
-        ),
-        NavigationDestination(
-          icon: NanumiIcon(name: 'my', selected: tab == 3),
-          label: '마이',
-        ),
-      ],
+      ),
     ),
   );
 }
@@ -444,11 +466,11 @@ class _HomePageState extends State<HomePage> {
               duration: const Duration(milliseconds: 180),
               width: pinned ? 91 : 83,
               decoration: BoxDecoration(
-                color: pinned ? cloverSoft : Colors.white,
+                color: pinned ? NanumiPalette.surface : NanumiPalette.bg,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: selected
-                      ? primary
+                      ? NanumiPalette.borderSelected
                       : pinned
                       ? mint
                       : NanumiPalette.border,
@@ -490,12 +512,31 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
-                    if (pinned)
-                      const Positioned(
-                        left: 5,
-                        top: 2,
-                        child: NanumiIcon(name: 'clover', size: 12),
+                    Positioned(
+                      left: 5,
+                      top: 2,
+                      child: AnimatedSwitcher(
+                        duration: MediaQuery.of(context).disableAnimations
+                            ? Duration.zero
+                            : const Duration(milliseconds: 190),
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(
+                              scale: animation,
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                            ),
+                        child: pinned
+                            ? SvgPicture.asset(
+                                'assets/ui-snowflake.svg',
+                                key: const ValueKey('artist-snowflake'),
+                                width: 13,
+                                height: 13,
+                              )
+                            : const SizedBox.shrink(),
                       ),
+                    ),
                     if (selected)
                       const Positioned(
                         right: 4,
@@ -540,6 +581,7 @@ class _HomePageState extends State<HomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ConcertTicket(
+                    artistName: concert?['artist_name'] ?? '',
                     tearToken: ticketTearToken,
                     title: concert?['name'] ?? '공연 회차 선택',
                     date: concert?['date'] ?? '공연 일정과 장소를 확인해요.',
@@ -595,11 +637,14 @@ class _HomePageState extends State<HomePage> {
                   Row(
                     children: [
                       const Expanded(
-                        child: Text(
-                          '나눔 목록',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 12),
+                          child: Text(
+                            '나눔 목록',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
@@ -622,31 +667,56 @@ class _HomePageState extends State<HomePage> {
                     height: 48,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       children: [
                         for (final f in states)
                           Padding(
-                            padding: const EdgeInsets.only(right: 7),
-                            child: ChoiceChip(
-                              selectedColor: cloverSoft,
-                              backgroundColor: Colors.white,
-                              checkmarkColor: primary,
-                              side: BorderSide(
-                                color: state == f
-                                    ? primary
-                                    : NanumiPalette.border,
+                            padding: const EdgeInsets.only(right: 8, top: 4),
+                            child: Transform.translate(
+                              offset: Offset(0, state == f ? -2 : 0),
+                              child: Semantics(
+                                selected: state == f,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: state == f
+                                        ? primary
+                                        : homeMuted,
+                                    minimumSize: const Size(0, 44),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                      horizontal: 12,
+                                    ),
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(10),
+                                        bottom: Radius.circular(4),
+                                      ),
+                                      side: BorderSide(
+                                        color: Color(0xffc4d2cc),
+                                      ),
+                                    ),
+                                    backgroundColor: state == f
+                                        ? const Color(0xffdde5e0)
+                                        : const Color(0xfffbfbf9),
+                                  ),
+                                  onPressed: () {
+                                    state = f;
+                                    load(reset: true);
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.zero,
+                                    child: Text(
+                                      f,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: state == f
+                                            ? FontWeight.w800
+                                            : FontWeight.w400,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
-                              labelStyle: TextStyle(
-                                color: state == f ? primary : homeInk,
-                              ),
-                              label: Text(
-                                f,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                              selected: state == f,
-                              onSelected: (_) {
-                                state = f;
-                                load(reset: true);
-                              },
                             ),
                           ),
                       ],

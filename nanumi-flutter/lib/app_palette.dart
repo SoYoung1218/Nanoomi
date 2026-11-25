@@ -8,7 +8,10 @@ abstract final class NanumiPalette {
   static const surface2 = Color(0xffdde5e0);
   static const text = Color(0xff01422b);
   static const muted = Color(0xff426e5e);
-  static const border = Color(0xffc4d2cc);
+  static const border = Color(0xffdde3d7);
+  static const borderSelected = Color(0xff495e30);
+  static const borderSoft = Color(0xffecefe8);
+  static const borderStrong = Color(0xff2f3d1e);
   static const onAccent = Color(0xfffbfbf9);
   static const accent2 = Color(0xff01422b);
   static const accentInk = Color(0xffa3161a);

@@ -123,7 +123,7 @@ class NanumiApp extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
           borderSide: const BorderSide(
-            color: NanumiPalette.secondary,
+            color: NanumiPalette.borderStrong,
             width: 1.5,
           ),
         ),

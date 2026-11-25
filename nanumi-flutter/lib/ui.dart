@@ -1,6 +1,7 @@
 import 'app_palette.dart';
 import 'world_widgets.dart';
 import 'ticket_tear.dart';
+import 'ticket_snow.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -114,10 +115,12 @@ class ConcertTicket extends StatelessWidget {
     required this.venue,
     required this.round,
     required this.onTap,
+    this.artistName = '',
     this.tearToken = 0,
   });
   final int tearToken;
   final String title, date, venue, round;
+  final String artistName;
   final VoidCallback onTap;
 
   @override
@@ -148,21 +151,22 @@ class ConcertTicket extends StatelessWidget {
                     Expanded(
                       child: Stack(
                         children: [
-                          const Positioned(
-                            right: 14,
-                            top: 14,
-                            child: ExcludeSemantics(
-                              child: Opacity(
-                                opacity: .7,
-                                child: Text(
-                                  '🍀',
-                                  style: TextStyle(fontSize: 16),
+                          const Positioned.fill(child: TicketSnow()),
+                          Positioned(
+                            right: 6,
+                            bottom: 0,
+                            child: IgnorePointer(
+                              child: ExcludeSemantics(
+                                child: SvgPicture.asset(
+                                  'assets/ticket-village.svg',
+                                  width: 78,
+                                  height: 36,
                                 ),
                               ),
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 38),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -203,6 +207,7 @@ class ConcertTicket extends StatelessWidget {
                                   signature: '$title|$date|$venue|$round',
                                   child: Text(
                                     date,
+                                    maxLines: 2,
                                     style: const TextStyle(
                                       color: NanumiPalette.onSecondary,
                                       fontSize: 13,
@@ -213,6 +218,7 @@ class ConcertTicket extends StatelessWidget {
                                 if (venue.isNotEmpty)
                                   Text(
                                     venue,
+                                    maxLines: 2,
                                     style: const TextStyle(
                                       color: NanumiPalette.onSecondary,
                                       fontSize: 12,
@@ -250,18 +256,20 @@ class ConcertTicket extends StatelessWidget {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const ExcludeSemantics(
-                                    child: SizedBox(
-                                      width: 23,
-                                      height: 23,
-                                      child: Icon(
-                                        Icons.local_florist_outlined,
+                                  if (artistName.isNotEmpty) ...[
+                                    Text(
+                                      artistName,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
                                         color: NanumiPalette.onAccent,
-                                        size: 23,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 8),
+                                    const SizedBox(height: 8),
+                                  ],
                                   WorldEntrance(
                                     signature: '$title|$date|$venue|$round',
                                     child: Text(
@@ -570,7 +578,9 @@ class GiveawayCard extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 128),
           child: Padding(
-            padding: const EdgeInsets.all(11),
+            padding: homeStyle
+                ? const EdgeInsets.symmetric(horizontal: 12, vertical: 14)
+                : const EdgeInsets.all(11),
             child: Row(
               children: [
                 if (homeStyle)

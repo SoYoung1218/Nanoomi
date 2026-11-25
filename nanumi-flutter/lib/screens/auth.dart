@@ -498,7 +498,7 @@ class _EmailAuthState extends State<EmailAuth> {
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
             borderSide: const BorderSide(
-              color: NanumiPalette.secondary,
+              color: NanumiPalette.borderStrong,
               width: 1.5,
             ),
           ),
@@ -901,7 +901,10 @@ class _ArtistsPageState extends State<ArtistsPage> {
                     borderRadius: BorderRadius.circular(
                       StickerStyle.inputRadius,
                     ),
-                    borderSide: const BorderSide(color: primary, width: 1.5),
+                    borderSide: const BorderSide(
+                      color: NanumiPalette.borderStrong,
+                      width: 1.5,
+                    ),
                   ),
                 ),
                 onChanged: (v) => setState(() => query = v),
@@ -1246,7 +1249,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
                 side: BorderSide(
-                  color: role == r ? primary : NanumiPalette.border,
+                  color: role == r
+                      ? NanumiPalette.borderSelected
+                      : NanumiPalette.border,
                   width: role == r ? 2 : 1,
                 ),
               ),

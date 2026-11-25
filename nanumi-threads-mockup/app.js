@@ -21,7 +21,7 @@ const glyph = {
 const icon = (name) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+glyph[name]+'</svg>';
 const brandIcon = (name,active=false) => name==='heart'
   ? '<svg class="brand-ui-icon brand-heart-icon" viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path class="brand-heart-shape" d="M12 20.3C9.5 18.5 3.2 14 3.2 8.8a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6c0 5.2-6.3 9.7-8.8 11.5Z" fill="'+(active?'#287347':'none')+'" stroke="'+(active?'#287347':'#287347')+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-  : '<img class="brand-ui-icon" src="ui-'+name+(active&&name==='home'?'-active':'')+'.svg" alt="" aria-hidden="true" width="24" height="24" draggable="false">';
+  : '<img class="brand-ui-icon" src="ui-'+name+(active&&name==='home'?'-active':'')+'.svg'+(name==='write'?'?v=20261125-tree-write':'')+'" alt="" aria-hidden="true" width="24" height="24" draggable="false">';
 const passwordEye = shown => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(shown?'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M3 3l18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a21 21 0 0 1-3.1 3.9M6.1 6.1A22 22 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 5.3-1.4M10 10a3 3 0 0 0 4 4"/>')+'</svg>';
 const passwordToggle = name => '<button type="button" class="password-toggle" data-action="password-visibility:'+name+'" aria-label="'+(name==='passwordConfirm'?'비밀번호 확인':'비밀번호')+' 보기" aria-pressed="false">'+passwordEye(false)+'</button>';
 const esc = (value='') => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -257,8 +257,10 @@ function resumeAgencyTap(){
   const check=card.querySelector('.home-filter-check');
   if(check)check.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'}).currentTime=elapsed;
 }
+const pendingInterestSnowflakes=new Set();
 function homeLogoPill(name,action,active,pinned){
-  const pin=pinned?'<span class="home-clover" aria-label="관심 등록">'+cloverIcon()+'</span>':'';
+  const snowPop=pinned&&pendingInterestSnowflakes.delete(action);
+  const pin=pinned?'<span class="home-clover artist-interest-snowflake'+(snowPop?' snowflake-pop':'')+'" aria-label="관심 등록"><img src="ui-snowflake.svg" alt="" width="13" height="13"></span>':'';
   const label=currentArtistCatalog?.agencies.find(a=>a.id===name)?.name||artistLabel(name);
   const agency=action.startsWith('home-agency:');
   const asset=window.artistLogos?.[name];
@@ -488,8 +490,8 @@ function linkedHomeConcert(){
 }
 function concertTicket(e){
   return '<section class="home-concert-group"><button type="button" class="concert-ticket" data-ticket-signature="'+esc(e.id+'|'+e.date+'|'+e.round)+'" data-action="concert" aria-label="선택한 공연 '+esc(e.name+' · '+e.date+' · '+e.round)+' · 공연 회차 변경">'
-    +'<span class="ticket-main"><span class="ticket-watermark" aria-hidden="true">'+cloverIcon()+'</span><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span><span class="ticket-venue">'+esc(e.venue)+'</span></span>'
-    +'<span class="ticket-stub"><span class="ticket-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="ticket-artist">'+esc(artistLabel(e.artist))+'</span><strong class="ticket-round" data-ticket-round>'+esc(e.round)+'</strong><span class="ticket-change">회차 변경 '+icon('right')+'</span></span></button>'
+    +'<span class="ticket-main"><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span><span class="ticket-venue">'+esc(e.venue)+'</span></span>'
+    +'<span class="ticket-stub"><span class="ticket-artist">'+esc(artistLabel(e.artist))+'</span><strong class="ticket-round" data-ticket-round>'+esc(e.round)+'</strong><span class="ticket-change">회차 변경 '+icon('right')+'</span></span></button>'
     +'</section>';
 }
 function home() {
@@ -666,11 +668,12 @@ function mapCloverCapacity(){
   const width=panel?.clientWidth||Math.max(200,Math.min(app.clientWidth||360,480)-60);
   return Math.max(2,Math.floor((width-64)/40));
 }
+function mapSnowballIcon(){return '<svg class="map-snowball" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5" fill="#D7E6F3" stroke="none"/><path d="M4.3 13.1a10 10 0 0 1 18.9-3.8c3.1 8.9-8.8 14.1-15.4 8.8-2.2-1.6-3.2-3.1-3.5-5Z" fill="#EEF7F8"/><ellipse cx="11.2" cy="8.2" rx="4.2" ry="2.1" fill="#FFFFFF" opacity=".65" transform="rotate(-30 11.2 8.2)"/></svg>';}
 function mapCardNavigation(items){
   if(items.length<2)return '';
   const capacity=mapCloverCapacity(),active=items.findIndex(p=>p.id===mapSelection.activeId);
   const start=active>=capacity?Math.min(active-capacity+1,items.length-capacity):0;
-  return '<nav class="map-group-navigation map-clover-nav" aria-label="묶인 나눔 선택">'+items.slice(start,start+capacity).map(p=>button(cloverIcon(),'map-card-select:'+p.id,'map-clover-button'+(p.id===mapSelection.activeId?' is-active':''),'data-map-clover="'+p.id+'" aria-label="'+esc(p.name)+' 보기" title="'+esc(p.name)+'" aria-pressed="'+(p.id===mapSelection.activeId)+'"')).join('')+'</nav>'
+  return '<nav class="map-group-navigation map-clover-nav" aria-label="묶인 나눔 선택">'+items.slice(start,start+capacity).map(p=>button(mapSnowballIcon(),'map-card-select:'+p.id,'map-clover-button'+(p.id===mapSelection.activeId?' is-active':''),'data-map-clover="'+p.id+'" aria-label="'+esc(p.name)+' 보기" title="'+esc(p.name)+'" aria-pressed="'+(p.id===mapSelection.activeId)+'"')).join('')+'</nav>'
     +(items.length>capacity?'<div class="map-group-navigation map-place-entry map-clover-overflow">'+button('<span>이 장소 나눔 전체보기</span><small>'+items.length+'개</small>','map-place-list','map-place-open','aria-haspopup="dialog"')+'</div>':'');
 }
 function mapPlaceItems(){
@@ -1392,7 +1395,7 @@ function render() {
   ]));
   const choosingInterests=screen==='interests';
   const authScreen=['loginWelcome','login','email-login','signup','onboarding','boot','interests','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen);
-  const header=choosingInterests||['loginWelcome','login','signup','email-login','onboarding','boot','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen)?'':'<header class="top"><div class="wrap"><button class="brand" data-action="tab:home">'+(screen==='home'?'':'<span class="brand-mark">'+brandIcon('gift')+'</span>')+'나누미</button>'
+  const header=choosingInterests||['loginWelcome','login','signup','email-login','onboarding','boot','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen)?'':'<header class="top"><div class="wrap"><button class="brand" data-action="tab:home"><span class="santa-brand" role="img" aria-label="나누미 홈"><img src="santa-brand.svg" alt="" aria-hidden="true"><span class="santa-brand-name" aria-hidden="true">나누미</span></span></button>'
     +'<div class="top-actions">'+(!authScreen&&screen!=='form'&&(screen==='home'||sharingFan())?button(brandIcon('write'),'register','primary icon-btn write-giveaway','aria-label="나눔글 작성" title="나눔글 작성"'):'')+'</div></div></header>';
   const mainLayout=choosingInterests?' interest-main':screen==='login'?' login-main':screen==='onboarding'?' onboarding-main':screen==='home'?' home-main':'';
   app.innerHTML=header+'<main class="wrap main'+mainLayout+'" data-screen="'+screen+'">'+banner()+screens[screen]()+'</main>'+(authScreen?'':nav());
@@ -1551,6 +1554,11 @@ function updateMapRadius(entry){
 }
 function styleVenueMap(_previousStyle,style) {
   for(const layer of style.layers){
+    layer.paint=layer.paint||{};
+    const id=layer.id.toLowerCase();
+    if(layer.type==='background')layer.paint['background-color']='#DEE7EE';
+    if(layer.type==='fill'&&/land|park|grass|wood|residential|industrial|pitch|sand/.test(id))layer.paint['fill-color']='#DEE7EE';
+    if(layer.type==='line'&&/road|path|bridge|tunnel/.test(id))layer.paint['line-color']=/casing/.test(id)?'#C4D2CC':'#FBFBF9';
     if(layer.source!=='openmaptiles')continue;
     const text=layer.layout?.['text-field'];
     if(text&&JSON.stringify(text).includes('"name"')){
@@ -1558,12 +1566,12 @@ function styleVenueMap(_previousStyle,style) {
     }
     if(layer.id==='building'){
       delete layer.maxzoom;
-      layer.paint['fill-color']='#e9eee2';
-      layer.paint['fill-outline-color']='#798975';
+      layer.paint['fill-color']='#ECF0ED';
+      layer.paint['fill-outline-color']='#9CADB8';
     }else if(layer.id==='building-3d'){
       layer.layout={...layer.layout,visibility:'none'};
     }else if(layer.id==='road_path_pedestrian'||layer.id==='bridge_path_pedestrian'){
-      layer.paint['line-color']='#6b826f';
+      layer.paint['line-color']='#FBFBF9';
       layer.paint['line-width']=['interpolate',['linear'],['zoom'],14,1,18,2,22,4];
     }
   }
@@ -1586,9 +1594,9 @@ function addDomeDiagram({map,mode,venue}) {
     {type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:outline.map(edge=>[center,edge])}},
   ]}});
   map.addLayer({id:source+'-fill',source,type:'fill',minzoom,
-    paint:{'fill-color':'#eef4e8','fill-opacity':0.7}});
+    paint:{'fill-color':'#DEE7EE','fill-opacity':0.7}});
   map.addLayer({id:source+'-lines',source,type:'line',minzoom,
-    paint:{'line-color':'#7d9377','line-opacity':0.65,'line-width':1.15}});
+    paint:{'line-color':'#7497B6','line-opacity':0.65,'line-width':1.15}});
   // Approximate positions based on the supplied screenshot, for the prototype.
   const labels=[
     ['A섹터',25,5],['B섹터',7,-24],['C섹터',-24,-5],['D섹터',-2,22],
@@ -2280,6 +2288,8 @@ document.addEventListener('click',async e=>{
       }
       interestsSaving=false;
       if(saving){
+        nextArtists.filter(name=>!(favorites[user]||[]).includes(name)).forEach(name=>pendingInterestSnowflakes.add('artist:'+name));
+        nextAgencies.filter(name=>!(favoriteAgencies[user]||[]).includes(name)).forEach(name=>pendingInterestSnowflakes.add('home-agency:'+name));
         favorites[user]=nextArtists;
         favoriteAgencies[user]=nextAgencies;
         write('favorites',favorites);

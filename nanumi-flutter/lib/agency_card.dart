@@ -46,7 +46,9 @@ class NanumiAgencyCard extends StatelessWidget {
                 color: favorite ? NanumiPalette.surface : Colors.white,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
-                  color: selected ? StickerStyle.green : NanumiPalette.border,
+                  color: selected
+                      ? NanumiPalette.borderSelected
+                      : NanumiPalette.border,
                   width: selected ? 2.5 : 1,
                 ),
               ),
@@ -89,6 +91,14 @@ class NanumiAgencyCard extends StatelessWidget {
                       left: 3,
                       child: AnimatedSwitcher(
                         duration: duration,
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(
+                              scale: animation,
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                            ),
                         child: favorite
                             ? Container(
                                 key: const ValueKey('agency-favorite'),
@@ -96,14 +106,14 @@ class NanumiAgencyCard extends StatelessWidget {
                                 height: 16,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xffe0efd9),
+                                  color: Colors.transparent,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: ExcludeSemantics(
                                   child: SvgPicture.asset(
-                                    'assets/ui-clover.svg',
-                                    width: 12,
-                                    height: 12,
+                                    'assets/ui-snowflake.svg',
+                                    width: 13,
+                                    height: 13,
                                   ),
                                 ),
                               )
