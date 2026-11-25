@@ -1068,14 +1068,31 @@ function postFieldErrors(form,errors){
   }
   return !first;
 }
+async function preparePostPhoto(file){
+  const limit=2*1024*1024;
+  if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw new Error('사진은 JPG·PNG·WEBP·GIF 형식으로 추가해 주세요.');
+  if(file.size<=limit)return file;
+  if(file.type==='image/gif'||file.size>30*1024*1024)throw new Error('GIF는 2MB 이하, 일반 사진은 30MB 이하로 선택해 주세요.');
+  const bitmap=await createImageBitmap(file);
+  try{
+    let scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+    for(let attempt=0;attempt<4;attempt++){
+      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const context=canvas.getContext('2d');context.fillStyle='#FFFFFF';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.86-attempt*0.08));
+      if(blob&&blob.size<=limit)return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+      scale*=0.75;
+    }
+    throw new Error('사진 용량을 줄이지 못했어요. 다른 사진을 선택해 주세요.');
+  }finally{bitmap.close();}
+}
 async function addPostPhotos(input){
   const incoming=[...input.files];if(!incoming.length)return;
   if(formDraft.photos.length+incoming.length>10){flash('사진은 최대 10장까지 추가할 수 있어요.');input.value='';return;}
-  if(incoming.some(file=>!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>2*1024*1024)){flash('사진은 JPG·PNG·WEBP·GIF 형식으로, 한 장당 2MB 이하로 추가해 주세요.');input.value='';return;}
   try{
-    const photos=await Promise.all(incoming.map(async file=>({url:await fileData(file),kind:'물품',file})));
+    const photos=await Promise.all(incoming.map(async original=>{const file=await preparePostPhoto(original);return {url:await fileData(file),kind:'물품',file};}));
     formDraft.photos.push(...photos);updatePostPhotos();
-  }catch{flash('사진을 읽지 못했어요. 다시 선택해 주세요.');}
+  }catch(problem){flash(problem.message||'사진을 읽지 못했어요. 다시 선택해 주세요.');}
   input.value='';
 }
 function updatePostPhotos(index=0){
@@ -2910,7 +2927,8 @@ document.addEventListener('submit',async e=>{
     if(formDraft.event&&!events.some(e=>e.id===formDraft.event&&e.artist===formDraft.artist))errors.event='선택한 아티스트의 공연 회차를 확인해 주세요.';
     if(!postFieldErrors(form,errors))return;
     const submit=form.querySelector('[type="submit"]');if(submit.disabled)return;submit.disabled=true;
-    try{await persistPost();}catch(problem){error(problem.message||'나눔을 저장하지 못했어요. 다시 시도해 주세요.');}finally{submit.disabled=false;}
+    const label=submit.textContent;submit.textContent='등록하고 있어요…';submit.setAttribute('aria-busy','true');
+    try{await persistPost();}catch(problem){error(problem.message||'나눔을 저장하지 못했어요. 다시 시도해 주세요.');}finally{submit.disabled=false;submit.textContent=label;submit.removeAttribute('aria-busy');}
     return;
   }
   if(mode==='quantity'){
