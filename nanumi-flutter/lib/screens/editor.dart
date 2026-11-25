@@ -1,4 +1,6 @@
+import '../app_palette.dart';
 import '../compact_photos.dart';
+
 import 'dart:typed_data';
 import 'dart:convert';
 
@@ -420,23 +422,44 @@ class _PostEditorState extends State<PostEditor> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 6, 18, 20),
           children: [
-            const Text('사진 등록', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            if (photos.isNotEmpty) CompactPhotoGrid(
-              images: [for(final p in photos) p.bytes != null ? Image.memory(p.bytes!, fit: BoxFit.contain) : photo(p.url)],
-              disabled: busy || draftBusy,
-              onRemove: (i) => setState(() => photos.removeAt(i)),
-              onReorder: (from, to) => setState(() => photos.insert(to, photos.removeAt(from))),
+            const Text(
+              '사진 등록',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: photos.isEmpty ? 104 : 48, child: OutlinedButton.icon(
-              onPressed: busy || draftBusy ? null : add,
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: Text('사진 추가 · ' + photos.length.toString() + ' / 10'),
-              style: OutlinedButton.styleFrom(backgroundColor: const Color(0xffeaf2ea),
-                side: const BorderSide(color: Color(0xffa8c8a5)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-            )),
+            const SizedBox(height: 8),
+            if (photos.isNotEmpty)
+              CompactPhotoGrid(
+                images: [
+                  for (final p in photos)
+                    p.bytes != null
+                        ? Image.memory(p.bytes!, fit: BoxFit.contain)
+                        : photo(p.url),
+                ],
+                disabled: busy || draftBusy,
+                onRemove: (i) => setState(() => photos.removeAt(i)),
+                onReorder: (from, to) =>
+                    setState(() => photos.insert(to, photos.removeAt(from))),
+              ),
+            SizedBox(
+              height: photos.isEmpty ? 104 : 48,
+              child: OutlinedButton.icon(
+                onPressed: busy || draftBusy ? null : add,
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: Text('사진 추가 · ' + photos.length.toString() + ' / 10'),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: NanumiPalette.surface,
+                  side: const BorderSide(color: NanumiPalette.border),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 6),
-            const Text('첫 사진이 대표 사진이에요. 길게 눌러 순서를 바꿀 수 있어요. 최대 10장 · 사진당 2MB', style: TextStyle(fontSize: 11, color: Colors.grey)),
+            const Text(
+              '첫 사진이 대표 사진이에요. 길게 눌러 순서를 바꿀 수 있어요. 최대 10장 · 사진당 2MB',
+              style: TextStyle(fontSize: 11, color: Colors.grey),
+            ),
             const SizedBox(height: 16),
 
             Text(

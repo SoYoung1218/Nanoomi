@@ -1,3 +1,5 @@
+import 'app_palette.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -298,11 +300,9 @@ class _WishParticles extends CustomPainter {
         ..color =
             (adding
                     ? (i.isEven
-                          ? Color(fromCard ? 0xffdf759f : 0xffe995b2)
-                          : Color(fromCard ? 0xffae8dd2 : 0xffcbb5e7))
-                    : (i.isEven
-                          ? const Color(0xfff4c86a)
-                          : const Color(0xffe995b2)))
+                          ? const Color(0xfff4b8cd)
+                          : const Color(0xffd6c2ee))
+                    : (i.isEven ? NanumiPalette.accent : NanumiPalette.accent))
                 .withValues(
                   alpha: fromCard && adding
                       ? (progress < .2

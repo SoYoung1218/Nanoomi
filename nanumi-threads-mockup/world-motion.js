@@ -12,7 +12,7 @@ window.NanumiWorldMotion=(()=>{
     else root.querySelectorAll('.living-numi').forEach(el=>el.classList.add('motion-visible'));
     const nextTicket=root.querySelector('.concert-ticket');
     if(nextTicket){
-      const signature=nextTicket.textContent;
+      const signature=nextTicket.dataset?.ticketSignature||nextTicket.textContent;
       if(ticket&&ticket!==signature)ticketStarted=Date.now();
       ticket=signature;
       const elapsed=Date.now()-ticketStarted;
@@ -20,6 +20,7 @@ window.NanumiWorldMotion=(()=>{
         const a=el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'ease-out'});a.currentTime=elapsed;
       });
     }
+    window.NanumiTicketTear?.mount(root);
     const buttons=[...root.querySelectorAll('.nav button')],index=buttons.findIndex(el=>el.classList.contains('active'));
     const indicator=root.querySelector('.nav-moving-capsule');
     if(indicator&&index>=0){indicator.style.transform='translateX('+(index*100)+'%)';if(navIndex>=0&&navIndex!==index&&!reduced())indicator.animate([{transform:'translateX('+(navIndex*100)+'%)'},{transform:'translateX('+(index*100)+'%)'}],{duration:250,easing:'ease-out'});navIndex=index;}

@@ -1,3 +1,5 @@
+import '../home_concert_link.dart';
+import '../app_palette.dart';
 import '../world_widgets.dart';
 import '../sticker_styles.dart';
 
@@ -151,8 +153,9 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext c) => Scaffold(
+    backgroundColor: tab == 0 ? NanumiPalette.homeBg : paper,
     appBar: AppBar(
-      backgroundColor: tab == 0 ? homeHeader : paper,
+      backgroundColor: tab == 0 ? NanumiPalette.homeBg : paper,
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -278,14 +281,22 @@ class _HomePageState extends State<HomePage> {
     final id = ++epoch;
     setState(() => busy = true);
     try {
-      final list = await widget.data.feed(
-        event: event,
-        artist: artist.isEmpty ? null : artist,
-        state: state,
-        page: page,
-        size: 5,
-        lookahead: true,
-      );
+      final list = event == null && artist.isEmpty && agency.isNotEmpty
+          ? await widget.data.feedByArtists(
+              artists.map((a) => a['english_name'] as String),
+              state: state,
+              page: page,
+              size: 5,
+              lookahead: true,
+            )
+          : await widget.data.feed(
+              event: event,
+              artist: artist.isEmpty ? null : artist,
+              state: state,
+              page: page,
+              size: 5,
+              lookahead: true,
+            );
       if (!mounted || id != epoch) return;
       setState(() {
         more = list.length > 5;
@@ -343,6 +354,25 @@ class _HomePageState extends State<HomePage> {
     if (mounted) load();
   }
 
+  List<RecordData> get concertOptions => matchingHomeConcerts(
+    events: widget.data.events,
+    artists: widget.data.artists,
+    agency: agency,
+    artist: artist,
+  );
+  int ticketTearToken = 0;
+  String lastTornSelection = '';
+  void syncConcert() {
+    final key = agency.isNotEmpty && artist.isNotEmpty ? '$agency|$artist' : '';
+    if (key.isNotEmpty && key != lastTornSelection) ticketTearToken++;
+    lastTornSelection = key;
+    event = linkedHomeConcertId(
+      concertOptions,
+      event,
+      hasFilter: agency.isNotEmpty || artist.isNotEmpty,
+    );
+  }
+
   List<RecordData> get artists {
     final list = widget.data.artists
         .where((a) => agency.isEmpty || a['agency']['name'] == agency)
@@ -371,7 +401,9 @@ class _HomePageState extends State<HomePage> {
       widget.data.interests.contains(a['english_name']),
       () {
         artist = artist == a['english_name'] ? '' : a['english_name'];
-        event = null;
+        if (artist.isNotEmpty) agency = a['agency']['name'];
+        state = '전체';
+        syncConcert();
         load(reset: true);
       },
     );
@@ -419,13 +451,13 @@ class _HomePageState extends State<HomePage> {
                       ? primary
                       : pinned
                       ? mint
-                      : const Color(0xffd9ded8),
+                      : NanumiPalette.border,
                   width: selected ? 2 : 1,
                 ),
                 boxShadow: pinned
                     ? [
                         const BoxShadow(
-                          color: Color(0x1c287347),
+                          color: Color(0x1c01422b),
                           blurRadius: 10,
                         ),
                       ]
@@ -503,58 +535,12 @@ class _HomePageState extends State<HomePage> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 22, 18, 10),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xffe4f2e4), Color(0xffdaedd7)],
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '나눔 둘러보기',
-                            style: TextStyle(
-                              fontSize: 27,
-                              fontWeight: FontWeight.w800,
-                              color: homeInk,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 10),
-                        ListenableBuilder(
-                          listenable: scroll,
-                          builder: (context, _) => TickerMode(
-                            enabled: !scroll.hasClients || scroll.offset < 180,
-                            child: const LivingNumi(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  rail([
-                    for (final a in agencies)
-                      chip(a, agency == a, favorites.contains(a), () {
-                        agency = agency == a ? '' : a;
-                        artist = '';
-                        event = null;
-                        load(reset: true);
-                      }, isAgency: true),
-                  ], height: 94),
-                  artistRail(),
-                  const SizedBox(height: 16),
                   ConcertTicket(
+                    tearToken: ticketTearToken,
                     title: concert?['name'] ?? '공연 회차 선택',
                     date: concert?['date'] ?? '공연 일정과 장소를 확인해요.',
                     venue: concert?['venue'] ?? '',
@@ -566,11 +552,7 @@ class _HomePageState extends State<HomePage> {
                           child: ListView(
                             shrinkWrap: true,
                             children: [
-                              for (final e in widget.data.events.where(
-                                (e) =>
-                                    artist.isEmpty ||
-                                    e['artist_name'] == artist,
-                              ))
+                              for (final e in concertOptions)
                                 ListTile(
                                   title: Text(e['name']),
                                   subtitle: Text(
@@ -584,21 +566,32 @@ class _HomePageState extends State<HomePage> {
                       );
                       if (value != null) {
                         event = value;
+                        final picked = widget.data.events.firstWhere(
+                          (e) => e['id'] == value,
+                        );
+                        artist = picked['artist_name'] ?? '';
+                        agency =
+                            widget.data.artists
+                                .where((a) => a['english_name'] == artist)
+                                .firstOrNull?['agency']?['name'] ??
+                            '';
                         load(reset: true);
                       }
                     },
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: () {
-                        event = null;
+                  const SizedBox(height: 8),
+                  rail([
+                    for (final a in agencies)
+                      chip(a, agency == a, favorites.contains(a), () {
+                        agency = agency == a ? '' : a;
+                        artist = '';
+                        state = '전체';
+                        syncConcert();
                         load(reset: true);
-                      },
-                      icon: const Icon(Icons.restart_alt, size: 18),
-                      label: const Text('공연 초기화'),
-                    ),
-                  ),
+                      }, isAgency: true),
+                  ], height: 94),
+                  artistRail(),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       const Expanded(
@@ -640,7 +633,7 @@ class _HomePageState extends State<HomePage> {
                               side: BorderSide(
                                 color: state == f
                                     ? primary
-                                    : const Color(0xffe2e8de),
+                                    : NanumiPalette.border,
                               ),
                               labelStyle: TextStyle(
                                 color: state == f ? primary : homeInk,

@@ -1,3 +1,5 @@
+import 'app_palette.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -50,6 +52,11 @@ class NanumiApp extends StatelessWidget {
     theme: ThemeData(
       brightness: Brightness.light,
       fontFamily: 'SUIT',
+      textTheme: ThemeData.light().textTheme.apply(
+        fontFamily: 'SUIT',
+        bodyColor: ink,
+        displayColor: ink,
+      ),
       scaffoldBackgroundColor: paper,
       colorScheme:
           ColorScheme.fromSeed(
@@ -57,10 +64,10 @@ class NanumiApp extends StatelessWidget {
             brightness: Brightness.light,
           ).copyWith(
             primary: primary,
-            onPrimary: Colors.white,
-            secondary: coral,
-            tertiary: sunlight,
-            surface: paper,
+            onPrimary: paper,
+            secondary: primary,
+            tertiary: coral,
+            surface: NanumiPalette.surface,
           ),
       appBarTheme: const AppBarTheme(
         backgroundColor: paper,
@@ -69,13 +76,13 @@ class NanumiApp extends StatelessWidget {
         scrolledUnderElevation: 0,
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: NanumiPalette.surface,
         elevation: 1,
-        shadowColor: const Color(0x1428543d),
+        shadowColor: const Color(0x1401422b),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xffe4e9df)),
+          side: const BorderSide(color: NanumiPalette.border),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -90,14 +97,14 @@ class NanumiApp extends StatelessWidget {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: primary,
-          side: const BorderSide(color: Color(0xffdce6d6)),
+          side: const BorderSide(color: NanumiPalette.border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: const Color(0xfffffefb),
+        backgroundColor: NanumiPalette.bg,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       ),
@@ -108,14 +115,17 @@ class NanumiApp extends StatelessWidget {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xfffffefb),
+        fillColor: NanumiPalette.bg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: Color(0xffdfe6d9)),
+          borderSide: const BorderSide(color: NanumiPalette.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: Color(0xff7faf91), width: 1.5),
+          borderSide: const BorderSide(
+            color: NanumiPalette.secondary,
+            width: 1.5,
+          ),
         ),
       ),
     ),
@@ -279,7 +289,7 @@ class _LoginWelcomeState extends State<LoginWelcome>
     body: Container(
       decoration: const BoxDecoration(
         gradient: RadialGradient(
-          colors: [Color(0xffe7f2e7), Color(0xfffbfaf6)],
+          colors: [NanumiPalette.surface2, NanumiPalette.bg],
           radius: 1,
         ),
       ),
@@ -346,7 +356,7 @@ class _LoginWelcomeState extends State<LoginWelcome>
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xff303d35),
+                      color: NanumiPalette.secondary,
                     ),
                   ),
                   .10,
@@ -358,7 +368,7 @@ class _LoginWelcomeState extends State<LoginWelcome>
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xff28543d),
+                      color: NanumiPalette.secondary,
                     ),
                   ),
                   .14,

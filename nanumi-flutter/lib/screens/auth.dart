@@ -1,3 +1,4 @@
+import '../app_palette.dart';
 import '../world_widgets.dart';
 
 import 'package:flutter/foundation.dart';
@@ -190,8 +191,8 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     for (final item in [
                       ('카카오톡', '●', OAuthProvider.kakao),
-                      ('Apple', '', OAuthProvider.apple),
                       ('Google', 'G', OAuthProvider.google),
+                      ('스레드', '@', null),
                     ])
                       Expanded(
                         child: Padding(
@@ -211,7 +212,17 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                                   onPressed: busy
                                       ? null
-                                      : () => social(item.$3),
+                                      : () {
+                                          final provider = item.$3;
+                                          if (provider == null) {
+                                            notice(
+                                              context,
+                                              '스레드 로그인은 아직 연결 준비 중이에요. 카카오톡이나 Google로 로그인해 주세요.',
+                                            );
+                                          } else {
+                                            social(provider);
+                                          }
+                                        },
                                   child: Stack(
                                     alignment: Alignment.center,
                                     children: [
@@ -449,9 +460,9 @@ class _EmailAuthState extends State<EmailAuth> {
 
   @override
   Widget build(BuildContext c) => Scaffold(
-    backgroundColor: const Color(0xfff0f7f1),
+    backgroundColor: NanumiPalette.bg,
     appBar: AppBar(
-      backgroundColor: const Color(0xfff0f7f1),
+      backgroundColor: NanumiPalette.bg,
       title: const SizedBox.shrink(),
       leading: Padding(
         padding: const EdgeInsets.all(6),
@@ -459,12 +470,12 @@ class _EmailAuthState extends State<EmailAuth> {
           tooltip: '뒤로가기',
           onPressed: () => Navigator.maybePop(c),
           style: IconButton.styleFrom(
-            backgroundColor: const Color(0xffd8efd9),
+            backgroundColor: NanumiPalette.surface2,
             shape: const CircleBorder(),
           ),
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: Color(0xff287347),
+            color: NanumiPalette.secondary,
             size: 23,
           ),
         ),
@@ -478,15 +489,18 @@ class _EmailAuthState extends State<EmailAuth> {
           contentPadding: const EdgeInsets.all(16),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: Color(0xffc4dec3)),
+            borderSide: const BorderSide(color: NanumiPalette.border),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: Color(0xffc4dec3)),
+            borderSide: const BorderSide(color: NanumiPalette.border),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: Color(0xff287347), width: 1.5),
+            borderSide: const BorderSide(
+              color: NanumiPalette.secondary,
+              width: 1.5,
+            ),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
@@ -517,7 +531,7 @@ class _EmailAuthState extends State<EmailAuth> {
                             : '가입한 이메일과 비밀번호를 입력해 주세요.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Color(0xff65726b),
+                          color: NanumiPalette.muted,
                           height: 1.6,
                           fontSize: 13,
                         ),
@@ -576,7 +590,7 @@ class _EmailAuthState extends State<EmailAuth> {
                                 : null,
                             helperStyle: TextStyle(
                               color: password.text.isEmpty
-                                  ? const Color(0xff78867b)
+                                  ? NanumiPalette.muted
                                   : passwordUsable
                                   ? primary
                                   : const Color(0xffa85e4f),
@@ -656,7 +670,7 @@ class _EmailAuthState extends State<EmailAuth> {
                           '비밀번호는 기기의 비밀번호 관리자로 저장해요.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xff78867b),
+                            color: NanumiPalette.muted,
                           ),
                         ),
                       ],
@@ -692,15 +706,15 @@ class _EmailAuthState extends State<EmailAuth> {
                           }
                         },
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xff50715a),
-                          overlayColor: const Color(0xffdceed8),
+                          foregroundColor: NanumiPalette.muted,
+                          overlayColor: NanumiPalette.surface2,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
                           ),
                           textStyle: const TextStyle(
                             fontWeight: FontWeight.w700,
                             decoration: TextDecoration.underline,
-                            decorationColor: Color(0xffaccfa2),
+                            decorationColor: NanumiPalette.border,
                             decorationThickness: 1.5,
                           ),
                         ),
@@ -714,7 +728,7 @@ class _EmailAuthState extends State<EmailAuth> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xff78867b),
+                              color: NanumiPalette.muted,
                             ),
                           ),
                         ),
@@ -743,15 +757,15 @@ class _EmailAuthState extends State<EmailAuth> {
                             widget.guest!();
                           },
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xff50715a),
-                            overlayColor: const Color(0xffdceed8),
+                            foregroundColor: NanumiPalette.muted,
+                            overlayColor: NanumiPalette.surface2,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
                             textStyle: const TextStyle(
                               fontWeight: FontWeight.w700,
                               decoration: TextDecoration.underline,
-                              decorationColor: Color(0xffaccfa2),
+                              decorationColor: NanumiPalette.border,
                               decorationThickness: 1.5,
                             ),
                           ),
@@ -876,7 +890,7 @@ class _ArtistsPageState extends State<ArtistsPage> {
                   ),
                   hintText: '한글 또는 영문으로 검색',
                   filled: true,
-                  fillColor: const Color(0xfffffaf0),
+                  fillColor: NanumiPalette.bg,
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(
                       StickerStyle.inputRadius,
@@ -1106,7 +1120,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                     backgroundColor:
                         i == (widget.data.interestsCompleted ? step + 1 : step)
                         ? primary
-                        : const Color(0xffe7f2e7),
+                        : NanumiPalette.surface2,
                     child: Text(
                       i < (widget.data.interestsCompleted ? step + 1 : step)
                           ? '✓'
@@ -1134,7 +1148,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                           i ==
                               (widget.data.interestsCompleted ? step + 1 : step)
                           ? primary
-                          : const Color(0xff89968d),
+                          : NanumiPalette.muted,
                     ),
                   ),
                 ],
@@ -1155,7 +1169,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
           ][step],
           style: const TextStyle(
             fontSize: 14,
-            color: Color(0xff78867b),
+            color: NanumiPalette.muted,
             height: 1.7,
           ),
         ),
@@ -1190,7 +1204,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: const Color(0xffe7f2e7),
+              color: NanumiPalette.surface2,
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
@@ -1208,7 +1222,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 ),
                 const Text(
                   '사진은 나중에 등록해도 괜찮아요.',
-                  style: TextStyle(fontSize: 12, color: Color(0xff78867b)),
+                  style: TextStyle(fontSize: 12, color: NanumiPalette.muted),
                 ),
               ],
             ),
@@ -1228,11 +1242,11 @@ class _RegistrationPageState extends State<RegistrationPage> {
         if (step == 2) ...[
           for (final r in ['receiver', 'giver'])
             Card(
-              color: role == r ? const Color(0xffeef6ea) : Colors.white,
+              color: role == r ? NanumiPalette.surface2 : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
                 side: BorderSide(
-                  color: role == r ? primary : const Color(0xffd9ded8),
+                  color: role == r ? primary : NanumiPalette.border,
                   width: role == r ? 2 : 1,
                 ),
               ),

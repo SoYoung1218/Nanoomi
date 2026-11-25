@@ -1,3 +1,5 @@
+import 'app_palette.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -22,7 +24,11 @@ class ArtistDragRail extends StatelessWidget {
           PointerDeviceKind.trackpad,
         },
       ),
-      child: ListView(scrollDirection: Axis.horizontal, children: children),
+      child: ListView(
+        padding: EdgeInsets.zero,
+        scrollDirection: Axis.horizontal,
+        children: children,
+      ),
     ),
   );
 }
@@ -195,7 +201,7 @@ class _LivingNumiState extends State<LivingNumi>
                           size: 12,
                           color: i == 1
                               ? const Color(0xffcbb5e7)
-                              : const Color(0xfff4c86a),
+                              : NanumiPalette.accent,
                         ),
                       ),
                     ),

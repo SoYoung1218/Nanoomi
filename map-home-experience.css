@@ -92,7 +92,7 @@
 .home-main .home-artist-layout .home-filter-label{font-size:10px;line-height:1.3}
 
 /* A single horizontal ticket, with a calm, detachable stub. */
-.home-main .home-concert-group{padding:0;margin:14px 0 24px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.home-main .home-concert-group{padding:0;margin:0 0 18px;background:transparent;border:0;border-radius:0;box-shadow:none}
 .concert-ticket{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:stretch;width:100%;padding:0;border:0;border-radius:18px;background:#28543d;box-shadow:0 4px 12px #28543d14;overflow:hidden;text-align:left;color:#fff;cursor:pointer;min-width:0}
 .ticket-main{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:18px;min-width:0;overflow:hidden}
 .ticket-watermark{position:absolute;z-index:-1;right:-7px;bottom:-14px;width:118px;height:118px;color:#bfe2ae;opacity:.13;transform:rotate(-14deg);pointer-events:none}
@@ -118,3 +118,7 @@
 .concert-ticket:focus-visible{outline:3px solid #92b988;outline-offset:3px}
 @media(max-width:360px){.home-artist-layout{gap:7px}.home-fixed-artists{padding-right:7px;gap:5px}.home-main .home-artist-layout .home-filter-card--artist{width:62px;min-width:62px;flex-basis:62px}.home-main .home-fixed-artists .home-filter-card--artist{width:68px;min-width:68px;flex-basis:68px}.concert-ticket{grid-template-columns:minmax(0,1fr) 76px}.ticket-main{padding:15px 13px}.ticket-title{font-size:16px}.ticket-date{font-size:12px}.ticket-round{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.giveaway-pin .map-pin-visual{transition:none!important}.map .marker.giveaway-pin.map-pulse:not(.multiple) .map-pin-visual{animation:none!important}}
+
+/* Align both horizontal rails with the full-width concert ticket. */
+.home-main .artist-filters .filter-rail{padding-inline:0}
+.home-main .home-artist-layout{padding-inline:0}

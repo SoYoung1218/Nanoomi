@@ -1,0 +1,100 @@
+/* Brand colours only. Status colours, artist logos and mascot artwork stay intact. */
+:root{
+  --bg:#FBFBF9;--secondary:#01422B;--accent:#A3161A;
+  --surface:#ECF0ED;--surface2:#DDE5E0;--text:#01422B;
+  --muted:#426E5E;--border:#C4D2CC;--on-accent:#FBFBF9;
+  --accent2:#01422B;--accent-ink:#A3161A;--on-secondary:#FBFBF9;
+  --green:var(--secondary);--line:var(--border);--wash:var(--surface);--pale:var(--surface2);
+  --brand-green:var(--secondary);--brand-clover:var(--surface2);--brand-cream:var(--bg);
+  --brand-coral:var(--accent);--brand-yellow:var(--accent);--brand-card:var(--surface);--brand-body:var(--bg);
+  --brand-shadow:0 3px 12px #01422B0D;
+  --home-mint:var(--bg);--home-header:var(--surface2);--home-butter:var(--surface);
+  --ticket-stub:#A3161A;--home-lavender:var(--ticket-stub);--home-peach:var(--surface2);--home-ink:var(--text);
+  --home-muted:var(--muted);--home-muted-readable:var(--muted);
+  --world-bg:var(--bg);--world-ink:var(--text);--world-green:var(--secondary);--world-clover:var(--surface2);--world-lavender:var(--accent);
+  --sticker-border:var(--border);--sticker-muted:var(--muted);--sticker-shadow:0 3px 10px #01422B10;
+}
+:root body,:root #app,:root .main,:root .main.home-main,:root .interest-screen{background:var(--bg);color:var(--text)}
+:root .top,:root .nav{background:var(--bg);border-color:var(--border)}
+#app :is(h1,h2,h3,.brand,.auth-wordmark,.intro-brand,.home-filter-label,.card-body){color:var(--text)}
+#app :is(.home-giver,.home-refreshed-at,.home-concert-reset,.account-note,.account-field-note,.account-intro-description,.interest-type-agency,.interest-type-caption){color:var(--muted)}
+:root :is(.card,.panel,.form-panel,.permission-dialog){background:var(--surface);border-color:var(--border)}
+:root dialog{background:var(--bg);color:var(--text);border-color:var(--border)}
+:root .btn.primary,#app .auth-signup{background:var(--secondary);border-color:var(--secondary);color:var(--on-secondary);box-shadow:0 3px 10px #01422B1A}
+:root .btn.soft,:root .btn:not(.primary):not(.pill),:root .pill{background:var(--surface);border-color:var(--border);color:var(--secondary)}
+:root .pill.on{background:var(--surface2);border-color:var(--secondary);color:var(--secondary)}
+#app .top .write-giveaway{background:var(--secondary);border-color:var(--secondary)}
+#app .home-heading{background:linear-gradient(115deg,var(--surface2),var(--surface));color:var(--text)}
+#app .home-heading::after{background:#C4D2CC40}
+#app .world-spark,#app .home-heading::before{color:var(--accent)}
+#app .home-filter-card{background:var(--bg);border-color:var(--border)}
+#app .home-filter-card.is-favorite{background:var(--surface)}
+#app .home-filter-card.is-current{background:var(--bg);border-color:var(--secondary)}
+#app .home-filter-card.is-favorite.is-current{background:var(--surface);border-color:var(--secondary)}
+#app :is(.home-clover,.home-filter-check){color:var(--secondary)}
+#app .home-filter-check{background:var(--secondary);color:var(--on-secondary)}
+#app .home-clover{background:var(--surface2)}
+#app .home-feed{background:var(--bg);border-color:var(--border)}
+#app .home-feed .card.home-giveaway{background:transparent;border-bottom-color:var(--border)}
+#app .home-feed .home-goods-image{background:transparent}
+#app .envelope-photo{background:var(--bg);border-color:var(--border)}
+#app .envelope-thumb::before{background:var(--surface);border-color:var(--border)}
+#app .envelope-pocket{background:var(--surface2);border-color:var(--border)}
+#app .envelope-pocket::before,#app .envelope-pocket::after{background:var(--border)}
+#app .home-giveaway .home-stock{color:var(--muted)}
+#app .home-giveaway .home-stock strong{color:var(--secondary)}
+#app .wish-button>.wish-heart-icon{stroke:var(--secondary)}
+#app .wish-button.is-saved>.wish-heart-icon{fill:var(--accent);stroke:var(--secondary)}
+#app .home-giveaway .home-stock strong{color:var(--secondary)}
+#app .wish-button>.wish-heart-icon{stroke:var(--secondary)}
+#app .wish-button.is-saved>.wish-heart-icon{fill:var(--accent)}
+#app .concert-ticket{background:transparent}
+#app .ticket-main{background:var(--secondary)}
+#app :is(.ticket-title,.ticket-date,.ticket-venue,.ticket-eyebrow){color:var(--on-secondary)}
+#app :is(.ticket-stub,.ticket-tear-piece){background:var(--ticket-stub);border-left-color:var(--secondary);color:var(--secondary)}
+#app :is(.ticket-round,.ticket-change,.ticket-artist){color:var(--secondary)}
+#app .ticket-watermark{color:var(--surface2)}
+#app .nav button{color:var(--muted)}
+#app .nav button.active{color:var(--secondary)}
+#app .nav-moving-capsule::before{background:var(--surface2)}
+#app :is(.top,.nav) .brand-ui-icon [stroke]:not([stroke="none"]){stroke:var(--secondary)}
+#app .nav button.active .brand-heart-shape{fill:var(--accent);stroke:var(--secondary)}
+#app :is(.account-entry,.auth--social,.intro-screen){color:var(--text)}
+#app .account-intro{background:linear-gradient(110deg,var(--surface2),var(--surface))}
+#app :is(.account-back,.account-entry .account-top .account-back){background:var(--surface2);color:var(--secondary)}
+#app .account-entry :is(.account-eyebrow,.account-intro h1){color:var(--text)}
+#app .account-intro h1::after{border-top-color:var(--accent)}
+#app .account-title-rays i{background:var(--accent)}
+#app .account-submit .primary{background:var(--secondary);color:var(--on-secondary)}
+#app .account-entry :is(input,textarea,select),#app :is(input:not([type=checkbox]):not([type=radio]),textarea,select),#modal :is(input,textarea,select){background:var(--bg);color:var(--text);border-color:var(--border);caret-color:var(--secondary)}
+#app input::placeholder,#app textarea::placeholder{color:var(--muted);opacity:.8}
+#app :is(input,textarea,select):focus-visible{outline-color:var(--secondary);border-color:var(--secondary)}
+#app .account-actions .account-browse,#app .account-secondary{color:var(--muted)}
+#app .auth--social .numi-walk{background:radial-gradient(ellipse closest-side,var(--surface2),transparent)}
+#app .auth--social .social-login h2,#app .auth--social .social-button{color:var(--secondary)}
+#app .auth--social .social-gift.google{--gift:var(--bg);--lid:var(--accent);--ink:var(--secondary);--ribbon:#A3161A33}
+#app .auth--social .social-gift.threads{--gift:var(--surface);--lid:var(--surface2);--ink:var(--secondary);--ribbon:var(--bg)}
+#app .intro-art{background:radial-gradient(ellipse,var(--surface2),transparent 72%)}
+#app .intro-orbit,#app .intro-mini-card{background:var(--surface);border-color:var(--border);color:var(--secondary)}
+#app .intro-spark{color:var(--accent)}
+#app .intro-dots [aria-current=step]{background:var(--secondary)}
+#app .interest-screen .interest-type-card{background:var(--surface);border-color:var(--border);color:var(--text)}
+#app .interest-screen .interest-type-card[aria-pressed=true]{background:var(--surface2);border-color:var(--secondary);box-shadow:inset 0 0 0 1px var(--secondary)}
+#app .interest-screen #interest-agencies .pill{background:var(--bg);border-color:var(--border);color:var(--text)}
+#app .interest-screen #interest-agencies .pill.on{background:var(--secondary);border-color:var(--secondary);color:var(--on-secondary)}
+#app .artist-search-box{background:var(--surface);border-color:var(--border)}
+#app .artist-search-box input{background:transparent}
+#app .welcome-screen{background:var(--bg);color:var(--text)}
+#app .welcome-title{color:var(--secondary)}
+#app :is(.map-event-button,.map-radius-select,.map-list-filter .pill,.map-center-controls .pill){border-color:var(--border);color:var(--secondary);background:var(--surface)}
+#app :is(.map-list-filter,.map-center-controls) .pill.on{background:var(--secondary);color:var(--on-secondary);border-color:var(--secondary)}
+#app :is(.map-dock,.map-result){background:var(--bg);border-color:var(--border)}
+
+/* Latest home-only colour overrides. */
+:root{--home-bg:#FBFBF9}
+body:has(.home-main),#app:has(.home-main),#app .main.home-main,#app .home-main::before{background:var(--home-bg)}
+body:has(.home-main) .top{background:var(--home-bg)}
+
+/* Final unified palette: contrasting text on the red ticket stub. */
+#app :is(.ticket-stub,.ticket-tear-piece),#app :is(.ticket-round,.ticket-change,.ticket-artist){color:var(--on-accent)}
+#app .ticket-clover{color:var(--on-accent)}

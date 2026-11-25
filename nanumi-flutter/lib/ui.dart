@@ -1,4 +1,6 @@
+import 'app_palette.dart';
 import 'world_widgets.dart';
+import 'ticket_tear.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -12,29 +14,30 @@ import 'data.dart';
 import 'status_colors.dart';
 import 'sticker_styles.dart';
 import 'wish_button.dart';
+import 'giveaway_envelope.dart';
 
-const ink = Color(0xff303d35),
-    primary = Color(green),
-    cream = Color(0xfffff0d2),
-    mint = Color(0xffa8d59b),
-    paper = Color(0xfffffcf6),
-    cloverSoft = Color(0xffdceecf),
-    coral = Color(0xffed927c),
-    sunlight = Color(0xfff4c86a),
-    homeSurface = Color(0xfff0f7f1),
-    homeHeader = Color(0xffe2efdf),
-    homeButter = Color(0xfffff0bd),
-    homeLavender = Color(0xffe7ddf7),
-    homePeach = Color(0xfffbe2d9),
-    homeInk = Color(0xff263e32),
-    homeMuted = Color(0xff718177),
-    homeMutedReadable = Color(0xff5d6d62);
+const ink = NanumiPalette.secondary,
+    primary = NanumiPalette.secondary,
+    cream = NanumiPalette.bg,
+    mint = NanumiPalette.surface2,
+    paper = NanumiPalette.bg,
+    cloverSoft = NanumiPalette.surface2,
+    coral = NanumiPalette.accent,
+    sunlight = NanumiPalette.accent,
+    homeSurface = NanumiPalette.surface,
+    homeHeader = NanumiPalette.surface2,
+    homeButter = NanumiPalette.surface,
+    homeLavender = NanumiPalette.ticketStub,
+    homePeach = NanumiPalette.surface2,
+    homeInk = NanumiPalette.secondary,
+    homeMuted = NanumiPalette.muted,
+    homeMutedReadable = NanumiPalette.muted;
 
 // Home badge surfaces are independent of the shared map-marker palette.
 const homeBadgePalette = <String, (Color, Color)>{
   '진행 중': (homePeach, Color(0xff874c3e)),
   '자리 비움': (homeButter, Color(0xff6b542d)),
-  '예정': (Color(0xffe8f3e3), Color(0xff365d40)),
+  '예정': (Color(0xffe8f3e3), NanumiPalette.secondary),
   '종료': (Color(0xffeff0f2), Color(0xff565d66)),
 };
 
@@ -111,7 +114,9 @@ class ConcertTicket extends StatelessWidget {
     required this.venue,
     required this.round,
     required this.onTap,
+    this.tearToken = 0,
   });
+  final int tearToken;
   final String title, date, venue, round;
   final VoidCallback onTap;
 
@@ -124,7 +129,7 @@ class ConcertTicket extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x24287347),
+              color: Color(0x2401422b),
               blurRadius: 14,
               offset: Offset(0, 4),
             ),
@@ -133,7 +138,7 @@ class ConcertTicket extends StatelessWidget {
         child: ClipPath(
           clipper: _TicketClipper(stubWidth),
           child: Material(
-            color: primary,
+            color: NanumiPalette.ticket,
             child: InkWell(
               onTap: onTap,
               child: IntrinsicHeight(
@@ -166,14 +171,14 @@ class ConcertTicket extends StatelessWidget {
                                     Icon(
                                       Icons.confirmation_number_outlined,
                                       size: 14,
-                                      color: Colors.white,
+                                      color: NanumiPalette.onSecondary,
                                     ),
                                     SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
                                         '선택한 공연',
                                         style: TextStyle(
-                                          color: Colors.white,
+                                          color: NanumiPalette.onSecondary,
                                           fontSize: 11,
                                         ),
                                       ),
@@ -186,7 +191,7 @@ class ConcertTicket extends StatelessWidget {
                                   child: Text(
                                     title,
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: NanumiPalette.onSecondary,
                                       fontSize: 17,
                                       height: 1.45,
                                       fontWeight: FontWeight.w800,
@@ -199,7 +204,7 @@ class ConcertTicket extends StatelessWidget {
                                   child: Text(
                                     date,
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: NanumiPalette.onSecondary,
                                       fontSize: 13,
                                       height: 1.5,
                                     ),
@@ -209,7 +214,7 @@ class ConcertTicket extends StatelessWidget {
                                   Text(
                                     venue,
                                     style: const TextStyle(
-                                      color: Color(0xffeff8e6),
+                                      color: NanumiPalette.onSecondary,
                                       fontSize: 12,
                                       height: 1.5,
                                     ),
@@ -220,65 +225,71 @@ class ConcertTicket extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Container(
+                    TicketStubTear(
+                      tearToken: tearToken,
                       width: stubWidth,
-                      color: homeLavender,
-                      child: Stack(
-                        children: [
-                          const Positioned(
-                            left: 0,
-                            top: 8,
-                            bottom: 8,
-                            width: 2,
-                            child: CustomPaint(painter: _TicketDashes()),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 16,
+                      signature: '$title|$date|$venue|$round',
+                      round: round,
+                      builder: (stubRound) => Container(
+                        width: stubWidth,
+                        color: homeLavender,
+                        child: Stack(
+                          children: [
+                            const Positioned(
+                              left: 0,
+                              top: 8,
+                              bottom: 8,
+                              width: 2,
+                              child: CustomPaint(painter: _TicketDashes()),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const ExcludeSemantics(
-                                  child: SizedBox(
-                                    width: 23,
-                                    height: 23,
-                                    child: Icon(
-                                      Icons.local_florist_outlined,
-                                      color: primary,
-                                      size: 23,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 16,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const ExcludeSemantics(
+                                    child: SizedBox(
+                                      width: 23,
+                                      height: 23,
+                                      child: Icon(
+                                        Icons.local_florist_outlined,
+                                        color: NanumiPalette.onAccent,
+                                        size: 23,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                WorldEntrance(
-                                  signature: '$title|$date|$venue|$round',
-                                  child: Text(
-                                    round,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                                  const SizedBox(height: 8),
+                                  WorldEntrance(
+                                    signature: '$title|$date|$venue|$round',
+                                    child: Text(
+                                      stubRound,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: NanumiPalette.onAccent,
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  const Text(
+                                    '회차 변경 ›',
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: primary,
-                                      fontSize: 19,
-                                      fontWeight: FontWeight.w800,
+                                    style: TextStyle(
+                                      color: NanumiPalette.onAccent,
+                                      fontSize: 11,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  '회차 변경 ›',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Color(0xff506542),
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -456,7 +467,7 @@ class NButton extends StatelessWidget {
             style: sticker
                 ? FilledButton.styleFrom(
                     elevation: 1,
-                    shadowColor: const Color(0x24287347),
+                    shadowColor: const Color(0x2401422b),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -487,6 +498,19 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final state = stateOf(row), standard = colorsForStatus(state);
+    if (homeStyle) {
+      return Text(
+        state,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          color: state == '진행 중'
+              ? const Color(0xffb85f62)
+              : standard.foreground,
+          height: 1.4,
+        ),
+      );
+    }
     final palette = homeStyle ? homeBadgePalette[state] : null;
     final background = palette?.$1 ?? standard.background;
     final foreground = palette?.$2 ?? standard.foreground;
@@ -529,22 +553,19 @@ class GiveawayCard extends StatelessWidget {
   final Color? thumbnailTone;
   @override
   Widget build(BuildContext c) => WishCardFeedback(
-    radius: homeStyle ? 26 : 20,
+    radius: homeStyle ? 0 : 20,
     builder: (onGlow) => Card(
-      color: homeStyle ? Colors.white : null,
+      color: homeStyle ? NanumiPalette.bg : null,
       surfaceTintColor: homeStyle ? Colors.transparent : null,
-      elevation: homeStyle ? 1.5 : null,
+      elevation: homeStyle ? 0 : null,
       shape: homeStyle
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(26),
-              side: const BorderSide(color: Color(0xffd9e8d5)),
-            )
+          ? RoundedRectangleBorder(borderRadius: BorderRadius.zero)
           : null,
-      shadowColor: homeStyle ? const Color(0x10287347) : null,
+      shadowColor: homeStyle ? Colors.transparent : null,
       clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.only(bottom: 11),
+      margin: homeStyle ? EdgeInsets.zero : const EdgeInsets.only(bottom: 11),
       child: InkWell(
-        borderRadius: BorderRadius.circular(homeStyle ? 26 : 20),
+        borderRadius: BorderRadius.circular(homeStyle ? 0 : 20),
         onTap: open,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 128),
@@ -552,20 +573,19 @@ class GiveawayCard extends StatelessWidget {
             padding: const EdgeInsets.all(11),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(homeStyle ? 19 : 12),
-                  child: Container(
-                    color: homeStyle
-                        ? thumbnailTone ?? homeSurface
-                        : Colors.transparent,
-                    padding: EdgeInsets.all(homeStyle ? 5 : 0),
-                    child: photo(
-                      row['photo'],
-                      width: homeStyle ? 72 : 80,
-                      height: homeStyle ? 72 : 80,
+                if (homeStyle)
+                  ListenableBuilder(
+                    listenable: data,
+                    builder: (context, _) => GiveawayEnvelope(
+                      saved: data.wishes.contains(row['id']),
+                      photo: photo(row['photo'], width: 70, height: 72),
                     ),
+                  )
+                else
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: photo(row['photo'], width: 80, height: 80),
                   ),
-                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -573,36 +593,65 @@ class GiveawayCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      StatusBadge(row, fontSize: 12, homeStyle: homeStyle),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: homeStyle ? 8 : 0,
+                        ),
+                        child: StatusBadge(
+                          row,
+                          fontSize: 12,
+                          homeStyle: homeStyle,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text(
-                        row['name'],
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                          height: 1.35,
-                          color: homeStyle ? homeInk : null,
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: homeStyle ? 8 : 0,
+                        ),
+                        child: Text(
+                          row['name'],
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                            height: 1.35,
+                            color: homeStyle ? homeInk : null,
+                          ),
                         ),
                       ),
                       Container(
                         margin: EdgeInsets.only(top: homeStyle ? 3 : 0),
                         padding: EdgeInsets.symmetric(
                           horizontal: homeStyle ? 8 : 0,
-                          vertical: homeStyle ? 2 : 0,
                         ),
-                        decoration: homeStyle
-                            ? BoxDecoration(
-                                color: cloverSoft,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: const Color(0xffc5ddba),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '남은 수량 ',
+                                style: TextStyle(
+                                  color: homeStyle
+                                      ? NanumiPalette.muted
+                                      : primary,
+                                  fontWeight: homeStyle
+                                      ? FontWeight.w400
+                                      : FontWeight.w700,
                                 ),
-                              )
-                            : null,
-                        child: Text(
-                          '남은 수량 ${row['remaining']}개',
+                              ),
+                              TextSpan(
+                                text: '${row['remaining']}개',
+                                style: TextStyle(
+                                  color: homeStyle
+                                      ? NanumiPalette.secondary
+                                      : primary,
+                                  fontWeight: homeStyle
+                                      ? FontWeight.w800
+                                      : FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                           style: TextStyle(
                             color: primary,
                             fontWeight: FontWeight.w700,
@@ -612,14 +661,19 @@ class GiveawayCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
-                        row['nickname'],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: homeStyle ? homeMutedReadable : Colors.grey,
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: homeStyle ? 8 : 0,
+                        ),
+                        child: Text(
+                          row['nickname'],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.4,
+                            color: homeStyle ? homeMutedReadable : Colors.grey,
+                          ),
                         ),
                       ),
                     ],
