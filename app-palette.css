@@ -406,3 +406,13 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app .my-giveaways .mine-stock-row strong{color:#01422B}
 #app .my-giveaways .mine-stock-row>.btn{flex:none;width:44px;min-height:44px;padding:0;border-radius:14px;font-size:20px}
 #app .my-giveaways .mine-updated{display:block;margin-top:8px;text-align:right;font-size:12px;color:#426E5E}
+
+/* Natural wrinkled paper in the requested sage background. */
+#app:has(.home-main){--home-paper-texture:url('./paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+:root #app .main.home-main{background:transparent}
+#app:has(.home-main)>.top,#app:has(.home-main)>.nav{background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app .home-main .home-feed{background:#F4F1EA55}
+
+/* Let the paper continue behind the ticket and artist rails. */
+#app .main.home-main::before,#app .main.home-main::after{content:none;display:none;background:none}
+#app .home-main .artist-filters,#app .home-main .home-concert-group{background:transparent;border:0;box-shadow:none}
