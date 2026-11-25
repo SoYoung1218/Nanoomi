@@ -5,11 +5,11 @@ const error={hidden:true},label={},hint={textContent:'위치를 골라 주세요
 const node={clientWidth:350,clientHeight:280,dataset:{map:'editor',venue:'d1'},querySelector:s=>s==='.venue-map-error'?error:{}};
 let options,pins=0;
 class MapStub{constructor(o){options=o;this.touchZoomRotate={disableRotation(){}};}on(k,fn){handlers[k]=fn;}resize(){}getCanvas(){return {};}}
-const ctx=vm.createContext({window:{mapboxgl:{Map:MapStub},nanumiMapboxConfig:{style:'mapbox://styles/test',accessToken:'public-test'}},document:{querySelectorAll:()=>[node]},events:[venue],liveMaps:new Map(),mapSelection:{pulse:0},formDraft:{x:null,y:null},longitudeMeters:()=>88000,mapCamera:null,initialMapZoom:15,
+const ctx=vm.createContext({window:{maplibregl:{Map:MapStub},mapboxgl:{Map:MapStub},nanumiMapboxConfig:{style:'mapbox://styles/test',accessToken:'public-test'}},venueMapStyle:'https://tiles.openfreemap.org/styles/liberty',styleVenueMap:(_old,next)=>next,document:{querySelectorAll:()=>[node]},events:[venue],liveMaps:new Map(),mapSelection:{pulse:0},formDraft:{x:null,y:null},longitudeMeters:()=>88000,mapCamera:null,initialMapZoom:15,
   app:{querySelector:s=>s==='.place-picked'?label:hint},mapPins:()=>pins++,removeMap(){},venueCenter:v=>[v.lng,v.lat],pinCoordinates:(p,v)=>[v.lng+(p.x-500)/88000,v.lat-(p.y-450)/111320],saveCurrentView(){},setTimeout:()=>1,clearTimeout(){},console});
 vm.runInContext(app.slice(app.indexOf('function drawMaps()'),app.indexOf('function hideMapGiveaways()')),ctx);
 vm.runInContext('drawMaps()',ctx);
-assert.equal(options.style,'mapbox://styles/test');
+assert.equal(options.style,ctx.venueMapStyle,'editor uses the same map style as the map tab');
 handlers.click({lngLat:{lng:venue.lng+.001,lat:venue.lat+.001}});
 assert.equal(ctx.formDraft.x,588);assert.equal(ctx.formDraft.y,339);
 assert.equal(hint.textContent,'');assert.match(label.textContent,/지정했어요/);assert.ok(pins>=2);

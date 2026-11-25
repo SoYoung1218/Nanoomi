@@ -35,8 +35,36 @@
 #app .home-filter-check{background:var(--secondary);color:var(--on-secondary)}
 #app .home-clover{background:var(--surface2)}
 #app .home-feed{background:var(--bg);border-color:var(--border)}
+#app .home-main .home-list-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;width:100%;padding-inline:12px 0;box-sizing:border-box}
+#app .home-list-heading h2{margin:0;flex:none}
+#app .home-list-heading .home-list-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;margin-left:auto;min-width:0}
+#app .home-list-heading .bulk-refresh{flex:none;margin:0;align-self:center;box-sizing:border-box}
+#app .home-list-heading .home-refreshed-at{white-space:nowrap}
+#app .home-list-section{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+#app .home-list-section>.home-list-heading,#app .home-list-section>.home-feed{grid-column:1/-1;min-width:0}
+#app .home-list-section>.chips{grid-column:1;min-width:0;margin-bottom:12px}
+#app .home-filter-refresh{grid-column:2;display:flex;align-items:center;justify-content:flex-end;align-self:center;margin:0 0 12px}
+#app .home-filter-refresh .bulk-refresh{flex:none;margin:0;width:44px;height:44px;min-height:44px;box-sizing:border-box}
 #app .home-feed .card.home-giveaway{background:transparent;border-bottom-color:var(--border)}
 #app .home-feed .home-goods-image{background:transparent}
+#app .home-filter-card--agency,#app .home-filter-card--agency.is-favorite{background:#FBFBF9}
+#app .home-filter-card--agency.is-current,#app .home-filter-card--agency.is-favorite.is-current{background:#DDE5E0;border-color:#01422B}
+#app .home-filter-check{color:#01422B}
+#app .home-main .home-feed{background:#FBFBF9}
+#app .home-main .home-feed .card.home-giveaway{border-bottom:1px dashed #C4D2CC}
+#app .home-main .home-feed .card.home-giveaway:last-child{border-bottom:0}
+#app .nav:has(button.active[data-action="tab:home"]) .nav-moving-capsule::before{background:#DDE5E0}
+#app .nav .nav-menu-pop[data-action="tab:map"] .brand-ui-icon{animation:winter-pin-settle 240ms ease-out 1}
+#app .nav .nav-menu-pop[data-action="tab:my"] .brand-ui-icon{animation:winter-scarf-settle 220ms ease-out 1}
+@keyframes winter-pin-settle{0%{transform:translateY(-3px) scale(.95)}65%{transform:translateY(1px) scale(1.04)}100%{transform:translateY(0) scale(1)}}
+@keyframes winter-scarf-settle{0%{transform:rotate(-5deg) scale(.96)}60%{transform:rotate(3deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#app .nav .nav-menu-pop .brand-ui-icon{animation:none}}
+#app .home-main .home-giveaway .card-body{min-width:0;gap:5px}
+#app .home-main .home-giveaway .card-body>.badge{font-size:14px;line-height:1.4;font-weight:800}
+#app .home-main .home-giveaway .card-body h3{font-size:18px;line-height:1.4;font-weight:800}
+#app .home-main .home-giveaway .home-stock{font-size:15px;line-height:1.4}
+#app .home-main .home-giveaway .home-stock strong{font-size:17px;line-height:1.4}
+#app .home-main .home-giveaway .home-giver{font-size:14px;line-height:1.4}
 #app .envelope-photo{background:var(--bg);border-color:var(--border)}
 #app .envelope-thumb::before{background:var(--surface);border-color:var(--border)}
 #app .envelope-pocket{background:var(--surface2);border-color:var(--border)}
@@ -48,6 +76,9 @@
 #app .home-giveaway .home-stock strong{color:var(--secondary)}
 #app .wish-button>.wish-heart-icon{stroke:var(--secondary)}
 #app .wish-button.is-saved>.wish-heart-icon{fill:var(--accent)}
+#app .map-result .wish-button,
+#app .map-result .wish-button:is(:hover,:active,:focus){background:transparent;border:0;box-shadow:none}
+#app .map-result .wish-button:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
 #app .concert-ticket{background:transparent}
 #app .ticket-main{background:var(--secondary)}
 #app :is(.ticket-title,.ticket-date,.ticket-venue,.ticket-eyebrow){color:var(--on-secondary)}
@@ -60,7 +91,50 @@
 #app :is(.top,.nav) .brand-ui-icon [stroke]:not([stroke="none"]){stroke:var(--secondary)}
 #app .nav button.active .brand-heart-shape{fill:var(--accent);stroke:var(--secondary)}
 #app :is(.account-entry,.auth--social,.intro-screen){color:var(--text)}
-#app .account-intro{background:linear-gradient(110deg,var(--surface2),var(--surface))}
+@font-face{font-family:'Heejoy';src:url('fonts/HEEJOY-ExtraBold.woff2') format('woff2');font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:'Heejoy';src:url('fonts/HEEJOY-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:'NanumSquareRound';src:url('fonts/NanumSquareRound.woff') format('woff');font-style:normal;font-weight:400;font-display:swap}
+#app .concert-ticket{font-family:'NanumSquareRound',sans-serif}
+#app .concert-ticket .ticket-title{font-family:'Heejoy',sans-serif;font-weight:700}
+#app .concert-ticket .ticket-round-number{font-family:'Heejoy',sans-serif;font-weight:800}
+#app :is(.auth-wordmark,.intro-brand){font-family:'Heejoy',sans-serif;font-weight:800}
+#app .intro-screen,
+#app .intro-screen :is(h1,p,button,.intro-mini-card,.intro-mini-card>span){font-family:'Heejoy',sans-serif;font-weight:800}
+#app .account-entry .account-intro{background:transparent;border:0;box-shadow:none}
+#app .account-entry .account-intro h1{font-family:'Heejoy',sans-serif;font-weight:800;letter-spacing:0;line-height:1.4}
+#app .auth-wordmark{font-size:clamp(64px,18vw,88px)}
+#app .intro-brand{font-size:34px}
+#app .intro-copy h1{font-size:clamp(24px,6.2vw,30px);line-height:1.4}
+#app .intro-copy p{font-size:clamp(16px,4.1vw,18px);line-height:1.65}
+#app .intro-mini-card{font-size:16px}
+#app .intro-mini-card>span{font-size:14px}
+#app .intro-skip.btn{font-size:16px}
+#app .intro-next.btn{font-size:20px}
+#app .account-entry .account-intro h1{font-size:clamp(22px,8cqi,30px)}
+#app .account-wave-title .account-wave-line{display:block;white-space:nowrap;padding-block:4px}
+#app .account-wave-letter{display:inline-block;transform:translateY(var(--wave-y)) rotate(var(--wave-tilt));animation:account-letter-pop 440ms ease-out var(--wave-delay) 1 both}
+#app .account-entry .account-wave-title::after{content:none}
+#app .account-wave-line{display:block;white-space:nowrap;line-height:1.65}
+#app .account-wave-letter{display:inline-block;transform:translateY(var(--wave-y)) rotate(var(--wave-tilt));animation:account-letter-pop 300ms ease-out var(--wave-delay) 1 both}
+@keyframes account-letter-pop{0%{opacity:0;transform:translateY(-18px) rotate(var(--wave-tilt)) scale(.96)}65%{opacity:1;transform:translateY(calc(var(--wave-y) + 2px)) rotate(var(--wave-tilt)) scale(1.04)}100%{opacity:1;transform:translateY(var(--wave-y)) rotate(var(--wave-tilt))}}
+@media(prefers-reduced-motion:reduce){#app .account-wave-letter{animation:none}}
+#app .account-entry .form-panel{background:transparent;border:0;box-shadow:none}
+#app .account-entry .form-panel input:not([type=checkbox]){background:#FBFBF9}
+#app .auth--social .social-options{grid-template-columns:repeat(2,minmax(0,1fr));max-width:200px}
+#app .account-entry .account-footer .btn,
+#app .account-entry .account-footer .btn:is(:hover,:active){background:transparent;border-color:transparent;box-shadow:none}
+@media (prefers-reduced-motion: no-preference) {
+  #app .account-intro .account-mascot-group img {
+    transform-origin: center bottom;
+    animation: account-numi-hop 650ms ease-out 1 both;
+  }
+}
+@keyframes account-numi-hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(0) scale(1.025, .97); }
+  47% { transform: translateY(-7px) scale(.99, 1.02); }
+  76% { transform: translateY(0) scale(1.015, .985); }
+}
 #app :is(.account-back,.account-entry .account-top .account-back){background:var(--surface2);color:var(--secondary)}
 #app .account-entry :is(.account-eyebrow,.account-intro h1){color:var(--text)}
 #app .account-intro h1::after{border-top-color:var(--accent)}
@@ -70,6 +144,7 @@
 #app input::placeholder,#app textarea::placeholder{color:var(--muted);opacity:.8}
 #app :is(input,textarea,select):focus-visible{outline-color:var(--secondary);border-color:var(--secondary)}
 #app .account-actions .account-browse,#app .account-secondary{color:var(--muted)}
+#app .account-entry .account-footer button[data-action="tab:home"] { background: transparent; text-decoration: none; }
 #app .auth--social .numi-walk{background:radial-gradient(ellipse closest-side,var(--surface2),transparent)}
 #app .auth--social .social-login h2,#app .auth--social .social-button{color:var(--secondary)}
 #app .auth--social .social-gift.google{--gift:var(--bg);--lid:var(--accent);--ink:var(--secondary);--ribbon:#A3161A33}
@@ -77,7 +152,8 @@
 #app .intro-art{background:radial-gradient(ellipse,var(--surface2),transparent 72%)}
 #app .intro-orbit,#app .intro-mini-card{background:var(--surface);border-color:var(--border);color:var(--secondary)}
 #app .intro-spark{color:var(--accent)}
-#app .intro-dots [aria-current=step]{background:var(--secondary)}
+#app .intro-dots button[aria-current=step]{background:transparent}
+#app .intro-dots button[aria-current=step]::after{background:var(--secondary)}
 #app .interest-screen .interest-type-card{background:var(--surface);border-color:var(--border);color:var(--text)}
 #app .interest-screen .interest-type-card[aria-pressed=true]{background:var(--surface2);border-color:var(--secondary);box-shadow:inset 0 0 0 1px var(--secondary)}
 #app .interest-screen #interest-agencies .pill{background:var(--bg);border-color:var(--border);color:var(--text)}
@@ -197,17 +273,116 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app .ticket-stub .ticket-artist{font-size:15px;font-weight:800;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
 #app .ticket-watermark,#app .ticket-clover{display:none}
 
+/* Onboarding: quiet sage depth fading into warm white. */
+#app .wrap.main.onboarding-main{background:linear-gradient(180deg,#DDE5E0 0%,#DDE5E0 20%,#FBFBF9 78%)}
+#app .intro-screen{background:radial-gradient(ellipse at 85% 12%,#426E5E12,transparent 48%)}
+#app .intro-art{background:radial-gradient(ellipse,#DDE5E0 0%,#426E5E0A 38%,transparent 72%)}
+
 /* Snow-covered venue: seasonal marker palette is map-only. */
-#app .giveaway-map-screen{--pin-live:#01422B;--pin-live-ribbon:#01422B;--pin-closed:#9CADB8;--pin-closed-ribbon:#9CADB8}
-#app .giveaway-pin.live{--pin-selection-color:#01422B}
-#app .giveaway-pin:is(.ended,.closed){--pin-selection-color:#9CADB8}
-#app .giveaway-pin.live .map-gift{--gift:#01422B;--lid:#01422B}
-#app .giveaway-pin:is(.ended,.closed) .map-gift{--gift:#9CADB8;--lid:#9CADB8}
-#app .giveaway-pin.selected:not(.multiple) .map-gift{--ribbon:#A3161A}
-#app .giveaway-pin.selected:not(.multiple) .map-gift i{color:#A3161A}
+#app .giveaway-map-screen{--pin-live:var(--status-live);--pin-live-ribbon:var(--status-live);--pin-away:var(--status-away);--pin-away-ribbon:var(--status-away);--pin-upcoming:var(--status-upcoming);--pin-upcoming-ribbon:var(--status-upcoming);--pin-closed:var(--status-ended);--pin-closed-ribbon:var(--status-ended)}
+#app .giveaway-pin.live{--pin-selection-color:var(--status-live)}
+#app .giveaway-pin:is(.ended,.closed){--pin-selection-color:var(--status-ended)}
+#app .giveaway-pin.live .map-gift{--gift:var(--status-live);--lid:var(--status-live)}
+#app .giveaway-pin.away .map-gift{--gift:var(--status-away);--lid:var(--status-away)}
+#app .giveaway-pin.upcoming .map-gift{--gift:var(--status-upcoming);--lid:var(--status-upcoming)}
+#app .giveaway-pin:is(.ended,.closed) .map-gift{--gift:var(--status-ended);--lid:var(--status-ended)}
+#app .giveaway-pin.multiple .map-gift{--gift:var(--map-multiple);--lid:var(--map-multiple)}
+#app :is(.home-giveaway,.map-result) .badge.live{color:var(--status-live)}
+#app :is(.home-giveaway,.map-result) .badge.away{color:var(--status-away)}
+#app :is(.home-giveaway,.map-result) .badge.upcoming{color:var(--status-upcoming)}
+#app :is(.home-giveaway,.map-result) .badge.ended{color:var(--status-ended)}
+#app .giveaway-pin.selected:not(.multiple) .map-gift i{color:#A3161A;transform:scale(1.1);transform-origin:center bottom}
+#app .giveaway-pin.multiple .map-pin-visual{transform:scale(1)}
+#app .giveaway-pin.multiple .map-gift{--ribbon:#fff9}
+#app .giveaway-pin.multiple .map-gift i{color:var(--lid)}
+#app .map .giveaway-pin.selected:not(.multiple) .map-pin-visual::before{content:none}
+#app .map .giveaway-pin.selected.map-pulse:not(.multiple) .map-pin-visual{animation:nanumi-map-select .2s ease-out 1}
+@media(prefers-reduced-motion:reduce){#app .map .giveaway-pin.selected.map-pulse:not(.multiple) .map-pin-visual{animation:none}}
 #app .venue-fixed-label{background:#FBFBF9;color:#01422B}
-#app .venue-map-legend .dot:not(.away):not(.upcoming):not(.closed):not(.multiple){background:#01422B;border-color:#01422B}
-#app .venue-map-legend .dot.closed{background:#9CADB8;border-color:#9CADB8}
+#app .map-empty-overlay{position:absolute;z-index:3;left:16px;right:16px;top:60px;display:grid;gap:5px;padding:14px 16px;border-radius:18px;background:#FBFBF9F2;color:#01422B;text-align:center;box-shadow:0 3px 12px #01422B12;pointer-events:none}
+#app .map-empty-overlay strong{font-size:14px}
+#app .map-empty-overlay span{font-size:12px;color:#426E5E;line-height:1.5}
+#app .venue-map-panel:has(.is-regional-map) .map-empty-overlay{display:none}
+#modal.concert-choice-dialog{scrollbar-width:none}
+#modal.location-pick-dialog[open]{position:fixed;inset:16px 0;margin:auto;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+#modal.location-pick-dialog .map[data-map="pick"]{height:clamp(280px,52dvh,540px);min-height:280px;flex:none}
+#modal.location-pick-dialog>.section-heading{flex:none}
+#modal.concert-choice-dialog::-webkit-scrollbar{display:none}
+#modal.map-place-sheet,#modal.map-place-sheet .map-place-list{scrollbar-width:none;-ms-overflow-style:none}
+#modal.map-place-sheet::-webkit-scrollbar,#modal.map-place-sheet .map-place-list::-webkit-scrollbar{display:none;width:0;height:0}
+#modal.concert-choice-dialog .section-heading h2{display:flex;align-items:center;gap:8px}
+.concert-choice-snowflake{flex:none;width:21px;height:21px}
+#modal .concert-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 15px;border:1px solid #C4D2CC;border-radius:18px;background:#FBFBF9;color:#01422B;text-align:left;box-shadow:none;min-height:76px}
+#modal .concert-choice.is-selected{background:#ECF0ED;color:#01422B}
+.concert-choice-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}
+.concert-choice-copy strong{font-size:15px;line-height:1.45;font-weight:800;overflow-wrap:anywhere}
+.concert-favorite-snow{display:inline-block;width:15px;height:15px;margin-right:6px;vertical-align:-2px;object-fit:contain}
+.post-artist-picker{display:grid;gap:8px;min-width:0}
+.post-artist-search-wrap{position:relative;min-width:0}
+.post-artist-search-wrap>.icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#426E5E;pointer-events:none}
+#app .post-artist-search-wrap input{width:100%;box-sizing:border-box;padding-left:40px;border:1px solid #C4D2CC;border-radius:16px;background:#FBFBF9}
+.post-artist-results{display:grid;gap:5px;overflow:visible}
+.post-artist-results[hidden]{display:none}
+#app .post-artist-result{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-height:48px;padding:10px 12px;text-align:left;white-space:normal;background:#FBFBF9;border:1px solid #DDE5E0;border-radius:14px}
+.post-artist-result strong{font-size:14px;color:#01422B}
+.post-artist-result small,.post-artist-search-note{font-size:12px;line-height:1.5;color:#426E5E}
+.post-artist-search-note{margin:4px 0}
+#modal.post-artist-dialog[open]{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 32px)}
+#modal.post-artist-dialog>.section-heading,.post-artist-dialog-search{flex:none}
+.post-artist-dialog-search{display:block;margin:0 0 14px}
+.post-artist-dialog-search .post-artist-search-wrap{display:block}
+#modal .post-artist-dialog-search input{width:100%;box-sizing:border-box;min-height:48px;padding:12px 12px 12px 40px;border:1px solid #C4D2CC;border-radius:16px;background:#FBFBF9;color:#01422B}
+.post-artist-dialog-results{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:2px}
+.post-artist-dialog-results::-webkit-scrollbar{display:none}
+#app .post-artist-open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 15px;border:1px solid #C4D2CC;border-radius:18px;background:#FBFBF9;color:#01422B;text-align:left;box-shadow:none}
+/* Compact agency capsules; artist cards retain their original proportions. */
+#app .home-main .home-filter-card--agency{width:100px;min-width:100px;height:48px;min-height:48px;flex:0 0 100px;padding:9px 15px;border-radius:999px;background:#FBFBF9;border:1px solid #C4D2CC;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#app .home-main .home-filter-card--agency.is-current{background:#DDE5E0;border:2px solid #01422B}
+#app .home-main .home-filter-card--agency.has-logo>.home-filter-label{display:none}
+#app .home-main .home-filter-card--agency .home-filter-symbol{display:flex;align-items:center;justify-content:center;width:100%;height:28px;max-height:28px}
+#app .home-main .home-filter-card--agency .home-filter-logo{width:100%;height:100%;object-fit:contain;max-width:70px;max-height:28px}
+#app .home-main .home-filter-card--agency .home-filter-check{top:3px;right:4px}
+#app .home-main .home-filter-card--agency.has-logo .home-filter-label{display:none}
+#app .home-main .home-filter-card--agency.is-current{background:#DDE5E0;border:2px solid #01422B}
+#app .home-main .home-filter-card--agency.is-text-only .home-filter-label{font-size:14px;font-weight:800}
+#app .home-main .home-fixed-artists{align-items:center}
+#app .home-main .home-filter-check{background:#01422B;color:#FBFBF9}
+.concert-choice-copy small{font-size:12px;line-height:1.55;color:#426E5E;font-weight:400}
+.concert-choice-selected{font-size:11px;line-height:1.4;color:#01422B;font-weight:700}
+.concert-choice-ribbon{flex:none;width:26px;height:26px;color:#A3161A}
+#modal .concert-choice>.icon{flex:none;width:18px;height:18px;color:#426E5E}
+#modal .concert-choice:focus-visible{outline:2px solid #01422B;outline-offset:2px}
+#app .map .marker.regional-pin{width:68px;height:68px;min-width:68px;min-height:68px;border-radius:50%;overflow:hidden;border:2px solid #FBFBF9;background:#C4D2CC;box-shadow:0 3px 10px #01422B20}
+#app .regional-pin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55);pointer-events:none}
+#app .regional-pin>strong{position:relative;z-index:1;color:#01422B;font-size:26px;font-weight:800;line-height:1;pointer-events:none}
+#app .venue-map-panel:has(.is-regional-map) :is(.map-dock,.map-card-close,.map-group-navigation,.venue-fixed-label){display:none}
+#app :is(.venue-fixed-label,.venue-diagram-label){color:#01422B;font-weight:800}
+#app .venue-map-legend .dot:not(.away):not(.upcoming):not(.closed):not(.multiple){background:#D97878;border-color:#D97878}
+#app .venue-map-legend .dot.away{background:#D9A06C;border-color:#D9A06C}
+#app .venue-map-legend .dot.upcoming{background:#7FAF91;border-color:#7FAF91}
+#app .venue-map-legend .dot.closed{background:#A9ADB3;border-color:#A9ADB3;opacity:1}
 .map-clover-button .map-snowball circle,.map-clover-button.is-active .map-snowball circle{fill:#E8F1F7;stroke:none}
 .map-clover-button .map-snowball path,.map-clover-button.is-active .map-snowball path{fill:#FBFBF9}
 .map-clover-button.is-active .map-snowball circle{stroke:#7497B6;stroke-width:1.5}
+
+
+/* Holiday styling for the home inventory confirmation. */
+#toast.toast-holiday:not(:empty) {
+  background: #01422B;
+  color: #FBFBF9;
+  border-inline-start: 4px solid #A3161A;
+}
+#toast.toast-holiday:not(:empty)::before {
+  content: '❄' / '';
+  display: inline-block;
+  margin-inline-end: 6px;
+  color: #DEE7EE;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #toast.toast-holiday:not(:empty)::before { animation: toast-snow-pop 320ms ease-out; }
+}
+@keyframes toast-snow-pop {
+  0% { transform: scale(.75); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}

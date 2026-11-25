@@ -17,6 +17,8 @@ window.NanumiMapInteraction=(()=>{
     constructor(){this.activeId=null;this.expanded=new Set();this.families=[];this.pulse=0;this.spreadPulse=0;this.recentExpanded=new Set();}
     expand(ids){
       ids=[...new Set(ids)];if(!ids.length)return [];
+      // Only the latest opened family stays expanded.
+      this.expanded.clear();this.families=[];
       this.recentExpanded=new Set(ids.length<=5?ids:[]);
       ids.forEach(id=>{if(ids.length<=5)this.expanded.add(id);else this.expanded.delete(id);});
       this.families=this.families.filter(group=>!group.some(id=>ids.includes(id)));
