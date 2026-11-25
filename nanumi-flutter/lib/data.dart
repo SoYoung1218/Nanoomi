@@ -220,12 +220,51 @@ class NanumiData extends ChangeNotifier {
     int size = 5,
     bool lookahead = false,
     bool own = false,
+  }) => _feed(
+    event: event,
+    artist: artist,
+    state: state,
+    page: page,
+    size: size,
+    lookahead: lookahead,
+    own: own,
+  );
+
+  Future<List<RecordData>> feedByArtists(
+    Iterable<String> names, {
+    String state = '전체',
+    int page = 0,
+    int size = 5,
+    bool lookahead = false,
+  }) {
+    final unique = names.toSet().toList();
+    if (unique.isEmpty) return Future.value(<RecordData>[]);
+    return _feed(
+      artistNames: unique,
+      state: state,
+      page: page,
+      size: size,
+      lookahead: lookahead,
+    );
+  }
+
+  Future<List<RecordData>> _feed({
+    String? event,
+    String? artist,
+    List<String>? artistNames,
+    String state = '전체',
+    int page = 0,
+    int size = 5,
+    bool lookahead = false,
+    bool own = false,
   }) async {
     var query = client.from('nanumi_giveaway_feed').select();
     if (event != null) {
       query = query.eq('event_id', event);
     } else if (artist != null) {
       query = query.eq('artist_name', artist);
+    } else if (artistNames != null) {
+      query = query.inFilter('artist_name', artistNames);
     }
     if (own) query = query.eq('owner_id', uid!);
     const map = {

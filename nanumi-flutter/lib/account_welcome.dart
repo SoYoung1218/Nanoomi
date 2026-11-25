@@ -1,3 +1,5 @@
+import 'app_palette.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -6,7 +8,7 @@ class AccountPageBackdrop extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: const Color(0xfff0f7f1),
+    color: NanumiPalette.bg,
     child: Stack(
       children: [
         Positioned(
@@ -44,11 +46,11 @@ class AccountSubmitButton extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(22),
       gradient: const LinearGradient(
-        colors: [Color(0xff287347), Color(0xff2e8050)],
+        colors: [NanumiPalette.secondary, NanumiPalette.secondary],
       ),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x20287347),
+          color: Color(0x2001422b),
           blurRadius: 14,
           offset: Offset(0, 6),
         ),
@@ -96,7 +98,7 @@ class _WelcomeUnderline extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xffffe17b)
+      ..color = NanumiPalette.accent
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
@@ -128,7 +130,7 @@ class AccountWelcomeCard extends StatelessWidget {
         padding: EdgeInsets.all(compact ? 14 : 18),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xffe1f3e2), Color(0xffe7f5e7)],
+            colors: [NanumiPalette.surface2, NanumiPalette.surface2],
           ),
           borderRadius: BorderRadius.circular(28),
         ),
@@ -149,7 +151,7 @@ class AccountWelcomeCard extends StatelessWidget {
                           letterSpacing: -.5,
                           height: 1.32,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xff174f36),
+                          color: NanumiPalette.secondary,
                         ),
                       ),
                     ),
@@ -198,7 +200,7 @@ class AccountWelcomeCard extends StatelessWidget {
                         '✦',
                         style: TextStyle(
                           fontSize: 17,
-                          color: Color(0xffc4a5e8),
+                          color: NanumiPalette.accent,
                         ),
                       ),
                     ),
@@ -209,7 +211,7 @@ class AccountWelcomeCard extends StatelessWidget {
                         '✦',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xfff4c86a),
+                          color: NanumiPalette.accent,
                         ),
                       ),
                     ),

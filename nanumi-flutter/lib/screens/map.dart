@@ -1,3 +1,5 @@
+import '../app_palette.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -735,7 +737,7 @@ class _MapPageState extends State<MapPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xffd9ded8)),
+                border: Border.all(color: NanumiPalette.border),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<int>(

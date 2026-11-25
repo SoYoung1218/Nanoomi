@@ -3,14 +3,20 @@
 .card:has(.wish-button){overflow:hidden}
 .home-main .home-goods-image{padding:5px;border-radius:19px}
 .home-main .home-goods-image .art{border-radius:14px;object-fit:contain}
-.home-main .home-giveaway .badge{border-radius:999px;padding:3px 8px;font-size:12px;line-height:1.25;border-width:1px}
-.home-main .badge.live{background:#FBE2D9;color:#874C3E;border-color:#F0C5B8}
-.home-main .badge.away{background:#FFF0D2;color:#6B542D;border-color:#EFDDB2}
-.home-main .badge.upcoming{background:#E8F3E3;color:#365D40;border-color:#CDE1C5}
-.home-main .badge.ended{background:#EFF0F2;color:#565D66;border-color:#DFE2E5}
+.home-main .home-giveaway .badge{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;font-size:14px;font-weight:800;line-height:1.4}
+.home-main .home-giveaway .badge.live{color:var(--status-live-text)}
+.home-main .home-giveaway .badge.away{color:var(--status-away-text)}
+.home-main .home-giveaway .badge.upcoming{color:var(--status-upcoming-text)}
+.home-main .home-giveaway .badge.ended{color:var(--status-ended-text)}
 .home-main .home-stock{padding:2px 8px;font-size:12px;background:#E8F3E3;border-color:#CDE1C5}
 .home-main .home-stock strong{font-size:14px;color:#28543D;font-weight:800}
+.home-main .home-giveaway .home-stock{color:#586E60;font-weight:400;background:transparent;border:0;border-radius:0;box-shadow:none}
+.home-main .home-giveaway .home-stock strong{color:#287347;font-weight:800}
 .home-main .home-giver{margin-top:3px}
+.home-main .home-giveaway .card-body{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.home-main .home-giveaway .card-body>:is(.badge,h3,.home-stock,.home-giver){box-sizing:border-box;max-width:100%;margin:0;padding-left:8px;padding-right:8px;text-align:left}
+.home-main .home-giveaway .card-body>.home-stock{flex-wrap:wrap;column-gap:4px;row-gap:0}
+.home-main .home-giveaway .card-body>.home-stock{padding:0 8px}
 .wish-button{touch-action:manipulation;isolation:isolate}
 .home-main .home-giveaway .wish-button{width:44px;min-width:44px;height:44px;min-height:44px;padding:7px;border:0;background:transparent;box-shadow:none;align-self:start;justify-self:end}
 .home-main .home-giveaway .wish-button>.wish-heart-icon{width:30px;height:30px;stroke-width:2.4;fill:#FFF}

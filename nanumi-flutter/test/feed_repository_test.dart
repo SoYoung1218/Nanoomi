@@ -48,6 +48,13 @@ void main() {
       calls[1].queryParameters['order'],
       'created_at.desc.nullslast,id.desc.nullslast',
     );
+    await data.feedByArtists(['BTS', 'TXT'], lookahead: true);
+    expect(calls[2].queryParameters['artist_name'], contains('BTS'));
+    expect(calls[2].queryParameters['artist_name'], contains('TXT'));
+    expect(calls[2].queryParameters['event_id'], isNull);
+    expect(calls[2].queryParameters['limit'], '6');
+    expect(await data.feedByArtists([]), isEmpty);
+    expect(calls.length, 3);
     await client.dispose();
   });
 }

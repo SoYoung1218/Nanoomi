@@ -1,0 +1,1 @@
+AI-generated photorealistic sample goods photos for local mock giveaway previews. These are sample product illustrations, not photographs of actual artist merchandise. User-uploaded photos and real Supabase records are not replaced.

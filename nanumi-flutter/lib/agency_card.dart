@@ -1,3 +1,5 @@
+import 'app_palette.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'sticker_styles.dart';
@@ -41,12 +43,10 @@ class NanumiAgencyCard extends StatelessWidget {
               width: 84,
               height: 86,
               decoration: BoxDecoration(
-                color: favorite ? const Color(0xfff0f7ed) : Colors.white,
+                color: favorite ? NanumiPalette.surface : Colors.white,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
-                  color: selected
-                      ? StickerStyle.green
-                      : const Color(0xffdce4db),
+                  color: selected ? StickerStyle.green : NanumiPalette.border,
                   width: selected ? 2.5 : 1,
                 ),
               ),

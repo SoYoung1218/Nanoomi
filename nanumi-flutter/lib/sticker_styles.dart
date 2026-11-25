@@ -1,16 +1,18 @@
+import 'app_palette.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 abstract final class StickerStyle {
   static const cardRadius = 24.0, smallRadius = 22.0, inputRadius = 18.0;
   static const duration = Duration(milliseconds: 190);
-  static const green = Color(0xff287347),
-      selected = Color(0xffdceecf),
-      border = Color(0xffd2e4cf),
-      ink = Color(0xff263e32),
-      muted = Color(0xff59695f);
+  static const green = NanumiPalette.secondary,
+      selected = NanumiPalette.surface2,
+      border = NanumiPalette.border,
+      ink = NanumiPalette.secondary,
+      muted = NanumiPalette.muted;
   static const shadow = BoxShadow(
-    color: Color(0x10287347),
+    color: Color(0x1001422b),
     blurRadius: 10,
     offset: Offset(0, 3),
   );

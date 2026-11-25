@@ -25,10 +25,8 @@ if (location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(loca
       return events;
     }
     picture(artist,goods,index){
-      const escape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-      const colors=['#E7F2E7','#FFE8E2','#E9E5F6','#F9EECF'];
-      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320"><rect width="320" height="320" fill="'+colors[index%4]+'"/><rect x="52" y="44" width="216" height="232" rx="18" fill="#fff" stroke="#d8ded6" stroke-width="2"/><path d="M138 100c-30-28-45 10-20 24 25 15 42-24 42-24s17 39 42 24c25-14 10-52-20-24" fill="#B4D9B9"/><path d="M138 119c-30 28-45-10-20-24m42 5v52" stroke="#305c42" stroke-width="5" fill="none"/><text x="160" y="183" font-family="sans-serif" font-size="18" font-weight="700" fill="#305c42" text-anchor="middle" textLength="180" lengthAdjust="spacingAndGlyphs">'+escape(artist)+'</text><text x="160" y="218" font-family="sans-serif" font-size="17" fill="#65776b" text-anchor="middle">'+escape(goods)+'</text><text x="160" y="251" font-family="sans-serif" font-size="12" fill="#94ac97" text-anchor="middle">FOR YOU</text></svg>';
-      return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      const photos=['photocard','stickers','keychain','ticket','postcard','badge','transparent-card','slogan','bookmark','memo','frame','poster'];
+      return 'mock-goods/'+photos[index%photos.length]+'.png';
     }
     matching(query){return this.rows.filter(r=>(query.event?r.event_id===query.event:query.artist?r.artist_name===query.artist:query.artistNames?query.artistNames.includes(r.artist_name):!query.eventIds||query.eventIds.includes(r.event_id))&&(!query.state||query.state==='all'||query.state===r.state)&&(!query.today||r.start_day===new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date())));}
     async combined(query){

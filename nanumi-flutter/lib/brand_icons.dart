@@ -1,3 +1,5 @@
+import 'app_palette.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -124,7 +126,7 @@ class _NanumiWriteButtonState extends State<NanumiWriteButton> {
                 tooltip: '나눔글 작성',
                 onPressed: widget.onPressed,
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xff287347),
+                  backgroundColor: NanumiPalette.secondary,
                   fixedSize: const Size.square(44),
                   padding: const EdgeInsets.all(10),
                   shape: const CircleBorder(),

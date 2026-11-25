@@ -1,0 +1,7 @@
+/* The stub moves inside its original slot, without moving the ticket or feed. */
+.home-main .concert-ticket{position:relative;isolation:isolate;background:transparent}
+.concert-ticket>.ticket-main{background:#287347}
+.concert-ticket>.ticket-stub{transform-origin:top left}
+.concert-ticket>.ticket-tear-piece{position:absolute;top:0;bottom:0;right:0;z-index:3;box-sizing:border-box;margin:0;pointer-events:none;user-select:none;border-left:0;background:#E7DDF7;transform-origin:top left;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,5px 94%,0 87%,5px 80%,0 73%,5px 66%,0 59%,5px 52%,0 45%,5px 38%,0 31%,5px 24%,0 17%,5px 10%,0 3%)}
+.ticket-tear-piece .ticket-round{animation:none}
+@media(prefers-reduced-motion:reduce){.concert-ticket>.ticket-tear-piece{display:none}}
