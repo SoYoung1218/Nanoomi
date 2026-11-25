@@ -1,7 +1,7 @@
 :root{--map-multiple:#BCA6DD;--selection-green:#28543D}
 /* Map libraries own the position of the outer wrapper. Only the visual scales. */
 .map .marker.giveaway-pin,.map .marker.giveaway-pin.selected{width:38px;height:38px;transform:translate(-50%,-50%);background:transparent;border:0;outline:none;filter:none;box-shadow:none}
-.giveaway-pin .map-pin-visual{position:relative;isolation:isolate;display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;border:2px solid transparent;border-radius:11px;transform:scale(1);transform-origin:center;transition:transform .15s ease,border-color .15s ease,outline-color .15s ease}
+.giveaway-pin .map-pin-visual{position:relative;isolation:isolate;display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;border:2px solid transparent;border-radius:11px;transform:scale(1.1);transform-origin:center;transition:transform .15s ease,border-color .15s ease,outline-color .15s ease}
 .giveaway-pin{--pin-selection-color:var(--status-live)}
 .giveaway-pin.away{--pin-selection-color:var(--status-away)}
 .giveaway-pin.upcoming{--pin-selection-color:var(--status-upcoming)}
@@ -10,7 +10,7 @@
 .giveaway-pin.multiple{--pin-selection-color:var(--map-multiple)}
 .map .marker.giveaway-pin.selected:not(.multiple) .map-pin-visual::before{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;box-sizing:border-box;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;border:2px solid var(--pin-selection-color);background:color-mix(in srgb,var(--pin-selection-color) 25%,#fff);box-shadow:0 0 0 3px #fffffff0,0 3px 9px color-mix(in srgb,var(--pin-selection-color) 35%,transparent);pointer-events:none}
 .giveaway-pin .map-pin-visual .map-gift{outline:none;outline-offset:0;flex:none}
-.map .marker.giveaway-pin.selected:not(.multiple) .map-pin-visual{transform:scale(1.12);border-color:transparent;outline:none;box-shadow:none}
+.map .marker.giveaway-pin.selected:not(.multiple) .map-pin-visual{transform:scale(1.232);border-color:transparent;outline:none;box-shadow:none}
 .map .marker.giveaway-pin.selected:not(.multiple) .map-gift{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px #28543d66)}
 .map .marker.giveaway-pin:is(.selected,:focus-visible) .map-gift{outline:none;outline-offset:0}
 .map .marker.giveaway-pin:focus-visible .map-pin-visual{outline:2px solid var(--selection-green);outline-offset:2px}
@@ -21,7 +21,7 @@
 .giveaway-pin.ended .map-gift{opacity:.55}
 .giveaway-pin.multiple .pin-count{position:absolute;right:-3px;top:-3px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border:2px solid #fff;border-radius:20px;background:#f8f3ff;color:#604a7e;font-size:11px;line-height:1;font-weight:800;box-shadow:0 2px 6px #68507d20;pointer-events:none}
 .map .marker.giveaway-pin.map-pulse:not(.multiple) .map-pin-visual{animation:nanumi-map-select .2s ease-out 1}
-@keyframes nanumi-map-select{0%{transform:scale(1)}55%{transform:scale(1.3)}100%{transform:scale(1.12)}}
+@keyframes nanumi-map-select{0%{transform:translateY(0) scale(1.1)}50%{transform:translateY(-5px) scale(1.35)}100%{transform:translateY(0) scale(1.232)}}
 .giveaway-map-screen .map-dock{height:220px;grid-template-rows:minmax(0,1fr);grid-auto-rows:100%;gap:0;overflow:hidden;scroll-snap-type:none;scrollbar-width:none}
 .giveaway-map-screen .map-dock::-webkit-scrollbar{display:none}
 .giveaway-map-screen .map-dock .map-result{position:relative;box-sizing:border-box;outline:none;border:2px solid transparent;border-radius:16px;padding:10px;background:#fff;cursor:pointer;min-height:0;overflow:hidden;grid-template-rows:minmax(0,1fr) auto auto auto;gap:6px}

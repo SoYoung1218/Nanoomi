@@ -45,6 +45,13 @@ Future<void> koreanLabels(MapboxMap map) async {
             id.contains('casing') ? '#C4D2CC' : '#FBFBF9',
           );
       } catch (_) {}
+      if (RegExp('poi|facility|building.*label').hasMatch(id)) {
+        await map.setStyleLayerProperty(layer.id, 'visibility', 'visible');
+        await map.setStyleLayerProperty(layer.id, 'text-size', 13.0);
+        await map.setStyleLayerProperty(layer.id, 'text-color', '#01422B');
+        await map.setStyleLayerProperty(layer.id, 'text-halo-color', '#FBFBF9');
+        await map.setStyleLayerProperty(layer.id, 'text-halo-width', 1.5);
+      }
       if (field.value.toString().contains('name')) {
         await map.setStyleLayerProperty(layer.id, 'text-field', [
           'coalesce',

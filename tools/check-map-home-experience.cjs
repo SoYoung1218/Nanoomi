@@ -31,7 +31,7 @@ const ctx=vm.createContext({window:context.window,mapSelection:new Selection(),m
 });
 vm.runInContext(source.slice(source.indexOf('function mapPins('),source.indexOf('function updateMapRadius(')),ctx);
 vm.runInContext(source.slice(source.indexOf('function mapGiveawayCard('),source.indexOf('function mapScreen(')),ctx);
-const entry={map:{isStyleLoaded:()=>false,project(p){return {x:180+(p[0]-origin[0])*10000,y:180-(p[1]-origin[1])*10000};}},mode:'full',venue,lib:{Marker},markers:[],lastPulse:0};
+const entry={node:new Element('div'),map:{getZoom:()=>16,isStyleLoaded:()=>false,project(p){return {x:180+(p[0]-origin[0])*10000,y:180-(p[1]-origin[1])*10000};}},mode:'full',venue,lib:{Marker},markers:[],lastPulse:0};
 ctx.mapPins(entry);assert.equal(entry.markers.length,2);assert.match(entry.markers[0].element.children[0].className,/multiple/);
 ctx.mapSelection.expand([10,11]);ctx.mapPins(entry);assert.equal(entry.markers.length,3);
 assert.equal(entry.markers.filter(m=>m.element.children[0].className.includes('map-spread-pop')).length,2,'only newly expanded gifts pop');
@@ -72,5 +72,5 @@ assert.doesNotMatch(yg,/home-fixed-artists/);assert.match(yg,/data-pinned="false
 const allPinned=home.homeArtistList(interests,['DAY6','TWICE'],'DAY6','JYP');
 assert.match(allPinned,/only-pinned/);assert.doesNotMatch(allPinned,/home-artist-scroll/);
 const first=home.concertTicket({name:'콘서트',artist:'DAY6',date:'11.23 · 18:00',round:'1회차',venue:'KSPO DOME'}),second=home.concertTicket({name:'콘서트',artist:'DAY6',date:'11.24 · 19:00',round:'2회차',venue:'KSPO DOME'});
-assert.match(first,/data-ticket-date>11.23/);assert.match(first,/data-ticket-round>1회차/);assert.match(second,/data-ticket-date>11.24/);assert.match(second,/data-ticket-round>2회차/);
+assert.match(first,/data-ticket-date>11.23/);assert.match(first,/data-ticket-round><span class="ticket-round-number">1<\/span>회차/);assert.match(second,/data-ticket-date>11.24/);assert.match(second,/data-ticket-round><span class="ticket-round-number">2<\/span>회차/);
 console.log('PASS: 30m geographic groups, persistent expansion, exclusive marker/card selection, exact coordinates, one-shot pulse on redraw, fixed favorites and date/round ticket updates');
