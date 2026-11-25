@@ -17,3 +17,11 @@
 @keyframes nanumi-envelope-glow{0%,100%{box-shadow:none}45%{box-shadow:inset 0 0 0 1px #F2CCDA}}
 @media(max-width:360px){.home-main .home-feed>.cards{padding-inline:8px}.home-main .home-feed .card.home-giveaway{grid-template-columns:68px minmax(0,1fr) 44px;gap:6px}.home-main .home-feed .home-giveaway .home-goods-image{width:68px;height:80px}.envelope-photo{height:66px}}
 @media(prefers-reduced-motion:reduce){.home-giveaway.wish-card-glow .envelope-photo,.home-main .home-giveaway.wish-card-glow{animation:none}}
+
+/* Shared 12px inset aligns list heading, filters and envelope thumbnails. */
+.home-main .home-list-heading{padding-inline:12px;margin-bottom:10px;box-sizing:border-box}
+.home-main .home-list-section>.chips{padding-inline:12px;box-sizing:border-box;margin-bottom:12px}
+.home-main .home-feed>.cards{padding:0 11px}
+.home-main .home-feed .card.home-giveaway{padding:14px 0;column-gap:10px;align-items:center}
+.home-main .home-giveaway .card-body{gap:4px}
+@media(max-width:360px){.home-main .home-feed>.cards{padding-inline:11px}.home-main .home-feed .card.home-giveaway{column-gap:6px}}

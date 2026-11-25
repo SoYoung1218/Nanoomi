@@ -160,7 +160,7 @@ void main() {
         );
         expect(
           (inputTheme.enabledBorder! as OutlineInputBorder).borderSide.color,
-          const Color(0xffc4d2cc),
+          const Color(0xffdde3d7),
         );
         await tester.enterText(fields.last, 'example9!');
         await tester.tap(find.byTooltip('비밀번호 보기'));

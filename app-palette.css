@@ -2,7 +2,7 @@
 :root{
   --bg:#FBFBF9;--secondary:#01422B;--accent:#A3161A;
   --surface:#ECF0ED;--surface2:#DDE5E0;--text:#01422B;
-  --muted:#426E5E;--border:#C4D2CC;--on-accent:#FBFBF9;
+  --muted:#426E5E;--border:#DDE3D7;--on-accent:#FBFBF9;
   --accent2:#01422B;--accent-ink:#A3161A;--on-secondary:#FBFBF9;
   --green:var(--secondary);--line:var(--border);--wash:var(--surface);--pale:var(--surface2);
   --brand-green:var(--secondary);--brand-clover:var(--surface2);--brand-cream:var(--bg);
@@ -98,3 +98,116 @@ body:has(.home-main) .top{background:var(--home-bg)}
 /* Final unified palette: contrasting text on the red ticket stub. */
 #app :is(.ticket-stub,.ticket-tear-piece),#app :is(.ticket-round,.ticket-change,.ticket-artist){color:var(--on-accent)}
 #app .ticket-clover{color:var(--on-accent)}
+
+/* Border roles: default / selected / separator / focus. */
+:root{--border-selected:#495E30;--border-soft:#ECEFE8;--border-strong:#2F3D1E}
+#app :is(.card,.panel,.form-panel,.home-feed,.pill,.home-filter-card,.interest-type-card,.artist-search-box){border-color:var(--border)}
+#app .home-filter-card.is-current,#app .home-filter-card.is-favorite.is-current,#app .pill.on,#app .interest-screen #interest-agencies .pill.on,#app .interest-type-card[aria-pressed=true]{border-color:var(--border-selected)}
+#app .interest-type-card[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--border-selected)}
+#app .home-list-section>.chips>.pill.on{box-shadow:inset 0 0 0 1px var(--border-selected)}
+#app .home-feed .card.home-giveaway{border-bottom-color:var(--border-soft)}
+#app :is(hr,.home-fixed-artists,.ticket-stub){border-color:var(--border-soft)}
+#app :is(button,input,select,textarea):disabled{border-color:var(--border-soft)}
+#app :is(input,textarea,select):focus-visible,#modal :is(input,textarea,select):focus-visible{border-color:var(--border-strong);outline-color:var(--border-strong)}
+#app :is(button,a):focus-visible{outline-color:var(--border-strong)}
+#app :is(.envelope-photo,.envelope-pocket,.envelope-thumb::before){border-color:var(--border)}
+
+/* Giveaway status filter: selected fill only, no border emphasis. */
+#app .home-list-section>.chips .pill{border:0;box-shadow:none}
+#app .home-list-section>.chips .pill.on{background:var(--surface2);color:var(--secondary);border:0;box-shadow:none}
+
+#app .home-list-section>.chips>.pill{border-color:transparent;box-shadow:none}
+#app .home-list-section>.chips>.pill.on{background:var(--surface2);border-color:transparent;box-shadow:none}
+
+/* Stable rounded filter outline; selection changes only the inner fill. */
+#app .home-list-section>.chips>.pill{border:1px solid #DDE3D7;border-radius:999px;background:var(--bg);box-shadow:none;color:var(--secondary);transform:none}
+#app .home-list-section>.chips>.pill.on{border:1px solid #DDE3D7;background:var(--surface2);box-shadow:none;color:var(--secondary);transform:none}
+
+
+/* Text-only index tabs for giveaway status filters. */
+#app .home-list-section>.chips{display:flex;flex-wrap:nowrap;gap:18px;overflow-x:auto;padding:4px 12px 9px;border-bottom:1px solid var(--border-soft)}
+#app .home-list-section>.chips>.pill,#app .home-list-section>.chips>.pill:nth-child(even){position:relative;flex:0 0 auto;min-height:44px;width:auto;height:auto;padding:10px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:13px;font-weight:400;transform:none}
+#app .home-list-section>.chips>.pill::before{display:none}
+#app .home-list-section>.chips>.pill.on{background:transparent;border:0;box-shadow:none;color:var(--secondary);font-weight:800}
+#app .home-list-section>.chips>.pill.on::after{content:'';position:absolute;left:15%;right:15%;bottom:1px;height:2px;border-radius:2px;background:var(--secondary);pointer-events:none}
+
+/* Notebook index tabs: the active tab rises without moving its neighbours. */
+#app .home-list-section>.chips{gap:8px;padding:6px 12px 9px;border-bottom:0;overflow-y:hidden}
+#app .home-list-section>.chips>.pill,#app .home-list-section>.chips>.pill:nth-child(even){padding:10px 12px;min-height:44px;border:1px solid #C4D2CC;border-radius:10px 10px 4px 4px;background:#FBFBF9;color:#426E5E;box-shadow:none;font-weight:400;transform:translateY(0);transition:background-color 180ms,color 180ms,transform 180ms}
+#app .home-list-section>.chips>.pill.on{background:#DDE5E0;border:1px solid #C4D2CC;color:#01422B;font-weight:800;transform:translateY(-2px);box-shadow:none}
+#app .home-list-section>.chips>.pill.on::after{display:none}
+@media(prefers-reduced-motion:reduce){#app .home-list-section>.chips>.pill{transition:none}}
+
+/* Thin, quiet outline for giveaway wish hearts. */
+#app .wish-button>.wish-heart-icon,#app .wish-button.is-saved>.wish-heart-icon,#app .home-giveaway .wish-button>.wish-heart-icon{stroke:#DDE5E0;stroke-width:1.4}
+
+/* Fine divider above the bottom navigation. */
+:root .nav{border-top:1px solid #DDE5E0;box-shadow:none}
+
+/* Clean app header without a divider below the brand and write button. */
+:root .top{border-bottom:0;box-shadow:none}
+
+/* Keep the wordmark alone across the app header. */
+#app .top .brand-mark{display:none}
+
+/* Santa face wordmark; artwork is decorative and the home button stays intact. */
+#app .top .brand{padding:0;background:transparent;border:0;min-height:56px}
+.santa-brand{position:relative;display:block;width:116px;height:56px}
+.santa-brand>img{display:block;width:116px;height:56px;pointer-events:none}
+#app .santa-brand-name{position:absolute;left:18px;top:26px;width:57px;text-align:center;font-size:19px;line-height:22px;color:#01422B;font-weight:700;white-space:nowrap}
+
+#app .top .write-giveaway .brand-ui-icon{width:28px;height:28px}
+
+/* Snowball highlights stay white while the shaded edge marks selection. */
+.map-clover-button > .map-snowball {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 1px 1px #01422B26);
+}
+.map-clover-button .map-snowball circle { fill: #DFE8EA; stroke: #B9CDCF; stroke-width: .65; }
+.map-clover-button .map-snowball path { fill: #FAFCFC; }
+.map-clover-button.is-active .map-snowball circle { fill: #BDD5E2; stroke: #718F9F; stroke-width: 1.15; }
+.map-clover-button.is-active .map-snowball path { fill: #F5FAFD; }
+
+
+/* Override the shared .btn surface on the map's snowball controls. */
+#app .map-group-navigation.map-clover-nav,#app .map-clover-nav button.map-clover-button.btn,#app .map-clover-nav button.map-clover-button.btn:is(.is-active,:hover,:active,:focus){background:transparent;background-image:none;border:0;box-shadow:none;outline:0;filter:none}
+#app .map-clover-nav .map-clover-button::before,#app .map-clover-nav .map-clover-button::after{content:none;display:none}
+#app .map-clover-nav .map-clover-button:focus-visible>.map-snowball{outline:1px dashed #426E5E;outline-offset:2px;border-radius:50%}
+
+/* Interest snowflake and current filter remain independent. */
+#app .home-filter-card--artist,#app .home-filter-card--artist.is-favorite{background:#FBFBF9}
+#app .home-filter-card--artist.is-current,#app .home-filter-card--artist.is-favorite.is-current{background:#DDE5E0}
+#app .home-filter-card--artist .artist-interest-snowflake{left:5px;top:5px;width:14px;height:14px;padding:0;background:transparent;color:#01422B;box-shadow:none}
+.artist-interest-snowflake>img{display:block;width:13px;height:13px;pointer-events:none}
+
+#app .home-filter-card--agency .artist-interest-snowflake{left:5px;top:5px;width:14px;height:14px;padding:0;background:transparent;color:#01422B;box-shadow:none}
+
+#app .home-filter-card--artist.is-current,#app .home-filter-card--artist.is-favorite.is-current{background:#FBFBF9}
+
+/* Interest surfaces stay the same when selected; only outline/check changes. */
+#app .home-filter-card--artist{background:#FBFBF9}
+#app .home-filter-card--artist.is-favorite,#app .home-filter-card--artist.is-favorite.is-current{background:#ECF0ED}
+#app .home-filter-card--artist.is-current:not(.is-favorite){background:#FBFBF9}
+#app .artist-interest-snowflake{color:#7497B6}
+.snowflake-pop>img{animation:interest-snowflake-pop 190ms ease-out both}
+@keyframes interest-snowflake-pop{0%{opacity:0;transform:scale(.6)}65%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.snowflake-pop>img{animation:none}}
+
+#app .ticket-stub .ticket-artist{font-size:15px;font-weight:800;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+#app .ticket-watermark,#app .ticket-clover{display:none}
+
+/* Snow-covered venue: seasonal marker palette is map-only. */
+#app .giveaway-map-screen{--pin-live:#01422B;--pin-live-ribbon:#01422B;--pin-closed:#9CADB8;--pin-closed-ribbon:#9CADB8}
+#app .giveaway-pin.live{--pin-selection-color:#01422B}
+#app .giveaway-pin:is(.ended,.closed){--pin-selection-color:#9CADB8}
+#app .giveaway-pin.live .map-gift{--gift:#01422B;--lid:#01422B}
+#app .giveaway-pin:is(.ended,.closed) .map-gift{--gift:#9CADB8;--lid:#9CADB8}
+#app .giveaway-pin.selected:not(.multiple) .map-gift{--ribbon:#A3161A}
+#app .giveaway-pin.selected:not(.multiple) .map-gift i{color:#A3161A}
+#app .venue-fixed-label{background:#FBFBF9;color:#01422B}
+#app .venue-map-legend .dot:not(.away):not(.upcoming):not(.closed):not(.multiple){background:#01422B;border-color:#01422B}
+#app .venue-map-legend .dot.closed{background:#9CADB8;border-color:#9CADB8}
+.map-clover-button .map-snowball circle,.map-clover-button.is-active .map-snowball circle{fill:#E8F1F7;stroke:none}
+.map-clover-button .map-snowball path,.map-clover-button.is-active .map-snowball path{fill:#FBFBF9}
+.map-clover-button.is-active .map-snowball circle{stroke:#7497B6;stroke-width:1.5}

@@ -98,16 +98,7 @@ class _TornStubEdge extends CustomClipper<Path> {
   const _TornStubEdge();
   @override
   Path getClip(Size size) {
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height);
-    for (double y = size.height - 6; y > 0; y -= 12) {
-      path.lineTo(5, y);
-      path.lineTo(0, (y - 6).clamp(0, size.height));
-    }
-    return path..close();
+    return Path()..addRect(Offset.zero & size);
   }
 
   @override

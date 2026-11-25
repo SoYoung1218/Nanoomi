@@ -126,7 +126,9 @@ class ArtistStickerCard extends StatelessWidget {
               color: selected ? StickerStyle.selected : Colors.white,
               borderRadius: BorderRadius.circular(StickerStyle.smallRadius),
               border: Border.all(
-                color: selected ? StickerStyle.green : StickerStyle.border,
+                color: selected
+                    ? NanumiPalette.borderSelected
+                    : StickerStyle.border,
                 width: selected ? 2 : 1,
               ),
               boxShadow: const [StickerStyle.shadow],

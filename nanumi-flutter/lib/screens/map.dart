@@ -24,6 +24,27 @@ Future<void> koreanLabels(MapboxMap map) async {
     for (final layer in await map.getStyleLayers()) {
       if (layer?.type != 'symbol') continue;
       final field = await map.getStyleLayerProperty(layer!.id, 'text-field');
+      final id = layer.id.toLowerCase();
+      final type = layer.type.toString().toLowerCase();
+      try {
+        if (type.contains('background'))
+          await map.setStyleLayerProperty(
+            layer.id,
+            'background-color',
+            '#DEE7EE',
+          );
+        if (type.contains('fill') &&
+            RegExp('land|park|grass|wood|residential|industrial|pitch|sand')
+                .hasMatch(id))
+          await map.setStyleLayerProperty(layer.id, 'fill-color', '#DEE7EE');
+        if (type.contains('line') &&
+            RegExp('road|path|bridge|tunnel').hasMatch(id))
+          await map.setStyleLayerProperty(
+            layer.id,
+            'line-color',
+            id.contains('casing') ? '#C4D2CC' : '#FBFBF9',
+          );
+      } catch (_) {}
       if (field.value.toString().contains('name')) {
         await map.setStyleLayerProperty(layer.id, 'text-field', [
           'coalesce',
@@ -113,6 +134,7 @@ Future<Uint8List> giftImage(Color color, {bool selected = false}) async {
     paint,
   );
   paint.style = PaintingStyle.fill;
+  paint.color = selected ? const Color(0xffa3161a) : Colors.white;
   c.drawRect(const Rect.fromLTWH(29, 18, 6, 38), paint);
   paint.style = PaintingStyle.stroke;
   paint.strokeWidth = 4;
@@ -606,7 +628,11 @@ class _MapPageState extends State<MapPage> {
     );
     for (final group in groups) {
       final p = storedPoint(group.first, venue), state = stateOf(group.first);
-      final color = colorsForStatus(state).marker;
+      final color = state == '진행 중'
+          ? const Color(0xff01422b)
+          : state == '종료'
+          ? const Color(0xff9cadb8)
+          : colorsForStatus(state).marker;
       final isSelected =
           group.length == 1 &&
           group.any((r) => selected.any((v) => v['id'] == r['id']));
