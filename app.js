@@ -340,9 +340,11 @@ function move(next,reset=true) {
 }
 function saveCurrentView(){
   if(mapCloverDemo)return;
-  if(!['home','map','detail','wishes','my','profileSettings','notificationSettings','accountSettings','login','email-login','signup','onboarding'].includes(screen))return;
+  if(!['home','map','detail','wishes','my','mine','form','postComplete','community','communityThreads','requests','request','requestDetail','profileSettings','notificationSettings','accountSettings','login','email-login','signup','onboarding'].includes(screen))return;
+  if(screen==='form'){const form=app.querySelector('[data-form="post"]');if(form)saveDraft(form);}
   try{sessionStorage.setItem(currentViewKey,JSON.stringify({
     screen,current,concert,artist,homeAgency,filter,homeToday,homePage,introPage,
+    owner:user,mineFilter,requestId,inquiryMode,requestDraft,formDraft:screen==='form'&&formDraft?{...formDraft,photos:formDraft.photos.map(({file,...photo})=>photo)}:null,
     radius,includeClosed,mapWishOnly,mapCenterMode,nearby,mapCamera,selected,mapSelection:mapSelection.snapshot(),
     previous:{screen:['home','map','wishes'].includes(previous.screen)?previous.screen:'home',current:previous.current||0},
     scrollY:window.scrollY,
@@ -350,7 +352,7 @@ function saveCurrentView(){
 }
 async function restoreReloadedView(){
   const saved=reloadedView;
-  if(!saved||!['home','map','detail','wishes','my','profileSettings','notificationSettings','accountSettings','login','email-login','signup','onboarding'].includes(saved.screen))return false;
+  if(!saved||!['home','map','detail','wishes','my','mine','form','postComplete','community','communityThreads','requests','request','requestDetail','profileSettings','notificationSettings','accountSettings','login','email-login','signup','onboarding'].includes(saved.screen))return false;
   if(['joinTerms','joinProfile','joinRole','interests','joinComplete','loginWelcome'].includes(screen))return false;
   if(user&&(!memberProfile()?.completed||!read('onboarded:'+user,false)))return false;
   if(user&&['login','email-login','signup'].includes(saved.screen))return false;
@@ -371,11 +373,22 @@ async function restoreReloadedView(){
   previous={screen:['home','map','wishes'].includes(saved.previous?.screen)?saved.previous.screen:'home',current:0};
   introPage=[0,1,2].includes(saved.introPage)?saved.introPage:0;
   let destination=saved.screen;
+  const privateScreens=['mine','form','postComplete','community','communityThreads','requests','request','requestDetail'];
+  if(privateScreens.includes(destination)&&(!user||saved.owner!==user))destination=user?'my':'login';
+  mineFilter=['all','live','away','upcoming','ended'].includes(saved.mineFilter)?saved.mineFilter:'all';
+  inquiryMode=Boolean(saved.inquiryMode);requestId=saved.requestId;
+  if(destination==='form'){
+    if(!sharingFan())destination='my';
+    else if(saved.formDraft)formDraft=saved.formDraft;else{startForm();}
+  }
+  if(destination==='request')requestDraft=saved.requestDraft||newRequest();
+  if(destination==='mine'&&feedStore&&authUserId&&!isMockSocialUser()){try{mergeFeed(await feedStore.own(authUserId));}catch{}}
+  if(['requests','requestDetail'].includes(destination))await loadRequests();
   if(!user&&['wishes','my','profileSettings','notificationSettings','accountSettings'].includes(destination))destination='home';
   if(['map','detail'].includes(destination)&&concert&&feedStore){
     try{replaceEventFeed(concert,await feedStore.forEvent(concert));}catch{feedError='정보를 불러오지 못했어요. 다시 시도해 주세요.';}
   }
-  if(destination==='detail'&&!posts.some(p=>p.id===current)){
+  if(['detail','postComplete'].includes(destination)&&!posts.some(p=>p.id===current)){
     try{const item=await feedStore?.get(current);if(item)mergeFeed([item]);}catch{}
     if(!posts.some(p=>p.id===current))destination=concert?'map':'home';
   }
@@ -763,7 +776,7 @@ function detail() {
       +'<span class="detail-location-label">'+esc(p.place)+'</span></div></div>':'')+'</div>'
       +'<div class="detail-gallery-actions">'+[...(photos.length?photos.map(([label])=>label):['물품 사진']),...(hasLocation?['나눔 위치']:[])].map((label,index)=>'<button type="button" class="detail-photo-tab" data-action="detail-slide:'+index+'" aria-label="'+label+' 선택" aria-pressed="'+(index===active)+'">'+(photos[index]?'<img src="'+esc(photos[index][1])+'" alt="">':label)+'</button>').join('')+'</div></section>'
     : art(p);
-  return back()+'<div class="detail-grid">'+gallery+'<section class="detail-copy"><div class="row between"><div>'+badge(p)+' <small>'+esc(postArtist(p))+(p.concertEvent===null?'':e?' · '+e.round:'')+'</small></div>'+wishBtn(p)+'</div><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'
+  return (previous.screen==='home'?'':back())+'<div class="detail-grid">'+gallery+'<section class="detail-copy"><div class="row between"><div>'+badge(p)+' <small>'+esc(postArtist(p))+(p.concertEvent===null?'':e?' · '+e.round:'')+'</small></div>'+wishBtn(p)+'</div><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'
     +'<div class="panel"><dl>'+info('나눔자',esc(postNickname(p)))+info('공연 회차',p.concertEvent===null?'선택 안 함':e?esc(e.name)+' · '+e.round:'선택 안 함')+info('나눔 시간',date(p.start)+' ~ '+date(p.end))+info('전체 수량',p.total+'개')
     +info('남은 수량','<span class="stock-tools">'+qty(p)+iconButton('refresh','이 나눔의 남은 수량 새로고침','detail-refresh')+'</span>')+info('마지막 수량 갱신',new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(p.quantityUpdatedAt||p.version))+info('나눔 장소',esc(p.place))+'</dl></div>'
     +button(icon('map')+' 지도에서 보기','locate:'+p.id,'primary')
@@ -1118,7 +1131,12 @@ async function persistPost(){
   try{
     if(feedStore&&!isMockSocialUser()){
       if(!authUserId)throw new Error('다시 로그인해 주세요.');
-      for(const photo of photos){if(photo.file){
+      for(const photo of photos){
+        if(!photo.file&&photo.url?.startsWith('data:image/')){
+          const blob=await(await fetch(photo.url)).blob();
+          photo.file=new File([blob],'restored-photo',{type:blob.type});
+        }
+        if(photo.file){
         const suffix={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[photo.file.type];
         const path=authUserId+'/'+crypto.randomUUID()+'.'+suffix;
         const {error}=await authClient.storage.from('nanumi-giveaways').upload(path,photo.file,{contentType:photo.file.type,upsert:false});
@@ -1240,10 +1258,10 @@ function wishlist(){
   return '<div class="narrow">'+heading('찜한 나눔')+button(icon('refresh')+' 새로고침','wishes-refresh','soft')+(groups.length?groups.map(group=>'<section class="wish-date-group"><div class="row section-heading"><h2>'+esc(group.label)+'</h2><span class="muted">'+group.items.length+'개</span></div><div class="cards">'+group.items.map(p=>card(p,true)).join('')+'</div></section>').join(''):empty('찜한 나눔이 없습니다.'))+'</div>';
 }
 function myGiveaways(){
-  if(!user||!sharingFan())return '<div class="narrow">'+heading('내가 등록한 나눔')+empty('나눔하는 팬으로 이용할 수 있어요.')+'</div>';
+  if(!user||!sharingFan())return '<div class="narrow my-giveaways">'+heading('내가 등록한 나눔')+empty('나눔하는 팬으로 이용할 수 있어요.')+'</div>';
   const all=posts.filter(own).sort((a,b)=>b.id-a.id),counts=window.NanumiCollections.counts(all,status);
   const visible=all.filter(p=>mineFilter==='all'||status(p)===mineFilter);
-  return '<div class="narrow">'+back('tab:my')+heading('내가 등록한 나눔')+'<section class="panel mine-summary"><strong>전체 '+counts.all+'개</strong><div class="chips">'+statusOrder.map(s=>'<span class="badge '+s+'">'+statusText[s]+' '+counts[s]+'개</span>').join('')+'</div></section><div class="chips mine-status-filters">'+[['all','전체'],...statusOrder.map(s=>[s,statusText[s]])].map(([s,label])=>pill(label,'mine-filter:'+s,mineFilter===s)).join('')+'</div>'+(visible.length?'<div class="cards">'+visible.map(p=>'<section>'+card(p,true)+'<div class="mine-stock-row"><span>남은 수량 <strong>'+p.remaining+'개</strong></span>'+button('−','mine-stock:'+p.id+':-1','soft',p.remaining<=0||stockBusy.has(p.id)?'disabled aria-label="수량 1개 줄이기"':'aria-label="수량 1개 줄이기"')+button('+','mine-stock:'+p.id+':1','soft',p.remaining>=p.total||stockBusy.has(p.id)?'disabled aria-label="수량 1개 늘리기"':'aria-label="수량 1개 늘리기"')+'</div><small class="muted">'+esc(new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(p.quantityUpdatedAt||p.version))+' 갱신</small></section>').join('')+'</div>':empty('해당 상태의 나눔이 없습니다.'))+'</div>';
+  return '<div class="narrow my-giveaways">'+back('tab:my')+heading('내가 등록한 나눔')+'<section class="panel mine-summary"><strong>전체 '+counts.all+'개</strong><div class="chips">'+statusOrder.map(s=>'<span class="badge '+s+'">'+statusText[s]+' '+counts[s]+'개</span>').join('')+'</div></section><div class="chips mine-status-filters">'+[['all','전체'],...statusOrder.map(s=>[s,statusText[s]])].map(([s,label])=>pill(label,'mine-filter:'+s,mineFilter===s)).join('')+'</div>'+(visible.length?'<div class="cards mine-list">'+visible.map(p=>'<section class="mine-entry">'+card(p,true)+'<div class="mine-stock-row"><span>남은 수량 <strong>'+p.remaining+'개</strong></span>'+button('−','mine-stock:'+p.id+':-1','soft',p.remaining<=0||stockBusy.has(p.id)?'disabled aria-label="수량 1개 줄이기"':'aria-label="수량 1개 줄이기"')+button('+','mine-stock:'+p.id+':1','soft',p.remaining>=p.total||stockBusy.has(p.id)?'disabled aria-label="수량 1개 늘리기"':'aria-label="수량 1개 늘리기"')+'</div><small class="muted mine-updated">'+esc(new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(p.quantityUpdatedAt||p.version))+' 갱신</small></section>').join('')+'</div>':empty('해당 상태의 나눔이 없습니다.'))+'</div>';
 }
 function threadsPermalink(value) {
   try {
@@ -2517,6 +2535,20 @@ document.addEventListener('click',async e=>{
     case 'retry':if(offline||simulatedOffline){flash('연결을 확인하고 다시 시도해주세요.');break;}loadError=false;checkedAt=Date.now();render();break;
     case 'fail-next':failNext=true;flash('다음 수량 저장에서 오류를 체험할 수 있습니다.');break;
     case 'conflict-next':conflictNext=true;flash('다음 수량 저장에서 동시 수정을 체험할 수 있습니다.');break;
+    case 'mine-filter':mineFilter=arg;render();break;
+    case 'mine-stock':{
+      const [id,delta]=parameters.map(Number),item=posts.find(p=>p.id===id);
+      if(!item||!own(item)||!sharingFan()||stockBusy.has(id)||![-1,1].includes(delta))break;
+      const remaining=item.remaining+delta;if(remaining<0||remaining>item.total)break;
+      stockBusy.add(id);render();
+      try{
+        if(offline||simulatedOffline)throw new Error('offline');
+        await savePost(item,{remaining});
+        if(remaining===0)flash('남은 수량이 0개여서 나눔이 종료됐어요.');
+      }catch{flash('수량을 저장하지 못했어요. 기존 수량을 유지합니다. 다시 시도해 주세요.');}
+      finally{stockBusy.delete(id);if(screen==='mine')render();}
+      break;
+    }
     case 'quick-quantity':{
       const item=post(),amount=Number(arg);if(!own(item)||stockBusy.has(item.id)||![1,5].includes(amount)||item.remaining<amount)break;
       stockBusy.add(item.id);app.querySelectorAll('[data-action^="quick-quantity:"]').forEach(button=>button.disabled=true);
