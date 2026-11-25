@@ -390,3 +390,19 @@ body:has(.home-main) .top{background:var(--home-bg)}
 /* Keep the writing map square at every mobile width. */
 #app .post-location-map{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:1 / 1;box-sizing:border-box}
 #modal.location-pick-dialog .map[data-map="pick"]{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:1 / 1;box-sizing:border-box}
+
+/* Own giveaways: keep each post and its inventory controls together. */
+#app .my-giveaways .mine-summary{margin:20px 0 16px;padding:18px;border:1px solid #DDE3D7;border-radius:20px;background:#ECF0ED}
+#app .my-giveaways .mine-summary>.chips{margin-top:12px;gap:8px;flex-wrap:wrap}
+#app .my-giveaways .mine-status-filters{gap:8px;margin:0 0 20px;flex-wrap:wrap}
+#app .my-giveaways .mine-list{display:grid;gap:18px}
+#app .my-giveaways .mine-entry{min-width:0;padding:14px;background:#FBFBF9;border:1px solid #DDE3D7;border-radius:22px}
+#app .my-giveaways .mine-entry>.card{margin:0;padding:0;border:0;box-shadow:none;background:transparent;align-items:start;gap:12px}
+#app .my-giveaways .card-body{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}
+#app .my-giveaways .card-body h3{margin:0;line-height:1.45;overflow-wrap:anywhere}
+#app .my-giveaways .card-body small{line-height:1.5;white-space:normal}
+#app .my-giveaways .mine-stock-row{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed #C4D2CC}
+#app .my-giveaways .mine-stock-row>span{flex:1;min-width:0;font-size:14px;color:#426E5E}
+#app .my-giveaways .mine-stock-row strong{color:#01422B}
+#app .my-giveaways .mine-stock-row>.btn{flex:none;width:44px;min-height:44px;padding:0;border-radius:14px;font-size:20px}
+#app .my-giveaways .mine-updated{display:block;margin-top:8px;text-align:right;font-size:12px;color:#426E5E}
