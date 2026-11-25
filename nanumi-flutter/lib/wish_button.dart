@@ -298,13 +298,19 @@ class _WishParticles extends CustomPainter {
         ..color =
             (adding
                     ? (i.isEven
-                          ? const Color(0xffe995b2)
-                          : const Color(0xffcbb5e7))
+                          ? Color(fromCard ? 0xffdf759f : 0xffe995b2)
+                          : Color(fromCard ? 0xffae8dd2 : 0xffcbb5e7))
                     : (i.isEven
                           ? const Color(0xfff4c86a)
                           : const Color(0xffe995b2)))
                 .withValues(
-                  alpha: (progress < .15 ? progress / .15 : 1 - progress) * .5,
+                  alpha: fromCard && adding
+                      ? (progress < .2
+                            ? progress / .2 * .9
+                            : progress < .6
+                            ? .9 - (progress - .2) * .125
+                            : .85 * (1 - progress) / .4)
+                      : (progress < .15 ? progress / .15 : 1 - progress) * .5,
                 );
       final origin = fromCard
           ? Offset(size.width - 34, 34)
@@ -320,8 +326,8 @@ class _WishParticles extends CustomPainter {
       canvas.translate(position.dx, position.dy);
       canvas.rotate((i.isEven ? -.28 : .34) * progress);
       final scale =
-          (fromCard ? (i.isEven ? 18.0 : 13.2) : (i.isEven ? 8.0 : 6.0)) *
-          (.9 - .15 * progress);
+          (fromCard ? (i.isEven ? 26.0 : 20.0) : (i.isEven ? 8.0 : 6.0)) *
+          (fromCard ? (.95 - .05 * progress) : (.9 - .15 * progress));
       canvas.scale(scale / 12);
       canvas.translate(-6, -6);
       final shape = Path();
