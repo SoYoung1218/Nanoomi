@@ -25,7 +25,7 @@ class _TicketStubTearState extends State<TicketStubTear>
     with SingleTickerProviderStateMixin {
   late final AnimationController motion = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1100),
+    duration: const Duration(milliseconds: 2000),
     value: 1,
   );
   String? previousRound;
@@ -37,7 +37,7 @@ class _TicketStubTearState extends State<TicketStubTear>
       if (widget.signature != oldWidget.signature) motion.value = 1;
       return;
     }
-    previousRound = motion.value < .76
+    previousRound = motion.value < .5
         ? previousRound ?? oldWidget.round
         : oldWidget.round;
     if (MediaQuery.of(context).disableAnimations) {
@@ -64,18 +64,16 @@ class _TicketStubTearState extends State<TicketStubTear>
           final t = MediaQuery.of(context).disableAnimations
               ? 1.0
               : motion.value;
-          final outgoing = t < .76;
-          final p = outgoing ? t / .76 : (t - .76) / .24;
-          final opacity = outgoing
-              ? (1 - ((p - .65) / .35).clamp(0, 1)).toDouble()
-              : p;
+          final outgoing = t < .5;
+          final p = outgoing ? t / .5 : (t - .5) / .5;
+          final reverseProgress = outgoing ? p : 1 - p;
+          final opacity = (1 - ((reverseProgress - .65) / .35).clamp(0, 1)).toDouble();
           return Transform.translate(
             key: const ValueKey('ticket-stub-motion'),
-            offset: outgoing
-                ? Offset(30 * p * p, 24 * p * p)
-                : Offset(10 * (1 - p), 0),
+            offset: Offset(30 * reverseProgress * reverseProgress,
+                24 * reverseProgress * reverseProgress),
             child: Transform.rotate(
-              angle: outgoing ? .3 * p : 0,
+              angle: .3 * reverseProgress,
               alignment: Alignment.topLeft,
               child: Opacity(
                 opacity: opacity.clamp(0, 1),
