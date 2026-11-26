@@ -1,7 +1,7 @@
 'use strict';
 // Paint-only ticket motion; choosing a concert and loading its data stay in app.js.
 window.NanumiTicketTear=(()=>{
-  const duration=1100;
+  const duration=2000;
   let signature='',currentHtml='',previousHtml='',started=-Infinity,requested=false;
   let effects=[],ghost=null;
   function clear(){effects.forEach(effect=>effect.cancel());effects=[];ghost?.remove();ghost=null;}
@@ -24,16 +24,18 @@ window.NanumiTicketTear=(()=>{
     ticket.append(ghost);
     const outgoing=ghost.animate([
       {opacity:1,transform:'translate(0,0) rotate(0deg)'},
-      {opacity:1,transform:'translate(3px,1px) rotate(3deg)',offset:.22},
-      {opacity:1,transform:'translate(15px,8px) rotate(10deg)',offset:.55},
-      {opacity:0,transform:'translate(30px,24px) rotate(17deg)',offset:.76},
+      {opacity:1,transform:'translate(3px,1px) rotate(3deg)',offset:.145},
+      {opacity:1,transform:'translate(15px,8px) rotate(10deg)',offset:.362},
+      {opacity:0,transform:'translate(30px,24px) rotate(17deg)',offset:.5},
       {opacity:0,transform:'translate(30px,24px) rotate(17deg)'}
     ],{duration,easing:'ease-in-out',fill:'both'});
     const incoming=stub.animate([
-      {opacity:0,transform:'translateX(10px)'},
-      {opacity:0,transform:'translateX(10px)',offset:.76},
-      {opacity:1,transform:'translateX(0)'}
-    ],{duration,easing:'ease-out',fill:'both'});
+      {opacity:0,transform:'translate(30px,24px) rotate(17deg)'},
+      {opacity:0,transform:'translate(30px,24px) rotate(17deg)',offset:.5},
+      {opacity:1,transform:'translate(15px,8px) rotate(10deg)',offset:.638},
+      {opacity:1,transform:'translate(3px,1px) rotate(3deg)',offset:.855},
+      {opacity:1,transform:'translate(0,0) rotate(0deg)'}
+    ],{duration,easing:'ease-in-out',fill:'both'});
     effects=[outgoing,incoming];
     for(const effect of effects)effect.currentTime=elapsed;
     const piece=ghost;

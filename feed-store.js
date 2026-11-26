@@ -44,6 +44,14 @@ window.NanumiFeed = class {
     if(error)throw error;return count||0;
   }
   async get(id){const {data,error}=await this.client.from('nanumi_giveaway_feed').select('*').eq('id',id).maybeSingle();if(error)throw error;return data;}
+  async mapAll(){
+    const rows=[];
+    for(let offset=0;;offset+=500){
+      const {data,error}=await this.client.from('nanumi_giveaway_feed').select('*')
+        .order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+499);
+      if(error)throw error;rows.push(...data);if(data.length<500)return rows;
+    }
+  }
   async forEvent(event){
     const rows=[];
     for(let offset=0;;offset+=500){

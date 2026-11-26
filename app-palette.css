@@ -42,7 +42,7 @@
 #app .home-list-heading .home-refreshed-at{white-space:nowrap}
 #app .home-list-section{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
 #app .home-list-section>.home-list-heading,#app .home-list-section>.home-feed{grid-column:1/-1;min-width:0}
-#app .home-list-section>.chips{grid-column:1;min-width:0;margin-bottom:12px}
+#app .home-list-section .home-filter-header>.chips{grid-column:1;min-width:0;margin-bottom:12px}
 #app .home-filter-refresh{grid-column:2;display:flex;align-items:center;justify-content:flex-end;align-self:center;margin:0 0 12px}
 #app .home-filter-refresh .bulk-refresh{flex:none;margin:0;width:44px;height:44px;min-height:44px;box-sizing:border-box}
 #app .home-feed .card.home-giveaway{background:transparent;border-bottom-color:var(--border)}
@@ -180,7 +180,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app :is(.card,.panel,.form-panel,.home-feed,.pill,.home-filter-card,.interest-type-card,.artist-search-box){border-color:var(--border)}
 #app .home-filter-card.is-current,#app .home-filter-card.is-favorite.is-current,#app .pill.on,#app .interest-screen #interest-agencies .pill.on,#app .interest-type-card[aria-pressed=true]{border-color:var(--border-selected)}
 #app .interest-type-card[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--border-selected)}
-#app .home-list-section>.chips>.pill.on{box-shadow:inset 0 0 0 1px var(--border-selected)}
+#app .home-list-section .home-filter-header>.chips>.pill.on{box-shadow:inset 0 0 0 1px var(--border-selected)}
 #app .home-feed .card.home-giveaway{border-bottom-color:var(--border-soft)}
 #app :is(hr,.home-fixed-artists,.ticket-stub){border-color:var(--border-soft)}
 #app :is(button,input,select,textarea):disabled{border-color:var(--border-soft)}
@@ -189,30 +189,30 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app :is(.envelope-photo,.envelope-pocket,.envelope-thumb::before){border-color:var(--border)}
 
 /* Giveaway status filter: selected fill only, no border emphasis. */
-#app .home-list-section>.chips .pill{border:0;box-shadow:none}
-#app .home-list-section>.chips .pill.on{background:var(--surface2);color:var(--secondary);border:0;box-shadow:none}
+#app .home-list-section .home-filter-header>.chips .pill{border:0;box-shadow:none}
+#app .home-list-section .home-filter-header>.chips .pill.on{background:var(--surface2);color:var(--secondary);border:0;box-shadow:none}
 
-#app .home-list-section>.chips>.pill{border-color:transparent;box-shadow:none}
-#app .home-list-section>.chips>.pill.on{background:var(--surface2);border-color:transparent;box-shadow:none}
+#app .home-list-section .home-filter-header>.chips>.pill{border-color:transparent;box-shadow:none}
+#app .home-list-section .home-filter-header>.chips>.pill.on{background:var(--surface2);border-color:transparent;box-shadow:none}
 
 /* Stable rounded filter outline; selection changes only the inner fill. */
-#app .home-list-section>.chips>.pill{border:1px solid #DDE3D7;border-radius:999px;background:var(--bg);box-shadow:none;color:var(--secondary);transform:none}
-#app .home-list-section>.chips>.pill.on{border:1px solid #DDE3D7;background:var(--surface2);box-shadow:none;color:var(--secondary);transform:none}
+#app .home-list-section .home-filter-header>.chips>.pill{border:1px solid #DDE3D7;border-radius:999px;background:var(--bg);box-shadow:none;color:var(--secondary);transform:none}
+#app .home-list-section .home-filter-header>.chips>.pill.on{border:1px solid #DDE3D7;background:var(--surface2);box-shadow:none;color:var(--secondary);transform:none}
 
 
 /* Text-only index tabs for giveaway status filters. */
-#app .home-list-section>.chips{display:flex;flex-wrap:nowrap;gap:18px;overflow-x:auto;padding:4px 12px 9px;border-bottom:1px solid var(--border-soft)}
-#app .home-list-section>.chips>.pill,#app .home-list-section>.chips>.pill:nth-child(even){position:relative;flex:0 0 auto;min-height:44px;width:auto;height:auto;padding:10px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:13px;font-weight:400;transform:none}
-#app .home-list-section>.chips>.pill::before{display:none}
-#app .home-list-section>.chips>.pill.on{background:transparent;border:0;box-shadow:none;color:var(--secondary);font-weight:800}
-#app .home-list-section>.chips>.pill.on::after{content:'';position:absolute;left:15%;right:15%;bottom:1px;height:2px;border-radius:2px;background:var(--secondary);pointer-events:none}
+#app .home-list-section .home-filter-header>.chips{display:flex;flex-wrap:nowrap;gap:18px;overflow-x:auto;padding:4px 12px 9px;border-bottom:1px solid var(--border-soft)}
+#app .home-list-section .home-filter-header>.chips>.pill,#app .home-list-section .home-filter-header>.chips>.pill:nth-child(even){position:relative;flex:0 0 auto;min-height:44px;width:auto;height:auto;padding:10px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:13px;font-weight:400;transform:none}
+#app .home-list-section .home-filter-header>.chips>.pill::before{display:none}
+#app .home-list-section .home-filter-header>.chips>.pill.on{background:transparent;border:0;box-shadow:none;color:var(--secondary);font-weight:800}
+#app .home-list-section .home-filter-header>.chips>.pill.on::after{content:'';position:absolute;left:15%;right:15%;bottom:1px;height:2px;border-radius:2px;background:var(--secondary);pointer-events:none}
 
 /* Notebook index tabs: the active tab rises without moving its neighbours. */
-#app .home-list-section>.chips{gap:8px;padding:6px 12px 9px;border-bottom:0;overflow-y:hidden}
-#app .home-list-section>.chips>.pill,#app .home-list-section>.chips>.pill:nth-child(even){padding:10px 12px;min-height:44px;border:1px solid #C4D2CC;border-radius:10px 10px 4px 4px;background:#FBFBF9;color:#426E5E;box-shadow:none;font-weight:400;transform:translateY(0);transition:background-color 180ms,color 180ms,transform 180ms}
-#app .home-list-section>.chips>.pill.on{background:#DDE5E0;border:1px solid #C4D2CC;color:#01422B;font-weight:800;transform:translateY(-2px);box-shadow:none}
-#app .home-list-section>.chips>.pill.on::after{display:none}
-@media(prefers-reduced-motion:reduce){#app .home-list-section>.chips>.pill{transition:none}}
+#app .home-list-section .home-filter-header>.chips{gap:8px;padding:6px 12px 9px;border-bottom:0;overflow-y:hidden}
+#app .home-list-section .home-filter-header>.chips>.pill,#app .home-list-section .home-filter-header>.chips>.pill:nth-child(even){padding:10px 12px;min-height:44px;border:1px solid #C4D2CC;border-radius:10px 10px 4px 4px;background:#FBFBF9;color:#426E5E;box-shadow:none;font-weight:400;transform:translateY(0);transition:background-color 180ms,color 180ms,transform 180ms}
+#app .home-list-section .home-filter-header>.chips>.pill.on{background:#DDE5E0;border:1px solid #C4D2CC;color:#01422B;font-weight:800;transform:translateY(-2px);box-shadow:none}
+#app .home-list-section .home-filter-header>.chips>.pill.on::after{display:none}
+@media(prefers-reduced-motion:reduce){#app .home-list-section .home-filter-header>.chips>.pill{transition:none}}
 
 /* Thin, quiet outline for giveaway wish hearts. */
 #app .wish-button>.wish-heart-icon,#app .wish-button.is-saved>.wish-heart-icon,#app .home-giveaway .wish-button>.wish-heart-icon{stroke:#DDE5E0;stroke-width:1.4}
@@ -416,3 +416,266 @@ body:has(.home-main) .top{background:var(--home-bg)}
 /* Let the paper continue behind the ticket and artist rails. */
 #app .main.home-main::before,#app .main.home-main::after{content:none;display:none;background:none}
 #app .home-main .artist-filters,#app .home-main .home-concert-group{background:transparent;border:0;box-shadow:none}
+
+/* Warm Rudolph colour for the selected status tab. */
+#app .home-list-section .home-filter-header>.chips>.pill.on{background:#A0734A;color:#FBFBF9}
+
+/* Quiet winter accents; hearts and wish motion keep their existing design. */
+#app .home-main .home-feed{position:relative;overflow:visible}
+
+/* Shared paper backdrop for the four main tabs. */
+#app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"])){--home-paper-texture:url('./paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+:root #app>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"]){background:transparent}
+#app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"]))>:is(.top,.nav){background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app .main[data-screen="map"]>.giveaway-map-screen{background:transparent}
+
+/* Bold, readable text throughout home giveaway entries. */
+#app .home-main .home-giveaway .card-body{font-weight:700}
+#app .home-main .home-giveaway .card-body :is(.badge,small,.home-stock,.home-giver){font-weight:700}
+#app .home-main .home-giveaway .card-body :is(h3,strong){font-weight:800}
+
+/* Stronger text contrast for home status labels. */
+#app .home-main .home-giveaway .card-body .badge.live{color:#A3161A;font-weight:800}
+#app .home-main .home-giveaway .card-body .badge.away{color:#B36B28;font-weight:800}
+
+#app .home-main .home-giveaway .card-body .badge.upcoming{color:#426E5E;font-weight:800}
+#app .home-main .home-giveaway .card-body .badge.ended{color:#686E75;font-weight:800}
+
+/* Ears peek out once after a status-filter tap, without moving the tab. */
+
+/* Snow piled across the full upper edge of the giveaway list. */
+
+/* A small snow cap sits above each giveaway status, not the list container. */
+
+/* Filters and refresh belong to the upper edge of the giveaway paper. */
+#app .home-main .home-filter-header{display:flex;align-items:flex-end;gap:10px;padding:0 12px 10px;box-sizing:border-box;min-width:0}
+#app .home-main .home-filter-header>.chips{flex:1;display:flex;gap:6px;flex-wrap:nowrap;overflow:visible;min-width:0;margin:0;padding:20px 0 0;border:0}
+#app .home-main .home-filter-header>.chips>.pill{flex:1;min-width:0;padding:9px 5px;font-size:12px;white-space:nowrap;text-align:center}
+#app .home-main .home-filter-header>.home-filter-refresh{flex:none;align-self:flex-end;margin:0}
+#app .home-main .home-filter-header .bulk-refresh{width:38px;min-width:38px;height:40px;min-height:40px}
+#app .home-main .home-list-heading{margin-bottom:12px}
+
+/* Tabs meet the upper border of the list, rather than sitting inside it. */
+#app .home-main .home-feed{position:relative;margin-top:48px}
+#app .home-main .home-feed>.home-filter-header{position:absolute;left:12px;right:12px;top:0;display:flex;align-items:flex-end;gap:10px;transform:translateY(-100%);margin:0;padding:0;z-index:2}
+#app .home-list-section .home-filter-header>.chips{flex:1;min-width:0;margin:0;padding:20px 0 0;gap:6px;align-items:flex-end}
+#app .home-list-section .home-filter-header>.chips>.pill{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+#app .home-list-section .home-filter-header>.chips>.pill.on{transform:none}
+#app .home-main .home-filter-header>.home-filter-refresh{margin:0;align-self:flex-end}
+
+#app .home-list-section .home-filter-header>.chips>.pill.on{transform:none}
+
+/* Refresh shares the status tabs' square notebook silhouette. */
+#app .home-main .home-filter-header .bulk-refresh{width:44px;min-width:44px;height:44px;min-height:44px;box-sizing:border-box;padding:10px;border:1px solid #C4D2CC;border-radius:10px 10px 0 0;background:#FBFBF9;color:#426E5E;box-shadow:none;align-self:flex-end}
+#app .home-main .home-filter-header .bulk-refresh>.icon{width:18px;height:18px}
+#app .home-main .home-filter-header .bulk-refresh:active{background:#DDE5E0}
+
+
+
+/* Restore the selected tab's Rudolph antlers and one-shot peek. */
+#app .home-filter-header>.chips>.pill{position:relative;overflow:visible}
+#app .home-list-section .home-filter-header>.chips>.pill.on{background:#A0734A;color:#FBFBF9}
+#app .home-list-section .home-filter-header>.chips>.pill.on::before,#app .home-list-section .home-filter-header>.chips>.pill.on::after{content:"";display:block;position:absolute;top:-15px;width:14px;height:18px;bottom:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2016%22%3E%3Cpath%20d%3D%22M9%2015%206%2010%205%202M6%209%201%206M5%205%209%201%22%20fill%3D%22none%22%20stroke%3D%22%236B4A2E%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;border:0;border-radius:0;box-shadow:none;filter:none;pointer-events:none;z-index:1}
+#app .home-list-section .home-filter-header>.chips>.pill.on::before{left:4px;right:auto;transform:rotate(-9deg)}
+#app .home-list-section .home-filter-header>.chips>.pill.on::after{left:auto;right:4px;transform:scaleX(-1) rotate(-9deg)}
+#app .home-list-section .home-filter-header>.chips>.pill.on.rudolph-ear-pop::before,#app .home-list-section .home-filter-header>.chips>.pill.on.rudolph-ear-pop::after{transform-origin:50% 100%;animation:rudolph-ear-peek 420ms cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--ear-delay,0ms)}
+@keyframes rudolph-ear-peek{0%,12%{opacity:0;translate:0 12px;scale:.25 .1}48%{opacity:1;translate:0 -4px;scale:1.12 1.2}72%{translate:0 1px;scale:.97 .94}100%{opacity:1;translate:0 0;scale:1}}
+@media(prefers-reduced-motion:reduce){#app .home-filter-header .rudolph-ear-pop::before,#app .home-filter-header .rudolph-ear-pop::after{animation:none!important}}
+
+
+/* Join the notebook tabs to the flat edge, clear of the rounded corners. */
+#app .home-main .home-feed>.home-filter-header{left:22px;right:22px;top:1px}
+#app .home-list-section .home-filter-header>.chips>.pill{border-bottom:0;border-radius:10px 10px 0 0;box-shadow:none}
+#app .home-list-section .home-filter-header>.chips>.pill.on{border-bottom:0;transform:none;box-shadow:0 1px 0 #A0734A}
+#app .home-main .home-filter-header .bulk-refresh{border-bottom:0;border-radius:10px 10px 0 0;box-shadow:0 1px 0 #FBFBF9}
+
+/* All status tabs and refresh have a clean open lower edge. */
+#app .home-main .home-filter-header>.chips>.pill,#app .home-main .home-filter-header>.chips>.pill.on,#app .home-main .home-filter-header .bulk-refresh{border-bottom:0;box-shadow:none}
+
+/* Override the legacy alternating-tab border, including even tabs. */
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),#app .home-main .home-list-section .home-filter-header>.chips>.pill.on:nth-child(n),#app .home-main .home-list-section .home-filter-header .bulk-refresh{border-bottom-width:0;border-bottom-style:none;box-shadow:none}
+
+/* Restore the lower outline on every status tab and refresh button. */
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),#app .home-main .home-list-section .home-filter-header>.chips>.pill.on:nth-child(n),#app .home-main .home-list-section .home-filter-header .bulk-refresh{border-bottom:1px solid #C4D2CC;box-shadow:none}
+
+/* Overlay the update time without adding any height to the list or cards. */
+#app .home-main .home-feed>.home-feed-update{position:absolute;right:12px;top:2px;display:block;margin:0;padding:0;min-height:0;height:auto;box-sizing:border-box;z-index:1;pointer-events:none}
+#app .home-main .home-feed-update>.home-refreshed-at{font-size:10px;line-height:12px;font-weight:400;white-space:nowrap;color:#426E5E}
+#app .home-main .home-feed>.home-feed-update:empty{display:none;min-height:0;padding:0}
+
+#app .home-main .home-feed-update>.home-refreshed-at>strong{font-weight:700}
+
+/* Six equal-sized controls across the giveaway list header. */
+#app .home-main .home-feed>.home-filter-header{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:6px;align-items:end}
+#app .home-main .home-filter-header>.chips{display:contents}
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),#app .home-main .home-filter-header .bulk-refresh{width:100%;min-width:0;height:44px;min-height:44px;max-height:44px;box-sizing:border-box;margin:0;padding:8px 2px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:12px}
+#app .home-main .home-filter-header>.home-filter-refresh{width:100%;min-width:0;margin:0}
+
+/* The entire list-top edge is divided into six equal tabs. */
+#app .home-main .home-feed>.home-filter-header{left:0;right:0;top:1px;width:100%;box-sizing:border-box;padding:20px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:end;transform:translateY(-100%)}
+#app .home-main .home-filter-header>.chips{display:contents}
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),#app .home-main .home-list-section .home-filter-header .bulk-refresh{width:100%;min-width:0;height:44px;min-height:44px;max-height:44px;margin:0;padding:8px 2px;box-sizing:border-box;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center}
+#app .home-main .home-filter-header>.home-filter-refresh{width:100%;min-width:0;height:44px;align-self:end;margin:0;padding:0;display:flex}
+
+#app .home-main .home-filter-header>.home-filter-refresh{grid-column:6;grid-row:1}
+#app .home-main .home-filter-header>.chips>.pill{grid-row:1}
+
+/* Match the two outside tabs to the list's 24px corner curve. */
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:first-child{
+  border-top-left-radius:24px;
+  border-top-right-radius:10px;
+}
+#app .home-main .home-list-section .home-filter-header .bulk-refresh{
+  border-top-left-radius:10px;
+  border-top-right-radius:24px;
+}
+
+/* Compact tabs with more breathing room; keep labels on one readable line. */
+#app .home-main .home-feed>.home-filter-header{
+  grid-template-columns:repeat(5,minmax(0,1fr)) 38px;
+  column-gap:8px;
+}
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),
+#app .home-main .home-list-section .home-filter-header .bulk-refresh{
+  height:38px;
+  min-height:38px;
+  max-height:38px;
+  padding:6px 2px;
+  font-size:12px;
+  line-height:18px;
+  letter-spacing:-.2px;
+  white-space:nowrap;
+  overflow:visible;
+}
+#app .home-main .home-filter-header>.home-filter-refresh{height:38px}
+@media(max-width:360px){
+  #app .home-main .home-feed>.home-filter-header{column-gap:5px}
+}
+
+/* Keep all six rectangular controls safely inside the list's outer edges. */
+#app .home-main .home-feed>.home-filter-header{
+  left:8px;
+  right:8px;
+  width:auto;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  column-gap:4px;
+}
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),
+#app .home-main .home-list-section .home-filter-header>.chips>.pill.on:nth-child(n),
+#app .home-main .home-list-section .home-filter-header .bulk-refresh{
+  border-radius:6px 6px 0 0;
+  min-width:0;
+  padding:6px 1px;
+}
+@media(max-width:360px){
+  #app .home-main .home-feed>.home-filter-header{left:6px;right:6px;column-gap:3px}
+  #app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n){letter-spacing:-.4px}
+}
+
+/* Notebook index: identical tabs with rounded shoulders and an open bottom. */
+#app .home-main .home-feed>.home-filter-header{top:1px}
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),
+#app .home-main .home-list-section .home-filter-header>.chips>.pill.on:nth-child(n),
+#app .home-main .home-list-section .home-filter-header .bulk-refresh{
+  width:100%;
+  height:38px;
+  min-height:38px;
+  max-height:38px;
+  border:1px solid #C4D2CC;
+  border-bottom:0;
+  border-radius:14px 14px 0 0;
+  background:#FBFBF9;
+  color:#01422B;
+  box-shadow:none;
+  transform:none;
+}
+#app .home-main .home-list-section .home-filter-header>.chips>.pill.on:nth-child(n){
+  background:#A0734A;
+  color:#FBFBF9;
+  font-weight:800;
+}
+#app .home-main .home-filter-header>.home-filter-refresh{height:38px}
+
+/* Keep the index baseline flush with the list; rotate only the refresh arrow. */
+#app .home-main .home-feed>.home-filter-header{top:0;align-items:end}
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),
+#app .home-main .home-list-section .home-filter-header .bulk-refresh{
+  border-bottom:1px solid #C4D2CC;
+  margin-bottom:0;
+  transform:none;
+}
+#app .home-main .home-filter-header .bulk-refresh,
+#app .home-main .home-filter-header .bulk-refresh:hover,
+#app .home-main .home-filter-header .bulk-refresh:active{
+  transform:none;animation:none;
+}
+#app .home-main .home-filter-header .bulk-refresh[aria-busy="true"]>.icon{animation:none;transform-origin:center}
+
+#app .home-main .home-filter-header .bulk-refresh>.icon{width:24px;height:24px;color:#01422B;fill:none}
+
+/* Status labels and refresh share the same ink. */
+#app .home-main .home-feed>.home-filter-header{--status-tab-ink:#01422B}
+#app .home-main .home-list-section .home-filter-header>.chips>.pill:not(.on):nth-child(n),
+#app .home-main .home-filter-header .bulk-refresh,
+#app .home-main .home-filter-header .bulk-refresh>.icon{color:var(--status-tab-ink)}
+
+/* Match refresh artwork to the compact status-tab lettering. */
+#app .home-main .home-filter-header .bulk-refresh>.icon{width:16px;height:16px;flex:none}
+
+/* Keep search-center choices alongside the include-ended switch. */
+#app .giveaway-map-screen .map-toolbar{display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:6px}
+#app .giveaway-map-screen .map-toolbar>label{flex:none;white-space:nowrap;padding:6px 8px}
+#app .giveaway-map-screen .map-toolbar>.map-center-controls{display:flex;flex:1;min-width:0;flex-wrap:nowrap;gap:6px;margin:0}
+#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill{flex:1;min-width:0;min-height:34px;padding:6px 5px;font-size:12px;white-space:nowrap}
+
+/* Keep the nearby-giveaway count without a filled panel. */
+#app .giveaway-map-screen .map-count{background:transparent;background-image:none;border-color:transparent;box-shadow:none;backdrop-filter:none}
+
+/* Overlay the transparent count at the map's upper-left corner. */
+#app .giveaway-map-screen .venue-map-panel>.map-count{position:absolute;left:12px;top:12px;right:auto;z-index:3;margin:0;padding:0;max-width:calc(100% - 76px);border:0;border-radius:0;background:transparent;color:#01422B;pointer-events:none;text-shadow:0 1px 2px #FBFBF9}
+
+@font-face{font-family:'Pretendard Regular';src:url('fonts/Pretendard-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard Bold';src:url('fonts/Pretendard-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+#app :is(.venue-map-label,.map-count,.maplibregl-popup,.maplibregl-ctrl){font-family:'Pretendard Regular',sans-serif}
+
+#app .map-event-button .map-venue-chevron{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:none}
+
+/* Evergreen wreath clusters: broad cream centers keep the count readable. */
+#app .map .marker.regional-pin{width:76px;height:82px;min-width:76px;min-height:82px;padding:0 0 6px;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;overflow:visible;background:transparent url('map-cluster-wreath.svg') center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 2px 2px #01422B18);transform-origin:50% 46%}
+#app .map .marker.regional-pin::before,#app .map .marker.regional-pin::after{display:none}
+#app .map .marker.regional-pin>strong{position:relative;inset:auto;margin:0;padding:0;color:#01422B;font-weight:800;font-size:26px;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+
+/* Fill the selected map-center button just like the list segment. */
+#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill{background:var(--surface);color:var(--secondary);transition:background-color 180ms ease,color 180ms ease}
+#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill.on{background:var(--secondary);background-image:none;color:var(--on-secondary);border-color:var(--secondary);box-shadow:none}
+
+/* Compact wreath clusters without crowding the count. */
+#app .map .marker.regional-pin{width:56px;height:60px;min-width:56px;min-height:60px;padding-bottom:4px}
+#app .map .marker.regional-pin>strong{font-size:20px;letter-spacing:-.7px}
+
+#app .map .marker.regional-pin{flex-direction:column;gap:1px}
+#app .map .marker.regional-pin>.wreath-city{display:block;color:#01422B;font-size:9px;font-weight:700;line-height:10px;pointer-events:none}
+
+/* Two snowballs form a snowman: head zooms in, body zooms out. */
+#app .map .controls:has(>[data-action="zoom-in"]){overflow:visible;gap:4px;align-items:center;background:transparent;border:0;box-shadow:none}
+#app .map .controls>[data-action="zoom-in"],
+#app .map .controls>[data-action="zoom-out"]{position:relative;display:flex;align-items:center;justify-content:center;flex:none;padding:0;border:1px solid #D8E4EC;border-radius:50%;background:radial-gradient(circle at 35% 26%,#FFFFFF 25%,#FBFBF9 63%,#DEE7EE 100%);color:#01422B;box-shadow:0 2px 4px #01422B15;overflow:visible}
+#app .map .controls>[data-action="zoom-in"]{width:44px;height:44px;min-height:44px;z-index:2}
+#app .map .controls>[data-action="zoom-out"]{width:50px;height:50px;min-height:50px;margin-top:-7px;z-index:1}
+#app .map .controls>[data-action="zoom-in"]::before{content:'';position:absolute;width:26px;height:9px;left:8px;bottom:-4px;border-radius:5px;background:#A3161A;pointer-events:none}
+#app .map .controls>[data-action="zoom-in"]::after{content:'';position:absolute;width:7px;height:13px;right:8px;bottom:-12px;border-radius:0 0 3px 3px;background:#A3161A;transform:rotate(-12deg);pointer-events:none}
+#app .map .controls>[data-action="zoom-in"]>.icon,
+#app .map .controls>[data-action="zoom-out"]>.icon{width:20px;height:20px;stroke-width:2.2}
+#app .map .controls>[data-action="zoom-in"]:active,
+#app .map .controls>[data-action="zoom-out"]:active{background:#DEE7EE}
+
+/* Equal-sized snowman head and body zoom controls. */
+#app .map .controls>[data-action="zoom-in"],#app .map .controls>[data-action="zoom-out"]{width:44px;height:44px;min-width:44px;min-height:44px}
+
+/* Larger, easy-to-tap concert selector on the map. */
+#app .giveaway-map-screen .map-event-row>.map-event-button{min-height:44px;padding:10px 16px;font-size:14px;font-weight:700;border-radius:16px;gap:9px;max-width:calc(100% - 54px);white-space:normal;text-align:left}
+#app .giveaway-map-screen .map-event-button .map-venue-chevron{width:18px;height:18px}
+
+/* Match the map refresh arrow to the home refresh icon. */
+#app .giveaway-map-screen .map-refresh-button>.icon{width:16px;height:16px;color:#01422B;fill:none;transform-origin:center}
+#app .giveaway-map-screen .map-refresh-button[aria-busy="true"]>.icon{animation:none}
