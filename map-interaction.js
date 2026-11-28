@@ -19,8 +19,8 @@ window.NanumiMapInteraction=(()=>{
       ids=[...new Set(ids)];if(!ids.length)return [];
       // Only the latest opened family stays expanded.
       this.expanded.clear();this.families=[];
-      this.recentExpanded=new Set(ids.length<=5?ids:[]);
-      ids.forEach(id=>{if(ids.length<=5)this.expanded.add(id);else this.expanded.delete(id);});
+      this.recentExpanded=new Set(ids);
+      ids.forEach(id=>this.expanded.add(id));
       this.families=this.families.filter(group=>!group.some(id=>ids.includes(id)));
       this.families.push(ids);this.activeId=ids[0];this.pulse++;this.spreadPulse++;return ids;
     }
@@ -33,7 +33,6 @@ window.NanumiMapInteraction=(()=>{
       this.reset();if(!saved)return;
       this.expanded=new Set((saved.expanded||[]).filter(id=>valid.has(id)));
       this.families=(saved.families||[]).map(ids=>ids.filter(id=>valid.has(id))).filter(ids=>ids.length);
-      this.families.filter(ids=>ids.length>5).forEach(ids=>ids.forEach(id=>this.expanded.delete(id)));
       this.activeId=valid.has(saved.activeId)?saved.activeId:null;
     }
   }

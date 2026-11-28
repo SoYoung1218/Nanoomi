@@ -4,10 +4,10 @@ window.NanumiWishMotion=class {
   constructor({now=()=>Date.now(),reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches,onEnd=()=>{}}={}){
     this.now=now;this.reduced=reduced;this.onEnd=onEnd;this.items=new Map();
   }
-  start(id,on){
+  start(id,on,{balloon=false}={}){
     const old=this.items.get(id);if(old){clearTimeout(old.timer);old.resolve();}
     const state={on,started:this.now(),reduced:this.reduced()};
-    state.duration=state.reduced?120:on?800:400;
+    state.duration=state.reduced?120:on?(balloon?1600:800):400;
     state.finished=new Promise(resolve=>{state.resolve=resolve;});
     this.items.set(id,state);
     state.timer=setTimeout(()=>{
