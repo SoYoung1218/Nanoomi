@@ -424,9 +424,9 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app .home-main .home-feed{position:relative;overflow:visible}
 
 /* Shared paper backdrop for the four main tabs. */
-#app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"])){--home-paper-texture:url('./paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
-:root #app>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"]){background:transparent}
-#app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"]))>:is(.top,.nav){background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"],[data-screen="form"],[data-screen="postComplete"],[data-screen="detail"])){--home-paper-texture:url('./paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+:root #app>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"],[data-screen="form"],[data-screen="postComplete"],[data-screen="detail"]){background:transparent}
+#app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"],[data-screen="form"],[data-screen="postComplete"],[data-screen="detail"]))>:is(.top,.nav){background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
 #app .main[data-screen="map"]>.giveaway-map-screen{background:transparent}
 
 /* Bold, readable text throughout home giveaway entries. */
@@ -679,3 +679,471 @@ body:has(.home-main) .top{background:var(--home-bg)}
 /* Match the map refresh arrow to the home refresh icon. */
 #app .giveaway-map-screen .map-refresh-button>.icon{width:16px;height:16px;color:#01422B;fill:none;transform-origin:center}
 #app .giveaway-map-screen .map-refresh-button[aria-busy="true"]>.icon{animation:none}
+
+/* Remove blank photo padding and place delete at the photo corner. */
+#app main[data-screen=form] .unified-photo-strip .post-photo-slide{position:relative;align-self:start;background:transparent;padding:0;border:0}
+#app main[data-screen=form] .photo-sort-handle{aspect-ratio:auto;background:transparent;padding:0;margin:0}
+#app main[data-screen=form] .photo-sort-handle>img{display:block;width:100%;height:auto;object-fit:contain;background:transparent;margin:0;padding:0}
+#app main[data-screen=form] .post-photo-delete{position:absolute;right:2px;top:2px;z-index:3;width:32px;height:32px;min-height:32px!important;margin:0;padding:0;display:grid;place-items:center;border:0;background:transparent;color:#A3161A;font-size:30px;font-weight:800;line-height:1;box-shadow:none;text-shadow:0 1px 2px #FBFBF9}
+
+/* Preview photos swipe horizontally; hide distracting scroll tracks. */
+#modal:has(.post-preview-gallery){scrollbar-width:none}
+#modal:has(.post-preview-gallery)::-webkit-scrollbar{display:none}
+#modal .post-preview-gallery{display:flex;flex-flow:row nowrap;width:100%;max-width:100%;min-width:0;gap:0;padding:0;background:transparent;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+#modal .post-preview-gallery::-webkit-scrollbar{display:none}
+#modal .post-preview-gallery>img{display:block;flex:0 0 100%;width:100%;min-width:100%;max-width:100%;height:clamp(180px,30dvh,250px);margin:0;padding:0;object-fit:contain;scroll-snap-align:start;scroll-snap-stop:always;background:transparent}
+
+/* Place each delete minus above the photo's top-right corner. */
+#app main[data-screen=form] .unified-photo-strip .post-photo-slide{position:relative;overflow:visible}
+#app main[data-screen=form] .post-photo-slides.unified-photo-strip{overflow:visible;padding-top:12px}
+#app main[data-screen=form] .post-photo-slide>.post-photo-delete{position:absolute;inset:-12px -6px auto auto;z-index:5;width:32px;height:32px;margin:0;transform:none;color:#A3161A}
+
+/* Red circular delete button with a white minus. */
+#app main[data-screen=form] .post-photo-slide>.post-photo-delete{width:28px;height:28px;min-height:28px!important;border-radius:50%;border:0;background:#A3161A;color:#FFFFFF;box-shadow:0 2px 4px #A3161A20;text-shadow:none;font-size:24px;line-height:1}
+#app main[data-screen=form] .post-photo-slide>.post-photo-delete>span{display:block;color:inherit;line-height:1;transform:translateY(-1px)}
+
+/* Keep editor navigation and drafts accessible while scrolling. */
+#app:has(main[data-screen=form])>.top{position:sticky;top:0;z-index:8}
+#app:has(main[data-screen=form])>.top .wrap{height:59px}
+#app main[data-screen=form] .post-editor-sticky{position:sticky;top:59px;z-index:7;padding:8px 0 10px;background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('./paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app main[data-screen=form] .post-editor-sticky>.back{margin-bottom:8px}
+#app main[data-screen=form] .post-editor-sticky .post-editor-header{margin-bottom:0}
+#app main[data-screen=form] .post-photo-slide>.post-photo-delete{width:22px;height:22px;min-width:22px;min-height:22px!important;font-size:20px;inset:-9px -4px auto auto}
+
+#modal .post-artist-interest-snow{display:inline-block;vertical-align:middle;margin-right:6px;flex:none}
+#app main[data-screen=form] [data-map=editor] .controls>[data-action="zoom-in"],#app main[data-screen=form] [data-map=editor] .controls>[data-action="zoom-out"]{display:none}
+
+/* Clear registration receipt: photo, item, quantity, then confirmation. */
+#app .post-complete{gap:12px;padding-top:20px}
+#app .post-complete-photo{width:100%;max-width:300px;align-self:center;margin:0 auto;background:transparent;border-radius:18px;overflow:hidden}
+#app .post-complete-photo>.art{display:block;width:100%;height:auto;max-height:280px;object-fit:contain;margin:0;background:transparent}
+#app .post-complete-name{font-size:22px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+#app .post-complete-quantity{font-size:17px;color:var(--muted)}
+#app .post-complete-quantity strong{color:var(--secondary);font-weight:800}
+#app .post-complete-message{font-size:21px;line-height:1.4;margin:6px 0 12px;color:var(--secondary)}
+
+/* Show the registered photo without a padded stage. */
+#app main[data-screen=detail] .detail-gallery,#app main[data-screen=detail] .detail-slides,#app main[data-screen=detail] .detail-slide,#app main[data-screen=detail] .detail-photo-open{padding:0;margin:0;background:transparent;border:0;box-shadow:none}
+#app main[data-screen=detail] .detail-slide .art{display:block;width:100%;max-width:100%;height:auto;max-height:none;min-height:0;aspect-ratio:auto;object-fit:contain;margin:0;padding:0;background:transparent}
+#app main[data-screen=detail] .detail-photo-tab:not(:has(img)){width:auto;flex:0 0 auto;height:auto;min-height:40px;padding:5px 8px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#01422B}
+#app main[data-screen=detail] .detail-location-label{background:transparent;border:0;box-shadow:none}
+#app .wish-button,#app .wish-button:hover,#app .wish-button:active{background:transparent;border:0;box-shadow:none}
+#app .wish-button .wish-heart-icon path{stroke:#01422B;stroke-width:1.8}
+
+/* A standalone receipt image avoids all giveaway-card image styles. */
+#app .post-complete-photo>.post-receipt-image{position:static;display:block;width:100%;height:auto;max-height:280px;min-height:0;aspect-ratio:auto;object-fit:contain;margin:0;padding:0;border:0;background:transparent;opacity:1;transform:none}
+#app .post-complete{display:flex;flex-direction:column;align-items:stretch}
+#app .post-complete-name,#app .post-complete-quantity,#app .post-complete-message{position:static;display:block;opacity:1;transform:none}
+
+/* A paper receipt peeks out of a soft sage envelope. */
+#app .post-complete{gap:18px;padding-top:18px}
+#app .post-receipt-envelope{position:relative;padding:0 0 30px;isolation:isolate}
+#app .post-receipt-envelope::before{content:'';position:absolute;inset:38% 0 0;border:1px solid #C4D2CC;border-radius:16px;background:#DDE5E0;z-index:-1}
+#app .post-receipt-letter{position:relative;margin:0 12px;padding:16px 14px 78px;display:grid;gap:10px;border:1px solid #DDE3D7;border-radius:14px;background:#FBFBF9 url('./paper-cream-crumpled.jpg') center/600px 900px;box-shadow:0 3px 12px #01422B12;animation:receipt-letter-rise 450ms ease-out both}
+#app .post-receipt-envelope-front{position:absolute;inset:auto 0 0;height:98px;z-index:2;pointer-events:none;clip-path:polygon(0 0,50% 40%,100% 0,100% 100%,0 100%);border-radius:0 0 16px 16px;background:linear-gradient(155deg,#ECF0ED 49.5%,#DDE5E0 50%);border:1px solid #C4D2CC}
+#app .post-receipt-envelope-front::after{content:'';position:absolute;bottom:17px;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:#A3161A;box-shadow:inset 0 0 0 3px #FBFBF933}
+#app .post-receipt-letter .post-complete-message{margin:4px 0 0;font-size:20px}
+#app .post-receipt-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#app .post-receipt-actions>.btn{min-width:0;min-height:50px;padding:10px 8px;white-space:normal;font-size:13px;line-height:1.4}
+#app .post-receipt-actions>.btn:first-child{border-radius:28px 8px 8px 28px}
+#app .post-receipt-actions>.btn:last-child{border-radius:8px 28px 28px 8px}
+@keyframes receipt-letter-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#app .post-receipt-letter{animation:none}}
+
+/* Non-blocking Christmas refresh confirmation in the screen center. */
+#toast.toast-refresh-complete:not(:empty){position:fixed;top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);z-index:30;display:grid;justify-items:center;gap:8px;width:max-content;max-width:calc(100vw - 40px);padding:20px 28px;border:1px solid #C4D2CC;border-radius:24px;background:#FBFBF9F5;color:#01422B;box-shadow:0 8px 28px #01422B20;text-align:center;pointer-events:none;animation:refresh-holiday-appear 220ms ease-out}
+#toast.toast-refresh-complete strong{font-size:17px;font-weight:800}
+#toast.toast-refresh-complete time{font-size:13px;color:#426E5E}
+#toast .refresh-holiday-art{display:flex;align-items:center;gap:13px;color:#A3161A}
+#toast .refresh-holiday-art>.icon{width:30px;height:30px;stroke-width:1.8}
+#toast .refresh-holiday-art>img{width:14px;height:14px;opacity:.8}
+@keyframes refresh-holiday-appear{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+@media(prefers-reduced-motion:reduce){#toast.toast-refresh-complete:not(:empty){animation:none}}
+
+/* A quick receipt pop after the server confirms registration. */
+#app .post-receipt-letter{background:#FFFFFF;background-image:none;animation:receipt-letter-pop 240ms cubic-bezier(.2,.8,.3,1) both}
+@keyframes receipt-letter-pop{0%{opacity:0;transform:translateY(8px) scale(.96)}70%{opacity:1;transform:translateY(-2px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#app .post-receipt-letter{animation:none}}
+
+/* Extend the home wish celebration to list and map result cards. */
+#app :is(.card,.map-result):has(.wish-button){position:relative;isolation:isolate}
+#app :is(.card,.map-result)>.wish-card-particles{position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:size;pointer-events:none;z-index:3}
+#app :is(.card,.map-result):not(.home-giveaway)>.wish-card-particles>.wish-particle{width:26px;height:26px;animation-name:nanumi-wish-card-hearts;filter:drop-shadow(0 1px 1px #FFF)}
+#app :is(.card,.map-result):not(.home-giveaway)>.wish-card-particles>.wish-particle:nth-child(even){width:20px;height:20px}
+#app :is(.card,.map-result):not(.home-giveaway).wish-card-glow{animation:nanumi-wish-card-glow 800ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+@media(prefers-reduced-motion:reduce){#app :is(.card,.map-result).wish-card-glow{animation:none}#app :is(.card,.map-result)>.wish-card-particles{display:none}}
+
+/* Keep detail back navigation visible below the app header. */
+#app:has(main[data-screen=detail])>.top{position:sticky;top:0;z-index:8}
+#app:has(main[data-screen=detail])>.top .wrap{height:59px}
+#app main[data-screen=detail]>.detail-sticky-back{position:sticky;top:59px;z-index:7;padding:8px 0;background:var(--bg)}
+#app main[data-screen=detail]>.detail-sticky-back>.back{margin:0}
+
+/* Hearts float up like small balloons only on giveaway detail. */
+#app main[data-screen=detail] .wish-button{position:relative;overflow:visible}
+#app main[data-screen=detail] .wish-button.wish-add:not(.wish-reduced) .wish-particles{overflow:visible;z-index:6}
+#app main[data-screen=detail] .wish-button.wish-add:not(.wish-reduced) .wish-particle{width:23px;height:23px;animation:detail-heart-balloon 1600ms ease-out both;animation-delay:var(--wish-elapsed,0ms);filter:drop-shadow(0 1px 1px #FFFFFF99)}
+#app main[data-screen=detail] .wish-button.wish-add:not(.wish-reduced) .wish-particle:nth-child(even){width:17px;height:17px}
+#app main[data-screen=detail] .wish-button.wish-add:not(.wish-reduced) .wish-particle::after{content:'';position:absolute;top:90%;left:50%;width:5px;height:19px;border-left:1px solid currentColor;border-radius:50%;opacity:.7}
+@keyframes detail-heart-balloon{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}15%{opacity:.9}45%{opacity:.9;transform:translate(calc(-50% + var(--balloon-x)),calc(-100px - var(--dy))) rotate(-7deg) scale(1)}75%{opacity:.75;transform:translate(calc(-50% + var(--balloon-x) * 1.3),calc(-170px - var(--dy))) rotate(8deg) scale(.95)}100%{opacity:0;transform:translate(calc(-50% + var(--balloon-x) * 1.5),calc(-230px - var(--dy))) rotate(-4deg) scale(.8)}}
+@media(prefers-reduced-motion:reduce){#app main[data-screen=detail] .wish-particles{display:none}}
+
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle{--balloon-x:-90px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(1){--balloon-x:-145px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(2){--balloon-x:-110px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(3){--balloon-x:-65px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(4){--balloon-x:-25px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(5){--balloon-x:5px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(6){--balloon-x:-125px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(7){--balloon-x:-80px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(8){--balloon-x:-40px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(9){--balloon-x:-10px}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle:nth-child(10){--balloon-x:-160px}
+
+/* A consistent photo stage prevents jumps between detail photos. */
+#app main[data-screen=detail] .detail-slides{width:100%;aspect-ratio:1 / 1;position:relative;background:transparent}
+#app main[data-screen=detail] .detail-slide:not([hidden]){display:block;width:100%;height:100%;margin:0;padding:0}
+#app main[data-screen=detail] .detail-photo-open{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;margin:0;padding:0}
+#app main[data-screen=detail] .detail-slide .art{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;aspect-ratio:auto;object-fit:contain;margin:0;padding:0;background:transparent}
+
+/* Christmas photo keeps the goods visible, with a tiny Santa hat at top-right. */
+#app .home-main .home-feed .home-goods-image.envelope-thumb::before{display:none}
+#app .home-main .home-feed .home-goods-image.envelope-thumb::after{content:'';position:absolute;right:-7px;top:-7px;width:32px;height:29px;background:url('photo-santa-hat.svg') center/contain no-repeat;z-index:4;pointer-events:none;transform:rotate(12deg);filter:drop-shadow(0 1px 1px #01422B15)}
+#app .home-main .home-feed .home-goods-image .envelope-photo{position:absolute;inset:4px 0 auto;height:78px;padding:3px;border:1px solid #C4D2CC;border-radius:12px;background:#FBFBF9;box-shadow:0 2px 4px #01422B0D}
+#app .home-main .home-feed .home-goods-image .envelope-photo>.art{border-radius:8px;object-fit:contain}
+#app .home-main .home-feed .home-goods-image .envelope-pocket{display:none}
+@media(max-width:360px){#app .home-main .home-feed .home-goods-image .envelope-photo{height:68px}#app .home-main .home-feed .home-goods-image.envelope-thumb::after{width:28px;height:26px;right:-5px}}
+
+/* Santa hat follows the same lift timing as the wished photo. */
+#app .home-main .home-giveaway.wish-card-glow .home-goods-image.envelope-thumb::after{animation:santa-photo-peek 800ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+@keyframes santa-photo-peek{0%,100%{transform:translateY(0) rotate(12deg)}40%{transform:translateY(-8px) rotate(12deg)}65%{transform:translateY(-3px) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){#app .home-main .home-giveaway.wish-card-glow .home-goods-image.envelope-thumb::after{animation:none}}
+
+/* A snowy cabin rests on the wishes page's existing paper backdrop. */
+#app>.main[data-screen=wishes]{position:relative;isolation:isolate;min-height:calc(100dvh - 59px)}
+
+
+/* Wishes keeps its paper texture without the cabin decoration. */
+
+
+#app>.main[data-screen=wishes]::before{content:none!important;display:none!important;background:none!important}
+#app .wishes-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#app .wishes-heading>.heading{margin:0;min-width:0}
+#app .wishes-heading>.bulk-refresh{width:40px;height:40px;min-height:40px;padding:0;border:1px solid #C4D2CC;border-radius:14px;background:#FBFBF9;color:#01422B;box-shadow:none;transform:none}
+#app .wishes-heading .bulk-refresh>.icon{width:16px;height:16px;color:#01422B;transform-origin:center}
+#app .wishes-heading .bulk-refresh[aria-busy=true]>.icon{animation:none}
+
+/* Icon-only map refresh uses the concert selector's rounded rectangle. */
+#app .giveaway-map-screen .map-event-row>.map-refresh-button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--secondary);box-shadow:none;display:flex;align-items:center;justify-content:center}
+
+/* My page cabin stays in its own blank footer area, clear of all text. */
+#app>.main[data-screen=my]{position:relative;padding-bottom:190px}
+#app>.main[data-screen=my]::after{content:'';position:absolute;right:16px;bottom:78px;width:165px;height:78px;background:url('ticket-village.svg') right bottom/contain no-repeat;opacity:.8;pointer-events:none}
+
+/* Align the My title and the Nanumi wordmark to one left gutter. */
+#app:has(main[data-screen=my])>.top>.wrap,#app>.main[data-screen=my]{padding-left:var(--screen-gutter,18px);padding-right:var(--screen-gutter,18px)}
+#app:has(main[data-screen=my])>.top .brand{margin-left:0;padding-left:0}
+#app>.main[data-screen=my]>.narrow{width:100%;max-width:none;margin-left:0;margin-right:0}
+#app>.main[data-screen=my]>.narrow>.heading{margin-left:0;padding-left:0}
+
+/* Match Wishes to the My page's logo/title alignment and size. */
+#app:has(main[data-screen=wishes])>.top>.wrap,#app>.main[data-screen=wishes]{padding-left:var(--screen-gutter,18px);padding-right:var(--screen-gutter,18px)}
+#app:has(main[data-screen=wishes])>.top .brand{margin-left:0;padding-left:0}
+#app>.main[data-screen=wishes]>.narrow{width:100%;max-width:none;margin-left:0;margin-right:0}
+#app .wishes-heading>.heading{padding-left:0;margin-left:0}
+#app:has(main:is([data-screen=my],[data-screen=wishes]))>.top .brand>img{width:100px;height:auto;max-height:48px;object-fit:contain;object-position:left center}
+
+/* One wordmark position for Home, Map, Wishes and My. */
+#app:has(>.main:is([data-screen=home],[data-screen=map],[data-screen=wishes],[data-screen=my]))>.top>.wrap{width:100%;max-width:none;height:59px;padding-inline:18px;box-sizing:border-box}
+#app>.main:is([data-screen=home],[data-screen=map],[data-screen=wishes],[data-screen=my]){padding-left:18px;padding-right:18px}
+#app:has(>.main:is([data-screen=home],[data-screen=map],[data-screen=wishes],[data-screen=my]))>.top .brand{margin:0;padding:0;transform:translateX(-18px)}
+#app:has(>.main:is([data-screen=home],[data-screen=map],[data-screen=wishes],[data-screen=my])) .santa-brand{width:116px;height:56px}
+#app:has(>.main:is([data-screen=home],[data-screen=map],[data-screen=wishes],[data-screen=my])) .santa-brand>img{width:116px;height:56px}
+#app>.main:is([data-screen=my],[data-screen=wishes])>.narrow{width:100%;max-width:none;margin-inline:0}
+
+/* Compact My page: keep every destination while removing the nickname heading. */
+#app>.main[data-screen=my]{padding-top:10px;padding-bottom:calc(82px + env(safe-area-inset-bottom));min-height:calc(100dvh - 59px)}
+#app>.main[data-screen=my]>.narrow>.heading{margin-bottom:8px}
+#app main[data-screen=my] .my-profile-card{min-height:48px;padding:4px 0 8px;margin:0 0 4px;gap:10px}
+#app main[data-screen=my] .my-profile-card>img{width:36px;height:36px}
+#app main[data-screen=my] .my-profile-card small{font-size:11px;line-height:1.5}
+#app main[data-screen=my] .menu-row{min-height:44px;padding:7px 0;margin:0;gap:8px}
+#app main[data-screen=my] .menu-row small{padding-top:0;font-size:10px;line-height:1.35}
+#app main[data-screen=my] .menu-row[data-action=notification-settings],#app main[data-screen=my] .menu-row[data-action=logout]{margin-top:0;border-top:0}
+#app>.main[data-screen=my]::after{top:5px;bottom:auto;right:18px;width:80px;height:38px;opacity:.6}
+
+/* Wide snowy cabin landscape below the My menu, above bottom navigation. */
+#app>.main[data-screen=my]{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+#app>.main[data-screen=my]::after{top:auto;bottom:calc(74px + env(safe-area-inset-bottom));left:0;right:0;width:100%;height:76px;background:url('ticket-village.svg') center bottom/100% 100% no-repeat;opacity:1;pointer-events:none}
+
+#app>.main[data-screen=my]::after{background-image:url('my-snowy-cabin.svg');background-size:100% 100%}
+
+/* Give each My destination room after removing the profile summary. */
+#app main[data-screen=my] .narrow>.stack{gap:7px}
+#app main[data-screen=my] .menu-row{min-height:48px;padding:10px 0;margin:0}
+#app main[data-screen=my] .menu-row small{font-size:11px;line-height:1.45;padding-top:3px}
+#app main[data-screen=my] .narrow>.heading{margin-bottom:14px}
+
+/* Fill the My footer with a small snowy village. */
+#app>.main[data-screen=my]::after{height:104px;background-image:url('my-snowy-cabin.svg?v=20261126-tall-small');background-size:100% 100%}
+#app>.main[data-screen=my]{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
+
+/* All My destinations share the home paper backdrop. */
+#app:has(>.my-settings-main){--home-paper-texture:url('./paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app>.main.my-settings-main{background:transparent}
+#app:has(>.my-settings-main)>:is(.top,.nav){background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app>.my-settings-main .interest-screen,#app>.my-settings-main .interest-footer,#app>.my-settings-main .interest-top{background:transparent}
+#modal:has([data-action="delete-account-confirm"]),body:has(#app>.main[data-screen=my]) #modal{background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('./paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
+
+/* Shared back/exit navigation remains below the app bar while scrolling. */
+#app .my-subnav,#app>.main>.back,#app>.main>.narrow>.back{position:sticky;top:59px;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;margin-bottom:12px;background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('./paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app .interest-screen>.my-subnav,#app>.main[data-screen=joinRole] .my-subnav{top:0}
+#modal>.section-heading{position:sticky;top:-20px;z-index:8;background:#FBFBF9;padding:8px 0;margin-top:-8px}
+
+/* Artist text uses Pretendard consistently; official logo images stay intact. */
+@font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+#app :is(.interest-type-name,.interest-artist-name,.interest-type-subname,.home-filter-card--artist .home-filter-label,.ticket-artist,.post-artist-open-label),#modal #post-artist-dialog-results .concert-choice-copy,#modal #artist-list .menu-row strong{font-family:'Pretendard',sans-serif}
+
+/* No crosshair cursor over the post's static map or location picker. */
+#app [data-map=editor],#app [data-map=editor] .maplibregl-canvas-container,#app [data-map=editor] canvas{cursor:default!important}
+#modal [data-map=pick]{cursor:default}
+#modal [data-map=pick] .maplibregl-canvas-container,#modal [data-map=pick] canvas{cursor:grab}
+#modal [data-map=pick] .maplibregl-canvas-container:active,#modal [data-map=pick] canvas:active{cursor:grabbing}
+
+#modal [data-map=pick] .draggable-location-pin,#modal [data-map=pick] .draggable-location-pin .marker{cursor:grab;touch-action:none}
+#modal [data-map=pick] .draggable-location-pin:active,#modal [data-map=pick] .draggable-location-pin .marker:active{cursor:grabbing}
+
+#app .post-receipt-letter{animation:receipt-letter-pop 180ms ease-out both;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){#app .post-receipt-letter{animation:none;will-change:auto}}
+
+/* Festive deep-green registration letter with quiet snowflakes. */
+#app .post-receipt-letter{background-color:#01422B;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23426E5E%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.65%22%3E%3Cpath%20d%3D%22M18%209v18M10%2014l16%208m-16%200%2016-8M15%2012l3%203%203-3m-6%2012%203-3%203%203M64%2061v14m-6-10%2012%206m-12%200%2012-6%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%2226%22%20r%3D%221%22%20fill%3D%22%23426E5E%22%2F%3E%3C%2Fsvg%3E");background-size:100px 100px;border:1px solid #426E5E;color:#FBFBF9}
+#app .post-receipt-letter :is(.post-complete-name,.post-complete-message,.post-complete-quantity,.post-complete-quantity strong){color:#FBFBF9}
+#app .post-receipt-letter .post-complete-quantity{color:#DDE5E0}
+#app .post-receipt-letter .post-receipt-image{border-radius:12px}
+#app .post-receipt-actions>.btn:first-child{background:#FBFBF9;color:#01422B;border:1px solid #C4D2CC;box-shadow:0 2px 5px #01422B12}
+#app .post-receipt-actions>.btn:first-child:active{background:#ECF0ED}
+
+/* Fold and letter share one green palette; snow stays near the seam. */
+#app .post-receipt-letter{background:#01422B;background-image:none;border-color:#426E5E}
+#app .post-receipt-envelope::before{background:#01422B;border:1px solid #426E5E}
+#app .post-receipt-envelope-front{background:#0D4A33;border:1px solid #426E5E;border-bottom:1px solid #426E5E}
+#app .post-receipt-envelope-front::before{content:'';position:absolute;inset:0 8px auto;height:65px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%2070%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23426E5E%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M42%209v16m-7-12%2014%208m-14%200%2014-8M172%2025v14m-6-10%2012%206m-12%200%2012-6M305%209v16m-7-12%2014%208m-14%200%2014-8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center top/100% 65px no-repeat;pointer-events:none}
+#app .post-receipt-envelope-front::after{background:#A3161A;border:1px solid #FBFBF9;box-sizing:border-box;box-shadow:none}
+
+/* Red envelope fold, cream seal, and snow only on the content letter. */
+#app .post-receipt-envelope-front{background:#A3161A}
+#app .post-receipt-envelope-front::before{content:none;display:none}
+#app .post-receipt-envelope-front::after{background:#FBFBF9;border:1px solid #FBFBF9;box-shadow:none}
+#app .post-receipt-letter{background-color:#01422B;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20350%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23426E5E%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M22%2016v16m-7-12%2014%208m-14%200%2014-8M278%2045v14m-6-10%2012%206m-12%200%2012-6M27%20286v16m-7-12%2014%208m-14%200%2014-8M269%20314v16m-7-12%2014%208m-14%200%2014-8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:100% 100%;background-repeat:no-repeat}
+
+/* The envelope wears a wreath frame; all receipt content stays above the fold. */
+#app .post-receipt-envelope{margin:8px 6px;padding:8px 0 0;overflow:visible}
+#app .post-receipt-envelope::after{content:'';position:absolute;inset:-7px;border:18px solid transparent;border-image:url('receipt-wreath-border.svg') 24 / 18px / 0 round;z-index:4;pointer-events:none}
+#app .post-receipt-letter{margin:0 12px;padding:18px 14px 24px;z-index:1;min-width:0}
+#app .post-receipt-letter .post-receipt-actions{margin-top:8px}
+#app .post-receipt-envelope-front{position:relative;inset:auto;width:100%;height:76px;margin-top:-8px;z-index:2}
+#app .post-receipt-letter .post-complete-name{overflow-wrap:anywhere}
+#app .post-receipt-letter .post-complete-message{white-space:normal}
+
+#app .my-giveaways .mine-stock-row{gap:7px;flex-wrap:wrap}
+#app .my-giveaways .mine-stock-row>span{flex:1 1 110px}
+#app .my-giveaways .mine-stock-row>.mine-delete{width:auto;min-width:48px;padding:0 10px;font-size:13px;color:#A3161A}
+
+/* Counts live only on the actionable inventory filters. */
+#app .my-giveaways .mine-status-filters{gap:7px;margin-top:4px;margin-bottom:14px}
+#app .my-giveaways .mine-filter-item{display:contents}
+#app .my-giveaways .mine-filter-item.is-empty>.pill:not(.on){color:#89978F}
+#app .my-giveaways .mine-filter-item.is-empty>.pill.on{color:#718177}
+
+/* Inventory filters use the shared home/map status palette when selected. */
+#app .my-giveaways .mine-status-filters .mine-filter-item>.pill.on[data-action="mine-filter:live"]{background:var(--status-live-bg);color:var(--status-live-text);border-color:var(--status-live);box-shadow:none;font-weight:700}
+#app .my-giveaways .mine-status-filters .mine-filter-item>.pill.on[data-action="mine-filter:away"]{background:var(--status-away-bg);color:var(--status-away-text);border-color:var(--status-away);box-shadow:none;font-weight:700}
+#app .my-giveaways .mine-status-filters .mine-filter-item>.pill.on[data-action="mine-filter:upcoming"]{background:var(--status-upcoming-bg);color:var(--status-upcoming-text);border-color:var(--status-upcoming);box-shadow:none;font-weight:700}
+#app .my-giveaways .mine-status-filters .mine-filter-item>.pill.on[data-action="mine-filter:ended"]{background:var(--status-ended-bg);color:var(--status-ended-text);border-color:var(--status-ended);box-shadow:none;font-weight:700}
+
+#app .post-editor .post-field-error{color:#A3161A;font-size:12px;font-weight:600}
+#app .post-editor :is(input,textarea)[aria-invalid=true]::placeholder{color:#A3161A;opacity:1}
+#app .post-editor :is(.post-gallery-add,.post-artist-open-label,[data-action="post-artist-open"],[data-action="pick"])[aria-invalid=true]{border:1px solid #A3161A;color:#A3161A;box-shadow:0 0 0 2px #A3161A12}
+
+/* Receipt contains the post only; navigation sits below the envelope. */
+#app .post-complete>.post-receipt-actions{margin:6px 6px 0;position:relative;z-index:1}
+
+/* Remove the receipt wreath decoration. */
+#app .post-receipt-envelope::after{content:none;display:none}
+
+#app [data-form="join-role"]>button[hidden]{display:none}
+
+/* Matching back/save controls at the two top corners of role settings. */
+#app .main[data-screen=joinRole] .join-screen>.my-subnav{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
+#app .main[data-screen=joinRole] .join-screen>.my-subnav>.btn{width:88px;height:40px;min-height:40px;padding:8px 10px;box-sizing:border-box;border:1px solid #C4D2CC;border-radius:10px;font-size:14px;font-weight:700;line-height:20px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+#app .main[data-screen=joinRole] .join-screen>.my-subnav>.my-exit{margin-left:auto}
+
+#app main[data-screen=detail] .detail-sticky-back{background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url("./paper-cream-crumpled.jpg");background-blend-mode:normal,luminosity;background-size:600px 900px}
+
+#app main[data-screen=detail] [data-action="detail-refresh"]{width:36px;height:36px;min-height:36px;padding:0;border:1px solid #C4D2CC;border-radius:10px;background:#FBFBF9;color:#01422B;box-shadow:none;transform:none}
+#app main[data-screen=detail] [data-action="detail-refresh"]>.icon{width:16px;height:16px;transform-origin:center}
+
+/* Make the status, artist and concert round above the item title easier to read. */
+#app main[data-screen=detail] .detail-copy>.row.between>div{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+#app main[data-screen=detail] .detail-copy>.row.between .badge{font-size:16px;line-height:1.5;font-weight:800}
+#app main[data-screen=detail] .detail-copy>.row.between small{font-size:16px;line-height:1.5;font-weight:600}
+
+/* The outline and saved fill share the same wish accent everywhere. */
+#app .wish-button{--wish-ink:var(--accent)}
+#app .wish-button>.wish-heart-icon,#app .wish-button.is-saved>.wish-heart-icon,#app .home-giveaway .wish-button>.wish-heart-icon,#app .wish-button .wish-heart-icon path{stroke:var(--wish-ink)}
+#app .wish-button.is-saved>.wish-heart-icon{fill:var(--wish-ink)}
+@keyframes nanumi-wish-remove{0%{transform:scale(1);fill:var(--wish-ink)}40%{transform:scale(.8);fill:var(--wish-ink)}100%{transform:scale(1);fill:transparent}}
+
+/* Larger detail wish heart without changing list hearts. */
+#app main[data-screen=detail] .detail-copy>.row.between>.wish-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:5px;flex:none}
+#app main[data-screen=detail] .detail-copy>.row.between>.wish-button>.wish-heart-icon{width:36px;height:36px}
+
+/* Detail uses the same heart and motion as Home, with a wider particle stage. */
+#app main[data-screen=detail] .detail-copy{position:relative;isolation:isolate}
+#app main[data-screen=detail] .detail-copy>.row.between>.wish-button>.wish-heart-icon{width:30px;height:30px}
+#app main[data-screen=detail] .detail-copy>.wish-card-particles{position:absolute;left:0;right:0;top:0;height:220px;overflow:hidden;border-radius:16px;container-type:size;pointer-events:none;z-index:4}
+#app main[data-screen=detail] .detail-copy>.wish-card-particles>.wish-particle{width:26px;height:26px;top:24px;left:calc(100% - 24px);animation:nanumi-wish-card-hearts 800ms ease-out both;animation-delay:var(--wish-elapsed,0ms);filter:drop-shadow(0 1px 1px #FFF)}
+#app main[data-screen=detail] .detail-copy>.wish-card-particles>.wish-particle:nth-child(even){width:20px;height:20px}
+#app main[data-screen=detail] .detail-copy>.wish-card-particles>.wish-particle:nth-child(3n+1){--dy:30px!important}
+#app main[data-screen=detail] .detail-copy>.wish-card-particles>.wish-particle:nth-child(3n+2){--dy:100px!important}
+#app main[data-screen=detail] .detail-copy>.wish-card-particles>.wish-particle:nth-child(3n){--dy:165px!important}
+#app main[data-screen=detail] .wish-button.wish-add:not(.wish-reduced)>.wish-particles>.wish-particle{animation:nanumi-wish-spread 800ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+#app main[data-screen=detail] .wish-button.wish-add .wish-particle::after{content:none;display:none}
+@media(prefers-reduced-motion:reduce){#app main[data-screen=detail] .detail-copy>.wish-card-particles{display:none}}
+
+/* Detail hearts rise above the wish button while retaining Home's heart style. */
+#app main[data-screen=detail] .detail-copy>.wish-card-particles{top:-240px;height:280px}
+#app main[data-screen=detail] .detail-copy>.wish-card-particles>.wish-particle{top:264px;animation-name:detail-wish-hearts-rise}
+@keyframes detail-wish-hearts-rise{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}20%{opacity:.9}60%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 70px - var(--dy))) rotate(var(--turn)) scale(.9)}}
+
+/* Typography: SUIT for content and maps; NanumSquareRound for ticket details/wordmarks. */
+@font-face{font-family:'SUIT';src:url('fonts/SUIT-Variable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:'SUIT Regular';src:url('fonts/SUIT-Variable.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'SUIT Bold';src:url('fonts/SUIT-Variable.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+body{font-family:'SUIT',sans-serif}
+#app :is(.card,.interest-screen,.interest-type-name,.interest-artist-name,.interest-type-subname,.home-filter-card--artist .home-filter-label,.ticket-artist,.post-artist-open-label,.venue-map-label,.venue-fixed-label,.venue-diagram-label,.map-count,.maplibregl-popup,.maplibregl-ctrl),#modal #post-artist-dialog-results .concert-choice-copy,#modal #artist-list .menu-row strong{font-family:'SUIT',sans-serif}
+#app .concert-ticket :is(.ticket-eyebrow,.ticket-date,.ticket-venue,.ticket-round,.ticket-change){font-family:'NanumSquareRound','SUIT',sans-serif}
+#app .concert-ticket .ticket-round-number{font-family:'Heejoy','SUIT',sans-serif}
+#app :is(.home-wordmark,.mark-sm,.mark-skz,.mark-aespa){font-family:'NanumSquareRound','SUIT',sans-serif}
+
+/* Upright SUIT only for map labels and controls; no cursive/italic synthesis. */
+#app :is(.map-count,.venue-fixed-label,.venue-diagram-label,.detail-location-label,.map-event-button,.map-center-controls,.venue-map-legend),#app .maplibregl-map,#modal .maplibregl-map,#modal .venue-map-map{font-family:'SUIT',sans-serif;font-style:normal;font-synthesis:weight}
+#app :is(.venue-fixed-label,.venue-diagram-label) *,#app .maplibregl-popup *,#modal .maplibregl-popup *{font-style:normal}
+
+/* Large opened groups get enough map space for every separate touch target. */
+#app .giveaway-map-screen .venue-map-panel.has-map-many[style] .venue-map-map{height:max(clamp(365px,112vw,520px),var(--expanded-map-height))}
+
+/* Restore the map viewport before oversized group expansion. */
+#app .giveaway-map-screen .venue-map-panel.has-map-many .venue-map-map{height:clamp(365px,112vw,520px)}
+
+/* Unified map toolbar boxes: 44px rounded rectangles. */
+#app .giveaway-map-screen :is(.map-event-button,.map-refresh-button,.map-list-filter>.pill,.map-toolbar>label,.map-center-controls>.pill){box-sizing:border-box;min-height:44px;border:1px solid #C4D2CC;border-radius:16px;background:#ECF0ED;color:#01422B;box-shadow:none;font-family:'SUIT',sans-serif;font-size:13px;line-height:20px}
+#app .giveaway-map-screen .map-list-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;margin:10px 0;background:transparent;border:0;border-radius:0}
+#app .giveaway-map-screen .map-list-filter>.pill{padding:10px 12px}
+#app .giveaway-map-screen .map-toolbar{gap:7px;align-items:stretch}
+#app .giveaway-map-screen .map-toolbar>label{display:flex;align-items:center;justify-content:center;padding:9px 8px;gap:5px}
+#app .giveaway-map-screen .map-toolbar>.map-center-controls{gap:7px;align-items:stretch}
+#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill{min-height:44px;padding:9px 6px;border-radius:16px;border:1px solid #C4D2CC;font-size:12px}
+#app .giveaway-map-screen :is(.map-list-filter,.map-center-controls)>.pill.on{background:#01422B;color:#FBFBF9;border-color:#01422B}
+#app .giveaway-map-screen .map-toolbar>label:has(input:checked){border-color:#01422B}
+
+/* Compact secondary map controls. */
+#app .giveaway-map-screen .map-toolbar>label,#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill{height:34px;min-height:34px;padding:6px 8px;border-radius:12px;font-size:12px;line-height:20px}
+
+/* Three secondary map options share the same box dimensions. */
+#app .giveaway-map-screen .map-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#app .giveaway-map-screen .map-toolbar>.map-center-controls{display:contents}
+#app .giveaway-map-screen .map-toolbar>label,#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill{width:100%;min-width:0;height:34px;min-height:34px;margin:0;padding:6px 4px;box-sizing:border-box;justify-content:center;border-radius:12px;font-size:12px;line-height:20px;white-space:nowrap}
+@media(max-width:360px){#app .giveaway-map-screen .map-toolbar>label,#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill{font-size:11px}}
+
+/* Equal secondary map boxes, including the checkbox option. */
+#app .giveaway-map-screen .map-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}
+#app .giveaway-map-screen .map-toolbar>.map-center-controls{display:contents}
+#app .giveaway-map-screen .map-toolbar>label,#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill{width:100%;min-width:0;height:34px;min-height:34px;max-height:34px;margin:0;padding:6px 5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:12px;border-width:1px;line-height:20px;font-size:12px;gap:5px}
+#app .giveaway-map-screen .map-toolbar>label>.switch{width:13px;height:13px;min-height:0;margin:0;flex:none}
+@media(max-width:360px){#app .giveaway-map-screen .map-toolbar>label,#app .giveaway-map-screen .map-toolbar .map-center-controls>.pill{font-size:11px}}
+
+/* Override the more-specific shared 44px minimum on the checkbox label. */
+#app .giveaway-map-screen .map-toolbar>label.map-closed-toggle:has(>input[data-change="closed"]){width:100%;min-width:0;height:34px;min-height:34px;max-height:34px;padding:6px 5px;margin:0;border-radius:12px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;line-height:20px;font-size:12px;gap:5px}
+@media(max-width:360px){#app .giveaway-map-screen .map-toolbar>label.map-closed-toggle:has(>input[data-change="closed"]){font-size:11px}}
+
+/* Larger My-menu text; keep the page heading unchanged. */
+#app main[data-screen=my] .menu-row strong,#app main[data-screen=my] .menu-row[data-action=delete-account] strong{font-size:16px;line-height:1.5}
+#app main[data-screen=my] .menu-row small{font-size:13px;line-height:1.5;padding-top:3px}
+#app main[data-screen=my] .menu-row{min-height:50px;padding:11px 0}
+
+#app .optional-field-note{display:inline;font-size:12px;font-weight:400;color:#426E5E}
+
+/* Christmas stationery around the request body, without obscuring input. */
+#app .request-letter-paper{display:block;position:relative;padding:24px 14px 14px;border:1px solid #C4D2CC;border-radius:18px;background:#FBFBF9;box-shadow:0 3px 10px #01422B0A;overflow:hidden}
+#app .request-letter-paper::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(135deg,#01422B 0 12px,#FBFBF9 12px 20px,#A3161A 20px 32px,#FBFBF9 32px 40px);pointer-events:none}
+#app .request-letter-heading{display:flex;align-items:center;justify-content:space-between;color:#426E5E;font-size:13px;font-weight:600;margin-bottom:10px;padding:0 4px}
+#app .request-letter-heading>.icon{width:20px;height:20px;color:#A3161A;stroke-width:1.6}
+#app .request-letter-paper>textarea{display:block;width:100%;min-height:252px;margin:0;padding:3px 6px 10px;border:0;border-radius:0;background-color:transparent;background-image:repeating-linear-gradient(to bottom,transparent 0 27px,#C4D2CC70 27px 28px);color:#01422B;font-family:'SUIT',sans-serif;font-size:15px;font-weight:400;line-height:28px;resize:vertical;box-shadow:none}
+#app .request-letter-paper>textarea::placeholder{color:#718177;opacity:1}
+#app .request-letter-paper:focus-within{border-color:#01422B;box-shadow:0 0 0 2px #01422B10}
+#app .request-letter-paper>textarea:focus{outline:0;border:0;box-shadow:none}
+
+/* Rounded request picker stays one continuous shape when expanded. */
+#app .request-type-field{display:grid;gap:7px}
+#app .request-type-field>select[hidden]{display:none}
+#app .request-type-dropdown{border:1px solid #C4D2CC;border-radius:20px;background:#FBFBF9;overflow:hidden}
+#app .request-type-dropdown>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:12px 15px;list-style:none;cursor:pointer;color:#01422B;font-weight:600}
+#app .request-type-dropdown>summary::-webkit-details-marker{display:none}
+#app .request-type-dropdown>summary>svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app .request-type-dropdown[open]>summary>svg{transform:rotate(180deg)}
+#app .request-type-options{display:grid;gap:5px;max-height:220px;overflow-y:auto;padding:0 8px 8px;scrollbar-width:thin;scrollbar-color:#C4D2CC transparent}
+#app .request-type-options>.request-type-option{justify-content:flex-start;width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:14px;background:transparent;color:#01422B;box-shadow:none;font-size:14px;font-weight:400;text-align:left}
+#app .request-type-options>.request-type-option.is-selected,#app .request-type-options>.request-type-option:hover{background:#ECF0ED;font-weight:700}
+
+/* Onboarding skip remains a generous text-only target. */
+#app .intro-header>.intro-skip,#app .intro-header>.intro-skip:hover,#app .intro-header>.intro-skip:active{background:transparent;border:0;border-radius:0;box-shadow:none;color:#01422B;font-size:18px;font-weight:700;line-height:1.4;min-height:44px;min-width:84px;padding:8px 4px}
+
+/* Request types expand fully without a separate scrolling area. */
+#app .request-type-options{max-height:none;overflow:visible;scrollbar-width:none}
+#app .request-type-options::-webkit-scrollbar{display:none}
+
+#app .community-type-dropdown .request-type-option{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+#app .community-type-dropdown>summary>span{min-width:0;overflow-wrap:anywhere}
+#app .community-type-dropdown>summary>svg{flex:none}
+.intro-skip[hidden]{display:none}
+
+.request-type-options{max-height:200px!important;overflow:auto!important;touch-action:pan-y;scrollbar-width:thin!important}
+#community-search{margin:8px;width:calc(100% - 16px);min-height:40px}
+
+/* Hide picker scrollbars without disabling scrolling. */
+#app .request-type-dropdown .request-type-options{max-height:200px!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none;touch-action:pan-y;overscroll-behavior:contain}
+#app .request-type-dropdown .request-type-options::-webkit-scrollbar{display:none;width:0;height:0}
+
+
+#app>.main[data-screen=my]::after{height:145px}
+#app>.main[data-screen=my]{padding-bottom:219px}
+
+#app .my-subnav~*{margin-left:0}
+
+#app .my-settings-main{padding-inline:18px}
+#app .my-settings-main>.narrow{width:100%;max-width:none}
+#app .my-settings-main .my-subnav{padding-inline:0}
+#app .my-settings-main .heading{margin-left:0;padding-left:0}
+#app .my-settings-main>.narrow>.form-panel{padding-inline:0}
+#app>.main[data-screen=my]::after{height:165px}
+#app>.main[data-screen=my]{padding-bottom:239px}
+
+.ticket-characters{position:absolute;right:8px;bottom:8px;width:68px;height:54px;background:url('ticket-characters.svg') center/contain no-repeat;pointer-events:none;animation:ticket-drop 700ms ease-out}
+@keyframes ticket-drop{from{transform:translateY(-50px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+#app .concert-ticket.ticket-is-torn .ticket-stub:not(.ticket-tear-piece){background:#DDE5E0;color:#01422B}
+#app .concert-ticket.ticket-is-torn .ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-change){color:#01422B}
+#app .concert-ticket .ticket-tear-piece{background:#A3161A}
+/* A continuous curved flight, followed by a soft landing at the cabin. */
+#app .ticket-characters{left:0;right:auto;top:0;bottom:auto;width:66px;height:38px;z-index:1;opacity:0;offset-path:shape(from -30px calc(100% - 24px),curve to 28% 25px with 6% calc(100% - 24px) / 10% 25px,curve to 52% 40px with 38% 25px / 41% 58px,curve to 73% 24px with 61% 22px / 65% 16px,curve to calc(100% - 39px) calc(100% - 24px) with 91% 30px / calc(100% - 39px) 65%);offset-anchor:center;offset-rotate:0deg;transform-origin:center;animation:ticket-sleigh-home 9000ms linear both;pointer-events:none;will-change:transform,opacity,offset-distance}
+@keyframes ticket-sleigh-home{
+0%{offset-distance:0%;transform:scale(.8);opacity:0}
+8%{opacity:1}
+78%{offset-distance:100%;transform:scale(.8);opacity:1}
+90%{offset-distance:100%;transform:scale(.4);opacity:.85}
+100%{offset-distance:100%;transform:scale(0);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){#app .ticket-characters{display:none!important;animation:none}}

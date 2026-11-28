@@ -20,7 +20,7 @@ window.NanumiEditorLocation={attach({map,lib,node,hasSelection,consented=false})
     },error=>{
       if(disposed||generation!==epoch)return;
       clear();
-      message(error.code===1?'위치 권한이 꺼져 있어요. 지도에서 직접 나눔 위치를 선택할 수 있어요.':'현재 위치를 확인하지 못했어요. 내 위치 버튼으로 다시 시도해 주세요.');
+      message(error.code===1?'위치 권한이 꺼져 있어요. 지도에서 직접 만날 장소를 선택할 수 있어요.':'현재 위치를 확인하지 못했어요. 내 위치 버튼으로 다시 시도해 주세요.');
     },{enableHighAccuracy:true,maximumAge:15000,timeout:10000});
   }
   const stopFollowing=()=>{follow=false;userMoved=true;};

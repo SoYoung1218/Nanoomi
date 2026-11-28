@@ -65,6 +65,7 @@ if (location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(loca
     async page(query){const rows=await this.combined(query),size=query.size||5,page=Math.max(1,Math.min(query.page||1,Math.ceil(rows.length/size)||1));return {rows:rows.slice((page-1)*size,page*size),total:rows.length,page};}
     async window(query){const rows=await this.combined(query);return {rows:rows.slice(0,query.size||10),total:rows.length};}
     async todayCount(ids){return (await this.combined({eventIds:ids,today:true})).filter(r=>r.state!=='ended'&&r.state!=='sold').length;}
+    async mapAll(){return this.combined({});}
     async forEvent(event){return this.combined({event});}
     async get(id){return this.rows.find(r=>r.id===id)||(this.real?this.real.get(id):null);}
     async byIds(ids){return [...this.rows.filter(r=>ids.includes(r.id)),...(this.real&&ids.some(id=>id>0)?await this.real.byIds(ids.filter(id=>id>0)):[])];}

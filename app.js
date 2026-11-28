@@ -186,6 +186,7 @@ let mineFilter='all';
 let rudolphEarStarted=-Infinity;
 let screen = 'boot', concert = 'd1', artist = events.find(e=>e.id===concert)?.artist, filter = 'all', current = 0;
 let introPage=0;
+let introTimer;
 let previous = {screen:'home',current:0}, authReturn = previous, signupFlow = false, interestDraft = [];
 let agencyDraft=[];
 let interestAgency='';
@@ -200,6 +201,8 @@ const mapRadii = [100,300,500,1000];
 let formDraft = null, requestDraft = null, mapMode, nearby = null;
 const stockBusy=new Set();
 let postSaving=false;
+let postPhotoTask=Promise.resolve();
+let postReceiptPhoto=null;
 let requestLoading=false,requestSaving=false,requestError='',requestLoadEpoch=0;
 const remoteRequests=()=>Boolean(authClient&&authUserId&&!isMockSocialUser());
 const requestStatus=value=>({'반영':'처리 완료','미반영':'반려'}[value]||value);
@@ -302,7 +305,7 @@ function updateWishControls(id){
     el.disabled=busy||wishMotion.locked(id);
     el.setAttribute('aria-label',hasWish(p)?'찜 해제':'찜하기');el.setAttribute('aria-pressed',String(hasWish(p)));el.setAttribute('aria-busy',String(busy));
     el.style.setProperty('--wish-elapsed','-'+Math.min(wishMotion.state(id)?.duration||0,Date.now()-(wishMotion.state(id)?.started||Date.now()))+'ms');
-    const card=el.closest('.home-giveaway'),state=wishMotion.state(id);
+    const card=el.closest('.home-giveaway,.card,.map-result,.detail-copy'),state=wishMotion.state(id);
     el.innerHTML=wishHeart()+(card&&state?.on?'':wishMotion.particles(id));
     if(card){
       card.classList.toggle('wish-card-glow',Boolean(state?.on&&!state.reduced));
@@ -326,12 +329,22 @@ function card(p,showEvent=false,pinned=false) {
 function postNickname(p){return own(p)?memberProfile()?.nickname||p.nickname||'나눔하는 팬':p.nickname||'마이데이';}
 function flash(message, holiday = false) {
   const box = document.querySelector('#toast');
+  box.classList.remove('toast-refresh-complete');
   box.classList.toggle('toast-holiday', holiday);
   box.textContent = message;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>{box.textContent='';},3200);
 }
+function showRefreshComplete(time){
+  const box=document.querySelector('#toast');
+  const label=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(time);
+  box.classList.remove('toast-holiday');box.classList.add('toast-refresh-complete');
+  box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+  box.innerHTML='<span class="refresh-holiday-art" aria-hidden="true"><img src="ui-snowflake.svg" alt="">'+icon('gift')+'<img src="ui-snowflake.svg" alt=""></span><strong>새로고침 되었습니다</strong><time datetime="'+new Date(time).toISOString()+'">'+esc(label)+' 갱신</time>';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{box.textContent='';box.classList.remove('toast-refresh-complete');},1200);
+}
 function move(next,reset=true) {
+  clearTimeout(introTimer);
   if(next!=='login'&&location.hash==='#login')history.replaceState(history.state,'',location.href.split('#')[0]);
   screen = next;
   render();
@@ -370,6 +383,7 @@ async function restoreReloadedView(){
   mapCenterMode=saved.mapCenterMode==='nearby'&&nearby?'nearby':'venue';
   const camera=saved.mapCamera;
   mapCamera=camera?.venue===concert&&Number.isFinite(camera.center?.lng)&&Number.isFinite(camera.center?.lat)&&Number.isFinite(camera.zoom)?camera:null;
+  if(saved.screen==='map'&&mapCamera?.zoom>19)mapCamera={...mapCamera,zoom:16};
   current=Number.isSafeInteger(saved.current)?saved.current:0;
   previous={screen:['home','map','wishes'].includes(saved.previous?.screen)?saved.previous.screen:'home',current:0};
   introPage=[0,1,2].includes(saved.introPage)?saved.introPage:0;
@@ -492,10 +506,11 @@ function homeConcertOptions(){
   const names=new Set(artists.filter(([,company])=>!homeAgency||company===homeAgency).map(([name])=>name));
   return events.filter(e=>(!artist||e.artist===artist)&&(!homeAgency||names.has(e.artist)));
 }
+let ticketCharactersAt=0;
 let lastTornHomeSelection='';
 function requestHomeTicketTear(){
  const key=homeAgency&&artist?homeAgency+'|'+artist:'';
- if(key&&key!==lastTornHomeSelection)window.NanumiTicketTear?.chosen();
+ if(key&&key!==lastTornHomeSelection){ticketCharactersAt=Date.now();window.NanumiTicketTear?.chosen();}
  lastTornHomeSelection=key;
 }
 function linkedHomeConcert(){
@@ -506,7 +521,7 @@ function linkedHomeConcert(){
 function concertTicket(e){
   e=e||{id:"unselected",name:"공연을 선택해 주세요",date:"날짜와 회차를 선택해 주세요",venue:"공연 회차 선택에서 확인할 수 있어요",artist:"공연 선택",round:"회차 선택"};
   return '<section class="home-concert-group"><button type="button" class="concert-ticket" data-ticket-signature="'+esc(e.id+'|'+e.date+'|'+e.round)+'" data-action="concert" aria-label="선택한 공연 '+esc(e.name+' · '+e.date+' · '+e.round)+' · 공연 회차 변경">'
-    +'<span class="ticket-main"><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span><span class="ticket-venue">'+esc(e.venue)+'</span></span>'
+    +'<span class="ticket-main"><span class="ticket-characters"></span><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span><span class="ticket-venue">'+esc(e.venue)+'</span></span>'
     +'<span class="ticket-stub"><span class="ticket-artist">'+esc(artistLabel(e.artist))+'</span><strong class="ticket-round" data-ticket-round>'+esc(e.round).replace(/\d+/g,number=>'<span class="ticket-round-number">'+number+'</span>')+'</strong><span class="ticket-change">회차 변경 '+icon('right')+'</span></span></button>'
     +'</section>';
 }
@@ -550,7 +565,7 @@ function homeRefreshTime(){
   return '<time class="home-refreshed-at" datetime="'+new Date(homeRefreshedAt).toISOString()+'" aria-live="polite" aria-label="나눔 목록 마지막 갱신 '+label+'"><strong>목록 갱신</strong> '+label+'</time>';
 }
 function refreshButton(scope){
-  return '<button type="button" class="icon-btn bulk-refresh '+(scope==='map'?'map-refresh-button':'')+'" data-action="'+scope+'-refresh" aria-label="'+(scope==='map'?'지도':'나눔 목록')+' 전체 새로고침" aria-busy="'+refreshBusy+'" '+(refreshBusy||feedLoading?'disabled':'')+'>'+icon('refreshHome')+(scope==='map'?' 새로고침':'')+'</button>';
+  return '<button type="button" class="icon-btn bulk-refresh '+(scope==='map'?'map-refresh-button':'')+'" data-action="'+scope+'-refresh" aria-label="'+(scope==='map'?'지도':scope==='wishes'?'찜한 나눔':'나눔 목록')+' 전체 새로고침" aria-busy="'+refreshBusy+'" '+(refreshBusy||feedLoading?'disabled':'')+'>'+icon('refreshHome')+'</button>';
 }
 function updateRefreshButtons(){app.querySelectorAll('.bulk-refresh').forEach(el=>{el.disabled=refreshBusy||feedLoading;el.setAttribute('aria-busy',String(refreshBusy));});}
 function feedAnchor(){
@@ -660,7 +675,7 @@ async function initializeFeed(){
     }).subscribe();
   }catch{feedStore=null;feedReady=false;feedError='실제 나눔 서버에 연결하지 못했어요. 다시 시도해 주세요.';}
 }
-const venueMapStyle='./map-detail-style.json';
+const venueMapStyle='./map-detail-style.json?v=20261126-suit-upright';
 const initialMapZoom=15.6;
 const liveMaps=new Map();
 let mapCamera=null;
@@ -722,10 +737,10 @@ function mapScreen() {
   const items = selected.map(id=>visible.find(p=>p.id===id));
   const activeItem=items.find(p=>p.id===mapSelection.activeId);
   return '<div class="giveaway-map-screen"><div class="map-event-row">'+button(esc(mapAllConcerts?'전체 공연 · 공연 선택':e.venue+' · '+e.round)+' <svg class="map-venue-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>','concert','map-event-button','aria-label="공연 회차 변경"')+refreshButton('map')+'</div>'
-    +'<div class="map-list-filter row" role="group" aria-label="지도 나눔 목록">'+pill('전체 목록','map-list:all',!mapWishOnly)+pill('찜한 목록','map-list:wishes',mapWishOnly)+'</div><div class="map-toolbar"><label><input class="switch" type="checkbox" data-change="closed" '+(includeClosed?'checked':'')+'>종료 포함</label>'
+    +'<div class="map-list-filter row" role="group" aria-label="지도 나눔 목록">'+pill('전체 목록','map-list:all',!mapWishOnly)+pill('찜한 목록','map-list:wishes',mapWishOnly)+'</div><div class="map-toolbar"><label class="map-closed-toggle"><input class="switch" type="checkbox" data-change="closed" '+(includeClosed?'checked':'')+'>종료 포함</label>'
     +'<div class="map-center-controls" role="group" aria-label="검색 중심">'+pill('공연장 중심','map-center:venue',mapCenterMode==='venue')+pill('현재 위치 중심','map-center:nearby',mapCenterMode==='nearby')+'</div></div>'
     +'<section class="map-panel venue-map-panel'+(items.length>1&&items.length<=5?' has-map-group':items.length>5?' has-map-many':'')+'" aria-label="'+esc(e.venue)+' 나눔 지도">'+mapView('full')
-    +'<p class="map-count" role="status">'+(items.length?'선택한 나눔 '+items.length+'건':(mapCenterMode==='nearby'?'내 위치':'공연장')+' 주변 나눔 '+visible.length+'건')+'</p>'
+    +'<p class="map-count" role="status">'+'현재 화면 나눔 확인 중…'+'</p>'
     +(!visible.length?'<div class="map-empty-overlay" role="status"><strong>이 반경에 나눔이 없어요.</strong><span>검색 중심이나 공연 회차를 바꿔보세요.</span></div>':'')
     +mapCardNavigation(items)
     +(activeItem?button('×','map-card-close','map-card-close','aria-label="나눔 정보 닫기"')+'<div class="map-dock" role="region" aria-label="선택한 나눔 '+esc(activeItem.name)+'">'+mapGiveawayCard(activeItem)+'</div>':'')
@@ -766,19 +781,19 @@ function detail() {
   const hasLocation = e && Number.isFinite(p.x) && Number.isFinite(p.y);
   const photos=window.NanumiPostEditor.gallery(p).map((photo,i)=>['사진 '+(i+1),photo.url]);
   if(detailPhotoSelection.id!==p.id)detailPhotoSelection={id:p.id,index:0};
-  const active=Math.min(detailPhotoSelection.index,Math.max(1,photos.length)+(hasLocation?1:0)-1);
+  const active=Math.min(detailPhotoSelection.index,Math.max(1,photos.length)-1);
   const gallery = hasLocation||photos.length>0
     ? '<section class="detail-gallery" aria-label="나눔 사진과 위치"><div class="detail-slides" aria-label="선택한 나눔 사진">'
       +(photos.length?photos.map(([label,url],i)=>'<div class="detail-slide"'+(active===i?'':' hidden')+' aria-label="'+label+'"><button type="button" class="detail-photo-open" data-action="photo-zoom:'+i+'" aria-label="'+label+' 확대"><img class="art" src="'+esc(url)+'" alt="'+esc(p.name+' '+label)+'"></button></div>').join(''):'<div class="detail-slide"'+(active===0?'':' hidden')+' aria-label="물품 사진">'+art(p)+'</div>')
       +(hasLocation?
-      '<div class="detail-slide"'+(active===(photos.length||1)?'':' hidden')+' aria-label="나눔 위치"><div class="map detail-location-map" data-map="detail" data-venue="'+esc(e.id)+'" data-post="'+p.id+'">'
+      '<div class="detail-slide"'+(active===(photos.length||1)?'':' hidden')+' aria-label="장소 지도"><div class="map detail-location-map" data-map="detail" data-venue="'+esc(e.id)+'" data-post="'+p.id+'">'
       +'<div class="venue-map-surface" aria-label="나눔 장소 지도"></div><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요.</p>'
       +'<span class="detail-location-label">'+esc(p.place)+'</span></div></div>':'')+'</div>'
-      +'<div class="detail-gallery-actions">'+[...(photos.length?photos.map(([label])=>label):['물품 사진']),...(hasLocation?['나눔 위치']:[])].map((label,index)=>'<button type="button" class="detail-photo-tab" data-action="detail-slide:'+index+'" aria-label="'+label+' 선택" aria-pressed="'+(index===active)+'">'+(photos[index]?'<img src="'+esc(photos[index][1])+'" alt="">':label)+'</button>').join('')+'</div></section>'
+      +'<div class="detail-gallery-actions">'+[...(photos.length?photos.map(([label])=>label):['물품 사진'])].map((label,index)=>'<button type="button" class="detail-photo-tab" data-action="detail-slide:'+index+'" aria-label="'+label+' 선택" aria-pressed="'+(index===active)+'">'+(photos[index]?'<img src="'+esc(photos[index][1])+'" alt="">':icon('pin'))+'</button>').join('')+'</div></section>'
     : art(p);
-  return (previous.screen==='home'?'':back())+'<div class="detail-grid">'+gallery+'<section class="detail-copy"><div class="row between"><div>'+badge(p)+' <small>'+esc(postArtist(p))+(p.concertEvent===null?'':e?' · '+e.round:'')+'</small></div>'+wishBtn(p)+'</div><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'
+  return '<div class="detail-sticky-back">'+back()+'</div><div class="detail-grid">'+gallery+'<section class="detail-copy"><div class="row between"><div>'+badge(p)+' <small>'+esc(postArtist(p))+(p.concertEvent===null?'':e?' · '+e.round:'')+'</small></div>'+wishBtn(p)+'</div><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'
     +'<div class="panel"><dl>'+info('나눔자',esc(postNickname(p)))+info('공연 회차',p.concertEvent===null?'선택 안 함':e?esc(e.name)+' · '+e.round:'선택 안 함')+info('나눔 시간',date(p.start)+' ~ '+date(p.end))+info('전체 수량',p.total+'개')
-    +info('남은 수량','<span class="stock-tools">'+qty(p)+iconButton('refresh','이 나눔의 남은 수량 새로고침','detail-refresh')+'</span>')+info('마지막 수량 갱신',new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(p.quantityUpdatedAt||p.version))+info('나눔 장소',esc(p.place))+'</dl></div>'
+    +info('남은 수량','<span class="stock-tools">'+qty(p)+iconButton('refreshHome','이 나눔의 남은 수량 새로고침','detail-refresh')+'</span>')+info('마지막 수량 갱신',new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(p.quantityUpdatedAt||p.version))+info('나눔 장소',esc(p.place))+'</dl></div>'
     +button(icon('map')+' 지도에서 보기','locate:'+p.id,'primary')
     +(own(p)?'<section class="panel stack"><h3>내 나눔 관리</h3><div class="quick-stock-actions">'+[1,5].map(amount=>button(amount+'개 나눔','quick-quantity:'+amount,'primary',p.remaining<amount||stockBusy.has(p.id)?'disabled':'')).join('')+button('직접 수정','quantity','soft')+'</div><div class="chips">'
       +(status(p)==='live'||status(p)==='away'?button(p.paused?'나눔 재개':'자리 비움','pause'):'')
@@ -819,17 +834,27 @@ function onboarding(){
     +introPages.map((_,index)=>'<button type="button" aria-label="'+(index+1)+'페이지" data-action="intro-page:'+index+'" aria-current="'+(index===introPage?'step':'false')+'"></button>').join('')
     +'</div>'+button(introPage===2?'나누미 시작하기':'다음',introPage===2?'intro-finish':'intro-next','primary intro-next')+'</footer></section>';
 }
+function scheduleIntro(){
+  clearTimeout(introTimer);
+  if(screen==='onboarding'&&introPage<2)introTimer=setTimeout(()=>setIntroPage(introPage+1),5000);
+}
 function setIntroPage(index){
   introPage=Math.max(0,Math.min(2,index));
+  updateIntroControls(introPage);
+  scheduleIntro();
   const slides=app.querySelector('.intro-slides');
   slides.scrollTo({left:slides.clientWidth*introPage,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 function updateIntroControls(index){
+  const changed=index!==introPage;
   introPage=index;
   app.querySelectorAll('.intro-dots button').forEach((dot,i)=>dot.setAttribute('aria-current',i===index?'step':'false'));
   const next=app.querySelector('.intro-next');
   next.textContent=index===2?'나누미 시작하기':'다음';
+
   next.dataset.action=index===2?'intro-finish':'intro-next';
+  const skip=app.querySelector('.intro-skip');if(skip)skip.hidden=index===2;
+  if(changed)scheduleIntro();
 }
 function auth() {
   const signup = screen==='signup';
@@ -859,7 +884,16 @@ function auth() {
 function menu(label,action,caption='') {
   return '<button class="menu-row" data-action="'+action+'"><span><strong>'+label+'</strong>'+(caption?'<br><small>'+caption+'</small>':'')+'</span>'+icon('right')+'</button>';
 }
-function myExitNav(){return '<div class="my-subnav">'+button(icon('back')+' 뒤로','my-exit','soft')+button('나가기','my-exit','soft my-exit')+'</div>';}
+function myExitNav(){return '<div class="my-subnav">'+button(icon('back')+' 뒤로','my-exit','soft')+(screen==='joinRole'&&registration?.editRole?button('저장','role-save','primary my-exit'):'')+'</div>';}
+function updateRoleSaveControl(){
+  if(screen!=='joinRole'||!registration?.editRole)return;
+  const form=app.querySelector('[data-form="join-role"]'),control=app.querySelector('.my-subnav .my-exit');
+  if(!form||!control)return;
+  control.textContent='저장';control.dataset.action='role-save';
+  control.classList.add('primary');control.classList.remove('soft');
+  control.disabled=Boolean(form.querySelector('button.primary')?.disabled);
+  if(control.disabled)control.textContent='저장 중…';
+}
 function exitToMy(){
   closeModal();signupFlow=false;
   if(registration?.editRole)registration=null;
@@ -870,12 +904,12 @@ function requestMyExit(){
   if(requestForm)storeRequestDraft(requestForm);
   const changed=screen==='interests'&&(JSON.stringify(interestDraft)!==JSON.stringify(favorites[user]||[])||JSON.stringify(agencyDraft)!==JSON.stringify(favoriteAgencies[user]||[]))||screen==='request'&&Boolean(requestDraft?.title||requestDraft?.body)||screen==='joinRole'&&registration?.editRole&&app.querySelector('[name="role"]:checked')?.value!==memberProfile()?.role;
   const profileChanged=screen==='profileSettings'&&(profileDraft?.file||app.querySelector('[name="profileNickname"]')?.value.trim()!==memberProfile()?.nickname);
-  if(changed||profileChanged){showModal('변경 내용을 저장하지 않고 나갈까요?','<p>저장하지 않은 변경 내용은 반영되지 않아요.</p><div class="stack">'+button('계속 수정','close','primary')+button('나가기','my-exit-now','soft')+'</div>');return;}
+  if(changed||profileChanged){showModal('변경 내용을 저장하지 않고 나갈까요?','<p>저장하지 않은 변경 내용은 반영되지 않아요.</p><div class="stack">'+button('계속 수정','close','primary')+button('변경 취소','my-exit-now','soft')+'</div>');return;}
   exitToMy();
 }
 function my() {
   const unread=requests.filter(r=>r.unreadByAdmin).length;
-  return '<div class="narrow">'+heading('마이')+'<div class="stack">'+(user?'<button class="panel my-profile-card" data-action="profile-settings"><img src="'+esc(memberProfile()?.photo||'nanumi-mascot.png')+'" alt="내 프로필"><span><strong>'+esc(memberProfile()?.nickname||user)+'</strong><small>'+esc(user)+'</small><small>'+(sharingFan()?'나눔하는 팬':'나눔 받는 팬')+' · 관심 아티스트 '+(favorites[user]||[]).length+'개</small></span>'+icon('right')+'</button>'+menu('프로필 수정','profile-settings')+menu('관심 아티스트 설정','interests')+menu('이용 역할 변경','role-settings')+(sharingFan()?menu('내가 등록한 나눔','mine'):''):menu('로그인','login')+menu('회원가입','signup'))
+  return '<div class="narrow">'+heading('마이')+'<div class="stack">'+(user?menu('프로필 수정','profile-settings')+menu('관심 아티스트 설정','interests')+menu('이용 역할 변경','role-settings')+(sharingFan()?menu('내가 등록한 나눔','mine'):''):menu('로그인','login')+menu('회원가입','signup'))
     +menu('커뮤니티 게시판','community','정보 추가·수정 요청 및 앱 이용 의견')+(user==='demo@nanugil.test'?menu('관리자 요청 알림','admin',unread?'새 요청 '+unread+'건':'새 요청 없음'):'')+(user?menu('알림 설정','notification-settings')+menu('계정 관리','account-settings')+menu('문의사항','my-inquiries','문의 작성 · 내역 및 답변 확인')+menu('로그아웃','logout')+menu('회원 탈퇴','delete-account'):'')
     +'</div></div>';
 }
@@ -1026,14 +1060,15 @@ function editorLocationMap(){
   const venue=events.find(e=>e.id===(formDraft.event||formDraft.mapVenue))||events[0];
   if(!venue)return '<p class="helper">공연장 정보를 불러온 뒤 다시 시도해 주세요.</p>';
   formDraft.mapVenue=venue.id;
-  return '<div class="map venue-map-map post-location-map" data-map="editor" data-venue="'+esc(venue.id)+'"><div class="venue-map-surface" aria-label="나눔 위치 지정 지도"></div><p class="editor-map-loading" role="status">지도를 불러오고 있어요…</p><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요. 연결을 확인해 주세요.</p><div class="controls">'+iconButton('location','내 위치 표시','editor-location')+iconButton('plus','확대','zoom-in')+iconButton('minus','축소','zoom-out')+'</div><span class="editor-location-message" role="status">위치를 허용하면 파란 점으로 내 위치가 표시돼요.</span></div>';
+  return '<div class="map venue-map-map post-location-map" data-map="editor" data-venue="'+esc(venue.id)+'"><div class="venue-map-surface" aria-label="장소 선택 지도"></div><p class="editor-map-loading" role="status">지도를 불러오고 있어요…</p><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요. 연결을 확인해 주세요.</p><div class="controls">'+iconButton('location','내 위치 표시','editor-location')+iconButton('plus','확대','zoom-in')+iconButton('minus','축소','zoom-out')+'</div><span class="editor-location-message" role="status">위치를 허용하면 파란 점으로 내 위치가 표시돼요.</span></div>';
 }
 function postArtistDialogResults(){
   const input=modal.querySelector('#post-artist-dialog-search'),results=modal.querySelector('#post-artist-dialog-results');if(!input||!results)return;
   const query=normalizeArtistSearch(input.value);
-  const matches=artists.filter(([name])=>matchesArtistSearch(name,query));
+  const interestOrder=user?favorites[user]||[]:[];
+  const matches=artists.filter(([name])=>matchesArtistSearch(name,query)).sort((a,b)=>{const ai=interestOrder.indexOf(a[0]),bi=interestOrder.indexOf(b[0]);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi)||0;});
   const ribbon='<svg class="concert-choice-ribbon" viewBox="0 0 28 28" aria-hidden="true"><path d="M13 11C5 0 0 6 5 12c2 2 5 1 8-1Zm2 0c8-11 13-5 8 1-2 2-5 1-8-1Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m11 14-3 10 5-3 2 3 1-10m1 0 4 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  results.innerHTML=matches.map(([name,agency])=>{const selected=formDraft?.artist===name;return button('<span class="concert-choice-copy"><strong>'+esc(artistLabel(name))+'</strong><small>'+esc(name)+' · '+esc(agencyName(agency))+'</small></span>'+(selected?ribbon:icon('right')),'post-artist-select:'+name,'concert-choice'+(selected?' is-selected':''),'aria-pressed="'+selected+'"');}).join('')||'<p class="post-artist-search-note">일치하는 아티스트가 없어요.</p>';
+  results.innerHTML=matches.map(([name,agency])=>{const selected=formDraft?.artist===name;const snow=interestOrder.includes(name)?'<img class="post-artist-interest-snow" src="ui-snowflake.svg" width="15" height="15" alt="관심 아티스트">':'';return button('<span class="concert-choice-copy"><strong>'+snow+esc(artistLabel(name))+'</strong><small>'+esc(name)+' · '+esc(agencyName(agency))+'</small></span>'+(selected?ribbon:icon('right')),'post-artist-select:'+name,'concert-choice'+(selected?' is-selected':''),'aria-pressed="'+selected+'"');}).join('')||'<p class="post-artist-search-note">일치하는 아티스트가 없어요.</p>';
 }
 function openPostArtistDialog(){
   const form=app.querySelector('[data-form="post"]');if(form)saveDraft(form);
@@ -1067,20 +1102,45 @@ async function loadTemporaryPost(){
   }catch{flash('임시저장을 불러오지 못했어요. 다시 시도해 주세요.');}
   finally{postDraftBusy=false;}
 }
+function postFieldTarget(form,name){
+  if(name==='artist')return form.querySelector('[data-action="post-artist-open"]');
+  if(name==='gallery')return form.querySelector('.post-gallery-add');
+  if(name==='location')return form.querySelector('[data-action="pick"]');
+  const field=form.elements[name];return field?.type==='hidden'?form.elements.total:field;
+}
+function validatePostForm(form){
+  const errors=window.NanumiPostEditor.validate(formDraft);
+  const messages={date:'나눔 날짜를 선택해 주세요.',startTime:'시작 시간을 선택해 주세요.',endTime:'종료 시간을 선택해 주세요.'};
+  for(const [name,message] of Object.entries(messages))if(!form.elements[name]?.value)errors[name]=message;
+  if(!form.elements.startTime?.value||!form.elements.endTime?.value){if(form.elements.date?.value)delete errors.date;}
+  if(!artists.some(([name])=>name===formDraft.artist))errors.artist='관련 아티스트를 선택해 주세요.';
+  if(formDraft.event&&!events.some(e=>e.id===formDraft.event&&e.artist===formDraft.artist))errors.event='선택한 아티스트의 공연 회차를 확인해 주세요.';
+  return errors;
+}
 function postFieldErrors(form,errors){
   form.querySelectorAll('.post-field-error').forEach(el=>el.textContent='');
   form.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
+  form.querySelectorAll('[data-required-placeholder]').forEach(el=>{el.placeholder=el.dataset.requiredPlaceholder;delete el.dataset.requiredPlaceholder;});
+  const targets=[];
   for(const [name,message] of Object.entries(errors)){
-    const field=form.elements[name],hint=form.querySelector('#post-error-'+name);
+    const field=postFieldTarget(form,name);
+    let hint=form.querySelector('#post-error-'+name);
+    if(!hint&&field){hint=document.createElement('span');hint.id='post-error-'+name;hint.className='post-field-error';hint.setAttribute('role','alert');field.insertAdjacentElement('afterend',hint);}
     if(hint)hint.textContent=message;
-    if(field?.setAttribute)field.setAttribute('aria-invalid','true');
+    if(field){
+      field.setAttribute('aria-invalid','true');
+      if(field.matches('input:not([type=date]):not([type=time]),textarea')&&!field.value.trim()){
+        field.dataset.requiredPlaceholder=field.placeholder||'';field.placeholder=message;
+      }
+      if(field.matches('label'))field.tabIndex=0;
+      targets.push(field);
+    }
   }
-  const first=Object.keys(errors)[0];if(first){
-    const target=form.elements[first]||form.querySelector('#post-error-'+first);
-    target?.scrollIntoView({block:'center',behavior:'instant'});target?.focus?.({preventScroll:true});
-  }
-  return !first;
+  targets.sort((a,b)=>a===b?0:(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1));
+  if(targets[0]){targets[0].scrollIntoView({block:'center',behavior:'instant'});targets[0].focus({preventScroll:true});}
+  return !Object.keys(errors).length;
 }
+
 async function preparePostPhoto(file){
   const limit=2*1024*1024;
   if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw new Error('사진은 JPG·PNG·WEBP·GIF 형식으로 추가해 주세요.');
@@ -1115,9 +1175,10 @@ function updatePostPhotos(index=0){
   const hint=app.querySelector('#post-error-gallery');if(hint)hint.textContent='';
   area.closest('.post-photo-section')?.classList.toggle('is-empty',!formDraft.photos.length);
 }
-function showPostPreview(){
+async function showPostPreview(){
+  await postPhotoTask;
   const form=app.querySelector('[data-form="post"]');saveDraft(form);
-  if(!postFieldErrors(form,window.NanumiPostEditor.validate(formDraft)))return;
+  if(!postFieldErrors(form,validatePostForm(form)))return;
   const d=formDraft,e=events.find(e=>e.id===d.event);
   showModal('등록 전 미리보기','<div class="post-preview-gallery" tabindex="0" aria-label="사진 미리보기">'+d.photos.map((photo,i)=>'<img src="'+esc(photo.url)+'" alt="'+'나눔 사진 '+(i+1)+'">').join('')+'</div><section class="post-preview-copy"><h3>'+esc(d.name)+'</h3><p>'+esc(d.description)+'</p><dl><div><dt>나눔자</dt><dd>'+esc(memberProfile()?.nickname||'나눔하는 팬')+'</dd></div><div><dt>아티스트</dt><dd>'+esc(d.artist)+'</dd></div><div><dt>공연 회차</dt><dd>'+esc(e?e.round+' · '+e.name:'선택 안 함')+'</dd></div><div><dt>장소</dt><dd>'+esc(d.place)+'</dd></div><div><dt>나눔 시간</dt><dd>'+date(d.start)+' ~ '+window.NanumiPostEditor.time(d.end)+'</dd></div><div><dt>남은 수량</dt><dd>'+d.remaining+' / '+d.total+'개</dd></div><div><dt>진행 상태</dt><dd>'+badge(d)+'</dd></div></dl><p class="error" role="alert"></p><div class="post-submit-actions">'+button('계속 수정','close','soft')+button(d.id?'수정 저장':'등록하기','post-publish','primary')+'</div></section>');
 }
@@ -1127,11 +1188,13 @@ async function persistPost(){
   if(offline||simulatedOffline)throw new Error('인터넷 연결을 확인하고 다시 시도해 주세요.');
   if(authConfig&&!isMockSocialUser()&&(!feedStore||!authUserId))throw new Error('실제 저장 서버에 연결할 수 없어요. 새로고침 후 다시 시도해 주세요.');
   if(postSaving)throw new Error('나눔을 저장하고 있어요. 잠시 기다려 주세요.');postSaving=true;
+  const receiptSource=d.photos?.[0]?.url||d.photo||'';
   let photos=window.NanumiPostEditor.gallery(d),uploaded=[],writeAttempted=false;
   try{
     if(feedStore&&!isMockSocialUser()){
       if(!authUserId)throw new Error('다시 로그인해 주세요.');
-      for(const photo of photos){
+      for(let offset=0;offset<photos.length;offset+=3){
+        const batch=await Promise.allSettled(photos.slice(offset,offset+3).map(async photo=>{
         if(!photo.file&&photo.url?.startsWith('data:image/')){
           const blob=await(await fetch(photo.url)).blob();
           photo.file=new File([blob],'restored-photo',{type:blob.type});
@@ -1142,16 +1205,23 @@ async function persistPost(){
         const {error}=await authClient.storage.from('nanumi-giveaways').upload(path,photo.file,{contentType:photo.file.type,upsert:false});
         if(error)throw error;uploaded.push(path);
         photo.url=authClient.storage.from('nanumi-giveaways').getPublicUrl(path).data.publicUrl;
-      }}
+      }}));
+        const failed=batch.find(result=>result.status==='rejected');if(failed)throw failed.reason;
+      }
     }
     photos=photos.map(({url,kind})=>({url,kind}));
     let saved={...d,photos,photo:photos[0]?.url||'',outfitPhoto:'',locationPhoto:'',concertEvent:d.event||null,event:d.event||d.mapVenue,id:d.id||Date.now(),owner:original?.owner||user,nickname:memberProfile()?.nickname||'나눔하는 팬',createdAt:original?.createdAt||Date.now(),version:Math.max(Date.now(),(original?.version||0)+1),quantityUpdatedAt:!original||original.remaining!==d.remaining?Date.now():original.quantityUpdatedAt||original.version};
     if(feedStore&&!isMockSocialUser()){writeAttempted=true;saved=fromFeed(await feedStore.save(feedRecord(saved),original?.remote?original:null));}
     const next=original?posts.map(p=>p.id===original.id?saved:p):[...posts,saved];
-    try{if(!localPostPreview)write('posts',next);}catch{if(!saved.remote)throw new Error('사진 용량이 커요. 사진 수나 크기를 줄여 주세요.');}
+    if(!saved.remote){try{if(!localPostPreview)write('posts',next);}catch{throw new Error('사진 용량이 커요. 사진 수나 크기를 줄여 주세요.');}}
     posts=next;
-    await window.NanumiPostDrafts.remove(postDraftOwner(),d.id).catch(()=>{});
-    await preparePublishedHome(saved);previous={screen:'home',current:0};current=saved.id;closeModal();move(original?'detail':'postComplete');if(original)flash('나눔을 수정했어요.');
+    postReceiptPhoto={id:saved.id,url:receiptSource||saved.photo};
+    if(saved.remote&&!localPostPreview)requestAnimationFrame(()=>setTimeout(()=>{try{write('posts',posts);}catch{/* Server data is already durable. */}},0));
+    // Server save is complete: show the receipt before secondary cleanup and feed reads.
+    void window.NanumiPostDrafts.remove(postDraftOwner(),d.id).catch(()=>{});
+    previous={screen:'home',current:0};current=saved.id;closeModal();move(original?'detail':'postComplete');
+    void preparePublishedHome(saved).catch(()=>{ /* The saved post remains available in posts. */ });
+    if(original)flash('나눔을 수정했어요.');
   }catch(error){
     if(uploaded.length&&(!writeAttempted||['23514','23503','42501','23505'].includes(error.code)))await authClient.storage.from('nanumi-giveaways').remove(uploaded).catch(()=>{});
     throw error;
@@ -1167,7 +1237,8 @@ async function preparePublishedHome(saved){
 }
 function postComplete(){
   const p=post();if(!p)return empty('등록한 나눔을 찾을 수 없어요.');
-  return '<section class="post-complete narrow stack"><img class="post-complete-mascot" src="nanumi-mascot.png" alt="나눔을 축하하는 누미"><span class="completion-gift" aria-hidden="true">'+icon('gift')+'</span><h1>'+(localPostPreview?'등록 완료 화면 미리보기':'나눔이 등록되었어요!')+'</h1>'+homeGiveawayCard(p)+button('등록한 나눔 보기','post-complete-detail','primary')+button('나눔 목록으로 이동','post-complete-home','soft')+'</section>';
+  const representative=(postReceiptPhoto?.id===p.id?postReceiptPhoto.url:'')||window.NanumiPostEditor.gallery(p)[0]?.url||p.photo||'';
+  return '<section class="post-complete narrow stack"><div class="post-receipt-envelope"><div class="post-receipt-letter"><div class="post-complete-photo">'+(representative?'<img class="post-receipt-image" src="'+esc(representative)+'" alt="'+esc(p.name)+' 대표 사진">':'<p>대표 사진을 불러오지 못했어요.</p>')+'</div><h2 class="post-complete-name">'+esc(p.name)+'</h2><p class="post-complete-quantity">수량 <strong>'+esc(String(p.total))+'개</strong></p><h1 class="post-complete-message" role="status">'+(localPostPreview?'등록 완료 화면 미리보기':'나눔이 등록되었어요!')+'</h1></div><div class="post-receipt-envelope-front" aria-hidden="true"></div></div><div class="post-receipt-actions">'+button('등록한 나눔 보기','post-complete-detail','primary')+button('나눔 목록으로 이동하기','post-complete-home','soft')+'</div></section>';
 }
 function community() {
   return '<div class="narrow">'+back('tab:my')+heading('커뮤니티 게시판','공연·아티스트 정보 추가나 수정, 앱 이용 의견을 보낼 수 있어요.')
@@ -1198,14 +1269,19 @@ const demoThreadsPosts = [
 ];
 const isInfoRequest=type=>typeNames.slice(0,3).includes(type);
 
+function communityRoundedPicker(label,selected,options,action){
+ const current=options.find(o=>o.value===selected)?.label||options[0]?.label;
+ const search=action==='community-artist-pick'?'<input id="community-search" type="search" placeholder="한글 또는 영문으로 검색">':'';
+ return '<div class="request-type-field"><span>'+esc(label)+'</span><details class="request-type-dropdown community-type-dropdown"><summary>'+esc(current)+'</summary>'+search+'<div class="request-type-options">'+options.map((o,i)=>(action==='community-concert-pick'&&o.value===''||action==='community-artist-pick'&&o.value==='전체')?'':button(esc(o.label),action+':'+i,'request-type-option'+(o.value===selected?' is-selected':''))).join('')+'</div></details></div>';
+}
 function communityThreads() {
   const matching=events.filter(e=>communityArtist==='전체'||e.artist===communityArtist);
   const selectedEvent=matching.find(e=>e.id===communityConcert);
   const search=threadsSearch.get(communityConcert);
   const names=['전체',...artists.map(a=>a[0])];
   return '<div class="narrow">'+back('community')+heading('Threads 나눔글')
-    +'<div class="form"><label>아티스트<select data-change="community-artist">'+names.map(name=>'<option value="'+esc(name)+'" '+(name===communityArtist?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>'
-    +'<label>공연 회차<select data-change="community-concert" '+(matching.length?'':'disabled')+'><option value="">공연 회차를 선택해주세요</option>'+eventOptions(communityConcert,matching)+'</select></label>'
+    +'<div class="form">'+communityRoundedPicker('아티스트',communityArtist,names.map(name=>({value:name,label:name})),'community-artist-pick')
+    +communityRoundedPicker('공연 회차',communityConcert,[{value:'',label:matching.length?'공연 회차를 선택해 주세요':'등록된 공연 회차가 없어요'},...matching.map(e=>({value:e.id,label:e.name+' · '+e.round+' · '+e.date}))],'community-concert-pick')
     +button(search?.loading?'불러오는 중…':search?'다시 불러오기':'Threads 나눔글 불러오기','load-threads','primary',selectedEvent&&!search?.loading?'':'disabled')+'</div>'
     +(selectedEvent&&search?threadsFeed(selectedEvent,false):empty(matching.length?'공연 회차를 선택하고 나눔글을 불러와 보세요.':'선택한 아티스트의 공연 회차가 없습니다.'))+'</div>';
 }
@@ -1230,10 +1306,10 @@ function requestForm() {
   const d=requestDraft;
   const feedback=!isInfoRequest(d.type);
   return '<div class="narrow">'+back('community')+heading(inquiryMode?'문의 작성':'요청 작성')+'<form class="form form-panel" data-form="request">'
-    +'<label>요청 유형<select name="type" data-change="request-type">'+typeNames.map(t=>'<option '+(t===d.type?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
-    +'<label>'+(feedback?'제목':'대상 이름')+'<input name="title" maxlength="150" required value="'+esc(d.title)+'"></label>'
-    +'<label>'+(feedback?'내용':'요청 내용')+'<textarea name="body" maxlength="5000" required>'+esc(d.body)+'</textarea></label>'
-    +(feedback?'':'<label>공식 공지 링크<input name="link" type="url" placeholder="https://" value="'+esc(d.link)+'" required></label>')
+    +'<div class="request-type-field"><span id="request-type-caption">요청 유형</span><select name="type" data-change="request-type" hidden aria-hidden="true" tabindex="-1">'+typeNames.map(t=>'<option '+(t===d.type?'selected':'')+'>'+t+'</option>').join('')+'</select><details class="request-type-dropdown"><summary aria-labelledby="request-type-caption request-type-current"><span id="request-type-current">'+esc(d.type)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="request-type-options">'+typeNames.map((t,i)=>button(esc(t),'request-type-pick:'+i,'request-type-option'+(t===d.type?' is-selected':''),'aria-pressed="'+(t===d.type)+'"')).join('')+'</div></details></div>'
+    +'<label>제목<input name="title" maxlength="150" required value="'+esc(d.title)+'"></label>'
+    +'<label class="request-letter-field"><span>'+(feedback?'내용':'요청 내용')+'</span><span class="request-letter-paper"><span class="request-letter-heading" aria-hidden="true">나누미에게 '+icon('gift')+'</span><textarea name="body" maxlength="5000" required placeholder="요청하실 내용을 편하게 적어 주세요.">'+esc(d.body)+'</textarea></span></label>'
+    +(feedback?'':'<label><span>공식 공지 링크 <small class="optional-field-note">(선택사항)</small></span><input name="link" type="url" placeholder="https://" value="'+esc(d.link)+'"></label>')
 
     +'<p class="error" role="alert"></p><button class="btn primary">요청 제출</button></form></div>';
 }
@@ -1255,13 +1331,13 @@ function listPage(title,items,none,backAction='') {
 function wishlist(){
   if(!user)return '<div class="narrow">'+heading('찜')+empty('로그인하면 저장한 나눔을 모아볼 수 있어요.',button('로그인','login','primary'))+'</div>';
   const groups=window.NanumiCollections.dayGroups(posts.filter(p=>hasWish(p)||wishMotion.state(p.id)?.on===false));
-  return '<div class="narrow">'+heading('찜한 나눔')+button(icon('refresh')+' 새로고침','wishes-refresh','soft')+(groups.length?groups.map(group=>'<section class="wish-date-group"><div class="row section-heading"><h2>'+esc(group.label)+'</h2><span class="muted">'+group.items.length+'개</span></div><div class="cards">'+group.items.map(p=>card(p,true)).join('')+'</div></section>').join(''):empty('찜한 나눔이 없습니다.'))+'</div>';
+  return '<div class="narrow wishes-page"><div class="wishes-heading">'+heading('찜한 나눔')+refreshButton('wishes')+'</div>'+(groups.length?groups.map(group=>'<section class="wish-date-group"><div class="row section-heading"><h2>'+esc(group.label)+'</h2></div><div class="cards">'+group.items.map(p=>card(p,true)).join('')+'</div></section>').join(''):empty('찜한 나눔이 없습니다.'))+'</div>';
 }
 function myGiveaways(){
   if(!user||!sharingFan())return '<div class="narrow my-giveaways">'+heading('내가 등록한 나눔')+empty('나눔하는 팬으로 이용할 수 있어요.')+'</div>';
   const all=posts.filter(own).sort((a,b)=>b.id-a.id),counts=window.NanumiCollections.counts(all,status);
   const visible=all.filter(p=>mineFilter==='all'||status(p)===mineFilter);
-  return '<div class="narrow my-giveaways">'+back('tab:my')+heading('내가 등록한 나눔')+'<section class="panel mine-summary"><strong>전체 '+counts.all+'개</strong><div class="chips">'+statusOrder.map(s=>'<span class="badge '+s+'">'+statusText[s]+' '+counts[s]+'개</span>').join('')+'</div></section><div class="chips mine-status-filters">'+[['all','전체'],...statusOrder.map(s=>[s,statusText[s]])].map(([s,label])=>pill(label,'mine-filter:'+s,mineFilter===s)).join('')+'</div>'+(visible.length?'<div class="cards mine-list">'+visible.map(p=>'<section class="mine-entry">'+card(p,true)+'<div class="mine-stock-row"><span>남은 수량 <strong>'+p.remaining+'개</strong></span>'+button('−','mine-stock:'+p.id+':-1','soft',p.remaining<=0||stockBusy.has(p.id)?'disabled aria-label="수량 1개 줄이기"':'aria-label="수량 1개 줄이기"')+button('+','mine-stock:'+p.id+':1','soft',p.remaining>=p.total||stockBusy.has(p.id)?'disabled aria-label="수량 1개 늘리기"':'aria-label="수량 1개 늘리기"')+'</div><small class="muted mine-updated">'+esc(new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(p.quantityUpdatedAt||p.version))+' 갱신</small></section>').join('')+'</div>':empty('해당 상태의 나눔이 없습니다.'))+'</div>';
+  return '<div class="narrow my-giveaways">'+back('tab:my')+heading('내가 등록한 나눔')+'<div class="chips mine-status-filters">'+[['all','전체'],...statusOrder.map(s=>[s,statusText[s]])].map(([s,label])=>'<span class="mine-filter-item'+(counts[s]===0?' is-empty':'')+'">'+pill(label+' '+counts[s],'mine-filter:'+s,mineFilter===s)+'</span>').join('')+'</div>'+(visible.length?'<div class="cards mine-list">'+visible.map(p=>'<section class="mine-entry">'+card(p,true)+'<div class="mine-stock-row"><span>남은 수량 <strong>'+p.remaining+'개</strong></span>'+button('+','mine-stock:'+p.id+':1','soft',p.remaining>=p.total||stockBusy.has(p.id)?'disabled aria-label="수량 1개 늘리기"':'aria-label="수량 1개 늘리기"')+button('−','mine-stock:'+p.id+':-1','soft',p.remaining<=0||stockBusy.has(p.id)?'disabled aria-label="수량 1개 줄이기"':'aria-label="수량 1개 줄이기"')+button('삭제','mine-delete:'+p.id,'danger mine-delete','aria-label="'+esc(p.name)+' 삭제"')+'</div><small class="muted mine-updated">'+esc(new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(p.quantityUpdatedAt||p.version))+' 갱신</small></section>').join('')+'</div>':empty('해당 상태의 나눔이 없습니다.'))+'</div>';
 }
 function threadsPermalink(value) {
   try {
@@ -1383,7 +1459,7 @@ function joinProfile(){
 }
 function joinRole(){
   return joinLayout(3,'나누미를 어떻게 이용할까요?',
-    '<form class="form" data-form="join-role"><label class="join-role"><input type="radio" name="role" value="receiver" '+(registration?.role!=='giver'?'checked':'')+'><strong>나눔 받는 팬</strong><span>나눔을 둘러보고 마음에 드는 나눔을 찜해요.</span></label><label class="join-role"><input type="radio" name="role" value="giver" '+(registration?.role==='giver'?'checked':'')+'><strong>나눔하는 팬</strong><span>내 나눔을 등록·관리하고 다른 나눔도 찜해요.</span></label><p class="error" role="alert"></p><button class="btn primary">'+(registration?.interestsChosen?'가입 완료':'관심 아티스트 선택')+'</button></form>');
+    '<form class="form" data-form="join-role"><label class="join-role"><input type="radio" name="role" value="receiver" '+(registration?.role!=='giver'?'checked':'')+'><strong>나눔 받는 팬</strong><span>나눔을 둘러보고 마음에 드는 나눔을 찜해요.</span></label><label class="join-role"><input type="radio" name="role" value="giver" '+(registration?.role==='giver'?'checked':'')+'><strong>나눔하는 팬</strong><span>내 나눔을 등록·관리하고 다른 나눔도 찜해요.</span></label><p class="error" role="alert"></p><button type="submit" class="btn primary" '+(registration?.editRole?'hidden':'')+'>'+ (registration?.interestsChosen?'가입 완료':'관심 아티스트 선택')+'</button></form>');
 }
 function joinComplete(){
   return '<section class="join-screen join-complete"><img src="nanumi-mascot.png" alt="환영하는 누미"><h1>'+esc(memberProfile()?.nickname||'누미')+'님, 반가워요!</h1><p>나누미에 오신 것을 환영해요.</p>'+button('나누미 시작하기','join-start','primary')+'</section>';
@@ -1452,7 +1528,8 @@ function render() {
   const authScreen=['loginWelcome','login','email-login','signup','onboarding','boot','interests','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen);
   const header=choosingInterests||['loginWelcome','login','signup','email-login','onboarding','boot','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen)?'':'<header class="top"><div class="wrap"><button class="brand" data-action="tab:home"><span class="santa-brand" role="img" aria-label="나누미 홈"><img src="santa-brand.svg" alt="" aria-hidden="true"><span class="santa-brand-name" aria-hidden="true">나누미</span></span></button>'
     +'<div class="top-actions">'+(!authScreen&&screen!=='form'&&(screen==='home'||sharingFan())?button(brandIcon('write'),'register','primary icon-btn write-giveaway','aria-label="나눔글 작성" title="나눔글 작성"'):'')+'</div></div></header>';
-  const mainLayout=choosingInterests?' interest-main':screen==='login'?' login-main':screen==='onboarding'?' onboarding-main':screen==='home'?' home-main':'';
+  const settingsPaper=['profileSettings','notificationSettings','accountSettings','mine','community','communityThreads','request','requests','requestDetail','admin','catalog'].includes(screen)||(screen==='interests'&&!signupFlow)||(screen==='joinRole'&&registration?.editRole);
+  const mainLayout=(choosingInterests?' interest-main':screen==='login'?' login-main':screen==='onboarding'?' onboarding-main':screen==='home'?' home-main':'')+(settingsPaper?' my-settings-main':'');
   app.innerHTML=header+'<main class="wrap main'+mainLayout+'" data-screen="'+screen+'">'+banner()+screens[screen]()+'</main>'+(authScreen?'':nav());
   if(screen==='home'&&Date.now()-rudolphEarStarted<420){
     const tab=app.querySelector('.home-filter-header>.chips>.pill.on');
@@ -1460,12 +1537,17 @@ function render() {
   }
   window.NanumiWorldMotion?.mount(app);
   if(screen==='home')resumeAgencyTap();
+  const piece=app.querySelector('.ticket-characters');
+  if(piece){const age=Date.now()-ticketCharactersAt;piece.style.display=age<9000?'block':'none';piece.style.animationDelay='-'+age+'ms';}
+
   if(['community','communityThreads','requests','request','requestDetail','mine','profileSettings','notificationSettings','accountSettings'].includes(screen)){
     const main=app.querySelector('main'),existing=main.querySelector('.back');
-    if(existing){existing.classList.add('my-subnav');existing.insertAdjacentHTML('beforeend',button('나가기','my-exit','soft my-exit'));}
+    if(existing){existing.classList.add('my-subnav');}
     else main.insertAdjacentHTML('afterbegin',myExitNav());
   }
   if(screen==='interests'&&!signupFlow)app.querySelector('.interest-screen')?.insertAdjacentHTML('afterbegin',myExitNav());
+  if(screen==='request')app.querySelector('.my-subnav .my-exit')?.remove();
+  updateRoleSaveControl();
   app.querySelectorAll('[data-form="post"] label').forEach(label=>{
     const input=label.querySelector('input,select,textarea');
     const text=[...label.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent.trim()).join(' ').trim();
@@ -1474,6 +1556,7 @@ function render() {
   if(screen==='home')window.scrollTo({top:previousHomeScroll,behavior:'instant'});
   reuseMaps();
   if(screen==='onboarding'){
+    scheduleIntro();
     const slides=app.querySelector('.intro-slides');
     slides.scrollLeft=slides.clientWidth*introPage;
     slides.addEventListener('scroll',()=>updateIntroControls(Math.round(slides.scrollLeft/slides.clientWidth)),{passive:true});
@@ -1504,7 +1587,7 @@ function render() {
 function fitAllMapGiveaways(){
   const entry=liveMaps.get('full');if(!entry||!mapAllConcerts||mapCenterMode!=='venue')return;
   const points=mapPosts('full').map(p=>pinCoordinates(p,entry.venue));if(!points.length)return;
-  entry.map.fitBounds([[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))],[Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]],{padding:55,maxZoom:16,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
+  entry.map.fitBounds([[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))],[Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]],{padding:55,maxZoom:11.2,duration:0});
 }
 async function loadMapFeed(){
   if(!feedStore)return;
@@ -1585,6 +1668,15 @@ function regionalMapPins(entry){
   entry.regionalGroups=[...byCity.values()];
   return entry.regionalGroups.map((group,index)=>({lngLat:group.coordinate,kind:'multiple regional-pin',posts:group.posts,regionIndex:index,cityName:group.cityName,label:group.cityName+' · '+group.posts.length+'개 나눔 · 공연장별로 펼치기'}));
 }
+function updateVisibleMapCount(entry){
+  if(entry.mode!=='full')return;
+  const label=entry.node.closest('.giveaway-map-screen')?.querySelector('.map-count');if(!label)return;
+  const available=mapPosts('full'),valid=new Set(available.map(p=>p.id));
+  const family=mapSelection.activeId!==null?mapSelection.families.find(ids=>ids.includes(mapSelection.activeId)):null;
+  const bounds=entry.map.getBounds();
+  const visible=new Set(family?family.filter(id=>valid.has(id)):available.filter(p=>bounds.contains(pinCoordinates(p,entry.venue))).map(p=>p.id));
+  label.textContent='현재 화면 나눔 '+visible.size+'건';
+}
 function mapPins(entry) {
   const {map,mode,venue}=entry;
   entry.node?.querySelectorAll?.('.map-spread-thread').forEach(line=>line.remove());
@@ -1596,19 +1688,20 @@ function mapPins(entry) {
     for(const id of ['nanumi-radius-fill','nanumi-radius-outline'])if(map.getLayer(id))map.setLayoutProperty(id,'visibility',regional?'none':'visible');
   }
   if(mode==='pick'&&pickedPoint)pins.push({...pickedPoint,kind:'pick-pin',label:'지정 위치',symbol:'pin'});
-  if(mode==='editor'&&Number.isFinite(formDraft?.x)&&Number.isFinite(formDraft?.y))pins.push({...formDraft,kind:'pick-pin',label:'나눔 위치',symbol:'pin'});
-  if(mode==='full'&&nearby)pins.push({...nearby,kind:'user-pin',label:'내 위치',symbol:'location'});
+  if(mode==='editor'&&Number.isFinite(formDraft?.x)&&Number.isFinite(formDraft?.y))pins.push({...formDraft,kind:'pick-pin',label:'만날 장소',symbol:'pin'});
   if(mode==='detail'){
     const item=posts.find(post=>post.id===Number(entry.node.dataset.post));
     if(item)pins.push({...item,kind:'pick-pin',label:item.place,symbol:'pin'});
   }
   if(regional)pins.push(...regionalMapPins(entry));
-  if(mode==='full'){
-    const count=entry.node.closest?.('.giveaway-map-screen')?.querySelector('.map-count');
-    if(count)count.textContent=regional?'지역별 나눔 '+pins.reduce((total,pin)=>total+(pin.posts?.length||0),0)+'건 · 눌러서 확대':'공연장 주변 나눔 '+mapPosts(mode).length+'건';
-  }
+  if(mode==='full')updateVisibleMapCount(entry);
   if(!regional&&(mode==='full'||mode==='preview')){
-    const groups=window.NanumiMapInteraction.groups(mapPosts(mode),p=>pinCoordinates(p,venue),window.NanumiMapGeometry.distance,mapSelection.expanded,30);
+    const available=mapPosts(mode);
+    // Expanded posts always render one gift each, regardless of family size.
+    for(const post of available.filter(post=>mapSelection.expanded.has(post.id))){
+      pins.push({x:post.x,y:post.y,kind:status(post),posts:[post],symbol:'gift'});
+    }
+    const groups=window.NanumiMapInteraction.groups(available.filter(post=>!mapSelection.expanded.has(post.id)),p=>pinCoordinates(p,venue),window.NanumiMapGeometry.distance,new Set(),30);
     for(const group of groups){
       const post=group.posts[0];
       pins.push({x:post.x,y:post.y,kind:group.posts.length>1?'multiple':status(post),posts:group.posts,symbol:'gift'});
@@ -1633,8 +1726,7 @@ function mapPins(entry) {
       pin.displayLngLat=[coordinate.lng,coordinate.lat];
     }
   }
-  const dockHeight=entry.node?.querySelector?.('.map-dock')?.clientHeight||0;
-  // Keep marker hit targets and visuals anchored to registered coordinates.
+  // Stored/geographic anchors stay intact; spread only the child gift visuals.
   const offsets=new Map();
   const signature=JSON.stringify([mapSelection.activeId,mapSelection.pulse,[...offsets],pins.map(pin=>[pin.displayLngLat||pin.lngLat||pin.x,pin.y,pin.kind,pin.wreathSize,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])])]);
   if(entry.signature===signature)return;
@@ -1686,8 +1778,22 @@ function mapPins(entry) {
       badge.style.left=offset[0]+'px';badge.style.top=offset[1]+'px';
     }
     if(pin.posts?.length===1&&mapSelection.expanded.has(pin.posts[0].id)&&mapSelection.recentExpanded.has(pin.posts[0].id)&&entry.lastSpread!==mapSelection.spreadPulse)badge.classList.add('map-spread-pop');
-    wrapper.style.zIndex=active?'10':pin.posts?.length>1?'2':'1';
-    return new (entry.lib||window.maplibregl).Marker({element:wrapper}).setLngLat(pin.displayLngLat||pin.lngLat||pinCoordinates(pin,venue)).addTo(map);
+    wrapper.style.zIndex=active?'10':pin.posts?.length===1&&mapSelection.expanded.has(pin.posts[0].id)?'5':pin.posts?.length>1?'2':'1';
+    const draggable=mode==='pick'&&pin.kind==='pick-pin';
+    const marker=new (entry.lib||window.maplibregl).Marker({element:wrapper,draggable}).setLngLat(pin.displayLngLat||pin.lngLat||pinCoordinates(pin,venue)).addTo(map);
+    if(draggable){
+      wrapper.classList.add('draggable-location-pin');
+      wrapper.setAttribute('aria-label','선택한 장소 마커. 끌어서 위치를 수정할 수 있어요.');
+      marker.on('dragstart',()=>{entry.draggingLocation=true;});
+      marker.on('dragend',()=>{
+        const point=marker.getLngLat();
+        pickedPoint={x:Math.round(500+(point.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(point.lat-venue.lat)*111320)};
+        entry.draggingLocation=false;
+        const confirm=modal.querySelector('[data-action="confirm-pick"]');if(confirm)confirm.disabled=false;
+        const hint=modal.querySelector('.pick-help');if(hint)hint.textContent='마커를 끌어 수정했어요. 이 위치로 지정해 주세요.';
+      });
+    }
+    return marker;
   });
   entry.lastPulse=mapSelection.pulse;
   entry.lastSpread=mapSelection.spreadPulse;
@@ -1701,7 +1807,7 @@ function applyMapFonts(style){
   for(const layer of style.layers||[]){
     if(!layer.layout?.['text-field'])continue;
     const bold=/bold|semibold|medium/i.test(JSON.stringify(layer.layout['text-font']||''));
-    layer.layout['text-font']=[bold?'Pretendard Bold':'Pretendard Regular'];
+    layer.layout['text-font']=[bold?'SUIT Bold':'SUIT Regular'];
   }
   return style;
 }
@@ -1804,7 +1910,7 @@ function addDomeDiagram({map,mode,venue}) {
 let mapFontsReady=false,mapFontsLoading=null;
 function drawMaps() {
   if(!mapFontsReady&&document.fonts){
-    if(!mapFontsLoading)mapFontsLoading=Promise.all([document.fonts.load('14px "Pretendard Regular"'),document.fonts.load('700 14px "Pretendard Bold"')]).finally(()=>{mapFontsReady=true;drawMaps();});
+    if(!mapFontsLoading)mapFontsLoading=Promise.all([document.fonts.load('14px "SUIT Regular"'),document.fonts.load('700 14px "SUIT Bold"')]).finally(()=>{mapFontsReady=true;drawMaps();});
     return;
   }
   document.querySelectorAll('[data-map]').forEach(node=>{
@@ -1826,7 +1932,7 @@ function drawMaps() {
           ...(useMapbox?{style:window.nanumiMapboxConfig.style,accessToken:window.nanumiMapboxConfig.accessToken,attributionControl:false}:{style:venueMapStyle,transformStyle:styleVenueMap,attributionControl:false}),
           localIdeographFontFamily:false,
           center:mode==='detail'?pinCoordinates(post(),venue):mode==='pick'&&pickedPoint?pinCoordinates(pickedPoint,venue):mode==='editor'&&Number.isFinite(formDraft?.x)?pinCoordinates(formDraft,venue):camera?.center||(mode==='full'?pinCoordinates({x:425,y:390},venue):venueCenter(venue)),
-          zoom:picking?17:mode==='detail'?16:camera?.zoom||initialMapZoom,interactive:mode!=='detail',
+          zoom:picking?17:mode==='detail'?16:camera?.zoom||(mode==='full'&&mapAllConcerts?10.8:initialMapZoom),interactive:mode!=='detail'&&mode!=='editor',
           minZoom:picking?2:4,maxZoom:22,dragRotate:false,pitchWithRotate:false,touchPitch:false});
         map.touchZoomRotate.disableRotation();
         entry={node,mode,venue,map,lib,markers:[],lastPulse:mapSelection.pulse};
@@ -1846,7 +1952,7 @@ function drawMaps() {
           error.hidden=true;
           node.querySelector('.editor-map-loading')?.setAttribute('hidden','');
           if(picking&&window.NanumiEditorLocation)entry.location=window.NanumiEditorLocation.attach({map,lib,node,hasSelection:()=>mode==='editor'?Number.isFinite(formDraft?.x):!!pickedPoint,consented:read('location-permission','')==='allowed'});
-          if(mode==='pick'&&modal.querySelector('.pick-help'))modal.querySelector('.pick-help').textContent='지도를 움직이거나 눌러 나눔 위치를 선택해 주세요.';
+          if(mode==='pick'&&modal.querySelector('.pick-help'))modal.querySelector('.pick-help').textContent='지도를 움직이거나 눌러 만날 장소를 선택해 주세요.';
           if(picking){for(const layer of map.getStyle().layers||[]){const text=layer.layout?.['text-field'];if(text&&JSON.stringify(text).includes('name')){const fallback=typeof text==='string'&&/^\{[^}]+\}$/.test(text)?['get',text.slice(1,-1)]:text;map.setLayoutProperty(layer.id,'text-field',['coalesce',['get','name_ko'],['get','name:ko'],fallback]);}}}
           addDomeDiagram(entry);
           if(mode==='full')mapPins(entry);
@@ -1855,13 +1961,19 @@ function drawMaps() {
           console.warn('지도 연결 오류:',String(event.error?.message||'').replace(/access_token=[^&\s]+/g,'access_token=[public]'));
           if(!ready)fallback();
         });
+        if(mode==='full')map.on('move',()=>updateVisibleMapCount(entry));
         map.on('moveend',()=>{
           if(mode==='full'&&liveMaps.get(mode)===entry)mapCamera={venue:venue.id,center:map.getCenter(),zoom:map.getZoom()};
-          mapPins(entry);
+          if(!entry.draggingLocation)mapPins(entry);
           saveCurrentView();
         });
         if(mode==='full')window.NanumiMapInteraction.bindZoomOut(map,mapSelection,()=>{mapPins(entry);saveCurrentView();});
-        if(picking){
+        if(mode==='full')map.on('click',event=>{
+          const target=event.originalEvent?.target;
+          if(target?.closest?.('.venue-map-pin,.giveaway-pin,.map-dock,.map-group-navigation,.map-card-close,.controls,.maplibregl-ctrl'))return;
+          hideMapGiveaways();saveCurrentView();
+        });
+        if(mode==='pick'){
           const choose=lngLat=>{
             if(mode==='editor'){
               Object.assign(formDraft,{x:Math.round(500+(lngLat.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(lngLat.lat-venue.lat)*111320)});
@@ -1872,7 +1984,7 @@ function drawMaps() {
             }
             pickedPoint={x:Math.round(500+(lngLat.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(lngLat.lat-venue.lat)*111320)};
             mapPins(entry);modal.querySelector('[data-action="confirm-pick"]').disabled=false;
-            modal.querySelector('.pick-help').textContent='선택한 마커 위치를 확인하고 지정해 주세요.';
+            modal.querySelector('.pick-help').textContent='마커를 끌어서 수정하거나 이 위치로 지정해 주세요.';
           };
           map.on('click',({lngLat})=>choose(lngLat));
         }
@@ -1894,7 +2006,7 @@ function hideMapGiveaways(){
   app.querySelector('.map-card-close')?.remove();
   app.querySelectorAll('.map-group-navigation').forEach(el=>el.remove());
   const count=app.querySelector('.map-count');
-  if(count)count.textContent='공연장 주변 나눔 '+mapPosts('full').length+'건';
+  if(count)count.textContent='현재 화면 나눔 확인 중…';
   const entry=liveMaps.get('full');
   if(entry)mapPins(entry);
 }
@@ -1936,7 +2048,7 @@ function focusExpandedGroup(ids){
   if(points.length<2)return;
   const lngs=points.map(p=>p[0]),lats=points.map(p=>p[1]);
   entry.map.fitBounds([[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]],{
-    padding:{top:30,bottom:Math.min(260,entry.node.clientHeight-100),left:45,right:45},maxZoom:20,
+    padding:{top:30,bottom:Math.min(260,entry.node.clientHeight-100),left:45,right:45},maxZoom:18,
     duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:250,
   });
 }
@@ -1952,7 +2064,7 @@ function focusMap(point,zoom) {
   if(entry)entry.map.easeTo({center:pinCoordinates(point,entry.venue),zoom:zoom??entry.map.getZoom()});
 }
 function showModal(title,body) {
-  modal.classList.toggle('location-pick-dialog',title==='나눔 위치 지정');
+  modal.classList.toggle('location-pick-dialog',title==='장소 선택');
   modal.classList.toggle('concert-choice-dialog',title==='공연 회차 선택'||title==='아티스트 선택');
   modal.classList.toggle('post-artist-dialog',title==='아티스트 선택');
   modal.classList.toggle('artist-search-dialog',title==='아티스트 찾기');
@@ -1979,7 +2091,7 @@ function saveDraft(form){
   for(const name of ['event','artist','name','description','place'])formDraft[name]=String(data.get(name)||'');
   const date=data.get('date');formDraft.start=Date.parse(date+'T'+data.get('startTime'));formDraft.end=Date.parse(date+'T'+data.get('endTime'));
   formDraft.total=String(data.get('total')||'').trim()?Number(data.get('total')):NaN;
-  formDraft.remaining=String(data.get('remaining')||'').trim()?Number(data.get('remaining')):NaN;
+  formDraft.remaining=formDraft.id?(String(data.get('remaining')||'').trim()?Number(data.get('remaining')):NaN):formDraft.total;
   formDraft.paused=data.get('progress')==='away';formDraft.ended=data.get('progress')==='ended';
 }
 const fileData = file => new Promise((resolve,reject)=>{
@@ -2182,19 +2294,48 @@ async function initializeAuth() {
     }else {authClient=null;if(!localMapPreview||!feedReady)feedError='서버에 연결하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';}
   }
 }
+function updateRefreshedHome(){
+  // Preserve the header, ticket, filters and unchanged photo/card DOM.
+  const feed=app.querySelector('.home-feed');if(!feed){render();return;}
+  const template=document.createElement('template');template.innerHTML=home();
+  const fresh=template.content.querySelector('.home-feed');if(!fresh)return;
+  const list=feed.querySelector('.cards'),nextList=fresh.querySelector('.cards');
+  if(list&&nextList){
+    const existing=new Map([...list.children].filter(node=>node.dataset.postId).map(node=>[node.dataset.postId,node]));
+    const wanted=[];
+    for(const next of [...nextList.children]){
+      const old=existing.get(next.dataset.postId);
+      wanted.push(old&&old.outerHTML===next.outerHTML?old:next);
+    }
+    for(let index=0;index<wanted.length;index++)if(list.children[index]!==wanted[index])list.insertBefore(wanted[index],list.children[index]||null);
+    while(list.children.length>wanted.length)list.lastElementChild.remove();
+  }
+  for(const selector of ['.home-feed-update','#home-feed-end']){
+    const old=feed.querySelector(selector),next=fresh.querySelector(selector);
+    if(old&&next&&old.innerHTML!==next.innerHTML)old.innerHTML=next.innerHTML;
+  }
+  const oldError=feed.querySelector(':scope>.error'),nextError=fresh.querySelector(':scope>.error');
+  if(!nextError)oldError?.remove();else if(oldError)oldError.replaceWith(nextError);else feed.append(nextError);
+  updateHomeTail();saveCurrentView();
+}
 async function refresh(scope) {
   if(refreshBusy||feedLoading)return;
   if(offline||simulatedOffline){flash('정보를 불러오지 못했어요. 다시 시도해 주세요.');return;}
   const origin=screen,eventId=concert,key=homeQueryKey(),epoch=feedEpoch;
   const saved=feedAnchor();
   refreshBusy=true;updateHomeTail();
-  const refreshArrow=scope==='home'?app.querySelector('.home-filter-refresh .bulk-refresh>.icon'):scope==='map'?app.querySelector('.map-refresh-button>.icon'):null;
+  const refreshArrow=scope==='home'?app.querySelector('.home-filter-refresh .bulk-refresh>.icon'):scope==='map'?app.querySelector('.map-refresh-button>.icon'):scope==='wishes'?app.querySelector('.wishes-heading .bulk-refresh>.icon'):scope==='detail'?app.querySelector('[data-action="detail-refresh"]>.icon'):null;
   const refreshMotion=refreshArrow?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches
     ?refreshArrow.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:600,easing:'ease-in-out',iterations:1}).finished.catch(()=>{})
     :Promise.resolve();
   try{
     if(feedStore){
-      if(scope==='detail'){
+      if(scope==='wishes'){
+        if(authUserId)await syncCloudWishes();
+        const ids=(wishes[user]||[]).filter(id=>id>0),rows=await feedStore.byIds(ids);
+        const found=new Set(rows.map(row=>Number(row.id)));
+        posts=posts.filter(p=>!ids.includes(p.id)||found.has(p.id));mergeFeed(rows);
+      }else if(scope==='detail'){
         const row=await feedStore.get(current);if(row)mergeFeed([row]);else posts=posts.filter(p=>p.id!==current);
       }else if(scope==='map'){
         await loadMapFeed();
@@ -2221,11 +2362,14 @@ async function refresh(scope) {
         eventIds.forEach((id,index)=>replaceEventFeed(id,snapshots[index]));
       }
     }else posts=read('posts',posts);
-    await refreshMotion;
+    if(scope!=='home')await refreshMotion;
     checkedAt=Date.now();loadError=false;
     if(scope==='home'&&epoch===feedEpoch&&key===homeQueryKey())homeRefreshedAt=checkedAt;
-    if(screen===origin&&key===homeQueryKey()){render();restoreFeedAnchor(saved);}
-    flash(scope==='home'?'재고를 갱신했어요':'방금 업데이트됐어요.', scope==='home');
+    if(screen===origin&&key===homeQueryKey()){
+      if(scope==='home')updateRefreshedHome();else render();
+      restoreFeedAnchor(saved);
+    }
+    if(scope==='home'||scope==='map')showRefreshComplete(checkedAt);else flash('방금 업데이트됐어요.');
   }catch{flash('정보를 불러오지 못했어요. 다시 시도해 주세요.');}
   finally{refreshBusy=false;updateHomeTail();}
 }
@@ -2349,6 +2493,7 @@ document.addEventListener('click',async e=>{
       catch(error){form.querySelector('.error').textContent=error.message;form.querySelector('#nickname-status').textContent='';}
       finally{target.disabled=false;}break;
     }
+    case 'role-save':if(registration?.editRole)app.querySelector('[data-form="join-role"]')?.requestSubmit();break;
     case 'my-exit':requestMyExit();break;
     case 'my-exit-now':exitToMy();break;
     case 'notification-exit':notificationConsent.close();move('my');break;
@@ -2409,13 +2554,14 @@ document.addEventListener('click',async e=>{
     case 'artists': showModal('아티스트 찾기',artistFields());artistResults();break;
     case 'home-agency': {
       const active=homeAgency??artists.find(([name])=>name===artist)?.[1];
-      homeAgency=active===arg?'':arg;artist=null;filter='all';homeToday=false;requestHomeTicketTear();changeEvent(linkedHomeConcert());animateAgencyTap(arg);break;
+      window.NanumiTicketTear?.reset();ticketCharactersAt=0;homeAgency=active===arg?'':arg;artist=null;filter='all';homeToday=false;requestHomeTicketTear();changeEvent(linkedHomeConcert());animateAgencyTap(arg);break;
     }
     case 'artist':
       if(artist===arg){artist=null;filter='all';closeModal();requestHomeTicketTear();changeEvent(linkedHomeConcert());break;}
       homeAgency=artists.find(([name])=>name===arg)?.[1]||'';artist=arg;filter='all';homeToday=false;closeModal();requestHomeTicketTear();changeEvent(linkedHomeConcert());break;
     case 'filter':rudolphEarStarted=Date.now();filter=arg;listPages.delete('home');reloadHomeFeed();render();break;
     case 'home-refresh':await refresh('home');break;
+    case 'wishes-refresh':await refresh('wishes');break;
     case 'home-retry':if(!authClient&&authConfig)await initializeAuth();else if(!feedStore&&authClient)await initializeFeed();else await reloadHomeFeed();render();break;
     case 'home-page':await changeHomePage(Number(arg));break;
     case 'home-today':homeToday=!homeToday;reloadHomeFeed();render();break;
@@ -2541,7 +2687,7 @@ document.addEventListener('click',async e=>{
     case 'register-direct':if(user&&sharingFan()){closeModal();startForm();}break;
     case 'register-threads':if(user&&sharingFan())showModal('Threads 글 불러오기','<form class="form" data-form="threads-import"><label>게시글 내용<textarea name="body" rows="6" required maxlength="3000" placeholder="나눔할 Threads 글의 내용을 붙여넣어주세요."></textarea></label><p class="helper">현재는 내용 붙여넣기로 가져와요. Threads API 계정 연결은 준비 중이에요. 장소·시간·수량을 확인해 주세요.</p><p class="error" role="alert"></p><button class="btn primary">이 내용으로 나눔 작성</button></form>');break;
     case 'role-settings':closeModal();registration={...memberProfile(),terms:true,privacy:true,editRole:true};move('joinRole');break;
-    case 'form-back':if(app.querySelector('[data-form="post"]'))saveDraft(app.querySelector('[data-form="post"]'));if(formDraft?.name||formDraft?.photos?.length){showModal('작성을 마칠까요?','<p>작성하던 내용은 이 창에서 이어서 수정할 수 있어요.</p><div class="stack">'+button('계속 작성','close','primary')+button('나가기','post-exit','soft')+'</div>');}else move(formDraft.id?'detail':'home');break;
+    case 'form-back':if(app.querySelector('[data-form="post"]'))saveDraft(app.querySelector('[data-form="post"]'));if(formDraft?.name||formDraft?.photos?.length){showModal('작성을 마칠까요?','<p>작성하던 내용은 이 창에서 이어서 수정할 수 있어요.</p><div class="stack">'+button('계속 작성','close','primary')+button('작성 취소','post-exit','soft')+'</div>');}else move(formDraft.id?'detail':'home');break;
     case 'post-exit':closeModal();move(formDraft.id?'detail':'home');break;
     case 'edit':if(own(p))startForm(p);break;
     case 'pick':{
@@ -2549,16 +2695,30 @@ document.addEventListener('click',async e=>{
       saveDraft(form);
       mapMode=concert;concert=formDraft.event||formDraft.mapVenue||events[0]?.id;formDraft.mapVenue=concert;
       pickedPoint=formDraft.x==null?null:{x:formDraft.x,y:formDraft.y};
-      showModal('나눔 위치 지정','<p class="helper pick-help" role="status">지도를 불러오고 있어요…</p>'+mapView('pick')+'<div class="stack pick-actions">'+button('지도 중심 위치 선택','pick-center','soft')+button('이 위치로 지정','confirm-pick','primary pick-confirm',pickedPoint?'':'disabled')+'</div>');
+      showModal('장소 선택','<p class="helper pick-help" role="status">지도를 불러오고 있어요…</p>'+mapView('pick')+'<div class="stack pick-actions">'+button('지도 중심 위치 선택','pick-center','soft')+button('이 위치로 지정','confirm-pick','primary pick-confirm',pickedPoint?'':'disabled')+'</div>');
       break;
     }
     case 'pick-center':{const entry=liveMaps.get('pick');if(entry){const center=entry.map.getCenter();pickedPoint={x:Math.round(500+(center.lng-entry.venue.lng)*longitudeMeters(entry.venue)),y:Math.round(450-(center.lat-entry.venue.lat)*111320)};mapPins(entry);modal.querySelector('[data-action="confirm-pick"]').disabled=false;modal.querySelector('.pick-help').textContent='선물 마커 위치를 확인하고 지정해 주세요.';}break;}
     case 'confirm-pick':if(pickedPoint){Object.assign(formDraft,pickedPoint);const hint=app.querySelector('#post-error-location');if(hint)hint.textContent='';const label=app.querySelector('.place-picked');if(label)label.textContent='지도 위치를 지정했어요.';closeModal();}break;
     case 'mine':if(!requireUser({screen:'mine',current})){if(feedStore&&authUserId&&!isMockSocialUser()){try{const rows=await feedStore.own(authUserId);posts=posts.filter(p=>!p.remote||p.owner!==authUserId);mergeFeed(rows);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}}move('mine');}break;
     case 'community':inquiryMode=false;move('community');break;
+    case 'community-artist-pick':{
+      const name=['전체',...artists.map(a=>a[0])][Number(arg)];if(name===undefined)break;
+      communityArtist=name;communityConcert='';render();break;
+    }
+    case 'community-concert-pick':{
+      const matching=events.filter(e=>communityArtist==='전체'||e.artist===communityArtist);
+      const option=['',...matching.map(e=>e.id)][Number(arg)];if(option===undefined)break;
+      communityConcert=option;render();break;
+    }
     case 'community-threads':move('communityThreads');break;
     case 'load-threads':threadsError=false;await loadThreads(communityConcert);break;
     case 'requests':if(!requireUser({screen:'requests',current})){move('requests');await loadRequests();}break;
+    case 'request-type-pick':{
+      const form=target.closest('form'),type=typeNames[Number(arg)];if(!form||!type)break;
+      form.elements.type.value=type;storeRequestDraft(form);render();
+      app.querySelector('.request-type-dropdown>summary')?.focus();break;
+    }
     case 'request-refresh':await loadRequests();break;
     case 'post-artist-open':openPostArtistDialog();break;
     case 'post-artist-select':{
@@ -2600,6 +2760,12 @@ document.addEventListener('click',async e=>{
     case 'fail-next':failNext=true;flash('다음 수량 저장에서 오류를 체험할 수 있습니다.');break;
     case 'conflict-next':conflictNext=true;flash('다음 수량 저장에서 동시 수정을 체험할 수 있습니다.');break;
     case 'mine-filter':mineFilter=arg;render();break;
+    case 'mine-delete':{
+      const item=posts.find(p=>p.id===Number(arg));if(!own(item))break;
+      current=item.id;previous={screen:'mine',current:0};
+      showModal('게시글을 삭제할까요?','<div class="stack"><p>'+esc(item.name)+'</p><p class="muted">삭제한 게시글은 목록과 지도에서 사라집니다.</p>'+button('취소','close','soft')+button('게시글 삭제','delete','danger')+'</div>');
+      break;
+    }
     case 'mine-stock':{
       const [id,delta]=parameters.map(Number),item=posts.find(p=>p.id===id);
       if(!item||!own(item)||!sharingFan()||stockBusy.has(id)||![-1,1].includes(delta))break;
@@ -2828,16 +2994,18 @@ document.addEventListener('invalid',e=>{
   if(field.form.querySelector(':invalid')===field)field.focus();
 },true);
 document.addEventListener('input',e=>{
+ if(e.target.id==='community-search')e.target.closest('details').querySelectorAll('.request-type-option').forEach(b=>{b.style.display=matchesArtistSearch(b.textContent,normalizeArtistSearch(e.target.value))?'':'none';});
   if(e.target.dataset.validationHint)clearInputHint(e.target);
   if(e.target.form?.dataset.form==='signup'&&['password','passwordConfirm'].includes(e.target.name))updatePasswordFeedback(e.target.form);
   if(e.target.id==='artist-search')artistResults();
   if(e.target.id==='post-artist-dialog-search')postArtistDialogResults();
   if(e.target.form?.dataset.form==='post'){
-    e.target.removeAttribute('aria-invalid');const hint=e.target.form.querySelector('#post-error-'+e.target.name);if(hint)hint.textContent='';
-    if(e.target.name==='total')e.target.form.elements.remaining.max=e.target.value;
+    e.target.removeAttribute('aria-invalid');if(e.target.dataset.requiredPlaceholder!==undefined){e.target.placeholder=e.target.dataset.requiredPlaceholder;delete e.target.dataset.requiredPlaceholder;}const hint=e.target.form.querySelector('#post-error-'+e.target.name);if(hint)hint.textContent='';
+    if(e.target.name==='total'){const remaining=e.target.form.elements.remaining;if(remaining){remaining.max=e.target.value;if(!formDraft?.id)remaining.value=e.target.value;}}
   }
 });
 document.addEventListener('change',async e=>{
+  if(e.target.name==='role'&&e.target.form?.dataset.form==='join-role')updateRoleSaveControl();
   if(e.target.dataset.notification){await saveNotificationToggle(e.target);return;}
   if(e.target.name==='profileAvatar'&&profileDraft){
     const file=e.target.files?.[0];if(!file)return;
@@ -2854,7 +3022,7 @@ document.addEventListener('change',async e=>{
     form.elements.progress.dataset.status=status({ended:progress==='ended',paused:progress==='away',remaining:Number(data.get('remaining')),start,end});
   }
   if(e.target.dataset.validationHint)clearInputHint(e.target);
-  if(e.target.name==='gallery'&&e.target.form?.dataset.form==='post'){addPostPhotos(e.target);return;}
+  if(e.target.name==='gallery'&&e.target.form?.dataset.form==='post'){postPhotoTask=addPostPhotos(e.target);return;}
   if(e.target.name==='artist'&&e.target.form?.dataset.form==='post'){
     saveDraft(e.target.form);formDraft.event='';
     e.target.form.elements.event.innerHTML='<option value="">공연 회차 선택 안 함</option>'+eventOptions('',postFormEvents().filter(event=>event.artist===e.target.value),true);
@@ -2879,7 +3047,7 @@ document.addEventListener('change',async e=>{
   }
   if(e.target.name==='event'&&e.target.form?.dataset.form==='post'){
     saveDraft(e.target.form);
-    if(formDraft.event){formDraft.mapVenue=formDraft.event;formDraft.x=null;formDraft.y=null;e.target.form.querySelector('.place-picked').textContent='지도에서 나눔 위치를 선택해 주세요.';}
+    if(formDraft.event){formDraft.mapVenue=formDraft.event;formDraft.x=null;formDraft.y=null;e.target.form.querySelector('.place-picked').textContent='지도에서 만날 장소를 선택해 주세요.';}
     const mapNode=app.querySelector('[data-map="editor"]');
     if(mapNode){removeMap('editor');mapNode.outerHTML=editorLocationMap();drawMaps();}
   }
@@ -2924,7 +3092,7 @@ document.addEventListener('submit',async e=>{
     if(!user||!registration)return error('로그인 후 다시 시도해주세요.');
     const submit=form.querySelector('button.primary');
     if(submit.disabled)return;
-    submit.disabled=true;
+    submit.disabled=true;updateRoleSaveControl();
     try{
       if(mode==='join-terms'){
         if(!data.has('terms')||!data.has('privacy'))return error('필수 약관에 모두 동의해주세요.');
@@ -2952,7 +3120,7 @@ document.addEventListener('submit',async e=>{
         }else{write('signup-draft:'+user,registration);openInterests(true);}
       }
     }catch(problem){error(problem.message||'저장하지 못했어요. 다시 시도해주세요.');}
-    finally{submit.disabled=false;}
+    finally{submit.disabled=false;updateRoleSaveControl();}
     return;
   }
   if(mode==='login'||mode==='signup'){
@@ -3026,14 +3194,17 @@ document.addEventListener('submit',async e=>{
     return;
   }
   if(mode==='post'){
-    saveDraft(form);
-    const errors=window.NanumiPostEditor.validate(formDraft);
-    if(!artists.some(([name])=>name===formDraft.artist))errors.artist='목록에서 아티스트를 선택해 주세요.';
-    if(formDraft.event&&!events.some(e=>e.id===formDraft.event&&e.artist===formDraft.artist))errors.event='선택한 아티스트의 공연 회차를 확인해 주세요.';
-    if(!postFieldErrors(form,errors))return;
-    const submit=form.querySelector('[type="submit"]');if(submit.disabled)return;submit.disabled=true;
-    const label=submit.textContent;submit.textContent='등록하고 있어요…';submit.setAttribute('aria-busy','true');
-    try{await persistPost();}catch(problem){error(problem.message||'나눔을 저장하지 못했어요. 다시 시도해 주세요.');}finally{submit.disabled=false;submit.textContent=label;submit.removeAttribute('aria-busy');}
+    const submit=form.querySelector('[type="submit"]');if(submit.disabled||postSaving)return;
+    submit.disabled=true;const label=submit.textContent;submit.setAttribute('aria-busy','true');
+    try{
+      await postPhotoTask;
+      if(!form.isConnected)return;
+      saveDraft(form);
+      if(!postFieldErrors(form,validatePostForm(form)))return;
+      error('');submit.textContent='등록하고 있어요…';
+      await persistPost();
+    }catch(problem){error(problem.message||'나눔을 저장하지 못했어요. 다시 시도해 주세요.');}
+    finally{submit.disabled=false;submit.textContent=label;submit.removeAttribute('aria-busy');}
     return;
   }
   if(mode==='quantity'){
@@ -3100,7 +3271,7 @@ document.addEventListener('submit',async e=>{
     }
     if(offline||simulatedOffline)return error('연결을 확인한 뒤 다시 시도해주세요.');
     const link=isInfoRequest(requestDraft.type)?officialNoticeUrl(requestDraft.link):'';
-    if(isInfoRequest(requestDraft.type)&&!link)return error('확인할 수 있는 공식 공지 링크를 입력해주세요.');
+    if(isInfoRequest(requestDraft.type)&&requestDraft.link?.trim()&&!link)return error('공식 공지 링크를 올바른 주소로 입력해주세요.');
     if(requestSaving)return;requestSaving=true;
     const submit=form.querySelector('button.btn.primary');if(submit)submit.disabled=true;
     try{
