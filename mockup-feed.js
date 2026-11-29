@@ -38,7 +38,14 @@ if (location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(loca
       this.rows=events.flatMap((e,ei)=>Array.from({length:12},(_,j)=>{
         const state=['live','live','away','upcoming','ended','live'][j%6];
         const now=Date.now(),start=state==='upcoming'?now+3600000:now-3600000,end=now+7200000;
-        const [x,y]=(venuePositions[e.venue]||nearBuilding)[j%6],name=e.artist_name+' '+goods[j],id=-(100000+ei*12+j);
+        // Preview posts have their own geographic locations, never a display grid.
+        // Different artists at the same venue also use different points.
+        const seed=ei*12+j+1,angle=seed*2.399963229728653;
+        const reach=e.venue==='인스파이어 아레나'?65:260;
+        const distance=35+((seed*73)%reach);
+        const [baseX,baseY]=(venuePositions[e.venue]||nearBuilding)[j%6];
+        const x=baseX+Math.cos(angle)*distance,y=baseY+Math.sin(angle)*distance;
+        const name=e.artist_name+' '+goods[j],id=-(100000+ei*12+j);
         return {id,event_id:e.id,map_venue_id:e.id,artist_name:e.artist_name,owner_id:null,nickname:['클로버팬','누미친구','초록리본','선물요정'][j%4],name,description:e.artist_name+' 팬들과 함께 나누려고 준비했어요. 한 분당 하나씩 가져가 주세요. 현장에서 물품을 확인하고 받아 주세요.',place:e.venue+' · '+places[j%6],starts_at:new Date(start).toISOString(),ends_at:new Date(end).toISOString(),total:40,remaining:state==='ended'?0:8+j*2,paused:state==='away',ended:state==='ended',state,x:x+(j>=6?10:0),y:y+(j>=6?8:0),photo:this.picture(e.artist_name,goods[j],j),photo_gallery:[],outfit_photo:'',location_photo:'',created_at:new Date(now-j*60000).toISOString(),updated_at:new Date(now-30000).toISOString(),quantity_updated_at:new Date(now-30000).toISOString(),start_day:day,mock:true};
       }));
       return events;

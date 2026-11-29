@@ -55,3 +55,8 @@ body:has(.account-entry),#app:has(.account-entry){background:#F0F8F2}
 .account-entry :is(.account-footer .btn,.account-social-login):focus-visible{outline:2px solid #8EAF83;outline-offset:-3px}
 .account-entry::after{height:90px;background-position:center bottom;background-size:100% 90px}
 .account-entry .account-submit .primary{box-shadow:inset 0 1px 0 #ffffff29,0 4px 10px #52765a20}
+/* Let the account garden reach both screen edges, beyond the narrow form. */
+.main:is([data-screen=signup],[data-screen=email-login]) .account-entry::after{
+ left:50%;right:auto;width:100vw;max-width:none;transform:translateX(-50%);
+ background-size:100% 90px;background-position:center bottom;
+}
