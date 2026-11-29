@@ -1,4 +1,5 @@
 import 'app_palette.dart';
+import 'wish_overlay.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -17,6 +18,7 @@ late NanumiData store;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadLogos();
+  await NanumiSeasonSettings.load();
   await Supabase.initialize(
     url: const String.fromEnvironment(
       'SUPABASE_URL',
@@ -37,99 +39,105 @@ Future<void> main() async {
 class NanumiApp extends StatelessWidget {
   const NanumiApp({super.key});
   @override
-  Widget build(BuildContext c) => MaterialApp(
-    title: '나누미',
-    debugShowCheckedModeBanner: false,
-    builder: (context, child) => Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: child!,
+  Widget build(BuildContext c) => ValueListenableBuilder<NanumiSeason>(
+    valueListenable: NanumiSeasonSettings.current,
+    builder: (context, season, _) => MaterialApp(
+      title: '나누미',
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: child!,
+        ),
       ),
-    ),
-    locale: const Locale('ko'),
-    supportedLocales: const [Locale('ko'), Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    theme: ThemeData(
-      brightness: Brightness.light,
-      fontFamily: 'SUIT',
-      textTheme: ThemeData.light().textTheme.apply(
+      locale: const Locale('ko'),
+      supportedLocales: const [Locale('ko'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: ThemeData(
+        extensions: [NanumiSeasonTheme(season: season)],
+        brightness: Brightness.light,
         fontFamily: 'SUIT',
-        bodyColor: ink,
-        displayColor: ink,
-      ),
-      scaffoldBackgroundColor: paper,
-      colorScheme:
-          ColorScheme.fromSeed(
-            seedColor: primary,
-            brightness: Brightness.light,
-          ).copyWith(
-            primary: primary,
-            onPrimary: paper,
-            secondary: primary,
-            tertiary: coral,
-            surface: NanumiPalette.surface,
-          ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: paper,
-        foregroundColor: ink,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-      ),
-      cardTheme: CardThemeData(
-        color: NanumiPalette.surface,
-        elevation: 1,
-        shadowColor: const Color(0x1401422b),
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: NanumiPalette.border),
+        textTheme: ThemeData.light().textTheme.apply(
+          fontFamily: 'SUIT',
+          bodyColor: ink,
+          displayColor: ink,
         ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: Colors.white,
+        scaffoldBackgroundColor: paper,
+        colorScheme:
+            ColorScheme.fromSeed(
+              seedColor: primary,
+              brightness: Brightness.light,
+            ).copyWith(
+              primary: primary,
+              onPrimary: paper,
+              secondary: primary,
+              tertiary: coral,
+              surface: NanumiPalette.surface,
+            ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: paper,
+          foregroundColor: ink,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          color: NanumiPalette.surface,
+          elevation: 1,
+          shadowColor: const Color(0x1401422b),
+          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: NanumiPalette.border),
           ),
         ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: primary,
-          side: const BorderSide(color: NanumiPalette.border),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: primary,
+            side: const BorderSide(color: NanumiPalette.border),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+          ),
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: NanumiPalette.bg,
+          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(22),
+          ),
+        ),
+        navigationBarTheme: const NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: mint,
+          surfaceTintColor: Colors.transparent,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: NanumiPalette.bg,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(13),
+            borderSide: const BorderSide(color: NanumiPalette.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(13),
+            borderSide: const BorderSide(
+              color: NanumiPalette.borderStrong,
+              width: 1.5,
+            ),
           ),
         ),
       ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: NanumiPalette.bg,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      ),
-      navigationBarTheme: const NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        indicatorColor: mint,
-        surfaceTintColor: Colors.transparent,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: NanumiPalette.bg,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: NanumiPalette.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(
-            color: NanumiPalette.borderStrong,
-            width: 1.5,
-          ),
-        ),
-      ),
+      home: const AppGate(),
     ),
-    home: const AppGate(),
   );
 }
 

@@ -1,4 +1,6 @@
 import '../compact_photos.dart';
+import '../wish_button.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data.dart';
@@ -29,7 +31,6 @@ class _DetailPageState extends State<DetailPage> {
     super.initState();
     load();
   }
-
 
   Future<void> load() async {
     try {
@@ -118,12 +119,14 @@ class _DetailPageState extends State<DetailPage> {
             onPressed: load,
             icon: const Icon(Icons.refresh),
           ),
-          IconButton(
-            tooltip: '찜하기',
+          NanumiWishButton(
+            saved: widget.data.wishes.contains(widget.id),
+            useOverlay: true,
             onPressed: () async {
               if (widget.data.uid == null) {
                 widget.data.pendingWish = widget.id;
-                widget.data.pendingDestination = 'detail:${widget.id}';
+                widget.data.pendingDestination =
+                    'detail:${widget.id}';
               }
               if (await widget.requireLogin()) {
                 try {
@@ -134,18 +137,16 @@ class _DetailPageState extends State<DetailPage> {
                 }
               }
             },
-            icon: Icon(
-              widget.data.wishes.contains(widget.id)
-                  ? Icons.favorite
-                  : Icons.favorite_border,
-            ),
           ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
         children: [
-          CompactPhotoGallery(urls: photos.map((p) => p['url'] as String).toList(), label: r['name']),
+          CompactPhotoGallery(
+            urls: photos.map((p) => p['url'] as String).toList(),
+            label: r['name'],
+          ),
           const SizedBox(height: 14),
           Align(
             alignment: Alignment.centerLeft,

@@ -1146,4 +1146,886 @@ body{font-family:'SUIT',sans-serif}
 90%{offset-distance:100%;transform:scale(.4);opacity:.85}
 100%{offset-distance:100%;transform:scale(0);opacity:0}
 }
-@media(prefers-reduced-motion:reduce){#app .ticket-characters{display:none!important;animation:none}}
+@media(prefers-reduced-motion:reduce){#app .ticket-characters{display:none!important;animation:none}}/* Compact, single-screen email account forms. */
+#app .main:is([data-screen=signup],[data-screen=email-login]){height:100dvh;overflow:hidden;padding-block:0}
+#app .account-entry{height:100%;min-height:0;margin-block:0;padding-bottom:0}
+#app .account-entry .account-scroll{flex:1 1 auto;overflow:visible;min-height:0;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:0;scrollbar-width:none}
+#app .account-entry .account-top{margin-bottom:8px}
+#app .account-entry .account-intro{padding:8px 4px;margin-bottom:8px;min-height:0}
+#app .account-entry .account-mascot-group{height:88px;flex-basis:29%;width:29%}
+#app .account-entry .account-intro h1{font-size:clamp(22px,7cqi,28px);line-height:1.3;margin:0;padding-bottom:4px}
+#app .account-entry .account-guidance{font-size:13px;line-height:1.45;margin:0 0 14px}
+#app .account-entry .form-panel{padding:0;gap:10px}
+#app .account-entry .form-panel label{gap:5px;font-size:14px}
+#app .account-entry .form-panel input:not([type=checkbox]){height:46px;min-height:46px;padding-block:10px}
+#app .account-entry .password-feedback{font-size:12px;line-height:1.4;margin:0;min-height:0}
+#app .account-entry .password-feedback:empty{display:none}
+#app .account-entry .account-submit{margin-top:12px;gap:16px}
+#app .account-entry .account-submit .primary{min-height:48px;padding:10px 16px;font-size:17px}
+#app .account-entry .account-social-login{min-height:32px;padding-block:4px}
+#app .account-entry .account-submit-note{font-size:12px;line-height:1.4;padding-top:4px}
+#app .account-entry .account-actions{padding:4px 0 max(8px,env(safe-area-inset-bottom))}
+#app .account-entry .account-footer{padding-top:0}
+@media(max-height:680px){
+ #app .account-entry .account-top{margin-bottom:2px}
+ #app .account-entry .account-mascot-group{height:66px}
+ #app .account-entry .account-intro{padding-block:3px;margin-bottom:4px}
+ #app .account-entry .account-intro h1{font-size:22px}
+ #app .account-entry .account-guidance{margin-bottom:8px;font-size:12px}
+ #app .account-entry .form-panel{gap:7px}
+ #app .account-entry .account-submit{margin-top:8px;gap:16px}
+}
+/* Keep fields reachable when a software keyboard reduces the viewport. */
+@media(max-height:500px){#app .account-entry .account-scroll:focus-within{overflow-y:auto}}
+/* Anchor the garden to the screen instead of the padded form. */
+#app>.main:is([data-screen=signup],[data-screen=email-login]){position:relative;isolation:isolate}
+#app>.main:is([data-screen=signup],[data-screen=email-login])::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:url('account-garden.svg') center bottom/100% 100% no-repeat;pointer-events:none;z-index:-1}
+#app .main:is([data-screen=signup],[data-screen=email-login]) .account-entry::after{content:none}
+/* Match the post-login welcome typography to onboarding. */
+#app .login-welcome :is(.welcome-brand,h1,.welcome-message){font-family:'Heejoy','SUIT',sans-serif;font-weight:800;letter-spacing:0}
+
+#app .login-welcome button{font-family:'Heejoy','SUIT',sans-serif;font-weight:800}
+/* Post-login welcome shares the onboarding background. */
+#app .login-welcome{background:radial-gradient(ellipse at 85% 12%,#426E5E12,transparent 48%),linear-gradient(180deg,#DDE5E0 0%,#DDE5E0 20%,#FBFBF9 78%)}
+/* A single, staggered welcome headline. */
+#app .login-welcome h1{font-size:clamp(38px,10vw,48px);line-height:1.3;animation:none;margin-bottom:14px}
+#app .welcome-drop-letter{display:inline-block;animation:welcome-letter-drop 800ms linear both;animation-delay:var(--letter-delay)}
+#app .login-welcome .welcome-message{font-size:clamp(19px,5vw,23px);line-height:1.5}
+#app .login-welcome>.btn{font-size:21px;min-height:52px}
+@keyframes welcome-letter-drop{0%{opacity:0;transform:translateY(-85px);animation-timing-function:cubic-bezier(.55,0,1,.7)}12%{opacity:1}48%{opacity:1;transform:translateY(0) scale(1.1,.86);animation-timing-function:ease-out}67%{transform:translateY(-15px) scale(.97,1.04);animation-timing-function:ease-in}82%{transform:translateY(0) scale(1.04,.95);animation-timing-function:ease-out}91%{transform:translateY(-4px) scale(1);animation-timing-function:ease-in}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#app .welcome-drop-letter{animation:none;opacity:1;transform:none}}
+.season-theme-list{display:grid;gap:10px;margin-top:16px}
+.season-theme-list .menu-row{margin:0;padding:15px 16px;border:1px solid #C4D2CC;border-radius:16px;background:#FBFBF9}
+.season-theme-list .season-theme-current{background:#ECF0ED;border-color:#01422B;color:#01422B}
+.season-theme-current>span{display:grid;gap:3px}
+.season-theme-upcoming small{color:#426E5E;font-weight:400}
+/* Seasonal settings blend into the existing paper surface. */
+#app .menu-row[data-action="season-theme"],.season-theme-list .menu-row{background:transparent;box-shadow:none}
+dialog:has(.season-theme-list){background:#F4F1EA url('paper-cream-crumpled.jpg') center/cover}
+/* Keep the My menu and winter village within a single screen. */
+#app>.main[data-screen=my]{height:calc(100dvh - 59px);min-height:0;padding:10px 18px calc(74px + env(safe-area-inset-bottom));overflow:hidden;box-sizing:border-box}
+#app>.main[data-screen=my]>.narrow{height:100%;min-height:0;display:flex;flex-direction:column;padding-bottom:clamp(42px,8dvh,76px);box-sizing:border-box}
+#app main[data-screen=my] .narrow>.heading{flex:none;margin-bottom:6px}
+#app main[data-screen=my] .narrow>.stack{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:0}
+#app main[data-screen=my] .menu-row{min-height:0;height:100%;padding:4px 0;margin:0;box-sizing:border-box}
+#app main[data-screen=my] .menu-row strong{font-size:16px;line-height:1.25}
+#app main[data-screen=my] .menu-row small{font-size:11px;line-height:1.2;padding-top:1px}
+#app>.main[data-screen=my]::after{height:clamp(42px,8dvh,76px);bottom:calc(74px + env(safe-area-inset-bottom))}
+@media(max-height:650px){#app main[data-screen=my] .menu-row strong{font-size:14px}#app>.main[data-screen=my]>.narrow{padding-bottom:34px}#app>.main[data-screen=my]::after{height:34px}}
+#modal:has([data-action="delete-account-confirm"])>.section-heading{background:transparent;box-shadow:none}
+/* Full-width village, flush with both sides and the bottom menu. */
+#app>.main[data-screen=my]::after{left:0;right:0;width:100%;margin:0;padding:0;background-size:100% 100%;background-position:center bottom}
+/* Preserve cabin proportions; only the snow base fills the screen. */
+#app>.main[data-screen=my]>.narrow{padding-bottom:clamp(74px,13dvh,112px)}
+#app>.main[data-screen=my]::after{height:clamp(74px,13dvh,112px);background-image:url('my-snowy-cabin.svg'),linear-gradient(to bottom,transparent 86%,#FBFBF9 86%);background-size:auto 100%,100% 100%;background-repeat:repeat-x,no-repeat;background-position:center bottom;left:0;right:0;width:100%}
+@media(max-height:650px){#app>.main[data-screen=my]>.narrow{padding-bottom:64px}#app>.main[data-screen=my]::after{height:64px}}
+#modal:has(.season-theme-list)>.section-heading{background:transparent;box-shadow:none}
+.season-theme-list .menu-row{display:flex;align-items:center;justify-content:space-between;width:100%;height:58px;min-height:58px;padding:14px 16px;box-sizing:border-box}
+/* Equal seasonal cards, with decoration isolated from their labels. */
+#modal .season-theme-list{gap:12px}
+#modal .season-theme-card{position:relative;isolation:isolate;overflow:hidden;height:76px;min-height:76px;border-radius:18px;border:1px solid var(--season-color);background:var(--season-bg);padding:16px 18px;box-shadow:0 3px 8px #01422B0A}
+#modal .season-theme-card strong,#modal .season-theme-card small{position:relative;z-index:2}
+#modal .season-theme-card strong{font-size:18px;color:#01422B}
+#modal .season-theme-card small{font-size:12px;color:#426E5E}
+.season-spring{--season-color:#E7A6B5;--season-bg:#FBEFF2}
+.season-summer{--season-color:#70B6C9;--season-bg:#EAF5F8}
+.season-autumn{--season-color:#C9A227;--season-bg:#FAF4DF}
+#modal .season-winter{--season-color:#01422B;--season-bg:#01422B}
+#modal .season-winter :is(strong,small){color:#FBFBF9}
+.season-decoration{position:absolute;inset:0;pointer-events:none;z-index:0}
+.season-decoration i{position:absolute;left:calc(29% + var(--i)*10%);animation-delay:calc(var(--i)*-650ms)}
+.season-spring .season-decoration i{top:-14px;width:11px;height:15px;background:#E7A6B5;border-radius:80% 0 75% 45%;opacity:.65;animation:season-petal 4s linear infinite;animation-delay:calc(var(--i)*-700ms)}
+.season-autumn .season-decoration i{top:-18px;width:13px;height:19px;background:#C9A227;border-radius:80% 0 80% 0;opacity:.6;animation:season-petal 4.8s linear infinite;animation-delay:calc(var(--i)*-850ms)}
+.season-autumn .season-decoration i::after{content:'';position:absolute;left:6px;top:4px;height:13px;width:1px;background:#8D701D;transform:rotate(25deg)}
+.season-summer .season-decoration{top:auto;height:28px;bottom:-8px;opacity:.55}
+.season-summer .season-decoration i{left:calc(-15% + var(--i)*27%);bottom:-10px;width:42%;height:38px;border-radius:50%;background:#70B6C9;animation:season-wave 3s ease-in-out infinite;animation-delay:calc(var(--i)*-500ms)}
+.season-winter .season-decoration i{top:calc(12px + var(--i)*7px);width:12px;height:12px;background:#A3161A;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%);animation:season-star 2.8s ease-in-out infinite;animation-delay:calc(var(--i)*-400ms)}
+@keyframes season-petal{0%{transform:translate(0,-8px) rotate(0);opacity:0}12%{opacity:.65}85%{opacity:.6}100%{transform:translate(22px,110px) rotate(190deg);opacity:0}}
+@keyframes season-wave{0%,100%{transform:translate(-8px,4px) rotate(-5deg)}50%{transform:translate(8px,-3px) rotate(5deg)}}
+@keyframes season-star{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.season-decoration i{animation:none!important}.season-spring .season-decoration i,.season-autumn .season-decoration i{top:calc(10px + var(--i)*9px);opacity:.55}}
+/* Seasonal illustrations, kept behind the text. */
+#modal .season-spring .season-decoration i{width:19px;height:19px;border-radius:0;background:#E7A6B5;clip-path:polygon(50% 4%,59% 19%,72% 9%,78% 27%,96% 28%,86% 45%,98% 59%,78% 64%,75% 85%,57% 78%,45% 98%,35% 79%,14% 85%,20% 64%,2% 54%,18% 40%,9% 22%,30% 25%,37% 7%,45% 20%);opacity:.8}
+#modal .season-spring .season-decoration i::after{content:'';position:absolute;inset:7px;border-radius:50%;background:#FFF0BD}
+#modal .season-summer{--season-color:#438EA7;--season-bg:#E6F3F7}
+#modal .season-summer .season-decoration{top:0;bottom:0;height:auto;opacity:.85}
+#modal .season-summer .season-decoration i{bottom:-21px;height:40px;background:#438EA7;box-shadow:0 -5px 0 #70B6C988}
+#modal .season-summer .season-decoration::before,#modal .season-summer .season-decoration::after{content:'';position:absolute;top:13px;left:32%;width:35px;height:12px;border-radius:20px;background:#FBFBF9;box-shadow:9px -6px 0 -1px #FBFBF9,19px -2px 0 -1px #FBFBF9;animation:season-cloud 7s ease-in-out infinite}
+#modal .season-summer .season-decoration::after{left:61%;top:23px;transform:scale(.7);animation-delay:-3s}
+#modal .season-autumn{--season-color:#C9A227;--season-bg:#FAF3E4}
+#modal .season-autumn .season-decoration i{background:#7A4A24;opacity:.75;clip-path:polygon(48% 0,65% 19%,87% 14%,81% 37%,100% 48%,76% 61%,80% 81%,57% 77%,48% 100%,39% 76%,16% 82%,22% 61%,0 48%,21% 35%,16% 15%,37% 21%);border-radius:0;width:18px;height:22px}
+#modal .season-autumn .season-decoration i:nth-child(even){background:#C9A227}
+#modal .season-autumn .season-decoration i::after{background:#FBFBF980;left:8px;top:5px;height:14px;transform:none}
+#modal .season-winter{--season-bg:#01422B;--season-color:#426E5E}
+#modal .season-winter .season-decoration{background:radial-gradient(circle at 34% 22%,#FBFBF9 0 1.5px,transparent 2px),radial-gradient(circle at 57% 66%,#FBFBF9 0 1px,transparent 2px),radial-gradient(circle at 75% 20%,#FBFBF9 0 1.5px,transparent 2px)}
+#modal .season-winter .season-decoration::after{content:'';position:absolute;left:-5%;right:-5%;bottom:-18px;height:26px;border-radius:50% 55% 0 0;background:#DDE5E0;box-shadow:30px -3px 0 #FBFBF9}
+#modal .season-winter .season-decoration i{width:14px;height:14px;background:#A3161A;filter:drop-shadow(0 0 1px #FBFBF9)}
+@keyframes season-cloud{0%,100%{translate:-5px 0}50%{translate:8px 0}}
+@media(prefers-reduced-motion:reduce){#modal .season-decoration::before,#modal .season-decoration::after{animation:none!important}}
+#modal .season-winter .season-snowman{position:absolute;left:47%;bottom:1px;width:59px;height:66px;z-index:1}
+/* Blossom and leaf particles span the entire seasonal card. */
+#modal :is(.season-spring,.season-autumn) .season-decoration{inset:0;overflow:hidden;opacity:.65}
+#modal :is(.season-spring,.season-autumn) .season-decoration i{left:var(--petal-x);top:-24px;animation:season-full-fall var(--fall-time) linear infinite;animation-delay:var(--fall-delay);will-change:transform,opacity}
+#modal :is(.season-spring,.season-autumn) .season-decoration i:nth-child(3n){width:13px;height:15px}
+@keyframes season-full-fall{0%{transform:translate(-8px,-8px) rotate(-20deg);opacity:0}12%{opacity:.65}40%{transform:translate(var(--drift),42px) rotate(65deg)}75%{opacity:.55}100%{transform:translate(0,120px) rotate(180deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#modal :is(.season-spring,.season-autumn) .season-decoration i{animation:none!important;top:calc(7px + var(--i)*4px);opacity:.4}}
+#modal .season-winter .season-snowman{left:auto;right:14px;bottom:6px;width:36px;height:42px}
+#modal .season-theme-card.season-winter{padding-right:62px}
+#modal .season-theme-card.season-winter{padding-right:18px}
+#modal .season-winter .season-snowman{right:110px}
+#modal .season-theme-card>small{margin-left:auto;text-align:right;white-space:nowrap}
+/* Two continuous wave layers instead of individual bouncing circles. */
+#modal .season-summer .season-decoration i{display:none}
+#modal .season-summer .season-decoration{overflow:hidden;background-image:url('season-wave.svg'),url('season-wave.svg');background-repeat:repeat-x;background-size:600px 30px,480px 24px;background-position:0 bottom,120px bottom;animation:season-ocean 9s linear infinite}
+#modal .season-summer .season-decoration::before,#modal .season-summer .season-decoration::after{z-index:1}
+@keyframes season-ocean{from{background-position:0 bottom,120px calc(100% - 5px)}to{background-position:-600px bottom,600px calc(100% - 5px)}}
+#modal .season-winter .season-decoration{background:none;overflow:hidden}
+#modal .season-winter .season-decoration::after{content:none}
+#modal .season-winter .season-decoration i{left:var(--petal-x);top:-20px;width:13px;height:13px;background:none;clip-path:none;filter:none;color:#FBFBF9;animation:season-full-fall var(--fall-time) linear infinite;animation-delay:var(--fall-delay)}
+#modal .season-winter .season-decoration i svg{display:block;width:100%;height:100%}
+#modal .season-winter .season-decoration i:nth-child(3n){width:9px;height:9px;color:#C4D2CC}
+@media(prefers-reduced-motion:reduce){#modal .season-summer .season-decoration{animation:none}#modal .season-winter .season-decoration i{animation:none;top:calc(4px + var(--i)*5px);opacity:.65}}
+/* Seasonal stationery: consistent labels and edge-only ornament. */
+#modal .season-theme-card{height:88px;min-height:88px;padding:16px 22px;overflow:hidden}
+.season-label{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.season-title-icon{width:28px;height:28px;flex:none;overflow:visible}
+#modal .season-theme-card .season-status{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:4px 10px;border-radius:999px;background:var(--season-color);color:#fff;font-size:12px;font-weight:700;line-height:1.2;z-index:2}
+#modal .season-spring{--season-color:#E7A6B5;background:linear-gradient(115deg,#FBF5F5,#F4DFE5);border:1.5px dashed #E7A6B5;border-radius:20px}
+#modal .season-summer{--season-color:#70B6C9;background:#EFF6F7;border-color:#70B6C9}
+#modal .season-summer .season-decoration{background-size:600px 21px,480px 17px;opacity:.8}
+#modal .season-summer .season-decoration::before{left:3%;top:8px;width:20px;height:8px;box-shadow:5px -4px 0 -1px #FBFBF9,11px -1px 0 -1px #FBFBF9;animation:none}
+#modal .season-summer .season-decoration::after{left:auto;right:6px;top:8px;width:12px;height:12px;background:#F4C86A;box-shadow:0 0 0 3px #F4C86A22;border-radius:50%;transform:none;animation:none}
+#modal .season-summer .season-decoration i{display:block;left:var(--petal-x);top:auto;bottom:7px;width:4px;height:4px;border:1px solid #FBFBF9;background:transparent;border-radius:50%;box-shadow:none;animation:none}
+#modal .season-autumn{--season-color:#7A4A24;background:#F6EBDD;border:1.5px solid #7A4A24;border-radius:8px;clip-path:polygon(0 4%,2% 0,4% 4%,6% 0,94% 0,96% 4%,98% 0,100% 4%,100% 96%,98% 100%,96% 96%,94% 100%,6% 100%,4% 96%,2% 100%,0 96%)}
+#modal .season-winter{--season-color:#01422B;background:#01422B;border-color:#426E5E;padding-top:20px}
+#modal .season-winter .season-status{background:#FBFBF9;color:#01422B}
+#modal .season-winter::before{content:'';position:absolute;left:-2px;right:-2px;top:-4px;height:15px;background:radial-gradient(ellipse at 10% 0,#FBFBF9 0 72%,transparent 75%) 0 0/53px 16px repeat-x;pointer-events:none;z-index:1}
+#modal .season-winter .season-decoration::after{content:'';position:absolute;right:5px;bottom:0;left:auto;width:17px;height:28px;background:#426E5E;box-shadow:none;border-radius:0;clip-path:polygon(50% 0,80% 35%,67% 35%,94% 65%,77% 65%,100% 90%,57% 90%,57% 100%,43% 100%,43% 90%,0 90%,23% 65%,6% 65%,33% 35%,20% 35%)}
+#modal :is(.season-spring,.season-autumn,.season-winter) .season-decoration i{animation-duration:var(--fall-time);opacity:.5;max-width:14px;max-height:17px}
+#modal .season-autumn .season-decoration i:nth-child(3n){animation:none;top:auto;bottom:3px;transform:rotate(35deg)}
+@media(prefers-reduced-motion:reduce){#modal .season-decoration,#modal .season-decoration i{animation:none!important}}
+/* Spread seasonal particles across the entire card, beneath clear labels. */
+#modal :is(.season-spring,.season-autumn,.season-winter) .season-decoration i{left:var(--petal-x);animation:season-full-fall var(--fall-time) linear infinite;animation-delay:var(--fall-delay);opacity:.45}
+#modal .season-autumn .season-decoration i:nth-child(3n){top:-24px;bottom:auto;animation:season-full-fall var(--fall-time) linear infinite;animation-delay:var(--fall-delay)}
+#modal .season-winter .season-decoration i{top:-20px}
+@media(prefers-reduced-motion:reduce){#modal :is(.season-spring,.season-autumn,.season-winter) .season-decoration i{animation:none!important;top:calc(6px + var(--i)*8px);opacity:.35}}
+/* Runtime seasonal palette. Status variables are deliberately independent. */
+:root[data-season=spring]{--bg:#FBF5F5;--secondary:#744452;--accent:#B85C78;--surface:#F9ECF0;--surface2:#F4DFE5;--text:#49313A;--muted:#775A66;--border:#E7A6B5;--ticket-stub:#E7A6B5;--season-page:#FBF5F5;--season-header:#F4DFE5;--season-ticket:#744452}
+:root[data-season=summer]{--bg:#EFF6F7;--secondary:#245E70;--accent:#438EA7;--surface:#E6F1F4;--surface2:#CCE5EB;--text:#204A56;--muted:#4D737D;--border:#A9D1DC;--ticket-stub:#70B6C9;--season-page:#EFF6F7;--season-header:#D2EBF1;--season-ticket:#245E70}
+:root[data-season=autumn]{--bg:#F6EBDD;--secondary:#7A4A24;--accent:#9A7420;--surface:#F5E8D4;--surface2:#EBD9B9;--text:#573B26;--muted:#806447;--border:#CCB58D;--ticket-stub:#C9A227;--season-page:#F6EBDD;--season-header:#EDDCBE;--season-ticket:#7A4A24}
+:root[data-season=winter]{--season-page:#F4F1EA;--season-header:#DDE5E0;--season-ticket:#01422B}
+html[data-season]:not([data-season=winter]) #app,
+html[data-season]:not([data-season=winter]) #app>.main,
+html[data-season]:not([data-season=winter]) #app>.top,
+html[data-season]:not([data-season=winter]) #app>.nav,
+html[data-season]:not([data-season=winter]) #modal,
+html[data-season]:not([data-season=winter]) #app .interest-screen{background-color:var(--season-page);background-image:linear-gradient(var(--season-page),var(--season-page));color:var(--text)}
+html[data-season]:not([data-season=winter]) #app .intro-screen,
+html[data-season]:not([data-season=winter]) #app .login-welcome{background:linear-gradient(180deg,var(--season-header),var(--season-page) 80%)}
+html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-main{background:var(--season-ticket)}
+html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-stub{background:var(--ticket-stub);color:var(--text)}
+html[data-season]:not([data-season=winter]) #app .ticket-stub :is(.ticket-artist,.ticket-round,.ticket-change){color:var(--text)}
+html[data-season]:not([data-season=winter]) #app :is(.ticket-snow,.ticket-village,.ticket-characters,.photo-santa-hat){display:none!important}
+html[data-season]:not([data-season=winter]) #app>.main[data-screen=my]::after{background-image:linear-gradient(transparent 30%,var(--surface2));border-radius:50% 50% 0 0}
+html[data-season]:not([data-season=winter]) #app .home-giveaway-list{background-color:var(--surface);border-color:var(--border)}
+html[data-season]:not([data-season=winter]) #app .home-filter-card{background:var(--bg);border-color:var(--border)}
+html[data-season]:not([data-season=winter]) #app .home-filter-card.is-favorite{background:var(--surface2)}
+html[data-season]:not([data-season=winter]) #app .home-filter-card.is-current{border-color:var(--secondary)}
+html[data-season]:not([data-season=winter]) #app .btn.primary{background:var(--secondary);border-color:var(--secondary);color:#FBFBF9}
+#modal .season-theme-card{cursor:pointer;text-align:left;font:inherit}
+#modal .season-theme-card[aria-pressed=true]{outline:2px solid var(--season-color);outline-offset:3px}
+#modal .season-theme-card:focus-visible{outline:3px solid #426E5E;outline-offset:3px}
+#modal .season-theme-card:active{transform:scale(.99)}
+/* A flat, soft snow cap on the winter theme card. */
+#modal .season-winter::before{top:0;left:0;right:0;height:7px;background:#FBFBF9;border-radius:0 0 4px 4px}
+/* My menu rows keep the paper surface on mouse hover. */
+#app main[data-screen=my] .menu-row:hover{background:transparent;box-shadow:none}
+/* A detached ticket stub stays grey in every seasonal palette. */
+html[data-season] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:#DDE5E0;color:#01422B}
+html[data-season] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-change){color:#01422B}
+/* Keep the perforation unchanged before and after detaching. */
+html[data-season] #app .concert-ticket>.ticket-stub,
+html[data-season] #app .concert-ticket.ticket-is-torn>.ticket-stub,
+html[data-season] #app .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed var(--secondary)}
+html[data-season] #app .concert-ticket>.ticket-stub::before,
+html[data-season] #app .concert-ticket>.ticket-stub::after{background:var(--bg)}
+/* Seasonal logo artwork shares the winter logo's existing size and position. */
+html[data-season]:not([data-season=winter]) #app .santa-brand>img{visibility:hidden}
+html[data-season=spring] #app .santa-brand{background:url('brand-spring.svg?v=blossom-stamens') center/contain no-repeat}
+html[data-season=summer] #app .santa-brand{background:url('brand-summer.svg') center/contain no-repeat}
+html[data-season=autumn] #app .santa-brand{background:url('brand-autumn.svg') center/contain no-repeat}
+html[data-season]:not([data-season=winter]) #app .santa-brand-name{color:var(--secondary)}
+/* Fade the original seasonal stub colour after selection; retain the perforation. */
+html[data-season] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:color-mix(in srgb,var(--ticket-stub) 25%,#FBFBF9 75%);color:var(--text)}
+html[data-season] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-change){color:var(--text)}
+/* Spring, summer and autumn use a larger paper-and-pencil writing icon. */
+html[data-season]:not([data-season=winter]) #app .write-giveaway .brand-ui-icon{content:url('ui-write-season.svg');width:30px;height:30px;max-width:none}
+/* Match the selected bottom-menu capsule to the active season. */
+html[data-season=spring]{--season-nav-bg:#F4DFE5;--season-nav-edge:#E7A6B5}
+html[data-season=summer]{--season-nav-bg:#CCE8F0;--season-nav-edge:#70B6C9}
+html[data-season=autumn]{--season-nav-bg:#EFE1B8;--season-nav-edge:#C9A227}
+html[data-season]:not([data-season=winter]) #app .nav .nav-moving-capsule::before{background:var(--season-nav-bg);box-shadow:inset 0 0 0 1px var(--season-nav-edge)}
+html[data-season]:not([data-season=winter]) #app .nav button.active{color:var(--secondary)}
+html[data-season]:not([data-season=winter]) #app .nav button.active>.nav-icon-slot{background:transparent;box-shadow:none}
+/* Shared non-winter design tokens. Giveaway status colours remain independent. */
+:root[data-season=spring]{--secondary:#28543D;--text:#28543D;--surface:#FFFCFA;--surface2:#F4DFE5;--accent:#9B435C;--season-ticket:#28543D;--season-ink:#9B435C;--season-point:#E7A6B5;--season-motif:url('season-spring-motif.svg');--season-cluster:url('season-spring-cluster.svg')}
+:root[data-season=summer]{--secondary:#164F59;--text:#164F59;--surface:#FBFDFC;--surface2:#D9EDF1;--accent:#A94C40;--season-ticket:#164F59;--season-ink:#164F59;--season-point:#70B6C9;--season-nav-bg:#D9EDF1;--season-motif:url('season-summer-motif.svg');--season-cluster:url('season-summer-cluster.svg')}
+:root[data-season=autumn]{--secondary:#7A4A24;--text:#7A4A24;--surface:#FFFBF4;--surface2:#F1E3C8;--accent:#8B4A2B;--season-ticket:#7A4A24;--season-ink:#7A4A24;--season-point:#C9A227;--season-nav-bg:#F1E3C8;--season-motif:url('season-autumn-motif.svg');--season-cluster:url('season-autumn-cluster.svg')}
+html[data-season]:not([data-season=winter]) #app :is(.artist-interest-snowflake,.ticket-snow,.ticket-characters,.refresh-holiday-art>img){display:none!important}
+html[data-season]:not([data-season=winter]) #app .home-filter-header .pill::before,html[data-season]:not([data-season=winter]) #app .home-filter-header .pill::after{content:none!important}
+html[data-season]:not([data-season=winter]) #app .home-filter-header .pill.on{background:var(--surface2);color:var(--secondary)}
+html[data-season]:not([data-season=winter]) #app .home-main .home-feed .home-goods-image.envelope-thumb::after{background:var(--season-point);width:30px;height:10px;right:4px;top:0;transform:rotate(12deg);border-radius:1px;opacity:.85;filter:none}
+html[data-season]:not([data-season=winter]) #app .home-feed{background:var(--surface);border-color:var(--border)}
+html[data-season=spring] #app .home-feed{border-style:dashed;border-color:#E7A6B5}
+html[data-season=autumn] #app .home-feed{border-color:#7A4A24;border-radius:12px}
+html[data-season]:not([data-season=winter]) #app .ticket-main::after{content:'';position:absolute;right:5px;bottom:8px;width:55px;height:40px;background:var(--season-motif) right bottom/25px 25px repeat-x;opacity:.7;pointer-events:none}
+html[data-season=summer] #app .ticket-main::after{left:0;right:0;bottom:0;width:100%;height:20px;background:url('season-wave.svg') center bottom/160px 20px repeat-x}
+html[data-season]:not([data-season=winter]) #app .write-giveaway{position:relative;background:var(--secondary)}
+html[data-season]:not([data-season=winter]) #app .write-giveaway::after{content:'';position:absolute;right:-2px;top:-2px;width:15px;height:15px;background:var(--season-motif) center/contain no-repeat;pointer-events:none}
+html[data-season]:not([data-season=winter]) #app .map .marker.regional-pin{background-image:var(--season-cluster)}
+html[data-season]:not([data-season=winter]) #app .map .marker.regional-pin>strong{color:#fff}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin .map-pin-visual::after{content:'';position:absolute;width:12px;height:12px;right:-2px;top:-5px;background:var(--season-motif) center/contain no-repeat;pointer-events:none}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin .map-pin-visual{position:relative}
+html[data-season]:not([data-season=winter]) #app .wish-button{color:var(--season-ink)}
+html[data-season]:not([data-season=winter]) #app .wish-button[aria-pressed=true]{color:var(--season-point)}
+html[data-season=summer] #app .wish-button[aria-pressed=true]{color:#F28B7D}
+html[data-season]:not([data-season=winter]) #app .wish-particle{color:var(--season-point)!important}
+html[data-season]:not([data-season=winter]) #app .wish-button{--wish-ink:var(--season-ink)}
+html[data-season]:not([data-season=winter]) #app .wish-button.is-saved{--wish-ink:var(--season-point)}
+html[data-season=summer] #app .wish-button.is-saved{--wish-ink:#F28B7D}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.selected:not(.multiple) .map-gift i{color:inherit}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.cluster{--gift:#5B3F7A;--lid:#5B3F7A;--ribbon:#FBFBF9}
+html[data-season]:not([data-season=winter]) #app .refresh-holiday-art{color:var(--secondary)}
+html[data-season]:not([data-season=winter]) #app .home-giveaway .wish-particles .wish-particle::after{display:none}
+/* Restore the ticket design from before the seasonal decoration update. */
+html[data-season]:not([data-season=winter]) #app .ticket-main::after{content:none}
+:root[data-season=spring]{--season-ticket:#744452}
+:root[data-season=summer]{--season-ticket:#245E70}
+:root[data-season=autumn]{--season-ticket:#7A4A24}
+/* Seasonal motion is confined to the left 60% of the main ticket. */
+.ticket-season-art{display:none}
+html[data-season]:not([data-season=winter]) #app .ticket-season-art{display:block;position:absolute;left:0;top:0;bottom:0;width:60%;overflow:hidden;pointer-events:none;z-index:0;opacity:.4;contain:paint}
+.ticket-season-art i{position:absolute;top:-22px;width:15px;height:17px;left:10%;background:var(--season-motif) center/contain no-repeat;animation:ticket-season-fall 7s linear infinite}
+.ticket-season-art i:nth-child(2){left:34%;animation-duration:8s;animation-delay:-3s}
+.ticket-season-art i:nth-child(3){left:58%;animation-duration:6.4s;animation-delay:-1.5s}
+.ticket-season-art i:nth-child(4){left:78%;animation-duration:7.6s;animation-delay:-5s}
+html[data-season=spring] #app .ticket-season-art i{filter:brightness(1.3)}
+html[data-season=autumn] #app .ticket-season-art i{animation-name:ticket-leaf-sway;filter:brightness(1.4)}
+html[data-season=autumn] #app .ticket-season-art i:last-child{display:none}
+@keyframes ticket-season-fall{0%{transform:translate(-10px,-10px) rotate(-20deg);opacity:0}12%,85%{opacity:1}100%{transform:translate(28px,210px) rotate(130deg);opacity:0}}
+@keyframes ticket-leaf-sway{0%{transform:translate(0,-10px) rotate(-25deg);opacity:0}15%{opacity:1}35%{transform:translate(12px,65px) rotate(25deg)}65%{transform:translate(-10px,130px) rotate(-20deg);opacity:1}100%{transform:translate(8px,210px) rotate(35deg);opacity:0}}
+html[data-season=summer] #app .ticket-season-art{top:auto;height:46px;background:url('season-wave.svg') left bottom/200px 20px repeat-x;animation:ticket-water-flow 8s linear infinite}
+html[data-season=summer] #app .ticket-season-art i{top:auto;bottom:-10px;left:24%;width:5px;height:5px;border:1px solid #FBFDFC;background:none;border-radius:50%;animation:ticket-bubble-rise 7s ease-out infinite}
+html[data-season=summer] #app .ticket-season-art i:nth-child(2){left:68%;width:7px;height:7px;animation-delay:-3.5s;animation-duration:8s}
+html[data-season=summer] #app .ticket-season-art i:nth-child(n+3){display:none}
+@keyframes ticket-water-flow{to{background-position:200px bottom}}
+@keyframes ticket-bubble-rise{0%{transform:translate(0,0);opacity:0}20%{opacity:1}80%{opacity:.7}100%{transform:translate(5px,-50px);opacity:0}}
+@media(prefers-reduced-motion:reduce){html[data-season] #app .ticket-season-art{display:none!important}}
+/* Pause hidden-tab and background motion along with existing app animations. */
+.motion-paused .ticket-season-art,.motion-paused .ticket-season-art i{animation-play-state:paused!important}
+#app .ticket-stub .ticket-artist{display:block;white-space:nowrap;overflow-wrap:normal;word-break:normal;flex-shrink:0;max-width:none;width:max-content;text-align:center;line-height:1.4;letter-spacing:0}
+/* Seasonal animation now covers the entire left ticket panel. */
+html[data-season]:not([data-season=winter]) #app .ticket-season-art{width:100%}
+html[data-season=summer] #app .ticket-season-art{top:0;bottom:0;height:auto;background-size:200px 25px}
+html[data-season=summer] #app .ticket-season-art i{left:22%;animation-name:ticket-bubble-rise-full}
+html[data-season=summer] #app .ticket-season-art i:nth-child(2){left:76%}
+@keyframes ticket-bubble-rise-full{0%{transform:translate(0,0);opacity:0}15%{opacity:1}80%{opacity:.7}100%{transform:translate(8px,-190px);opacity:0}}
+/* Keep each seasonal background hue and add the same paper grain as winter. */
+html[data-season]:not([data-season=winter]) body,
+html[data-season]:not([data-season=winter]) #app,
+html[data-season]:not([data-season=winter]) #app>.main,
+html[data-season]:not([data-season=winter]) #app>.top,
+html[data-season]:not([data-season=winter]) #app>.nav,
+html[data-season]:not([data-season=winter]) #modal,
+html[data-season]:not([data-season=winter]) #app .interest-screen,
+html[data-season]:not([data-season=winter]) #app .interest-footer{
+ background-color:var(--season-page);
+ background-image:linear-gradient(color-mix(in srgb,var(--season-page) 72%,transparent),color-mix(in srgb,var(--season-page) 72%,transparent)),url('paper-cream-crumpled.jpg');
+ background-blend-mode:normal,luminosity;
+ background-size:600px 900px;
+}
+html[data-season]:not([data-season=winter]) #app .login-welcome,
+html[data-season]:not([data-season=winter]) #app .intro-screen{
+ background-color:var(--season-page);
+ background-image:linear-gradient(color-mix(in srgb,var(--season-header) 82%,transparent),color-mix(in srgb,var(--season-page) 75%,transparent) 80%),url('paper-cream-crumpled.jpg');
+ background-blend-mode:normal,luminosity;background-size:100% 100%,600px 900px;
+}
+/* Canonical seasonal palette from the supplied colour sheet. */
+:root[data-season=spring]{
+ --bg:#FBF5F5;--secondary:#28543D;--accent:#E7A6B5;--surface:#FFFCFA;--surface2:#F4DFE5;--text:#28543D;--muted:#6E8A7B;--border:#E7C9D2;--on-accent:#28543D;--accent2:#28543D;--accent-ink:#9B435C;--on-secondary:#FBF5F5;
+ --season-page:#FBF5F5;--season-header:#F4DFE5;--season-ticket:#28543D;--season-ink:#9B435C;--season-point:#E7A6B5;--season-nav-bg:#F4DFE5;--season-nav-edge:#E7C9D2;--ticket-stub:#E7A6B5;
+}
+:root[data-season=summer]{
+ --bg:#EFF6F7;--secondary:#164F59;--accent:#70B6C9;--surface:#FBFDFC;--surface2:#D9EDF1;--text:#164F59;--muted:#5E8A92;--border:#B9D9E0;--on-accent:#123F47;--accent2:#164F59;--accent-ink:#A94C40;--on-secondary:#EFF6F7;
+ --season-page:#EFF6F7;--season-header:#D9EDF1;--season-ticket:#164F59;--season-ink:#164F59;--season-point:#70B6C9;--season-nav-bg:#D9EDF1;--season-nav-edge:#B9D9E0;--ticket-stub:#70B6C9;
+}
+:root[data-season=autumn]{
+ --bg:#F6EBDD;--secondary:#7A4A24;--accent:#C9A227;--surface:#FFFBF4;--surface2:#F1E3C8;--text:#7A4A24;--muted:#9A7A5C;--border:#D9C3A5;--on-accent:#3D2412;--accent2:#7A4A24;--accent-ink:#8B4A2B;--on-secondary:#F6EBDD;
+ --season-page:#F6EBDD;--season-header:#F1E3C8;--season-ticket:#7A4A24;--season-ink:#7A4A24;--season-point:#C9A227;--season-nav-bg:#F1E3C8;--season-nav-edge:#D9C3A5;--ticket-stub:#C9A227;
+}
+html[data-season]:not([data-season=winter]) #app :is(.panel,.form-panel,.card,.menu-row,.home-feed){background-color:var(--surface);border-color:var(--border)}
+html[data-season]:not([data-season=winter]) #app main[data-screen=my] .menu-row{background:transparent}
+html[data-season]:not([data-season=winter]) #app :is(.helper,.muted,.home-giver,.home-refreshed-at){color:var(--muted)}
+html[data-season]:not([data-season=winter]) #app .btn.primary{background:var(--secondary);color:var(--on-secondary);border-color:var(--secondary)}
+html[data-season]:not([data-season=winter]) #app :is(input:not([type=checkbox]),select,textarea){background:var(--surface);color:var(--text);border-color:var(--border)}
+html[data-season]:not([data-season=winter]) #app .ticket-stub :is(.ticket-artist,.ticket-round,.ticket-change){color:var(--on-accent)}
+html[data-season]:not([data-season=winter]) #app .home-filter-card{background:var(--surface);border-color:var(--border)}
+html[data-season]:not([data-season=winter]) #app .home-filter-card.is-favorite{background:var(--surface2)}
+html[data-season]:not([data-season=winter]) #app .home-filter-card.is-current{border-color:var(--secondary)}
+/* Saved hearts use the selected season's palette accent. */
+html[data-season]:not([data-season=winter]) #app .wish-button.is-saved,
+html[data-season]:not([data-season=winter]) #app .wish-button[aria-pressed=true]{--wish-ink:var(--season-point);color:var(--season-point)}
+html[data-season]:not([data-season=winter]) #app .wish-button.is-saved>.wish-heart-icon{fill:var(--season-point);stroke:var(--season-point)}
+/* Final seasonal mockup specification. Winter stays on its existing rules. */
+html[data-season]:not([data-season=winter]) #app .ticket-season-art{width:60%}
+html[data-season]:not([data-season=winter]) #app .ticket-main::after{content:'';position:absolute;right:6px;bottom:8px;width:35px;height:52px;background:var(--season-motif) center/21px 21px repeat-y;opacity:.4;pointer-events:none;transform:rotate(-20deg)}
+html[data-season=summer] #app .ticket-main::after{content:none}
+html[data-season]:not([data-season=winter]) #app .wish-button>.wish-heart-icon{width:28px;height:28px}
+html[data-season=summer] #app .wish-button.is-saved,html[data-season=summer] #app .wish-button[aria-pressed=true]{--wish-ink:#F28B7D;color:#F28B7D}
+html[data-season=summer] #app .wish-button.is-saved>.wish-heart-icon{fill:#F28B7D;stroke:#F28B7D}
+html[data-season]:not([data-season=winter]) #app .artist-interest-snowflake{display:grid!important;place-items:center;left:4px;right:auto;top:4px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #00000012}
+html[data-season]:not([data-season=winter]) #app .artist-interest-snowflake img{width:12px;height:12px}
+html[data-season]:not([data-season=winter]) #app .home-filter-card .artist-interest-snowflake{left:4px;right:auto}
+html[data-season]:not([data-season=winter]) #app .season-map-symbol{display:block;width:36px;height:36px;color:#A3161A;filter:drop-shadow(0 2px 2px #00000020)}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.away .season-map-symbol{color:#D9782D}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.upcoming .season-map-symbol{color:#2F6F6A}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin:is(closed,.closed,.ended,.sold) .season-map-symbol{color:#8A8580}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.cluster .season-map-symbol{color:#5B3F7A}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin .map-pin-visual::after{content:none}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin .map-pin-visual{width:36px;height:36px;display:grid;place-items:center}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.selected .map-pin-visual{transform:scale(1.1)}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin .pin-count{background:#5B3F7A;color:#fff;border:1px solid #fff}
+html[data-season=spring] #app .card{border:1px dashed #E7C9D2}
+html[data-season=summer] #app .card{background-image:url('season-wave.svg');background-size:180px 5px;background-repeat:repeat-x;background-position:left bottom}
+html[data-season=autumn] #app .card{border:1px solid #D9C3A5;border-radius:12px;background-image:linear-gradient(135deg,transparent 75%,#D9C3A5 75%),linear-gradient(225deg,transparent 75%,#D9C3A5 75%);background-position:bottom left;background-size:8px 4px;background-repeat:repeat-x}
+/* Animate only the ticket on the home screen; selector previews stay static. */
+html[data-season]:not([data-season=winter]) #modal .season-decoration,html[data-season]:not([data-season=winter]) #modal .season-decoration i{animation:none!important}
+html[data-season]:not([data-season=winter]) #app .home-filter-card .artist-interest-snowflake{left:auto;right:24px;top:4px}
+/* Use a single decorative animation source; menu and backdrop motifs stay still. */
+html[data-season]:not([data-season=winter]) #app .snowflake-pop>img{animation:none}
+html[data-season]:not([data-season=winter]) #app .map :is(.venue-map-label,.venue-fixed-label,.venue-diagram-label){font-family:'SUIT',sans-serif;font-style:normal;font-weight:400;color:#01422B;text-shadow:0 1px 1px #fff,1px 0 1px #fff,-1px 0 1px #fff,0 -1px 1px #fff}
+/* One paper treatment for every full-screen surface and dialog. */
+:root[data-season]{--app-paper-color:var(--season-page,#F4F1EA);--app-paper-image:url('paper-cream-crumpled.jpg');--app-paper-wash:color-mix(in srgb,var(--app-paper-color) 72%,transparent)}
+html[data-season] body,
+html[data-season] #app,
+html[data-season] #app>.main,
+html[data-season] #app>.top,
+html[data-season] #app>.nav,
+html[data-season] #app .interest-screen,
+html[data-season] #app .interest-footer,
+html[data-season] #app .interest-top,
+html[data-season] #app .login-welcome,
+html[data-season] #app .intro-screen,
+html[data-season] #app .post-complete,
+html[data-season] #app .post-editor-header,
+html[data-season] #modal,
+html[data-season] dialog{
+ background-color:var(--app-paper-color);
+ background-image:linear-gradient(var(--app-paper-wash),var(--app-paper-wash)),var(--app-paper-image);
+ background-blend-mode:normal,luminosity;
+ background-size:600px 900px;
+}
+html[data-season] #app .main:is([data-screen=signup],[data-screen=email-login]),
+html[data-season] #app>.main.my-settings-main,
+html[data-season] #app .account-entry,
+html[data-season] #app .account-scroll,
+html[data-season] #app .account-actions{background-color:transparent;background-image:none}
+html[data-season] #app :is(.my-subnav,.post-editor-topbar){background-color:var(--app-paper-color);background-image:linear-gradient(var(--app-paper-wash),var(--app-paper-wash)),var(--app-paper-image);background-blend-mode:normal,luminosity;background-size:600px 900px}
+html[data-season] #modal>.section-heading{background-color:transparent;background-image:none}
+/* Remove the non-winter My footer gradient; expose the shared paper below. */
+html[data-season]:not([data-season=winter]) #app>.main[data-screen=my]::after{content:none;background:none}
+/* Seasonal home status tabs: status colour belongs only to the dot. */
+html[data-season]:not([data-season=winter]) #app .home-list-section .home-filter-header>.chips>.pill{background:#fff;border:1px solid var(--border);color:var(--secondary);gap:4px;padding-inline:5px;transition:background-color 200ms,border-color 200ms,color 200ms}
+html[data-season]:not([data-season=winter]) #app .home-list-section .home-filter-header>.chips>.pill.on{background:var(--surface2);border-color:var(--secondary);color:var(--secondary);font-weight:800}
+.filter-status-dot{width:5px;height:5px;border-radius:50%;flex:none;display:inline-block}
+.filter-season-ornament{position:absolute;right:3px;top:-7px;width:14px;height:14px;pointer-events:none;z-index:2;background:var(--season-motif) center/contain no-repeat}
+html[data-season=spring] .filter-season-ornament{width:10px;height:14px;background:#E7A6B5;border-radius:80% 0 75% 45%;transform:rotate(24deg)}
+html[data-season=spring] .filter-season-ornament.is-arriving{animation:filter-petal-land 400ms ease-out both}
+html[data-season=summer] .filter-season-ornament{left:0;right:0;top:auto;bottom:0;width:100%;height:6px;background:url('season-wave.svg') center bottom/44px 8px repeat-x}
+html[data-season=summer] .filter-season-ornament.is-arriving{animation:filter-wave-spread 500ms ease-out both}
+html[data-season=autumn] .filter-season-ornament.is-arriving{animation:filter-leaf-land 500ms ease-out both}
+@keyframes filter-petal-land{0%{opacity:0;translate:5px -12px;rotate:-25deg}100%{opacity:1;translate:0 0;rotate:0deg}}
+@keyframes filter-wave-spread{0%{opacity:0;scale:.3 1}100%{opacity:1;scale:1 1}}
+@keyframes filter-leaf-land{0%{opacity:0;translate:-4px -15px;rotate:-50deg}60%{opacity:.8;translate:3px -4px;rotate:20deg}100%{opacity:1;translate:0 0;rotate:0deg}}
+@media(prefers-reduced-motion:reduce){.filter-season-ornament{display:none!important}html[data-season]:not([data-season=winter]) #app .home-filter-header .pill{transition:none!important}}
+/* Card layout is unchanged; refine only colour and small ornaments. */
+html[data-season]:not([data-season=winter]) #app .card .card-body h3{color:var(--secondary);font-weight:800}
+html[data-season]:not([data-season=winter]) #app .card :is(.home-stock,.home-giver){color:var(--muted)}
+html[data-season]:not([data-season=winter]) #app .card :is(.home-stock strong,.qty){color:var(--secondary);font-weight:800}
+html[data-season]:not([data-season=winter]) #app .home-goods-image{border:1px solid var(--border)}
+html[data-season]:not([data-season=winter]) #app .home-main .home-feed .home-goods-image.envelope-thumb::after{left:4px;right:auto;top:0;background:var(--season-point);width:28px;height:9px;transform:rotate(-12deg)}
+html[data-season]:not([data-season=winter]) #app .card .badge.live{display:inline-flex;align-items:center;gap:5px;width:max-content;background:#fff;color:var(--secondary);padding:3px 8px;border-radius:999px;font-weight:700;line-height:1.2}
+html[data-season]:not([data-season=winter]) #app .card .badge.live::before{content:'';display:block;position:static;width:6px;height:6px;flex:none;border-radius:50%;background:#A3161A}
+#app .wish-button{position:relative}
+#app .wish-button::after{content:'';position:absolute;pointer-events:none;right:3px;top:2px;width:11px;height:11px;background:var(--season-motif) center/contain no-repeat;z-index:2}
+html[data-season=autumn] #app .wish-button::after{left:3px;right:auto}
+html[data-season=summer] #app .wish-button::after{background:none;width:5px;height:7px;border-radius:70% 35% 65% 45%;background-color:#70B6C9;box-shadow:5px 4px 0 -1px #70B6C9;transform:rotate(20deg)}
+html[data-season=winter] #app .wish-button{--wish-ink:#A3161A;color:#A3161A}
+html[data-season=winter] #app .wish-button::after{background:url('wish-winter-ribbon.svg') center/contain no-repeat;width:17px;height:12px;left:50%;right:auto;top:0;transform:translateX(-50%);transform-origin:center}
+html[data-season=winter] #app .wish-button.wish-add::after{animation:wish-ribbon-wave 500ms ease-out both;animation-delay:var(--wish-elapsed,0ms)}
+@keyframes wish-ribbon-wave{0%,100%{rotate:0deg}25%{rotate:-16deg}55%{rotate:12deg}80%{rotate:-5deg}}
+@media(prefers-reduced-motion:reduce){#app .wish-button::after{animation:none!important}}
+/* Status labels and filters no longer show leading colour dots. */
+#app .filter-status-dot{display:none!important}
+html[data-season] #app .card .badge::before{content:none!important;display:none!important}
+/* The seasonal wish symbol itself replaces the heart; no duplicate corner ornament. */
+html[data-season]:not([data-season=winter]) #app .wish-button::after{content:none}
+/* Match winter's crumpled-paper treatment, tinted per season. */
+:root[data-season=spring]{--app-paper-color:#FBF5F5;--season-page:#FBF5F5;--bg:#FBF5F5}
+:root[data-season=summer]{--app-paper-color:#EFF6F7;--season-page:#EFF6F7;--bg:#EFF6F7}
+:root[data-season=autumn]{--app-paper-color:#F6EBDD;--season-page:#F6EBDD;--bg:#F6EBDD}
+html[data-season]:not([data-season=winter]) body,
+html[data-season]:not([data-season=winter]) #app,
+html[data-season]:not([data-season=winter]) #app>.main,
+html[data-season]:not([data-season=winter]) #app>.top,
+html[data-season]:not([data-season=winter]) #app>.nav,
+html[data-season]:not([data-season=winter]) #app :is(.intro-screen,.login-welcome,.interest-screen,.interest-top,.interest-footer,.my-subnav,.post-editor-topbar),
+html[data-season]:not([data-season=winter]) dialog,
+html[data-season]:not([data-season=winter]) #modal{
+ background-color:var(--app-paper-color);
+ background-image:linear-gradient(color-mix(in srgb,var(--app-paper-color) 40%,transparent),color-mix(in srgb,var(--app-paper-color) 40%,transparent)),url('paper-cream-crumpled.jpg');
+ background-blend-mode:normal,luminosity;
+ background-size:600px 900px;
+ background-repeat:repeat;
+}
+/* Edge-to-edge seasonal footer illustrations, with undistorted motifs. */
+html[data-season]:not([data-season=winter]) #app>.main[data-screen=my]::after{content:'';position:absolute;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));width:100%;height:clamp(74px,13dvh,112px);margin:0;padding:0;background-color:transparent;background-size:auto 100%;background-position:center bottom;background-repeat:repeat-x;pointer-events:none}
+html[data-season=spring] #app>.main[data-screen=my]::after{background-image:url('my-spring-footer.svg?v=windmill-rabbits')}
+html[data-season=summer] #app>.main[data-screen=my]::after{background-image:url('my-summer-footer.svg')}
+html[data-season=autumn] #app>.main[data-screen=my]::after{background-image:url('my-autumn-footer.svg')}
+@media(max-height:650px){html[data-season]:not([data-season=winter]) #app>.main[data-screen=my]::after{height:64px}}
+/* Restore winter heart particles and remove the wish ribbon everywhere. */
+html[data-season=winter] #app .wish-button::after{content:none;display:none;animation:none}
+/* Photo enlargement is a viewport-sized lightbox, never a scrolling sheet. */
+#modal:has(.photo-zoom){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:12px;border:0;border-radius:0;box-sizing:border-box;overflow:hidden;background:#17201EEB!important;background-image:none!important;display:flex;flex-direction:column}
+#modal:has(.photo-zoom):not([open]){display:none}
+#modal:has(.photo-zoom)>.section-heading{flex:none;position:static;top:auto;margin:0;padding:max(6px,env(safe-area-inset-top)) 0 10px;background:transparent;color:#fff}
+#modal:has(.photo-zoom)>.section-heading :is(h2,button){color:#fff}
+#modal:has(.photo-zoom) .photo-zoom{flex:1;min-height:0;width:100%;height:auto;overflow:hidden;display:grid;place-items:center;padding-bottom:env(safe-area-inset-bottom)}
+#modal:has(.photo-zoom) .photo-zoom img{display:block;width:100%;height:100%;min-height:0;max-width:100%;max-height:100%;object-fit:contain}
+html:has(#modal[open] .photo-zoom),body:has(#modal[open] .photo-zoom){overflow:hidden;overscroll-behavior:none}
+#modal:has(.photo-zoom) .photo-zoom-nav{display:flex;justify-content:center;gap:12px;padding:8px 0;flex:none}
+#modal:has(.photo-zoom) .photo-zoom-nav button{background:#FFFFFF15;color:#fff;border-color:#FFFFFF55}
+/* Zoom within the existing detail-photo frame; no lightbox or page movement. */
+#app .detail-photo-open{overflow:hidden;touch-action:manipulation}
+#app .detail-photo-open img{transition:transform 220ms ease;transform-origin:center;cursor:zoom-in}
+#app .detail-photo-open.is-zoomed img{transform:scale(1.8);cursor:zoom-out}
+@media(prefers-reduced-motion:reduce){#app .detail-photo-open img{transition:none}}
+#app .detail-photo-open{touch-action:none;cursor:grab}
+#app .detail-photo-open img,#app .detail-photo-open.is-zoomed img{transform:translate(var(--photo-x,0px),var(--photo-y,0px)) scale(var(--photo-scale,1));transition:none;pointer-events:none;user-select:none;-webkit-user-drag:none;cursor:inherit}
+#app .detail-photo-open:active{cursor:grabbing}
+/* Favorite agencies share the artist favorite surface and interest ornament. */
+#app .home-filter-card--agency.is-favorite,#app .home-filter-card--agency.is-favorite.is-current{background:#ECF0ED}
+html[data-season]:not([data-season=winter]) #app .home-filter-card--agency.is-favorite,html[data-season]:not([data-season=winter]) #app .home-filter-card--agency.is-favorite.is-current{background:var(--surface2)}
+#app .home-filter-card--agency .artist-interest-snowflake{position:absolute;left:5px;top:5px;z-index:2}
+/* Seasonal creation chooser and Threads import use the active palette. */
+html[data-season]:not([data-season=winter]) #modal:has(.register-methods){color:var(--text);border-color:var(--border)}
+html[data-season]:not([data-season=winter]) #modal:has(.register-methods) h2{color:var(--secondary)}
+html[data-season]:not([data-season=winter]) #modal .register-methods .btn{min-height:52px;border-radius:16px;font-weight:700;border:1px solid var(--border)}
+html[data-season]:not([data-season=winter]) #modal .register-methods .btn.primary{background:var(--secondary);border-color:var(--secondary);color:var(--on-secondary)}
+html[data-season]:not([data-season=winter]) #modal .register-methods .btn.soft{background:var(--surface2);color:var(--secondary);border-color:var(--border)}
+#modal .register-write-icon{width:26px;height:26px;object-fit:contain}
+html[data-season]:not([data-season=winter]) #modal:has([data-form=threads-import]) :is(h2,label){color:var(--text)}
+html[data-season]:not([data-season=winter]) #modal [data-form=threads-import] textarea{background:var(--surface);border-color:var(--border);color:var(--text)}
+html[data-season]:not([data-season=winter]) #modal [data-form=threads-import] .helper{color:var(--muted)}
+html[data-season]:not([data-season=winter]) #modal [data-form=threads-import] .btn.primary{background:var(--secondary);color:var(--on-secondary);border-color:var(--secondary)}
+/* Seasonal ticket artwork requested for the left panel only. */
+html[data-season=spring] #app .concert-ticket>.ticket-main{background:#F4DFE5;color:#28543D}
+html[data-season=spring] #app .ticket-main :is(.ticket-eyebrow,.ticket-title,.ticket-date,.ticket-venue){color:#28543D}
+html[data-season=spring] #app .concert-ticket>.ticket-stub{background:#E7A6B5}
+html[data-season=spring] #app .ticket-main::after{content:'';right:-12px;bottom:-15px;width:110px;height:110px;background:url('season-spring-motif.svg') center/contain no-repeat;opacity:.55;transform:rotate(12deg)}
+html[data-season=spring] #app .ticket-season-art i{filter:none;background-image:url('season-spring-motif.svg')}
+html[data-season=summer] #app .ticket-main::after{content:'';right:12px;top:10px;bottom:auto;width:42px;height:15px;border-radius:30px;background:#EFF6F7;box-shadow:10px -8px 0 -2px #EFF6F7,22px -2px 0 -2px #EFF6F7;transform:none;opacity:.65}
+html[data-season=summer] #app .ticket-season-art{background-image:url('season-wave.svg');background-size:180px 28px}
+html[data-season=autumn] #app .concert-ticket>.ticket-main{background:#7A4A24}
+html[data-season=autumn] #app .ticket-main::after{content:'';right:8px;bottom:6px;width:54px;height:65px;background:url('season-autumn-motif.svg') center/contain no-repeat;opacity:.5;transform:rotate(18deg)}
+html[data-season=autumn] #app .ticket-season-art i{filter:none;background-image:url('season-autumn-motif.svg')}
+/* Seasonal chooser: clean outlines instead of dashed or serrated edges. */
+#modal .season-theme-card{border:1px solid var(--season-color);border-radius:18px;clip-path:none;box-shadow:none}
+#modal .season-theme-card[aria-pressed=true]{outline:1px solid var(--season-color);outline-offset:2px}
+/* Snow rests at the bottom of the winter card. */
+#modal .season-winter::before{top:auto;bottom:0;left:0;right:0;height:8px;background:#FBFBF9;border-radius:60% 40% 0 0}
+#modal .season-winter .season-decoration::before{content:'';position:absolute;left:auto;right:24px;top:auto;bottom:5px;width:13px;height:22px;background:#C4D2CC;border-radius:0;box-shadow:none;clip-path:polygon(50% 0,80% 35%,67% 35%,94% 65%,77% 65%,100% 90%,57% 90%,57% 100%,43% 100%,43% 90%,0 90%,23% 65%,6% 65%,33% 35%,20% 35%);animation:none}
+#modal .season-winter .season-decoration::after{right:5px;bottom:5px}
+/* Every season preview animates independently of which theme is applied. */
+#modal[open] .season-theme-list .season-decoration i{animation-play-state:running}
+#modal[open] .season-theme-list :is(.season-spring,.season-autumn,.season-winter) .season-decoration i{animation:season-full-fall var(--fall-time,9s) linear infinite!important;animation-delay:var(--fall-delay,0ms)!important}
+#modal[open] .season-theme-list .season-summer .season-decoration{animation:season-ocean 9s linear infinite!important}
+#modal[open] .season-theme-list .season-summer .season-decoration i{animation:none!important}
+/* A bounded accumulation: snow grows while the chooser is open, then stays. */
+#modal[open] .season-theme-list .season-winter::before{height:17px;transform-origin:center bottom;animation:season-snow-accumulate 24s linear both;border-radius:55% 45% 0 0}
+@keyframes season-snow-accumulate{0%{transform:scaleY(.12)}35%{transform:scaleY(.42)}70%{transform:scaleY(.75)}100%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){
+ #modal[open] .season-theme-list .season-decoration,
+ #modal[open] .season-theme-list .season-decoration i,
+ #modal[open] .season-theme-list .season-winter::before{animation:none!important}
+ #modal[open] .season-theme-list .season-winter::before{transform:none;height:8px}
+}
+/* Reserve border space, but show the outline only on the applied season. */
+#modal .season-theme-list .season-theme-card{border:2px solid transparent;outline:none;outline-offset:0}
+#modal .season-theme-list .season-theme-card[aria-pressed=true]{border-color:var(--season-color);outline:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--season-color) 22%,transparent)}
+#modal .season-theme-list .season-theme-card:focus-visible{outline:2px solid var(--season-color);outline-offset:3px}
+#modal[open] .season-theme-list .season-winter::before{height:23px;background:#FBFBF9;border-radius:50% 40% 0 0;z-index:1;animation:season-snow-accumulate-visible 12s linear both;transform-origin:center bottom;box-shadow:0 -2px 0 #DDE5E080}
+@keyframes season-snow-accumulate-visible{0%{transform:scaleY(.04)}25%{transform:scaleY(.28)}50%{transform:scaleY(.55)}75%{transform:scaleY(.8)}100%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#modal[open] .season-theme-list .season-winter::before{animation:none!important;height:8px;transform:none}}
+/* The theme chooser only has falling snow, without accumulation. */
+#modal[open] .season-theme-list .season-winter::before{height:8px;transform:none;animation:none!important;box-shadow:none}
+/* Accumulation belongs to the winter home ticket's left panel. */
+html[data-season=winter] #app .home-main .ticket-main::after{content:'';position:absolute;left:0;right:0;bottom:0;top:auto;width:100%;height:23px;background:#FBFBF9;border-radius:50% 45% 0 0;opacity:.9;transform-origin:center bottom;animation:ticket-winter-snow-settle 12s linear both;pointer-events:none;z-index:0}
+@keyframes ticket-winter-snow-settle{0%{transform:scaleY(.0435)}25%{transform:scaleY(.28)}50%{transform:scaleY(.55)}75%{transform:scaleY(.8)}100%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){html[data-season=winter] #app .home-main .ticket-main::after{animation:none;height:8px;transform:none}}
+/* Winter ticket starts with its snow already settled. */
+html[data-season=winter] #app .home-main .ticket-main::after{height:23px;transform:none;animation:none}
+html[data-season=winter] #app .home-main .ticket-main::after{height:9px}
+/* Keep the cabin above the shallow foreground snow. */
+html[data-season=winter] #app .ticket-main>.ticket-village{z-index:1;bottom:2px}
+html[data-season=winter] #app .home-main .ticket-main::after{z-index:0}
+/* Remove the semicircular notches at both ends of the ticket perforation. */
+#app .concert-ticket .ticket-stub::before,
+#app .concert-ticket .ticket-stub::after,
+#app .concert-ticket .ticket-tear-piece::before,
+#app .concert-ticket .ticket-tear-piece::after{content:none!important;display:none!important}
+/* Vivid seasonal ticket stubs; left banners keep their current colours. */
+:root[data-season=spring]{--ticket-stub:#9B435C;--ticket-stub-ink:#FBF5F5}
+:root[data-season=summer]{--ticket-stub:#A94C40;--ticket-stub-ink:#EFF6F7}
+:root[data-season=autumn]{--ticket-stub:#C9A227;--ticket-stub-ink:#3D2412}
+html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-stub,
+html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-tear-piece{background:var(--ticket-stub);color:var(--ticket-stub-ink)}
+html[data-season]:not([data-season=winter]) #app .ticket-stub :is(.ticket-artist,.ticket-round,.ticket-change){color:var(--ticket-stub-ink)}
+html[data-season]:not([data-season=winter]) #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:color-mix(in srgb,var(--ticket-stub) 25%,#FBFBF9 75%);color:var(--text)}
+html[data-season]:not([data-season=winter]) #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-change){color:var(--text)}
+/* Match the supplied three-ticket reference, keeping live information readable. */
+:root[data-season=spring]{--ticket-stub:#E7A6B5;--ticket-stub-ink:#28543D}
+:root[data-season=summer]{--ticket-stub:#70B6C9;--ticket-stub-ink:#164F59}
+:root[data-season=autumn]{--ticket-stub:#C9A227;--ticket-stub-ink:#3D2412}
+html[data-season]:not([data-season=winter]) #app .concert-ticket{border:1px solid var(--border);border-radius:22px;box-shadow:none;grid-template-columns:minmax(0,1fr) clamp(76px,16%,104px)}
+html[data-season]:not([data-season=winter]) #app .ticket-main{padding:18px 15px;gap:6px;min-height:150px}
+html[data-season]:not([data-season=winter]) #app .ticket-eyebrow .icon{display:none}
+html[data-season=spring] #app .concert-ticket>.ticket-main{background:#F4DFE5;color:#28543D}
+html[data-season=summer] #app .concert-ticket>.ticket-main{background:#164F59;color:#EFF6F7}
+html[data-season=autumn] #app .concert-ticket>.ticket-main{background:#7A4A24;color:#F6EBDD}
+html[data-season=spring] #app .ticket-main .ticket-eyebrow{color:#9B435C;font-weight:700}
+html[data-season=spring] #app .ticket-main :is(.ticket-title,.ticket-date,.ticket-venue){color:#28543D}
+html[data-season=summer] #app .ticket-main :is(.ticket-title,.ticket-date,.ticket-venue,.ticket-eyebrow){color:#EFF6F7}
+html[data-season=autumn] #app .ticket-main :is(.ticket-title,.ticket-date,.ticket-venue,.ticket-eyebrow){color:#F6EBDD}
+html[data-season]:not([data-season=winter]) #app .ticket-main .ticket-title{font-size:18px;line-height:1.3}
+html[data-season]:not([data-season=winter]) #app .ticket-main :is(.ticket-date,.ticket-venue){padding-right:0}
+html[data-season]:not([data-season=winter]) #app .ticket-main::after{content:'';position:absolute;left:auto;right:0;top:0;bottom:0;width:46%;height:100%;opacity:1;transform:none;box-shadow:none;border-radius:0;background-position:right center;background-size:contain;background-repeat:no-repeat;z-index:0}
+html[data-season=spring] #app .ticket-main::after{background-image:url('ticket-spring-reference.svg');width:40%}
+html[data-season=summer] #app .ticket-main::after{background-image:url('ticket-summer-reference.svg')}
+html[data-season=autumn] #app .ticket-main::after{background-image:url('ticket-autumn-reference.svg')}
+html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-stub{padding:14px 5px;gap:8px;border-left:0;background:var(--ticket-stub);color:var(--ticket-stub-ink)}
+html[data-season]:not([data-season=winter]) #app .ticket-stub .ticket-round{white-space:nowrap;font-size:22px;line-height:1.25}
+html[data-season]:not([data-season=winter]) #app .ticket-stub .ticket-change{font-size:11px;white-space:nowrap;gap:2px;line-height:1.4}
+html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::before,
+html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::after{content:''!important;display:block!important;position:absolute;left:-8px;width:16px;height:16px;border-radius:50%;background:var(--bg);z-index:4}
+html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::before{top:-8px;bottom:auto}
+html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::after{bottom:-8px;top:auto}
+html[data-season=summer] #app .ticket-season-art{width:100%;background-size:200px 22px}
+/* Unified selection colour for agencies, artists and home status tabs. */
+html[data-season] #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-current,
+html[data-season] #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite.is-current{
+ background:#9B435C;border-color:#9B435C;color:#FBF5F5;
+}
+html[data-season] #app .home-filter-card.is-current .home-filter-label{color:#FBF5F5}
+html[data-season] #app .home-filter-card.is-current .home-filter-check{background:#FBF5F5;color:#9B435C;border-color:#FBF5F5}
+html[data-season] #app .home-main .home-list-section .home-filter-header>.chips>.pill.on{background:#9B435C;border-color:#9B435C;color:#FBF5F5}
+/* Keep the reference pale pink selection fill; rose only outlines it. */
+html[data-season] #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-current,
+html[data-season] #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite.is-current{background:#F4DFE5;border-color:#9B435C;color:var(--text)}
+html[data-season] #app .home-filter-card.is-current .home-filter-label{color:var(--text)}
+html[data-season] #app .home-main .home-list-section .home-filter-header>.chips>.pill.on{background:#F4DFE5;border-color:#9B435C;color:var(--text)}
+/* All seasonal tickets keep a continuous top and bottom edge. */
+html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::before,
+html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::after,
+html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-tear-piece::before,
+html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-tear-piece::after{content:none!important;display:none!important}
+/* Keep the straight perforation visible without semicircular cutouts. */
+html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-stub,
+html[data-season]:not([data-season=winter]) #app .concert-ticket.ticket-is-torn>.ticket-stub,
+html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed var(--secondary)}
+/* Spring refresh shares the unselected status tab outline. */
+html[data-season=spring] #app .home-main .home-filter-header .bulk-refresh{border:1px solid var(--border);box-shadow:none}
+/* Spring status selection changes only its fill, keeping the soft pink outline. */
+html[data-season=spring] #app .home-main .home-list-section .home-filter-header>.chips>.pill.on{border:1px solid #E7C9D2;background:#F4DFE5;box-shadow:none;outline:none}
+/* Spring list geometry matches the supplied index-and-notebook reference. Colours and wish controls stay untouched. */
+html[data-season=spring] #app .home-main .home-feed{position:relative;margin-top:48px;border-width:1px;border-style:solid;border-radius:22px;overflow:visible}
+html[data-season=spring] #app .home-main .home-feed>.home-filter-header{position:absolute;left:7px;right:7px;top:0;width:auto;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px;align-items:end;transform:translateY(-100%);margin:0}
+html[data-season=spring] #app .home-main .home-feed>.home-filter-header>.chips{display:contents}
+html[data-season=spring] #app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),
+html[data-season=spring] #app .home-main .home-list-section .home-filter-header .bulk-refresh{width:100%;min-width:0;height:36px;min-height:36px;max-height:36px;padding:5px 1px;margin:0;border-width:1px;border-style:solid;border-radius:13px 13px 0 0;box-sizing:border-box;transform:none}
+html[data-season=spring] #app .home-main .home-filter-header>.home-filter-refresh{height:36px;min-width:0;align-self:end}
+html[data-season=spring] #app .home-main .home-feed .card.home-giveaway{border-top:0;border-left:0;border-right:0;border-bottom-width:1px;border-bottom-style:dashed;border-radius:0;box-shadow:none;margin:0}
+html[data-season=spring] #app .home-main .home-feed .card.home-giveaway:last-of-type{border-bottom:0}
+@media(max-width:360px){html[data-season=spring] #app .home-main .home-feed>.home-filter-header{left:6px;right:6px;column-gap:3px}}
+html[data-season=spring] #app .nav button:not(.active){color:#9B435C}
+/* Spring giveaway photos have no surrounding square frame. */
+html[data-season=spring] #app .home-main .home-feed .home-goods-image,
+html[data-season=spring] #app .home-main .home-feed .home-goods-image.envelope-thumb{border:0;outline:none;box-shadow:none}
+html[data-season=spring] #app .home-main .home-feed .home-goods-image .envelope-photo{border:0;box-shadow:none;outline:none}
+/* Spring wishes animate the symbol and particles without a rectangular glow. */
+html[data-season=spring] #app :is(.card,.home-giveaway,.map-result).wish-card-glow{animation:none;box-shadow:none}
+html[data-season=spring] #app .wish-button:is(:hover,:focus,:active,.wish-add,.wish-remove){background:transparent;box-shadow:none;border-color:transparent}
+html[data-season=spring] #app .nav button.active{color:#9B435C}
+/* Spring photos share winter's soft white photo frame, without Christmas props. */
+html[data-season=spring] #app .home-main .home-feed .home-goods-image .envelope-photo{padding:4px;background:#fff;border:1px solid #E7C9D2;border-radius:14px;box-shadow:0 1px 3px #28543D12;box-sizing:border-box}
+html[data-season=spring] #app .home-main .home-feed .home-goods-image .envelope-photo>.art{border-radius:9px}
+/* Spring ticket colour revision; remove the large static blossom. */
+:root[data-season=spring]{--ticket-stub:#9B435C;--ticket-stub-ink:#FBF5F5}
+html[data-season=spring] #app .concert-ticket>.ticket-main{background:#E7A6B5;color:#FBF5F5}
+html[data-season=spring] #app .ticket-main :is(.ticket-eyebrow,.ticket-title,.ticket-date,.ticket-venue){color:#FBF5F5}
+html[data-season=spring] #app .concert-ticket>.ticket-stub,
+html[data-season=spring] #app .concert-ticket>.ticket-tear-piece{background:#9B435C;color:#FBF5F5}
+html[data-season=spring] #app .ticket-stub :is(.ticket-artist,.ticket-round,.ticket-change){color:#FBF5F5}
+html[data-season=spring] #app .ticket-main::after{content:none}
+html[data-season=spring] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:color-mix(in srgb,#9B435C 25%,#FBF5F5 75%)}
+html[data-season=spring] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-change){color:#FBF5F5}
+/* Spring writing-button circle follows the requested blossom pink. */
+html[data-season=spring] #app .top-actions .write-giveaway{background:#E7A6B5;border-color:#E7A6B5}
+/* Spring-specific overrides must outrank shared non-winter selectors. */
+html[data-season=spring]:not([data-season=winter]) #app .home-main .concert-ticket>.ticket-main{background:#E7A6B5;color:#FBF5F5}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-main :is(.ticket-eyebrow,.ticket-title,.ticket-date,.ticket-venue){color:#FBF5F5}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-main::after{content:none!important;display:none;background:none}
+html[data-season=spring]:not([data-season=winter]) #app .top .top-actions .write-giveaway{background:#E7A6B5;border-color:#E7A6B5}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .concert-ticket>.ticket-stub{background:#9B435C;color:#FBF5F5}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-stub :is(.ticket-artist,.ticket-round,.ticket-change){color:#FBF5F5}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:color-mix(in srgb,#9B435C 25%,#FBF5F5 75%)}
+/* Spring ticket: no snow; blossoms drift across the whole left panel. */
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-main>.ticket-snow{display:none!important}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-main>.ticket-season-art{display:block;left:0;top:0;bottom:0;width:100%;height:auto;opacity:.5;overflow:hidden;pointer-events:none;z-index:0}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i{width:19px;height:19px;background:url('season-spring-motif.svg') center/contain no-repeat;filter:none;animation:ticket-season-fall 7s linear infinite}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i:nth-child(1){left:8%;animation-duration:6.8s;animation-delay:-2s}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i:nth-child(2){left:33%;animation-duration:8s;animation-delay:-5s}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i:nth-child(3){left:59%;animation-duration:7.3s;animation-delay:-1s}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i:nth-child(4){left:82%;animation-duration:7.7s;animation-delay:-4s}
+@media(prefers-reduced-motion:reduce){html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-main>.ticket-season-art{display:none!important}}
+/* Visible five-petal blossoms, rather than pale dots on a pink banner. */
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art{opacity:.65}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i{width:25px;height:25px;background-image:url('ticket-spring-falling-blossom.svg?v=branch-match');border-radius:0;box-shadow:none}
+/* Keep ticket geometry fixed while the actual typefaces are loading. */
+html[data-season=spring]:not(.ticket-fonts-ready) #app .concert-ticket :is(.ticket-eyebrow,.ticket-title,.ticket-date,.ticket-venue,.ticket-artist,.ticket-round,.ticket-change){visibility:hidden}
+/* Spring ticket left-panel typography. */
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-main :is(.ticket-eyebrow,.ticket-title,.ticket-date,.ticket-venue){color:#28543D}
+/* Spring breeze: corner blossom branch, fine wind strokes and one butterfly. */
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-main::after{content:''!important;display:block;position:absolute;left:auto;right:0;top:0;bottom:0;width:43%;height:100%;background:url('ticket-spring-branch.svg') right top/contain no-repeat;opacity:.8;transform:none;box-shadow:none;pointer-events:none;z-index:0}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i:nth-child(1){width:17px;height:17px}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i:nth-child(2){width:12px;height:12px}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i:nth-child(3){width:21px;height:21px}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-season-art i:nth-child(4){width:14px;height:14px}
+/* Spring email login: remove the white panel behind the individual fields. */
+html[data-season=spring]:not([data-season=winter]) #app .main[data-screen=email-login] .account-entry .form-panel{background:transparent;background-image:none;border:0;box-shadow:none}
+/* Spring signup: keep the fields, remove their surrounding white panel. */
+html[data-season=spring]:not([data-season=winter]) #app .main[data-screen=signup] .account-entry .form-panel{background:transparent;background-image:none;border:0;box-shadow:none}
+/* Spring/summer/autumn status colours match the existing winter home palette. */
+html[data-season]:not([data-season=winter]){
+ --status-live:#A3161A;--status-live-text:#A3161A;
+ --status-away:#B36B28;--status-away-text:#B36B28;
+ --status-upcoming:#426E5E;--status-upcoming-text:#426E5E;
+ --status-ended:#686E75;--status-ended-text:#686E75;
+ --map-multiple:#BCA6DD;
+}
+html[data-season]:not([data-season=winter]) #app .badge.live{color:#A3161A}
+html[data-season]:not([data-season=winter]) #app .badge.away{color:#B36B28}
+html[data-season]:not([data-season=winter]) #app .badge.upcoming{color:#426E5E}
+html[data-season]:not([data-season=winter]) #app .badge.ended{color:#686E75}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin .season-map-symbol{color:#A3161A}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.away .season-map-symbol{color:#B36B28}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.upcoming .season-map-symbol{color:#426E5E}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin:is(.closed,.ended,.sold) .season-map-symbol{color:#686E75}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.cluster .season-map-symbol{color:#BCA6DD}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin.cluster{--gift:#BCA6DD;--lid:#BCA6DD}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin .pin-count{background:#BCA6DD}
+html[data-season]:not([data-season=winter]) #app .venue-map-legend .dot.multiple{background:#BCA6DD;border-color:#BCA6DD}
+/* Non-winter map legend uses the same five status colours as its markers. */
+html[data-season]:not([data-season=winter]) #app .venue-map-legend .dot:not(.away):not(.upcoming):not(.closed):not(.multiple){background:#A3161A;border-color:#A3161A;opacity:1}
+html[data-season]:not([data-season=winter]) #app .venue-map-legend .dot.away{background:#B36B28;border-color:#B36B28;opacity:1}
+html[data-season]:not([data-season=winter]) #app .venue-map-legend .dot.upcoming{background:#426E5E;border-color:#426E5E;opacity:1}
+html[data-season]:not([data-season=winter]) #app .venue-map-legend .dot.closed{background:#686E75;border-color:#686E75;opacity:1}
+html[data-season]:not([data-season=winter]) #app .venue-map-legend .dot.multiple{background:#BCA6DD;border-color:#BCA6DD;opacity:1}
+/* Spring home-list status text: explicit colours outrank seasonal card styling. */
+html[data-season=spring]:not([data-season=winter]) #app .home-main .home-feed .home-giveaway .card-body .badge.live{color:#A3161A}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .home-feed .home-giveaway .card-body .badge.away{color:#B36B28}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .home-feed .home-giveaway .card-body .badge.upcoming{color:#426E5E}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .home-feed .home-giveaway .card-body .badge.ended{color:#686E75}
+/* Spring logo contrast on the soft pink page. */
+html[data-season=spring]:not([data-season=winter]) #app .santa-brand-name{color:#9B435C}
+/* One butterfly follows a smooth loop within the spring ticket. */
+.ticket-butterfly{display:none}
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-butterfly{display:block;position:absolute;left:0;top:0;width:22px;height:20px;pointer-events:none;z-index:0;opacity:.8;offset-path:shape(from 72% 78%,curve to 87% 34% with 95% 72% / 96% 43%,curve to 62% 42% with 78% 18% / 60% 24%,curve to 72% 78% with 57% 65% / 62% 90%,close);offset-rotate:0deg;animation:spring-butterfly-flight 9s linear infinite}
+.ticket-butterfly svg{display:block;width:100%;height:100%;overflow:visible}
+.ticket-butterfly .butterfly-wing-left{transform-origin:15px 12px;animation:spring-wing-flap 650ms ease-in-out infinite}
+.ticket-butterfly .butterfly-wing-right{transform-origin:15px 12px;animation:spring-wing-flap 650ms ease-in-out infinite reverse}
+@keyframes spring-butterfly-flight{to{offset-distance:100%}}
+@keyframes spring-wing-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.3)}}
+.motion-paused .ticket-butterfly,.motion-paused .ticket-butterfly g{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-butterfly{animation:none;offset-path:none;left:auto;right:10px;top:auto;bottom:10px}.ticket-butterfly g{animation:none!important}}
+/* Keep the butterfly facing the same way throughout its flight. */
+html[data-season=spring]:not([data-season=winter]) #app .home-main .ticket-butterfly{offset-rotate:0deg;transform:none}
+.ticket-butterfly .butterfly-wing-left,.ticket-butterfly .butterfly-wing-right{animation:spring-wing-gentle 650ms ease-in-out infinite;backface-visibility:hidden}
+@keyframes spring-wing-gentle{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.72)}}
+@media(prefers-reduced-motion:reduce){.ticket-butterfly .butterfly-wing-left,.ticket-butterfly .butterfly-wing-right{animation:none}}
+/* Spring refresh notification uses the shared branch-blossom motif. */
+.refresh-spring-art{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;height:42px;margin-bottom:4px}
+.refresh-spring-art>img{width:26px;height:26px;transform:rotate(-15deg)}
+.refresh-spring-art>img:last-child{width:35px;height:35px;transform:rotate(18deg)}
+.refresh-spring-art>span{width:7px;height:12px;background:#E7A6B5;border-radius:80% 0 75% 45%;transform:rotate(30deg)}
+html[data-season=spring] #toast.toast-refresh-complete{background:#FFFCFA;color:#28543D;border-color:#E7C9D2}
+/* Spring write-button blossom only; do not recolour other blossom assets. */
+html[data-season=spring]:not([data-season=winter]) #app .top .top-actions .write-giveaway::after{background-image:url('write-spring-blossom.svg')}
+/* Ensure the spring village wins over the shared footer reset. */
+html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{content:'';display:block;background-image:url('my-spring-footer.svg?v=windmill-rabbits-2');background-color:transparent;background-size:auto 100%;background-position:center bottom;background-repeat:repeat-x;border-radius:0;z-index:0;opacity:1}
+html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]>.narrow{position:relative;z-index:1}
+/* Spring notification settings: paper rows and blush ON switches. */
+html[data-season=spring]:not([data-season=winter]) #app main[data-screen=notificationSettings] .notification-setting{background:transparent;background-image:none;border:0;border-radius:0;box-shadow:none}
+html[data-season=spring]:not([data-season=winter]) #app main[data-screen=notificationSettings] .notification-setting input:checked{background:#F4DFE5;border:0}
+/* Make enabled spring notifications clearly distinct from grey OFF switches. */
+html[data-season=spring]:not([data-season=winter]) #app main[data-screen=notificationSettings] .notification-setting input:checked{background:#E7A6B5;box-shadow:inset 0 0 0 1px #9B435C55}
+/* Spring map controls: rose choices, quiet white defaults. */
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-map-screen :is(.map-event-button,.map-refresh-button,.map-list-filter .pill,.map-center-controls .pill,.map-closed-toggle){background:#FFFCFA;border:1px solid #E7C9D2;color:#9B435C;box-shadow:none}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-map-screen :is(.map-list-filter .pill.on,.map-center-controls .pill.on){background:#9B435C;border-color:#9B435C;color:#FBF5F5}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-map-screen .map-closed-toggle input{accent-color:#9B435C;border-color:#E7C9D2}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-map-screen .map-event-button .map-venue-chevron{color:#9B435C;stroke:#9B435C}
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-in],
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-out]{width:44px;height:44px;min-width:44px;min-height:44px;margin-top:0;border:2px dashed #E7A6B5;background:#FFFCFA;color:#9B435C;box-shadow:none}
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-in]::before{left:auto;right:1px;top:-6px;bottom:auto;width:8px;height:12px;border-radius:80% 0 75% 45%;background:#E7A6B5;transform:rotate(25deg)}
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-in]::after{content:none}
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-out]::before,
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-out]::after{content:none}
+html[data-season=spring]:not([data-season=winter]) #app .map .controls .icon{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.cluster .season-map-symbol{color:#5B3F7A}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin .pin-count{background:#5B3F7A;color:#fff}
+html[data-season=spring]:not([data-season=winter]) #app .venue-map-legend .dot.multiple{background:#5B3F7A;border-color:#5B3F7A}
+html[data-season=spring]:not([data-season=winter]) #app .map .marker.regional-pin{background-image:url('season-spring-cluster.svg?v=blossom-wreath');filter:drop-shadow(0 2px 2px #5B3F7A20)}
+html[data-season=spring]:not([data-season=winter]) #app .map .marker.regional-pin>strong{color:#fff;font-weight:800}
+/* Spring grouped giveaways return to the previous pastel purple. */
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.cluster .season-map-symbol{color:#BCA6DD}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin .pin-count{background:#BCA6DD;color:#fff}
+html[data-season=spring]:not([data-season=winter]) #app .venue-map-legend .dot.multiple{background:#BCA6DD;border-color:#BCA6DD}
+html[data-season=spring]:not([data-season=winter]) #app .map .marker.regional-pin{background-image:url('season-spring-cluster.svg?v=pastel-blossom');filter:drop-shadow(0 2px 2px #BCA6DD30)}
+/* Spring grouped-giveaway flower basket colour. */
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.cluster .season-map-symbol{color:#BCA6DD}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin .pin-count{background:#BCA6DD}
+html[data-season=spring]:not([data-season=winter]) #app .map .marker.regional-pin{background-image:url('season-spring-cluster.svg?v=restored-purple');filter:drop-shadow(0 2px 2px #9B435C15)}
+html[data-season=spring]:not([data-season=winter]) #app .venue-map-legend .dot.multiple{background:#BCA6DD;border-color:#BCA6DD}
+/* Spring map fallback surface and DOM labels share the vector-map palette. */
+html[data-season=spring]:not([data-season=winter]) #app .venue-map-surface{background:#FBF5F5}
+html[data-season=spring]:not([data-season=winter]) #app :is(.venue-map-label,.venue-fixed-label,.venue-diagram-label){color:#9B435C;text-shadow:0 1px 1.5px #FBF5F5,1px 0 1.5px #FBF5F5,-1px 0 1.5px #FBF5F5,0 -1px 1.5px #FBF5F5}
+/* A map-like neutral canvas, with spring rose reserved for app controls. */
+html[data-season=spring]:not([data-season=winter]) #app .venue-map-surface{background:#F7F5F1}
+html[data-season=spring]:not([data-season=winter]) #app :is(.venue-map-label,.venue-fixed-label,.venue-diagram-label){color:#66565D;text-shadow:0 1px 1.5px #FFFCFA,1px 0 1.5px #FFFCFA,-1px 0 1.5px #FFFCFA,0 -1px 1.5px #FFFCFA}
+
+/* Spring giveaway switching uses butterflies, keeping the existing hit areas. */
+html[data-season=spring]:not([data-season=winter]) #app .map-clover-button>.map-butterfly{width:28px;height:28px;overflow:visible;filter:none}
+html[data-season=spring]:not([data-season=winter]) #app .map-butterfly .butterfly-wings{fill:#F4DFE5;stroke:#E7A6B5;stroke-width:1.2;stroke-linejoin:round}
+html[data-season=spring]:not([data-season=winter]) #app .map-clover-button.is-active .butterfly-wings{fill:#E7A6B5;stroke:#9B435C;stroke-width:1.5}
+/* Unselected individual giveaways are outlines; clusters keep their filled count. */
+html[data-season] #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol{fill:none;stroke:currentColor;filter:drop-shadow(0 1px 1px #fff)}
+html[data-season] #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol path{stroke:currentColor}
+html[data-season] #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol circle{fill:currentColor;stroke:none}
+html[data-season] #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift{background:none;border:2px solid var(--lid);box-shadow:none;filter:none;--ribbon:transparent}
+html[data-season] #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift::before{background:none;border:2px solid var(--lid);box-sizing:border-box}
+/* Spring individual markers: one soft pink for outline and selection fill. */
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{color:#E7C9D2;fill:none;stroke:#E7C9D2}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol path{stroke:#E7C9D2}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol circle{fill:#E7C9D2}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol{fill:#E7C9D2;stroke:#E7C9D2}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol path:not(:first-child){stroke:#FFFCFA}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol circle{fill:#FFFCFA}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol{fill:#E7C9D2;stroke:#FFFFFF;stroke-width:2}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol path{stroke:#FFFFFF}
+/* Spring individual blossoms share the legend's status colors. */
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.cluster):not(.multiple){--blossom-status:#A3161A}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.away:not(.cluster):not(.multiple){--blossom-status:#B36B28}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.upcoming:not(.cluster):not(.multiple){--blossom-status:#426E5E}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:is(.closed,.ended,.sold):not(.cluster):not(.multiple){--blossom-status:#686E75}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol{color:var(--blossom-status);fill:none;stroke:var(--blossom-status);stroke-width:2}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol path{fill:none;stroke:var(--blossom-status)}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol circle{fill:var(--blossom-status);stroke:none}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol{color:var(--blossom-status);fill:var(--blossom-status);stroke:#fff;stroke-width:2}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol path{fill:var(--blossom-status);stroke:#fff}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol circle{fill:#fff;stroke:none}
+/* Filled, quiet silhouettes at a consistent 30dp size. */
+html[data-season] #app .giveaway-pin:not(.cluster):not(.multiple){--marker-state:#A3161A}
+html[data-season] #app .giveaway-pin.away:not(.cluster):not(.multiple){--marker-state:#B36B28}
+html[data-season] #app .giveaway-pin.upcoming:not(.cluster):not(.multiple){--marker-state:#426E5E}
+html[data-season] #app .giveaway-pin:is(.ended,.closed,.sold):not(.cluster):not(.multiple){--marker-state:#686E75}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin:is(.selected,:not(.selected)):not(.cluster):not(.multiple) .season-map-symbol{width:30px;height:30px;color:var(--marker-state);fill:var(--marker-state);stroke:#fff;stroke-width:1.8;filter:drop-shadow(0 1px 1px #00000018)}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin:is(.selected,:not(.selected)):not(.cluster):not(.multiple) .season-map-symbol path{fill:var(--marker-state);stroke:#fff;stroke-width:1.8}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin:is(.selected,:not(.selected)):not(.cluster):not(.multiple) .season-map-symbol path:not(:first-child){fill:none}
+html[data-season]:not([data-season=winter]) #app .giveaway-pin:is(.selected,:not(.selected)):not(.cluster):not(.multiple) .season-map-symbol circle{fill:#fff;stroke:none}
+html[data-season=winter] #app .giveaway-pin:is(.selected,:not(.selected)):not(.cluster):not(.multiple) .map-gift{background:var(--marker-state);border:1.5px solid #fff;--gift:var(--marker-state);--lid:var(--marker-state);--ribbon:#fff;box-shadow:none}
+html[data-season=winter] #app .giveaway-pin:is(.selected,:not(.selected)):not(.cluster):not(.multiple) .map-gift::before{background:var(--marker-state);border:1.5px solid #fff}
+
+/* Spring concert choices keep favorite blossoms separate from selection. */
+html[data-season=spring] #modal.concert-choice-dialog .concert-choice{background:#FFFCFA;border:1px solid #E7C9D2;color:#9B435C;box-shadow:none}
+html[data-season=spring] #modal.concert-choice-dialog .concert-choice.is-selected{background:#F4DFE5;border-color:#E7A6B5;color:#9B435C}
+html[data-season=spring] #modal.concert-choice-dialog .concert-choice-copy strong{color:#9B435C;font-weight:800}
+html[data-season=spring] #modal.concert-choice-dialog .concert-choice-copy small{color:rgb(155 67 92 / 70%)}
+html[data-season=spring] #modal.concert-choice-dialog .concert-choice>.icon{color:#9B435C}
+html[data-season=spring] #modal.concert-choice-dialog .concert-choice:focus-visible{outline:2px solid #E7A6B5;outline-offset:2px}
+html[data-season=spring] #modal.concert-choice-dialog .concert-favorite-snow{width:17px;height:17px;filter:none}
+
+/* Spring blossoms fill only while their giveaway is selected. */
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol{color:var(--marker-state);fill:none!important;stroke:var(--marker-state)!important}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol path{fill:none!important;stroke:var(--marker-state)!important}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol circle{fill:var(--marker-state)!important;stroke:none}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol{fill:var(--marker-state)!important;stroke:#fff!important}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol path{fill:var(--marker-state)!important;stroke:#fff!important}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol circle{fill:#fff!important;stroke:none}
+/* Count clusters remain readable while individual markers stay small. */
+html[data-season] #app .giveaway-pin.cluster:not(.regional-pin) .map-pin-visual{min-width:36px;min-height:36px}
+html[data-season] #app .giveaway-pin.cluster:not(.regional-pin) .season-map-symbol{width:36px;height:36px}
+html[data-season] #app .giveaway-pin.cluster .pin-count{min-width:21px;height:21px;padding:0 4px;font-size:12px;line-height:21px;font-weight:800;box-sizing:border-box}
+/* Spring map giveaway card palette. */
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-map-screen .map-dock{background:#FFFCFA;border:1px solid #E7C9D2;box-shadow:0 3px 10px #9B435C12}
+html[data-season=spring]:not([data-season=winter]) #app .giveaway-map-screen .map-dock .map-result{background:#FFFCFA;border:0;outline:none;box-shadow:none}
+html[data-season=spring]:not([data-season=winter]) #app .map-dock .map-result>.primary{background:#9B435C;border-color:#9B435C;color:#FBF5F5}
+html[data-season=spring]:not([data-season=winter]) #app .map-result .map-dock-quantity{background:#F4DFE5;color:#9B435C}
+html[data-season=spring]:not([data-season=winter]) #app .map-result .map-dock-quantity strong{color:#9B435C;font-weight:800}
+html[data-season=spring]:not([data-season=winter]) #app .map-result :is(.map-dock-time,.map-dock-info p){color:rgb(155 67 92 / 70%)}
+html[data-season=spring]:not([data-season=winter]) #app .map-result .badge{--card-state:#A3161A;display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:0;border-radius:8px;background:color-mix(in srgb,var(--card-state) 9%,#FFFCFA);color:#9B435C;font-weight:700}
+html[data-season=spring]:not([data-season=winter]) #app .map-result .badge.away{--card-state:#B36B28}
+html[data-season=spring]:not([data-season=winter]) #app .map-result .badge.upcoming{--card-state:#426E5E}
+html[data-season=spring]:not([data-season=winter]) #app .map-result .badge.ended{--card-state:#686E75}
+html[data-season=spring]:not([data-season=winter]) #app .map-result .badge::before{content:'';display:inline-block!important;width:5px;height:5px;flex:none;border-radius:50%;background:var(--card-state)}
+/* Spring zoom controls are individual cherry blossom petals. */
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-in],
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-out]{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent url('map-spring-zoom-petal.svg') center/44px 44px no-repeat;color:#9B435C;box-shadow:none;filter:drop-shadow(0 1px 2px #9B435C14)}
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-in]::before,
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-in]::after,
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-out]::before,
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action=zoom-out]::after{content:none}
+html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-action^=zoom-]>.icon{width:18px;height:18px;stroke-width:2;transform:translateY(1px)}
+
+/* Spring count marker: an open picnic basket, with the count on its front. */
+html[data-season=spring]:not([data-season=winter]) #app .map .marker.giveaway-pin.cluster.picnic-basket{position:relative;display:block;padding:0;border:0;border-radius:0;background:transparent url('map-spring-picnic-basket.svg') center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 2px 2px #9B435C20)}
+html[data-season=spring]:not([data-season=winter]) #app .map .marker.giveaway-pin.cluster.picnic-basket>.basket-count{position:absolute;left:0;right:0;top:52%;display:block;color:#fff;font-weight:800;line-height:1.1;text-align:center;padding:0;letter-spacing:-.03em;text-shadow:0 1px 1px #8E75B130;pointer-events:none}
+
+html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{background-image:url('my-spring-footer.svg?v=cherry-picnic-rainbow');background-size:auto 100%;background-repeat:repeat-x;background-position:center bottom}
+
+html[data-season=spring] #app .home-giveaway .wish-particles{display:none}
+@media(prefers-reduced-motion:reduce){.spring-wish-overlay{display:none}}
+
+html[data-season=spring] #app .home-giveaway .wish-particles{display:block}
+@media(prefers-reduced-motion:reduce){html[data-season=spring] #app .home-giveaway .wish-particles{display:none}}
+
+html[data-season=spring] #app main[data-screen=detail] .wish-particles{display:none}
+
+/* Winter individual gift markers fill only when selected. */
+html[data-season=winter] #app .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift{background:none!important;border:1.5px solid var(--marker-state);box-shadow:none;--ribbon:transparent}
+html[data-season=winter] #app .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift::before{background:none!important;border:1.5px solid var(--marker-state);box-sizing:border-box}
+html[data-season=winter] #app .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift i{color:var(--marker-state)}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift{background:var(--marker-state)!important;border:1.5px solid #fff;--ribbon:#fff}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift::before{background:var(--marker-state)!important;border:1.5px solid #fff;box-sizing:border-box}
+/* Winter gifts: approximately 28dp including the lid, 36dp when selected. */
+html[data-season=winter] #app .map .marker.giveaway-pin:not(.cluster):not(.multiple){transform:none}
+html[data-season=winter] #app .map .marker.giveaway-pin:not(.cluster):not(.multiple) .map-pin-visual{width:40px;height:40px;display:grid;place-items:center;transform:none;border:0;outline:none}
+html[data-season=winter] #app .map .giveaway-pin:not(.cluster):not(.multiple) .map-gift{width:24px;height:20px;margin-top:5px;transition:width 180ms ease,height 180ms ease}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift{width:32px;height:26px}
+html[data-season=winter] #app .map .giveaway-pin.selected.map-pulse:not(.cluster):not(.multiple) .map-pin-visual{animation:winter-gift-select-pop 200ms ease-out 1}
+@keyframes winter-gift-select-pop{0%{transform:scale(.94)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){html[data-season=winter] #app .map .giveaway-pin:not(.cluster):not(.multiple) .map-gift{transition:none}html[data-season=winter] #app .map .giveaway-pin.selected.map-pulse:not(.cluster):not(.multiple) .map-pin-visual{animation:none}}
+/* Winter clusters retain native grouping and use the existing wreath artwork. */
+html[data-season="winter"] #app .map .marker.winter-wreath{width:44px!important;height:48px!important;min-width:44px!important;min-height:48px!important;padding:0 0 4px!important;display:flex;align-items:center;justify-content:center;border:0!important;border-radius:0!important;background:transparent url('map-cluster-wreath.svg') center/contain no-repeat!important;box-shadow:none!important;color:#01422B!important;overflow:visible}
+html[data-season="winter"] #app .map .marker.winter-wreath strong{font-size:15px;line-height:1;font-weight:800;color:#01422B}
+html[data-season="winter"] #app .map .marker.winter-wreath::before,html[data-season="winter"] #app .map .marker.winter-wreath::after{display:none!important}

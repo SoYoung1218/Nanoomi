@@ -1,4 +1,5 @@
 import 'app_palette.dart';
+import 'wish_overlay.dart';
 
 import 'dart:async';
 
@@ -11,8 +12,10 @@ class NanumiWishButton extends StatefulWidget {
     required this.saved,
     required this.onPressed,
     this.onGlow,
+    this.useOverlay = false,
   });
   final bool saved;
+  final bool useOverlay;
   final FutureOr<void> Function() onPressed;
   final ValueChanged<double?>? onGlow;
   @override
@@ -22,6 +25,53 @@ class NanumiWishButton extends StatefulWidget {
 class _NanumiWishButtonState extends State<NanumiWishButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController motion;
+  OverlayEntry? effectOverlay;
+  ScrollPosition? effectScroll;
+  void removeOverlay() {
+    effectScroll?.removeListener(removeOverlay);
+    effectScroll = null;
+    effectOverlay?.remove();
+    effectOverlay?.dispose();
+    effectOverlay = null;
+  }
+
+  void showOverlay() {
+    if (!mounted || !widget.useOverlay || reduced || !motion.isAnimating) {
+      return;
+    }
+    removeOverlay();
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final buttonBox = context.findRenderObject();
+    final overlayBox = overlay?.context.findRenderObject();
+    if (overlay == null || buttonBox is! RenderBox || overlayBox is! RenderBox) {
+      return;
+    }
+    final origin = overlayBox.globalToLocal(
+      buttonBox.localToGlobal(buttonBox.size.center(Offset.zero)),
+    );
+    final season = NanumiSeasonTheme.of(context);
+    effectOverlay = OverlayEntry(
+      builder: (_) => Positioned.fill(
+        child: IgnorePointer(
+          child: ExcludeSemantics(
+            child: CustomPaint(
+              key: const ValueKey('wish-overlay-effect'),
+              painter: WishOverlayPainter(
+                motion: motion,
+                origin: origin,
+                season: season,
+                adding: adding,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(effectOverlay!);
+    effectScroll = Scrollable.maybeOf(context)?.position;
+    effectScroll?.addListener(removeOverlay);
+  }
+
   bool pending = false,
       played = false,
       adding = true,
@@ -36,6 +86,7 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
     );
     motion.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) {
+        removeOverlay();
         widget.onGlow?.call(null);
         setState(() {});
       }
@@ -60,6 +111,9 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
           : 400,
     );
     motion.forward(from: 0);
+    if (widget.useOverlay) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => showOverlay());
+    }
   }
 
   @override
@@ -68,6 +122,7 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
     if (pending && oldWidget.saved != widget.saved) {
       if (played && widget.saved == beforeRequest) {
         motion.stop();
+        removeOverlay();
         widget.onGlow?.call(null);
       } else {
         play();
@@ -89,6 +144,7 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
       if (mounted && widget.saved != before) play();
       if (mounted && widget.saved == before && played) {
         motion.stop();
+        removeOverlay();
         widget.onGlow?.call(null);
       }
     } finally {
@@ -98,6 +154,7 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
 
   @override
   void dispose() {
+    removeOverlay();
     motion.dispose();
     super.dispose();
   }
@@ -158,7 +215,10 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
                 ),
               ),
             ),
-            if (active && !reduced && (!adding || widget.onGlow == null))
+            if (!widget.useOverlay &&
+                active &&
+                !reduced &&
+                (!adding || widget.onGlow == null))
               Positioned.fill(
                 key: const ValueKey('wish-particles'),
                 child: IgnorePointer(

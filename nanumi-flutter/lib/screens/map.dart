@@ -6,6 +6,8 @@ import 'dart:math' as math;
 import 'package:geolocator/geolocator.dart' as geo;
 
 import '../map_geometry.dart';
+import '../winter_map_clusters.dart';
+import '../wish_overlay.dart';
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -64,6 +66,40 @@ Future<void> koreanLabels(MapboxMap map) async {
   } catch (_) {
     /* Keep labels intact if a style has no translated name layers. */
   }
+}
+
+Future<Uint8List> wreathImage() async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  final green = Paint()..color = const Color(0xff01422b);
+  canvas.drawCircle(
+    const Offset(48, 44),
+    29,
+    Paint()..color = const Color(0xfffbfbf9),
+  );
+  canvas.drawCircle(
+    const Offset(48, 44),
+    29,
+    Paint()
+      ..color = const Color(0xff01422b)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10,
+  );
+  for (var i = 0; i < 10; i++) {
+    canvas.save();
+    canvas.translate(48, 44);
+    canvas.rotate(i * math.pi / 5);
+    canvas.drawOval(const Rect.fromLTWH(-11, -38, 22, 16), green);
+    canvas.restore();
+  }
+  final red = Paint()..color = const Color(0xffa3161a);
+  canvas.drawOval(const Rect.fromLTWH(29, 71, 20, 12), red);
+  canvas.drawOval(const Rect.fromLTWH(47, 71, 20, 12), red);
+  canvas.drawCircle(const Offset(48, 77), 5, red);
+  final image = await recorder.endRecording().toImage(96, 96);
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return bytes!.buffer.asUint8List();
 }
 
 Future<Uint8List> giftImage(Color color, {bool selected = false}) async {
@@ -352,7 +388,10 @@ class _MapPageState extends State<MapPage> {
   bool pendingReload = false;
   final gestureSubscriptions = <StreamSubscription<dynamic>>[];
   final giftImages = <(Color, bool), Uint8List>{};
+  Uint8List? winterWreathImage;
   double? clusterZoom;
+  WinterMapClusters? winterClusters;
+  String? clusterViewport;
   Future<void> refreshZoomClusters() async {
     if (!mounted || map == null) return;
     try {
@@ -580,6 +619,41 @@ class _MapPageState extends State<MapPage> {
         ),
       );
     }
+    final visible = rows.where((r) {
+      final p = storedPoint(r, venue);
+      return (closed || stateOf(r) != '종료') &&
+          (!wishesOnly || widget.data.wishes.contains(r['id'])) &&
+          distanceMeters(center.$1, center.$2, p.$1, p.$2) <= radius;
+    }).toList();
+    final available = visible.map((r) => r['id']).toSet();
+    final nextSelected = selected
+        .where((r) => available.contains(r['id']))
+        .map((r) => visible.firstWhere((v) => v['id'] == r['id']))
+        .toList();
+    if (mounted) setState(() => selected = nextSelected);
+    clusterZoom = (await map!.getCameraState()).zoom;
+    final pixels = await map!.pixelsForCoordinates(
+      visible.map((r) {
+        final p = storedPoint(r, venue);
+        return point(p.$1, p.$2);
+      }).toList(),
+    );
+    if (!mounted) return;
+    final winter = NanumiSeasonSettings.current.value == NanumiSeason.winter;
+    List<WinterMapClusterGroup>? nativeGroups;
+    if (winter) {
+      winterClusters ??= WinterMapClusters(map!);
+      nativeGroups = await winterClusters!.groups(visible, (row) {
+        final position = storedPoint(row, venue);
+        return point(position.$1, position.$2);
+      }, clusterZoom!);
+      if (!mounted || nativeGroups == null) return;
+    }
+    final groups = winter
+        ? nativeGroups!.map((group) => group.rows).toList()
+        : clusterScreenPoints(pixels.map((p) => (p.x, p.y)).toList())
+              .map((indices) => indices.map((i) => visible[i]).toList())
+              .toList();
     await manager!.deleteAll();
     markerRows.clear();
     await manager!.create(
@@ -604,29 +678,6 @@ class _MapPageState extends State<MapPage> {
         ),
       );
     }
-    final visible = rows.where((r) {
-      final p = storedPoint(r, venue);
-      return (closed || stateOf(r) != '종료') &&
-          (!wishesOnly || widget.data.wishes.contains(r['id'])) &&
-          distanceMeters(center.$1, center.$2, p.$1, p.$2) <= radius;
-    }).toList();
-    final available = visible.map((r) => r['id']).toSet();
-    final nextSelected = selected
-        .where((r) => available.contains(r['id']))
-        .map((r) => visible.firstWhere((v) => v['id'] == r['id']))
-        .toList();
-    if (mounted) setState(() => selected = nextSelected);
-    clusterZoom = (await map!.getCameraState()).zoom;
-    final pixels = await map!.pixelsForCoordinates(
-      visible.map((r) {
-        final p = storedPoint(r, venue);
-        return point(p.$1, p.$2);
-      }).toList(),
-    );
-    if (!mounted) return;
-    final groups = clusterScreenPoints(pixels.map((p) => (p.x, p.y)).toList())
-        .map((indices) => indices.map((i) => visible[i]).toList())
-        .toList();
     groups.sort(
       (a, b) => (a.any((r) => selected.any((v) => v['id'] == r['id'])) ? 1 : 0)
           .compareTo(
@@ -649,14 +700,28 @@ class _MapPageState extends State<MapPage> {
       );
       final annotation = await manager!.create(
         PointAnnotationOptions(
-          geometry: point(p.$1, p.$2),
-          image: image,
-          iconSize: isSelected
+          geometry: winter
+              ? nativeGroups!
+                    .firstWhere((item) => identical(item.rows, group))
+                    .geometry
+              : point(p.$1, p.$2),
+          image: winter && group.length > 1
+              ? (winterWreathImage ??= await wreathImage())
+              : image,
+          iconSize: winter && group.length > 1
+              ? .65
+              : isSelected
               ? (state == '진행 중' ? 0.82 : 0.72)
               : (state == '진행 중' ? 0.69 : 0.6),
-          iconOpacity: state == '종료' ? .55 : 1,
+          iconOpacity: winter && group.length > 1
+              ? 1
+              : state == '종료'
+              ? .55
+              : 1,
           textField: group.length > 1 ? '${group.length}' : null,
-          textOffset: const [1.1, -1.1],
+          textOffset: winter && group.length > 1
+              ? const [0, -.15]
+              : const [1.1, -1.1],
           textSize: 12,
           symbolSortKey: isSelected ? 10 : 1,
         ),
@@ -854,6 +919,14 @@ class _MapPageState extends State<MapPage> {
             MapWidget(
               styleUri: MapboxStyles.MAPBOX_STREETS,
               onMapIdleListener: (_) => refreshZoomClusters(),
+              onSourceDataLoadedListener: (event) {
+                if (event.id == WinterMapClusters.sourceId &&
+                    event.loaded == true &&
+                    winterClusters?.awaitingSource == true) {
+                  winterClusters!.awaitingSource = false;
+                  redraw();
+                }
+              },
               onStyleLoadedListener: (_) {
                 if (map != null) koreanLabels(map!);
               },

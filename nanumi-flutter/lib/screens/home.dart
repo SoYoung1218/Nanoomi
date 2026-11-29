@@ -1,6 +1,7 @@
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../home_concert_link.dart';
+import '../wish_overlay.dart';
 import '../app_palette.dart';
 import '../world_widgets.dart';
 import '../sticker_styles.dart';
@@ -983,6 +984,7 @@ class MyPage extends StatelessWidget {
         ('관심 아티스트 설정', Icons.star_border),
         ('이용 역할 변경', Icons.person_outline),
         if (data.giver) ('내가 등록한 나눔', Icons.card_giftcard),
+        ('계절 테마', Icons.palette_outlined),
         ('알림 설정', Icons.notifications_outlined),
         ('계정 관리', Icons.manage_accounts_outlined),
         ('문의사항', Icons.help_outline),
@@ -1000,6 +1002,39 @@ class MyPage extends StatelessWidget {
                 case '프로필 수정':
                   await route(c, ProfileSettingsPage(data: data));
                   updated();
+                case '계절 테마':
+                  final selectedSeason = await showDialog<NanumiSeason>(
+                    context: c,
+                    builder: (dialogContext) => SimpleDialog(
+                      title: const Text('계절 테마'),
+                      children: [
+                        for (final season in NanumiSeason.values)
+                          SimpleDialogOption(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, season),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    const ['봄', '여름', '가을', '겨울'][season.index],
+                                  ),
+                                ),
+                                if (NanumiSeasonSettings.current.value ==
+                                    season)
+                                  const Icon(Icons.check),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                  if (selectedSeason != null) {
+                    try {
+                      await NanumiSeasonSettings.select(selectedSeason);
+                    } catch (_) {
+                      if (c.mounted) notice(c, '계절 설정을 저장하지 못했어요.');
+                    }
+                  }
                 case '알림 설정':
                   await route(c, NotificationSettingsPage(data: data));
                 case '계정 관리':

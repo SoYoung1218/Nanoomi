@@ -19,6 +19,7 @@ class CompactPhotoGallery extends StatefulWidget {
 
 class _CompactPhotoGalleryState extends State<CompactPhotoGallery> {
   int selected = 0;
+
   @override
   Widget build(BuildContext context) {
     if (widget.urls.isEmpty) return const SizedBox.shrink();
@@ -30,17 +31,11 @@ class _CompactPhotoGalleryState extends State<CompactPhotoGallery> {
           borderRadius: BorderRadius.circular(18),
           child: ColoredBox(
             color: NanumiPalette.surface,
-            child: InkWell(
-              onTap: () => showDialog(
-                context: context,
-                builder: (context) => Dialog(
-                  child: InteractiveViewer(
-                    minScale: 1,
-                    maxScale: 5,
-                    child: photo(widget.urls[index]),
-                  ),
-                ),
-              ),
+            child: InteractiveViewer(
+              key: ValueKey(widget.urls[index]),
+              minScale: 1,
+              maxScale: 5,
+              trackpadScrollCausesScale: true,
               child: Semantics(
                 label: '${widget.label} 사진 ${index + 1} 확대',
                 button: true,
@@ -67,7 +62,7 @@ class _CompactPhotoGalleryState extends State<CompactPhotoGallery> {
                   selected: i == index,
                   label: '사진 ${i + 1} 선택',
                   child: InkWell(
-                    onTap: () => setState(() => selected = i),
+                    onTap: () => setState(() { selected = i; }),
                     borderRadius: BorderRadius.circular(11),
                     child: Container(
                       key: ValueKey('photo-choice-$i'),
@@ -195,3 +190,4 @@ class CompactPhotoGrid extends StatelessWidget {
     ),
   );
 }
+
