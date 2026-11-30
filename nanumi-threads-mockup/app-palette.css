@@ -1723,18 +1723,18 @@ html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::b
 html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::after{bottom:-8px;top:auto}
 html[data-season=summer] #app .ticket-season-art{width:100%;background-size:200px 22px}
 /* Unified selection colour for agencies, artists and home status tabs. */
-html[data-season] #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-current,
-html[data-season] #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite.is-current{
+html[data-season]:not([data-season=winter]) #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-current,
+html[data-season]:not([data-season=winter]) #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite.is-current{
  background:#9B435C;border-color:#9B435C;color:#FBF5F5;
 }
-html[data-season] #app .home-filter-card.is-current .home-filter-label{color:#FBF5F5}
-html[data-season] #app .home-filter-card.is-current .home-filter-check{background:#FBF5F5;color:#9B435C;border-color:#FBF5F5}
-html[data-season] #app .home-main .home-list-section .home-filter-header>.chips>.pill.on{background:#9B435C;border-color:#9B435C;color:#FBF5F5}
+html[data-season]:not([data-season=winter]) #app .home-filter-card.is-current .home-filter-label{color:#FBF5F5}
+html[data-season]:not([data-season=winter]) #app .home-filter-card.is-current .home-filter-check{background:#FBF5F5;color:#9B435C;border-color:#FBF5F5}
+html[data-season]:not([data-season=winter]) #app .home-main .home-list-section .home-filter-header>.chips>.pill.on{background:#9B435C;border-color:#9B435C;color:#FBF5F5}
 /* Keep the reference pale pink selection fill; rose only outlines it. */
-html[data-season] #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-current,
-html[data-season] #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite.is-current{background:#F4DFE5;border-color:#9B435C;color:var(--text)}
-html[data-season] #app .home-filter-card.is-current .home-filter-label{color:var(--text)}
-html[data-season] #app .home-main .home-list-section .home-filter-header>.chips>.pill.on{background:#F4DFE5;border-color:#9B435C;color:var(--text)}
+html[data-season]:not([data-season=winter]) #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-current,
+html[data-season]:not([data-season=winter]) #app .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite.is-current{background:#F4DFE5;border-color:#9B435C;color:var(--text)}
+html[data-season]:not([data-season=winter]) #app .home-filter-card.is-current .home-filter-label{color:var(--text)}
+html[data-season]:not([data-season=winter]) #app .home-main .home-list-section .home-filter-header>.chips>.pill.on{background:#F4DFE5;border-color:#9B435C;color:var(--text)}
 /* All seasonal tickets keep a continuous top and bottom edge. */
 html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::before,
 html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-stub::after,
@@ -2029,3 +2029,82 @@ html[data-season=winter] #app .map .giveaway-pin.selected.map-pulse:not(.cluster
 html[data-season="winter"] #app .map .marker.winter-wreath{width:44px!important;height:48px!important;min-width:44px!important;min-height:48px!important;padding:0 0 4px!important;display:flex;align-items:center;justify-content:center;border:0!important;border-radius:0!important;background:transparent url('map-cluster-wreath.svg') center/contain no-repeat!important;box-shadow:none!important;color:#01422B!important;overflow:visible}
 html[data-season="winter"] #app .map .marker.winter-wreath strong{font-size:15px;line-height:1;font-weight:800;color:#01422B}
 html[data-season="winter"] #app .map .marker.winter-wreath::before,html[data-season="winter"] #app .map .marker.winter-wreath::after{display:none!important}
+
+/* Winter keeps its original neutral torn stub instead of a spring-like pink tint. */
+html[data-season=winter] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:#DDE5E0;color:#01422B}
+html[data-season=winter] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-change){color:#01422B}
+
+/* Winter detail wish: short landing response and fixed green outline. */
+html[data-season=winter] #app main[data-screen=detail] .wish-button .wish-heart-icon{stroke:#01422B;stroke-width:1.5;fill:none}
+html[data-season=winter] #app main[data-screen=detail] .wish-button.is-saved .wish-heart-icon{fill:#A3161A;stroke:#01422B}
+html[data-season=winter] #app main[data-screen=detail] .wish-button.wish-add:not(.wish-reduced) .wish-heart-icon{animation:winter-wish-land 300ms ease-out both}
+html[data-season=winter] #app main[data-screen=detail] .wish-button .wish-particles{display:none}
+@keyframes winter-wish-land{0%{transform:translateY(-7px)}55%{transform:translateY(0)}78%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){html[data-season=winter] #app main[data-screen=detail] .wish-button .wish-heart-icon{animation:none!important}}
+
+html[data-season=winter] #app main[data-screen=detail] .wish-button{animation:none!important;transform:none!important}
+html[data-season=winter] #app main[data-screen=detail] .wish-button .wish-heart-icon{fill:#FBFBF9;stroke:#01422B!important;stroke-width:1.5px!important;transition:fill 200ms ease;animation:none!important}
+html[data-season=winter] #app main[data-screen=detail] .wish-button.is-saved .wish-heart-icon{fill:#A3161A}
+
+/* Selection fills the original gift outline without resizing or a surrounding halo. */
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple){opacity:1!important;filter:none}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift{width:24px;height:20px;opacity:1!important;background:var(--marker-state)!important;border-color:var(--marker-state)!important}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift::before{background:var(--marker-state)!important;border-color:var(--marker-state)!important}
+html[data-season=winter] #app .map .giveaway-pin.selected.map-pulse:not(.cluster):not(.multiple) .map-pin-visual{animation:none;transform:none;filter:none}
+
+/* White gift outline separates the selected filled marker from the map. */
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift{border:1.5px solid #FFFFFF!important}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift::before{border:1.5px solid #FFFFFF!important}
+
+/* Reference selected gift: red bow, white edge, status body and a soft shadow. */
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift i{color:#A3161A!important}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-pin-visual{filter:drop-shadow(0 2px 2px #01422B40)}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift{box-shadow:0 1px 3px #01422B20}
+
+/* All four winter marker states share their outline and selected fill token. */
+html[data-season=winter] #app .map .giveaway-pin.live{--marker-state:#A3161A}
+html[data-season=winter] #app .map .giveaway-pin.away{--marker-state:#B36B28}
+html[data-season=winter] #app .map .giveaway-pin.upcoming{--marker-state:#426E5E}
+html[data-season=winter] #app .map .giveaway-pin:is(.ended,.closed,.sold){--marker-state:#686E75}
+html[data-season=winter] #app .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift,html[data-season=winter] #app .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift::before{background:transparent!important;border-color:var(--marker-state)!important}
+html[data-season=winter] #app .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift i{color:var(--marker-state)!important}
+html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift,html[data-season=winter] #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .map-gift::before{background:var(--marker-state)!important;border-color:#FFFFFF!important}
+
+/* Inset equal index tabs beyond the list's rounded shoulders. */
+html[data-season=winter] #app .home-main .home-feed>.home-filter-header{left:24px;right:24px;width:auto;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px}
+html[data-season=winter] #app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),html[data-season=winter] #app .home-main .home-list-section .home-filter-header>.chips>.pill.on:nth-child(n),html[data-season=winter] #app .home-main .home-list-section .home-filter-header .bulk-refresh{height:34px;min-height:34px;max-height:34px;padding:4px 1px;border-radius:10px 10px 0 0;line-height:18px;font-size:11px;box-sizing:border-box;white-space:nowrap}
+html[data-season=winter] #app .home-main .home-filter-header>.home-filter-refresh{height:34px}
+html[data-season=winter] #app .home-main .home-filter-header .bulk-refresh>.icon{width:20px;height:20px}
+@media(max-width:360px){html[data-season=winter] #app .home-main .home-feed>.home-filter-header{left:20px;right:20px;column-gap:3px}html[data-season=winter] #app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n){font-size:10px;letter-spacing:-.4px}}
+
+/* Share winter geometry and interactions; retain each season's colours and artwork. */
+html[data-season]:not([data-season=winter]) #app .home-main .home-feed>.home-filter-header{left:24px;right:24px;width:auto;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px}
+html[data-season]:not([data-season=winter]) #app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n),html[data-season]:not([data-season=winter]) #app .home-main .home-list-section .home-filter-header>.chips>.pill.on:nth-child(n),html[data-season]:not([data-season=winter]) #app .home-main .home-list-section .home-filter-header .bulk-refresh{height:34px;min-height:34px;max-height:34px;padding:4px 1px;border-radius:10px 10px 0 0;line-height:18px;font-size:11px;box-sizing:border-box;white-space:nowrap}
+html[data-season]:not([data-season=winter]) #app .home-main .home-filter-header>.home-filter-refresh{height:34px}
+html[data-season]:not([data-season=winter]) #app .home-main .home-filter-header .bulk-refresh>.icon{width:20px;height:20px}
+html[data-season]:not([data-season=winter]) #app .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{width:30px;height:30px;transform:none;transition:fill 150ms ease}
+html[data-season]:not([data-season=winter]) #app .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol,html[data-season]:not([data-season=winter]) #app .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol path{fill:none!important;stroke:var(--marker-state)!important;stroke-width:1.5}
+html[data-season]:not([data-season=winter]) #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol,html[data-season]:not([data-season=winter]) #app .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol path{fill:var(--marker-state)!important;stroke:#FFFFFF!important;stroke-width:1.5}
+html[data-season]:not([data-season=winter]) #app .map .giveaway-pin .season-map-symbol path:not(:first-child){fill:none!important}
+html[data-season]:not([data-season=winter]) #app .map .giveaway-pin.selected:not(.cluster):not(.multiple){opacity:1;transform:none}
+@media(max-width:360px){html[data-season]:not([data-season=winter]) #app .home-main .home-feed>.home-filter-header{left:20px;right:20px;column-gap:3px}html[data-season]:not([data-season=winter]) #app .home-main .home-list-section .home-filter-header>.chips>.pill:nth-child(n){font-size:10px;letter-spacing:-.4px}}
+
+/* Interest owns the fill; active selection adds only an outline and check. */
+html[data-season]:not([data-season=winter]) #app .home-main .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist):not(.is-favorite){background:var(--surface)!important;box-shadow:none}
+html[data-season]:not([data-season=winter]) #app .home-main .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-current{border:2px solid var(--season-ink,var(--secondary));color:var(--text);transform:none}
+html[data-season]:not([data-season=winter]) #app .home-main .home-filter-card.is-current .home-filter-label{color:var(--text)}
+html[data-season]:not([data-season=winter]) #app .home-main .home-filter-card.is-current .home-filter-check{background:var(--season-ink,var(--secondary));color:var(--surface);border-color:var(--season-ink,var(--secondary))}
+
+/* Spring-only blossom details; picnic artwork stays in the My footer. */
+html[data-season=spring] #app .map .marker.spring-blossom-cluster{background:transparent url('season-spring-cluster.svg?v=five-blossoms') center/contain no-repeat!important;border:0;box-shadow:none;display:grid;place-items:center;padding:0!important;filter:drop-shadow(0 1px 2px #5B3F7A22)}
+html[data-season=spring] #app .spring-blossom-cluster .blossom-cluster-count{color:#FFFFFF;font-weight:800;line-height:1;text-shadow:0 1px 1px #5B3F7A55}
+html[data-season=spring] #app .wish-button .wish-heart-icon .spring-heart-body{fill:none!important;stroke:#9B435C!important;stroke-width:1.6}
+html[data-season=spring] #app .wish-button.is-saved .wish-heart-icon .spring-heart-body{fill:#9B435C!important}
+html[data-season=spring] #app .wish-button .spring-heart-petals{opacity:0;transform:translateY(-3px)}
+html[data-season=spring] #app .wish-button.is-saved .spring-heart-petals{opacity:1;transform:none;animation:spring-petal-settle 300ms ease-out both}
+html[data-season=spring] #app .wish-button .spring-heart-petals path{fill:#E7A6B5!important;stroke:#9B435C!important;stroke-width:.5}
+html[data-season=spring] #app main[data-screen=postComplete] .post-complete-message::before{content:'';display:block;margin:0 auto 6px;width:44px;height:44px;background:url('spring-complete-bud.svg') center/contain no-repeat;animation:spring-bud-open 500ms ease-out both}
+html[data-season=spring] #app .nav button.active img[src*='ui-spring-map-active']{animation:spring-bud-open 300ms ease-out both}
+@keyframes spring-petal-settle{from{opacity:0;transform:translateY(-5px) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes spring-bud-open{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){html[data-season=spring] #app .spring-heart-petals,html[data-season=spring] #app .post-complete-message::before,html[data-season=spring] #app .nav button.active img[src*='ui-spring-map-active']{animation:none!important}}

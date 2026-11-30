@@ -296,5 +296,45 @@ window.artistLogos = {
     "file": "artist-logo-xnghan.svg",
     "source": "https://xnghan-official.jp/",
     "white": false
+  },
+  "YAOCHEN": {
+    "file": "artist-logo-yaochen.png",
+    "source": "https://yaochen.jype.com/",
+    "assetSource": "https://d1meds70430yck.cloudfront.net/staff/6/files/gAAAAABqhA2Z6mfg3O-t0icSMHllItQdieWOt4vFQxWGLSzsRxswJ7wiO9cMCJBE071ncdgWM1I7cFT9glsQl3Jpft4Op4KeibFLgf38TPb_8WL-6e-9SQO38I86ChC6mqt9ujri47LbR12gwzg2OmwnTtubggvG5Q%3D%3D/c7be7a75744c1e9a2dd1f07f8913b838a88e3db8.png",
+    "alt": "YAOCHEN 공식 로고",
+    "white": false,
+    "official": true
+  },
+  "J.Y. Park": {
+    "file": "artist-logo-jypark.png",
+    "source": "https://jyp.jype.com/",
+    "assetSource": "https://d1meds70430yck.cloudfront.net/artists/jyp/main/1784720724493-81d7e8c0.png",
+    "alt": "J.Y. Park 공식 로고",
+    "white": false,
+    "official": true
+  },
+  "SANTOS BRAVOS": {
+    "file": "artist-logo-santos-bravos.svg",
+    "source": "https://santosbravos.com/",
+    "assetSource": "https://cdn.prod.website-files.com/68f1b0b13607fedfb44e2db2/69aaf5c493a5457ea660007e_SANTO%20BRAVO%201.svg",
+    "alt": "SANTOS BRAVOS 공식 로고",
+    "white": true,
+    "official": true
+  },
+  "MISAMO": {
+    "file": "artist-logo-misamo.svg",
+    "source": "https://www.twicejapan.com/feature/misamo",
+    "assetSource": "https://www.twicejapan.com/static/twice/official/feature/masterpiece/img/misamo.svg",
+    "alt": "MISAMO 공식 로고",
+    "white": true,
+    "official": true
+  },
+  "NCT": {
+    "file": "artist-logo-nct.svg",
+    "source": "https://nct-jp.net/",
+    "assetSource": "https://nct-jp.net/",
+    "alt": "NCT 공식 로고",
+    "white": false,
+    "official": true
   }
 };

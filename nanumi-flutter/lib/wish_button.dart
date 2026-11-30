@@ -39,11 +39,14 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
     if (!mounted || !widget.useOverlay || reduced || !motion.isAnimating) {
       return;
     }
+    if (!adding && NanumiSeasonTheme.of(context) == NanumiSeason.winter) return;
     removeOverlay();
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     final buttonBox = context.findRenderObject();
     final overlayBox = overlay?.context.findRenderObject();
-    if (overlay == null || buttonBox is! RenderBox || overlayBox is! RenderBox) {
+    if (overlay == null ||
+        buttonBox is! RenderBox ||
+        overlayBox is! RenderBox) {
       return;
     }
     final origin = overlayBox.globalToLocal(
@@ -107,8 +110,14 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
       milliseconds: reduced
           ? 120
           : adding
-          ? 800
-          : 400,
+          ? (widget.useOverlay &&
+                    NanumiSeasonTheme.of(context) == NanumiSeason.winter
+                ? 2800
+                : 800)
+          : (widget.useOverlay &&
+                    NanumiSeasonTheme.of(context) == NanumiSeason.winter
+                ? 200
+                : 400),
     );
     motion.forward(from: 0);
     if (widget.useOverlay) {
@@ -167,6 +176,16 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
       builder: (context, _) {
         final t = motion.value;
         final active = motion.isAnimating;
+        final winterDetail =
+            widget.useOverlay &&
+            NanumiSeasonTheme.of(context) == NanumiSeason.winter;
+        final drop = !active || reduced || !winterDetail || !adding
+            ? 0.0
+            : t < .55
+            ? -7 * (1 - Curves.easeIn.transform(t / .55))
+            : t < .78
+            ? -2 * Curves.easeOut.transform((t - .55) / .23)
+            : -2 * (1 - Curves.easeIn.transform((t - .78) / .22));
         final scale = !active
             ? 1.0
             : reduced
@@ -189,14 +208,29 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
                   elevation: 0,
                   shape: const CircleBorder(),
                 ),
-                icon: Transform.scale(
-                  scale: scale,
+                icon: Transform(
+                  alignment: Alignment.center,
+                  transform:
+                      Matrix4.translationValues(0, winterDetail ? 0 : drop, 0)
+                        ..scaleByDouble(
+                          winterDetail ? 1.0 : scale,
+                          winterDetail ? 1.0 : scale,
+                          1,
+                          1,
+                        ),
                   child: Opacity(
-                    opacity: active && reduced ? .65 + .35 * t : 1,
+                    opacity: !winterDetail && active && reduced
+                        ? .65 + .35 * t
+                        : 1,
                     child: Stack(
                       children: [
                         SvgPicture.asset(
-                          'assets/ui-heart.svg',
+                          winterDetail
+                              ? 'assets/ui-heart-winter-detail.svg'
+                              : NanumiSeasonTheme.of(context) ==
+                                    NanumiSeason.spring
+                              ? 'assets/ui-spring-heart.svg'
+                              : 'assets/ui-heart.svg',
                           width: 30,
                           height: 30,
                         ),
@@ -204,7 +238,12 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
                           Opacity(
                             opacity: active && !adding ? 1 - t : 1,
                             child: SvgPicture.asset(
-                              'assets/ui-heart-saved.svg',
+                              winterDetail
+                                  ? 'assets/ui-heart-winter-detail-saved.svg'
+                                  : NanumiSeasonTheme.of(context) ==
+                                        NanumiSeason.spring
+                                  ? 'assets/ui-spring-heart-active.svg'
+                                  : 'assets/ui-heart-saved.svg',
                               width: 30,
                               height: 30,
                             ),
