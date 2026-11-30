@@ -1,3 +1,7 @@
+import '../wish_overlay.dart';
+
+import 'package:flutter_svg/flutter_svg.dart';
+
 import '../app_palette.dart';
 import '../compact_photos.dart';
 
@@ -710,6 +714,24 @@ class PostComplete extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         const Center(child: NumiScene(size: 170)),
+        if (NanumiSeasonTheme.of(c) == NanumiSeason.spring)
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: .5, end: 1),
+            duration: Duration(
+              milliseconds: MediaQuery.of(c).disableAnimations ? 0 : 500,
+            ),
+            child: SvgPicture.asset(
+              'assets/spring-complete-bud.svg',
+              width: 44,
+              height: 44,
+            ),
+            builder: (_, value, child) => Center(
+              child: Opacity(
+                opacity: value,
+                child: Transform.scale(scale: value, child: child),
+              ),
+            ),
+          ),
         const Text(
           '나눔이 등록되었어요!',
           textAlign: TextAlign.center,

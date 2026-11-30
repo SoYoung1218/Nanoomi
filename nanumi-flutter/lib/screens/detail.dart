@@ -26,6 +26,8 @@ class _DetailPageState extends State<DetailPage> {
   RecordData? row;
   Object? error;
   bool busy = false;
+  DateTime? quantityCheckedAt;
+  int loadVersion = 0;
   @override
   void initState() {
     super.initState();
@@ -33,16 +35,18 @@ class _DetailPageState extends State<DetailPage> {
   }
 
   Future<void> load() async {
+    final request = ++loadVersion;
     try {
       final r = await widget.data.get(widget.id);
-      if (mounted) {
+      if (mounted && request == loadVersion) {
         setState(() {
           row = r;
+          if (r != null) quantityCheckedAt = DateTime.now();
           error = r == null ? '게시물을 찾을 수 없어요.' : null;
         });
       }
     } catch (e) {
-      if (mounted) setState(() => error = e);
+      if (mounted && request == loadVersion) setState(() => error = e);
     }
   }
 
@@ -125,8 +129,7 @@ class _DetailPageState extends State<DetailPage> {
             onPressed: () async {
               if (widget.data.uid == null) {
                 widget.data.pendingWish = widget.id;
-                widget.data.pendingDestination =
-                    'detail:${widget.id}';
+                widget.data.pendingDestination = 'detail:${widget.id}';
               }
               if (await widget.requireLogin()) {
                 try {
@@ -187,7 +190,14 @@ class _DetailPageState extends State<DetailPage> {
                     ('나눔 장소', r['place']),
                     ('전체 수량', '${r['total']}개'),
                     ('남은 수량', '${r['remaining']}개'),
-                    ('마지막 수량 갱신', quantityWhen(r['quantity_updated_at'])),
+                    (
+                      '마지막 수량 갱신',
+                      quantityWhen(
+                        quantityCheckedAt?.toIso8601String() ??
+                            r['quantity_updated_at'] ??
+                            r['updated_at'],
+                      ),
+                    ),
                   ])
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),

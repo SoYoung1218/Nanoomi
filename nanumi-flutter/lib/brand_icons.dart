@@ -1,3 +1,4 @@
+import 'wish_overlay.dart';
 import 'app_palette.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -68,12 +69,16 @@ class _NanumiIconState extends State<NanumiIcon>
 
   @override
   Widget build(BuildContext context) {
-    final variant = widget.selected && ['home', 'heart'].contains(widget.name)
+    final spring =
+        NanumiSeasonTheme.of(context) == NanumiSeason.spring &&
+        ['map', 'heart'].contains(widget.name);
+    final variant =
+        widget.selected && (['home', 'heart'].contains(widget.name) || spring)
         ? '-active'
         : '';
     final image = ExcludeSemantics(
       child: SvgPicture.asset(
-        'assets/ui-${widget.name}$variant.svg',
+        'assets/ui-${spring ? 'spring-' : ''}${widget.name}$variant.svg',
         width: widget.size,
         height: widget.size,
       ),

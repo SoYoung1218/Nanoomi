@@ -64,7 +64,7 @@ class WishOverlayPainter extends CustomPainter {
             NanumiSeason.spring => 3,
             NanumiSeason.summer => 2,
             NanumiSeason.autumn => 1,
-            NanumiSeason.winter => 5,
+            NanumiSeason.winter => 44,
           };
     final color = switch (season) {
       NanumiSeason.spring => const Color(0xffe7a6b5),
@@ -75,7 +75,9 @@ class WishOverlayPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     for (var i = 0; i < count; i++) {
-      final p = ((t - i * .06) / (1 - i * .06)).clamp(0.0, 1.0);
+      final winterHearts = adding && season == NanumiSeason.winter;
+      final delay = winterHearts ? (i % 8) * .025 : i * .06;
+      final p = ((t - delay) / (1 - delay)).clamp(0.0, 1.0);
       if (p == 0 || p == 1) continue;
       final direction = count == 1 ? -.5 : -1.0 + 2 * i / (count - 1);
       final x =
@@ -85,17 +87,50 @@ class WishOverlayPainter extends CustomPainter {
       final y = adding
           ? -math.sin(p * math.pi * .8) * (48 + i * 10) + p * p * 24
           : p * 30;
-      final alpha = (math.sin(p * math.pi) * (adding ? .85 : .5)).clamp(
-        0.0,
-        1.0,
-      );
-      final paint = Paint()..color = color.withValues(alpha: alpha);
+      final alpha =
+          (winterHearts
+                  ? (p < .08
+                        ? p / .08 * .8
+                        : p > .60
+                        ? (1 - p) / .40 * .8
+                        : .8)
+                  : math.sin(p * math.pi) * (adding ? .85 : .5))
+              .clamp(0.0, 1.0);
+      final particleColor = adding && season == NanumiSeason.winter
+          ? [
+              const Color(0xffa3161a),
+              const Color(0xffa3161a),
+              const Color(0xfffbfbf9),
+              const Color(0xffc4d2cc),
+            ][i % 4]
+          : color;
+      final paint = Paint()..color = particleColor.withValues(alpha: alpha);
       canvas.save();
       // App-bar buttons need the burst below them to remain visible.
       final visibleY = adding && origin.dy < 100 ? -y : y;
-      canvas.translate(origin.dx + x, origin.dy + visibleY);
+      if (winterHearts) {
+        final startX = size.width * (.05 + ((i * 37) % 91) / 100);
+        final startY = -32.0 - (i ~/ 11) * 38;
+        final floor = size.height - 88;
+        final bounce = ((p - .60) / .40).clamp(0.0, 1.0);
+        final landing = p < .60
+            ? startY + (floor - startY) * Curves.easeIn.transform(p / .60)
+            : floor -
+                  math.sin(bounce * math.pi * 3).abs() *
+                      (1 - bounce) *
+                      (70 + (i * 73 % 181));
+        canvas.translate(startX + math.sin(p * math.pi * 2 + i) * 22, landing);
+      } else {
+        canvas.translate(origin.dx + x, origin.dy + visibleY);
+      }
       canvas.rotate(direction * p * .8);
-      canvas.scale(adding ? 1.0 : .5);
+      canvas.scale(
+        winterHearts
+            ? 2.0 + (i % 3) * .22
+            : adding
+            ? 1.0
+            : .5,
+      );
       final path = Path();
       if (!adding) {
         canvas.drawCircle(Offset.zero, 2.5 * (1 - p), paint);
@@ -125,6 +160,12 @@ class WishOverlayPainter extends CustomPainter {
         path.cubicTo(-18, -3, -6, -13, 0, -5);
         path.cubicTo(6, -13, 18, -3, 0, 8);
         canvas.drawPath(path, paint);
+        if (winterHearts) {
+          canvas.drawPath(path, Paint()
+            ..color = const Color(0xff01422b).withValues(alpha: alpha * .45)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = .6);
+        }
       }
       canvas.restore();
     }

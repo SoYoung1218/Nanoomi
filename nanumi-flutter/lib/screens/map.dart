@@ -106,60 +106,36 @@ Future<Uint8List> giftImage(Color color, {bool selected = false}) async {
   final rec = ui.PictureRecorder();
   final paint = Paint()..color = color;
   final c = Canvas(rec);
-  if (selected) {
-    const center = Offset(48, 48);
-    c.drawCircle(
-      center,
-      42,
-      Paint()..color = Color.lerp(Colors.white, color, .25)!,
-    );
-    c.drawCircle(
-      center,
-      44,
-      Paint()
-        ..color = Colors.white.withValues(alpha: .94)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4,
-    );
-    c.drawCircle(
-      center,
-      41,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
-    );
-  }
   // Equal padding in both states keeps the gift centered at its registered coordinate.
   c.translate(16, 16);
-  c.drawShadow(
-    Path()..addRRect(
+  if (selected) {
+    c.drawShadow(
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(6, 18, 52, 38),
+          const Radius.circular(5),
+        ),
+      ),
+      const Color(0x5501422b),
+      3,
+      true,
+    );
+    c.drawRRect(
       RRect.fromRectAndRadius(
-        const Rect.fromLTWH(6, 18, 52, 38),
+        const Rect.fromLTWH(10, 24, 44, 32),
         const Radius.circular(5),
       ),
-    ),
-    color == colorsForStatus('진행 중').marker
-        ? colorsForStatus('진행 중').marker.withValues(alpha: .53)
-        : const Color(0x44305c42),
-    color == colorsForStatus('진행 중').marker ? 5 : 2,
-    true,
-  );
-  c.drawRRect(
-    RRect.fromRectAndRadius(
-      const Rect.fromLTWH(10, 24, 44, 32),
-      const Radius.circular(5),
-    ),
-    paint,
-  );
-  c.drawRRect(
-    RRect.fromRectAndRadius(
-      const Rect.fromLTWH(6, 18, 52, 12),
-      const Radius.circular(3),
-    ),
-    paint,
-  );
-  paint.color = Colors.white;
+      paint,
+    );
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(6, 18, 52, 12),
+        const Radius.circular(3),
+      ),
+      paint,
+    );
+  }
+  paint.color = selected ? Colors.white : color;
   paint.style = PaintingStyle.stroke;
   paint.strokeWidth = 4;
   c.drawRRect(
@@ -177,10 +153,11 @@ Future<Uint8List> giftImage(Color color, {bool selected = false}) async {
     paint,
   );
   paint.style = PaintingStyle.fill;
-  paint.color = selected ? const Color(0xffa3161a) : Colors.white;
+  paint.color = selected ? Colors.white : color;
   c.drawRect(const Rect.fromLTWH(29, 18, 6, 38), paint);
   paint.style = PaintingStyle.stroke;
   paint.strokeWidth = 4;
+  paint.color = selected ? const Color(0xffa3161a) : color;
   c.drawOval(const Rect.fromLTWH(17, 5, 16, 14), paint);
   c.drawOval(const Rect.fromLTWH(32, 5, 16, 14), paint);
   final image = await rec.endRecording().toImage(96, 96);
@@ -389,6 +366,7 @@ class _MapPageState extends State<MapPage> {
   final gestureSubscriptions = <StreamSubscription<dynamic>>[];
   final giftImages = <(Color, bool), Uint8List>{};
   Uint8List? winterWreathImage;
+  int? focusedMarkerId;
   double? clusterZoom;
   WinterMapClusters? winterClusters;
   String? clusterViewport;
@@ -621,7 +599,8 @@ class _MapPageState extends State<MapPage> {
     }
     final visible = rows.where((r) {
       final p = storedPoint(r, venue);
-      return (closed || stateOf(r) != '종료') &&
+      return (focusedMarkerId == null || r['id'] == focusedMarkerId) &&
+          (closed || stateOf(r) != '종료') &&
           (!wishesOnly || widget.data.wishes.contains(r['id'])) &&
           distanceMeters(center.$1, center.$2, p.$1, p.$2) <= radius;
     }).toList();
@@ -632,28 +611,15 @@ class _MapPageState extends State<MapPage> {
         .toList();
     if (mounted) setState(() => selected = nextSelected);
     clusterZoom = (await map!.getCameraState()).zoom;
-    final pixels = await map!.pixelsForCoordinates(
-      visible.map((r) {
-        final p = storedPoint(r, venue);
-        return point(p.$1, p.$2);
-      }).toList(),
-    );
     if (!mounted) return;
     final winter = NanumiSeasonSettings.current.value == NanumiSeason.winter;
-    List<WinterMapClusterGroup>? nativeGroups;
-    if (winter) {
-      winterClusters ??= WinterMapClusters(map!);
-      nativeGroups = await winterClusters!.groups(visible, (row) {
-        final position = storedPoint(row, venue);
-        return point(position.$1, position.$2);
-      }, clusterZoom!);
-      if (!mounted || nativeGroups == null) return;
-    }
-    final groups = winter
-        ? nativeGroups!.map((group) => group.rows).toList()
-        : clusterScreenPoints(pixels.map((p) => (p.x, p.y)).toList())
-              .map((indices) => indices.map((i) => visible[i]).toList())
-              .toList();
+    winterClusters ??= WinterMapClusters(map!);
+    final nativeGroups = await winterClusters!.groups(visible, (row) {
+      final position = storedPoint(row, venue);
+      return point(position.$1, position.$2);
+    }, clusterZoom!);
+    if (!mounted || nativeGroups == null) return;
+    final groups = nativeGroups.map((group) => group.rows).toList();
     await manager!.deleteAll();
     markerRows.clear();
     await manager!.create(
@@ -685,12 +651,14 @@ class _MapPageState extends State<MapPage> {
           ),
     );
     for (final group in groups) {
-      final p = storedPoint(group.first, venue), state = stateOf(group.first);
-      final color = state == '진행 중'
-          ? const Color(0xff01422b)
-          : state == '종료'
-          ? const Color(0xff9cadb8)
-          : colorsForStatus(state).marker;
+      final state = stateOf(group.first);
+      final color = switch (state) {
+        '진행 중' => const Color(0xffa3161a),
+        '자리 비움' => const Color(0xffb36b28),
+        '예정' => const Color(0xff426e5e),
+        '종료' => const Color(0xff686e75),
+        _ => colorsForStatus(state).marker,
+      };
       final isSelected =
           group.length == 1 &&
           group.any((r) => selected.any((v) => v['id'] == r['id']));
@@ -700,20 +668,18 @@ class _MapPageState extends State<MapPage> {
       );
       final annotation = await manager!.create(
         PointAnnotationOptions(
-          geometry: winter
-              ? nativeGroups!
-                    .firstWhere((item) => identical(item.rows, group))
-                    .geometry
-              : point(p.$1, p.$2),
+          geometry: nativeGroups
+              .firstWhere((item) => identical(item.rows, group))
+              .geometry,
           image: winter && group.length > 1
               ? (winterWreathImage ??= await wreathImage())
               : image,
           iconSize: winter && group.length > 1
               ? .65
-              : isSelected
-              ? (state == '진행 중' ? 0.82 : 0.72)
               : (state == '진행 중' ? 0.69 : 0.6),
-          iconOpacity: winter && group.length > 1
+          iconOpacity: isSelected
+              ? 1
+              : winter && group.length > 1
               ? 1
               : state == '종료'
               ? .55
@@ -945,13 +911,32 @@ class _MapPageState extends State<MapPage> {
                   onTap: (a) {
                     if (mounted) {
                       setState(() => selected = markerRows[a.id] ?? []);
+                      focusedMarkerId = selected.length == 1
+                          ? selected.first['id'] as int
+                          : null;
                       draw();
+                      if (focusedMarkerId != null) {
+                        final p = storedPoint(selected.first, venue);
+                        m.setCamera(
+                          CameraOptions(
+                            center: point(p.$1, p.$2),
+                            zoom: 16.5,
+                            padding: MbxEdgeInsets(
+                              top: 24,
+                              left: 24,
+                              bottom: 260,
+                              right: 24,
+                            ),
+                          ),
+                        );
+                      }
                     }
                   },
                 );
                 gestureSubscriptions.add(
                   m.gestures.pan.gestureEvents.listen((_) {
                     if (mounted && selected.isNotEmpty) {
+                      focusedMarkerId = null;
                       setState(() => selected = []);
                       draw();
                     }

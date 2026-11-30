@@ -16,6 +16,25 @@ window.NanumiWishMotion=class {
     },state.duration);
   }
   clearOverlay(id){const item=this.overlays.get(id);if(!item)return;clearTimeout(item.timer);item.node.remove();this.overlays.delete(id);}
+  winterRemove(){this.clearOverlay('winter-detail-hearts');}
+  winterHearts(){
+    const id='winter-detail-hearts';this.clearOverlay(id);if(this.reduced())return;
+    const app=document.querySelector('#app'),bounds=app.getBoundingClientRect();
+    const layer=document.createElement('div');layer.className='winter-detail-heart-overlay';layer.setAttribute('aria-hidden','true');
+    Object.assign(layer.style,{position:'fixed',left:bounds.left+'px',top:Math.max(0,bounds.top)+'px',width:bounds.width+'px',bottom:'0',overflow:'hidden',pointerEvents:'none',zIndex:'1000'});document.body.append(layer);
+    for(let i=0;i<44;i++){
+      const heart=document.createElement('span');
+      heart.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" stroke="#01422B" stroke-opacity=".45" stroke-width=".6"><path d="M12 21C8 18 2 13 2 7.5a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3C22 13 16 18 12 21Z"/></svg>';
+      Object.assign(heart.style,{position:'absolute',left:(5+(i*37)%91)+'%',top:(-60-Math.floor(i/11)*38)+'px',width:(38+i%3*6)+'px',height:(38+i%3*6)+'px',color:['#A3161A','#A3161A','#FBFBF9','#C4D2CC'][i%4],opacity:'0'});layer.append(heart);
+      const startY=-60-Math.floor(i/11)*38,floor=layer.getBoundingClientRect().height-100;
+      const frames=Array.from({length:81},(_,j)=>{const t=j/80;
+        const bounce=Math.max(0,(t-.60)/.40);
+        const y=t<.60?startY+(floor-startY)*Math.pow(t/.60,2):floor-Math.abs(Math.sin(bounce*Math.PI*3))*(1-bounce)*(70+(i*73%181));
+        return {transform:'translate('+Math.sin(t*Math.PI*2+i)*18+'px,'+(y-startY)+'px) rotate('+Math.sin(t*Math.PI*3+i)*10+'deg)',opacity:t<.08?t/.08*.8:t>.60?(1-t)/.40*.8:.8,offset:t};});
+      heart.animate(frames,{duration:2700,delay:(i%8)*45,easing:'linear',fill:'both'});
+    }
+    const timer=setTimeout(()=>this.clearOverlay(id),3100);this.overlays.set(id,{node:layer,timer});
+  }
   springRain(){
     const id='spring-detail-rain';this.clearOverlay(id);if(this.reduced())return;
     const layer=document.createElement('div');layer.className='spring-wish-overlay spring-detail-rain';layer.setAttribute('aria-hidden','true');
