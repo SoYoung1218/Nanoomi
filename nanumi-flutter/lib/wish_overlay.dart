@@ -8,7 +8,14 @@ enum NanumiSeason { spring, summer, autumn, winter }
 
 /// Shared preference drives the detail effect without changing status colours.
 abstract final class NanumiSeasonSettings {
-  static final current = ValueNotifier<NanumiSeason>(NanumiSeason.winter);
+  static NanumiSeason calendarSeason([DateTime? date]) {
+    final month = (date ?? DateTime.now()).toUtc().add(const Duration(hours: 9)).month;
+    if (month >= 3 && month <= 5) return NanumiSeason.spring;
+    if (month >= 6 && month <= 8) return NanumiSeason.summer;
+    if (month >= 9 && month <= 11) return NanumiSeason.autumn;
+    return NanumiSeason.winter;
+  }
+  static final current = ValueNotifier<NanumiSeason>(calendarSeason());
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final name = prefs.getString('nanumi-season');
@@ -16,7 +23,7 @@ abstract final class NanumiSeasonSettings {
         NanumiSeason.values
             .where((season) => season.name == name)
             .firstOrNull ??
-        NanumiSeason.winter;
+        calendarSeason();
   }
 
   static Future<void> select(NanumiSeason season) async {
