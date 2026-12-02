@@ -262,11 +262,6 @@ class _RequestDetailState extends State<RequestDetail> {
       title: const Text('요청 상세'),
       actions: [
         TextButton(onPressed: () => exitToMy(c), child: const Text('나가기')),
-        IconButton(
-          tooltip: '처리 결과 새로고침',
-          onPressed: () => setState(load),
-          icon: const Icon(Icons.refresh),
-        ),
       ],
     ),
     body: FutureBuilder(
@@ -281,13 +276,15 @@ class _RequestDetailState extends State<RequestDetail> {
         return ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            Chip(label: Text(r['status'], style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800))),
+            const SizedBox(height: 16),
             Text(
               r['title'],
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             Text('${r['type']} · ${when(r['created_at'])}'),
             const SizedBox(height: 18),
-            Chip(label: Text(r['status'])),
+
             Text(r['body'], style: const TextStyle(height: 1.7)),
             const SizedBox(height: 24),
             const Text(
@@ -300,7 +297,7 @@ class _RequestDetailState extends State<RequestDetail> {
                   : r['result'],
             ),
             const SizedBox(height: 24),
-            NButton('최신 처리 결과 확인', () => setState(load), outlined: true),
+
           ],
         );
       },

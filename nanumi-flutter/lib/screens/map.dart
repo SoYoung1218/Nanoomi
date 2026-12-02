@@ -578,31 +578,13 @@ class _MapPageState extends State<MapPage> {
   Future<void> drawMarkers() async {
     if (!mounted || manager == null || map == null) return;
     final center = searchCenter;
-    if (radiusManager != null) {
-      await radiusManager!.deleteAll();
-      await radiusManager!.create(
-        PolygonAnnotationOptions(
-          geometry: Polygon(
-            coordinates: [
-              radiusRing(
-                center.$1,
-                center.$2,
-                radius,
-              ).map((p) => Position(p[0], p[1])).toList(),
-            ],
-          ),
-          fillColor: primary.toARGB32(),
-          fillOpacity: .12,
-          fillOutlineColor: primary.toARGB32(),
-        ),
-      );
-    }
+    if (radiusManager != null) await radiusManager!.deleteAll();
     final visible = rows.where((r) {
       final p = storedPoint(r, venue);
       return (focusedMarkerId == null || r['id'] == focusedMarkerId) &&
           (closed || stateOf(r) != '종료') &&
           (!wishesOnly || widget.data.wishes.contains(r['id'])) &&
-          distanceMeters(center.$1, center.$2, p.$1, p.$2) <= radius;
+          (!useUserCenter || distanceMeters(center.$1, center.$2, p.$1, p.$2) <= radius);
     }).toList();
     final available = visible.map((r) => r['id']).toSet();
     final nextSelected = selected
@@ -676,7 +658,7 @@ class _MapPageState extends State<MapPage> {
               : image,
           iconSize: winter && group.length > 1
               ? .65
-              : (state == '진행 중' ? 0.69 : 0.6),
+              : (state == '진행 중' ? 0.69 : 0.6) * (winter ? 1 : .87) * (isSelected && group.length == 1 ? 1.15 : 1),
           iconOpacity: isSelected
               ? 1
               : winter && group.length > 1
@@ -911,24 +893,19 @@ class _MapPageState extends State<MapPage> {
                   onTap: (a) {
                     if (mounted) {
                       setState(() => selected = markerRows[a.id] ?? []);
-                      focusedMarkerId = selected.length == 1
-                          ? selected.first['id'] as int
-                          : null;
+                      focusedMarkerId = null;
                       draw();
-                      if (focusedMarkerId != null) {
-                        final p = storedPoint(selected.first, venue);
-                        m.setCamera(
-                          CameraOptions(
-                            center: point(p.$1, p.$2),
-                            zoom: 16.5,
-                            padding: MbxEdgeInsets(
-                              top: 24,
-                              left: 24,
-                              bottom: 260,
-                              right: 24,
-                            ),
-                          ),
-                        );
+                      if (selected.length == 1) {
+                        final row = selected.first;
+                        final position = storedPoint(row, venue);
+                        m.getCameraState().then((camera) {
+                          if (!mounted || selected.length != 1 || selected.first['id'] != row['id']) return;
+                          m.setCamera(CameraOptions(
+                            center: point(position.$1, position.$2),
+                            zoom: camera.zoom < 17 ? 17 : camera.zoom,
+                            padding: MbxEdgeInsets(top: 24, left: 24, bottom: 260, right: 24),
+                          ));
+                        });
                       }
                     }
                   },

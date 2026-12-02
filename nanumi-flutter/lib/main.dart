@@ -157,6 +157,9 @@ class _AppGateState extends State<AppGate> {
     super.initState();
     load();
     sub = store.client.auth.onAuthStateChange.listen((s) {
+      if (s.event == AuthChangeEvent.signedIn) {
+        unawaited(NanumiSeasonSettings.load());
+      }
       if (s.event == AuthChangeEvent.signedIn ||
           s.event == AuthChangeEvent.signedOut) {
         member(welcome: s.event == AuthChangeEvent.signedIn);

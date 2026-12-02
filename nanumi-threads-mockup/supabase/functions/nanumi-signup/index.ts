@@ -2,7 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const allowedRedirects = new Set([
  'http://127.0.0.1:18081/', 'http://127.0.0.1:18083/',
- 'http://127.0.0.1:18084/', 'kr.nanumi.app://login-callback/',
+ 'http://127.0.0.1:18084/', 'http://127.0.0.1:18088/',
+ 'http://localhost:18088/', 'kr.nanumi.app://login-callback/',
 ]);
 const headers = {
  'Access-Control-Allow-Origin': '*',
