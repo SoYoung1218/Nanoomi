@@ -41,8 +41,8 @@
   ],
   "runtimeRoot": "../..",
   "sharedCode": [
-    "../../app.js",
-    "../../app-palette.css"
+    "../../assets/js/app.js",
+    "../../assets/css/app-palette.css"
   ],
   "flutterProject": "../../nanumi-flutter"
 }

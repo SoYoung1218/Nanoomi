@@ -1,6 +1,6 @@
 'use strict';
 // Local preview fixtures only. Nothing in this adapter writes fixtures to Supabase.
-if (location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+if (location.protocol==='file:'||['localhost','127.0.0.1','[::1]','172.20.10.2'].includes(location.hostname)) {
   window.NanumiLocalFeed = class {
     constructor(real, artists, fallbackEvents) {
       this.real=real;this.artists=artists;this.fallbackEvents=fallbackEvents;this.rows=[];
