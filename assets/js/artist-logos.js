@@ -24,13 +24,13 @@ window.artistLogos = {
     "white": false
   },
   "BLACKPINK": {
-    "file": "artist-logo-5.webp",
+    "file": "assets/images/artist-logo-5.webp",
     "source": "https://namu.wiki/w/BLACKPINK",
     "alt": "BLACKPINK 로고 검정",
     "white": false
   },
   "BOY STORY": {
-    "file": "artist-logo-6.webp",
+    "file": "assets/images/artist-logo-6.webp",
     "source": "https://namu.wiki/w/BOY%20STORY",
     "alt": "BS LOGO OFFICIAL...",
     "white": false
@@ -48,7 +48,7 @@ window.artistLogos = {
     "white": true
   },
   "CIIU": {
-    "file": "artist-logo-9.webp",
+    "file": "assets/images/artist-logo-9.webp",
     "source": "https://namu.wiki/w/CIIU",
     "alt": "奔赴少年CIIU 로고",
     "white": false
@@ -132,7 +132,7 @@ window.artistLogos = {
     "white": false
   },
   "NCT 127": {
-    "file": "artist-logo-23.webp",
+    "file": "assets/images/artist-logo-23.webp",
     "source": "https://namu.wiki/w/NCT%20127",
     "alt": "NCT 127 로고",
     "white": true
