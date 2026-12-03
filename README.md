@@ -54,3 +54,12 @@ Supabase 설정은 `auth-config.js`, 스키마 변경은 `supabase/migrations`�
 ### SVG 폴더
 
 저장소 최상위에 흩어져 있던 웹 SVG는 `assets/svg/` 한 폴더로 이동했습니다. 앱 참조 경로도 함께 변경했습니다. Flutter 전용 SVG는 실행 설정에 맞춰 `nanumi-flutter/assets/`에 유지합니다.
+
+### 웹 파일 위치
+
+- `assets/css/`: 화면 스타일
+- `assets/js/`: 앱 동작과 연결 설정
+- `assets/images/`: WEBP 사진
+- `assets/svg/`: SVG 장식과 아이콘
+
+웹 시작 파일은 루트 `index.html`입니다. Flutter 실행 위치는 기존 `nanumi-flutter/`를 유지합니다.
