@@ -2,7 +2,7 @@
 body:has(.account-entry),#app:has(.account-entry){background:#F0F8F2}
 .main:is([data-screen=signup],[data-screen=email-login]){background:#F0F8F2;padding-top:20px}
 .auth.account-entry{position:relative;isolation:isolate;max-width:440px;padding-bottom:94px;min-height:calc(100dvh - 40px)}
-.account-entry::after{content:"";position:absolute;left:-18px;right:-18px;bottom:0;height:90px;z-index:-1;pointer-events:none;background:url('account-garden.svg') center bottom/100% 100% no-repeat}
+.account-entry::after{content:"";position:absolute;left:-18px;right:-18px;bottom:0;height:90px;z-index:-1;pointer-events:none;background:url('assets/svg/account-garden.svg') center bottom/100% 100% no-repeat}
 .account-entry .account-top{margin-bottom:18px}
 .account-entry .account-top>span{visibility:hidden}
 .account-entry .account-top .account-back{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:10px;border:0;border-radius:50%;background:#D8EFD9;color:#17543A;box-shadow:none}
