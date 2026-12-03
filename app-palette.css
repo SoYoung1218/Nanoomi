@@ -641,7 +641,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app .map-event-button .map-venue-chevron{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:none}
 
 /* Evergreen wreath clusters: broad cream centers keep the count readable. */
-#app .map .marker.regional-pin{width:76px;height:82px;min-width:76px;min-height:82px;padding:0 0 6px;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;overflow:visible;background:transparent url('map-cluster-wreath.svg') center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 2px 2px #01422B18);transform-origin:50% 46%}
+#app .map .marker.regional-pin{width:76px;height:82px;min-width:76px;min-height:82px;padding:0 0 6px;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;overflow:visible;background:transparent url('map-cluster-wreath.svg?v=lavender-2') center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 2px 2px #01422B18);transform-origin:50% 46%}
 #app .map .marker.regional-pin::before,#app .map .marker.regional-pin::after{display:none}
 #app .map .marker.regional-pin>strong{position:relative;inset:auto;margin:0;padding:0;color:#01422B;font-weight:800;font-size:26px;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 
@@ -2026,7 +2026,7 @@ html[data-season=winter] #app .map .giveaway-pin.selected.map-pulse:not(.cluster
 @keyframes winter-gift-select-pop{0%{transform:scale(.94)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){html[data-season=winter] #app .map .giveaway-pin:not(.cluster):not(.multiple) .map-gift{transition:none}html[data-season=winter] #app .map .giveaway-pin.selected.map-pulse:not(.cluster):not(.multiple) .map-pin-visual{animation:none}}
 /* Winter clusters retain native grouping and use the existing wreath artwork. */
-html[data-season="winter"] #app .map .marker.winter-wreath{width:44px!important;height:48px!important;min-width:44px!important;min-height:48px!important;padding:0 0 4px!important;display:flex;align-items:center;justify-content:center;border:0!important;border-radius:0!important;background:transparent url('map-cluster-wreath.svg') center/contain no-repeat!important;box-shadow:none!important;color:#01422B!important;overflow:visible}
+html[data-season="winter"] #app .map .marker.winter-wreath{width:44px!important;height:48px!important;min-width:44px!important;min-height:48px!important;padding:0 0 4px!important;display:flex;align-items:center;justify-content:center;border:0!important;border-radius:0!important;background:transparent url('map-cluster-wreath.svg?v=lavender-2') center/contain no-repeat!important;box-shadow:none!important;color:#01422B!important;overflow:visible}
 html[data-season="winter"] #app .map .marker.winter-wreath strong{font-size:15px;line-height:1;font-weight:800;color:#01422B}
 html[data-season="winter"] #app .map .marker.winter-wreath::before,html[data-season="winter"] #app .map .marker.winter-wreath::after{display:none!important}
 
