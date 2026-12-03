@@ -408,7 +408,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app .my-giveaways .mine-updated{display:block;margin-top:8px;text-align:right;font-size:12px;color:#426E5E}
 
 /* Natural wrinkled paper in the requested sage background. */
-#app:has(.home-main){--home-paper-texture:url('../.././paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app:has(.home-main){--home-paper-texture:url('../.././assets/images/paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
 :root #app .main.home-main{background:transparent}
 #app:has(.home-main)>.top,#app:has(.home-main)>.nav{background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
 #app .home-main .home-feed{background:#F4F1EA55}
@@ -424,7 +424,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app .home-main .home-feed{position:relative;overflow:visible}
 
 /* Shared paper backdrop for the four main tabs. */
-#app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"],[data-screen="form"],[data-screen="postComplete"],[data-screen="detail"])){--home-paper-texture:url('../.././paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"],[data-screen="form"],[data-screen="postComplete"],[data-screen="detail"])){--home-paper-texture:url('../.././assets/images/paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
 :root #app>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"],[data-screen="form"],[data-screen="postComplete"],[data-screen="detail"]){background:transparent}
 #app:has(>.main:is([data-screen="home"],[data-screen="map"],[data-screen="wishes"],[data-screen="my"],[data-screen="form"],[data-screen="postComplete"],[data-screen="detail"]))>:is(.top,.nav){background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
 #app .main[data-screen="map"]>.giveaway-map-screen{background:transparent}
@@ -705,7 +705,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 /* Keep editor navigation and drafts accessible while scrolling. */
 #app:has(main[data-screen=form])>.top{position:sticky;top:0;z-index:8}
 #app:has(main[data-screen=form])>.top .wrap{height:59px}
-#app main[data-screen=form] .post-editor-sticky{position:sticky;top:59px;z-index:7;padding:8px 0 10px;background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('../.././paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app main[data-screen=form] .post-editor-sticky{position:sticky;top:59px;z-index:7;padding:8px 0 10px;background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('../.././assets/images/paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
 #app main[data-screen=form] .post-editor-sticky>.back{margin-bottom:8px}
 #app main[data-screen=form] .post-editor-sticky .post-editor-header{margin-bottom:0}
 #app main[data-screen=form] .post-photo-slide>.post-photo-delete{width:22px;height:22px;min-width:22px;min-height:22px!important;font-size:20px;inset:-9px -4px auto auto}
@@ -739,7 +739,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app .post-complete{gap:18px;padding-top:18px}
 #app .post-receipt-envelope{position:relative;padding:0 0 30px;isolation:isolate}
 #app .post-receipt-envelope::before{content:'';position:absolute;inset:38% 0 0;border:1px solid #C4D2CC;border-radius:16px;background:#DDE5E0;z-index:-1}
-#app .post-receipt-letter{position:relative;margin:0 12px;padding:16px 14px 78px;display:grid;gap:10px;border:1px solid #DDE3D7;border-radius:14px;background:#FBFBF9 url('../.././paper-cream-crumpled.jpg') center/600px 900px;box-shadow:0 3px 12px #01422B12;animation:receipt-letter-rise 450ms ease-out both}
+#app .post-receipt-letter{position:relative;margin:0 12px;padding:16px 14px 78px;display:grid;gap:10px;border:1px solid #DDE3D7;border-radius:14px;background:#FBFBF9 url('../.././assets/images/paper-cream-crumpled.jpg') center/600px 900px;box-shadow:0 3px 12px #01422B12;animation:receipt-letter-rise 450ms ease-out both}
 #app .post-receipt-envelope-front{position:absolute;inset:auto 0 0;height:98px;z-index:2;pointer-events:none;clip-path:polygon(0 0,50% 40%,100% 0,100% 100%,0 100%);border-radius:0 0 16px 16px;background:linear-gradient(155deg,#ECF0ED 49.5%,#DDE5E0 50%);border:1px solid #C4D2CC}
 #app .post-receipt-envelope-front::after{content:'';position:absolute;bottom:17px;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:#A3161A;box-shadow:inset 0 0 0 3px #FBFBF933}
 #app .post-receipt-letter .post-complete-message{margin:4px 0 0;font-size:20px}
@@ -889,14 +889,14 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app>.main[data-screen=my]{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
 
 /* All My destinations share the home paper backdrop. */
-#app:has(>.my-settings-main){--home-paper-texture:url('../.././paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app:has(>.my-settings-main){--home-paper-texture:url('../.././assets/images/paper-cream-crumpled.jpg');background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
 #app>.main.my-settings-main{background:transparent}
 #app:has(>.my-settings-main)>:is(.top,.nav){background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),var(--home-paper-texture);background-blend-mode:normal,luminosity;background-size:600px 900px}
 #app>.my-settings-main .interest-screen,#app>.my-settings-main .interest-footer,#app>.my-settings-main .interest-top{background:transparent}
-#modal:has([data-action="delete-account-confirm"]),body:has(#app>.main[data-screen=my]) #modal{background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('../.././paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
+#modal:has([data-action="delete-account-confirm"]),body:has(#app>.main[data-screen=my]) #modal{background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('../.././assets/images/paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
 
 /* Shared back/exit navigation remains below the app bar while scrolling. */
-#app .my-subnav,#app>.main>.back,#app>.main>.narrow>.back{position:sticky;top:59px;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;margin-bottom:12px;background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('../.././paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app .my-subnav,#app>.main>.back,#app>.main>.narrow>.back{position:sticky;top:59px;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;margin-bottom:12px;background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url('../.././assets/images/paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
 #app .interest-screen>.my-subnav,#app>.main[data-screen=joinRole] .my-subnav{top:0}
 #modal>.section-heading{position:sticky;top:-20px;z-index:8;background:#FBFBF9;padding:8px 0;margin-top:-8px}
 
@@ -980,7 +980,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app .main[data-screen=joinRole] .join-screen>.my-subnav>.btn{width:88px;height:40px;min-height:40px;padding:8px 10px;box-sizing:border-box;border:1px solid #C4D2CC;border-radius:10px;font-size:14px;font-weight:700;line-height:20px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 #app .main[data-screen=joinRole] .join-screen>.my-subnav>.my-exit{margin-left:auto}
 
-#app main[data-screen=detail] .detail-sticky-back{background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url("../.././paper-cream-crumpled.jpg");background-blend-mode:normal,luminosity;background-size:600px 900px}
+#app main[data-screen=detail] .detail-sticky-back{background-color:#F4F1EA;background-image:linear-gradient(#F4F1EA66,#F4F1EA66),url("../.././assets/images/paper-cream-crumpled.jpg");background-blend-mode:normal,luminosity;background-size:600px 900px}
 
 #app main[data-screen=detail] [data-action="detail-refresh"]{width:36px;height:36px;min-height:36px;padding:0;border:1px solid #C4D2CC;border-radius:10px;background:#FBFBF9;color:#01422B;box-shadow:none;transform:none}
 #app main[data-screen=detail] [data-action="detail-refresh"]>.icon{width:16px;height:16px;transform-origin:center}
@@ -1201,7 +1201,7 @@ body{font-family:'SUIT',sans-serif}
 .season-theme-upcoming small{color:#426E5E;font-weight:400}
 /* Seasonal settings blend into the existing paper surface. */
 #app .menu-row[data-action="season-theme"],.season-theme-list .menu-row{background:transparent;box-shadow:none}
-dialog:has(.season-theme-list){background:#F4F1EA url('../../paper-cream-crumpled.jpg') center/cover}
+dialog:has(.season-theme-list){background:#F4F1EA url('../../assets/images/paper-cream-crumpled.jpg') center/cover}
 /* Keep the My menu and winter village within a single screen. */
 #app>.main[data-screen=my]{height:calc(100dvh - 59px);min-height:0;padding:10px 18px calc(74px + env(safe-area-inset-bottom));overflow:hidden;box-sizing:border-box}
 #app>.main[data-screen=my]>.narrow{height:100%;min-height:0;display:flex;flex-direction:column;padding-bottom:clamp(42px,8dvh,76px);box-sizing:border-box}
@@ -1440,14 +1440,14 @@ html[data-season]:not([data-season=winter]) #modal,
 html[data-season]:not([data-season=winter]) #app .interest-screen,
 html[data-season]:not([data-season=winter]) #app .interest-footer{
  background-color:var(--season-page);
- background-image:linear-gradient(color-mix(in srgb,var(--season-page) 72%,transparent),color-mix(in srgb,var(--season-page) 72%,transparent)),url('../../paper-cream-crumpled.jpg');
+ background-image:linear-gradient(color-mix(in srgb,var(--season-page) 72%,transparent),color-mix(in srgb,var(--season-page) 72%,transparent)),url('../../assets/images/paper-cream-crumpled.jpg');
  background-blend-mode:normal,luminosity;
  background-size:600px 900px;
 }
 html[data-season]:not([data-season=winter]) #app .login-welcome,
 html[data-season]:not([data-season=winter]) #app .intro-screen{
  background-color:var(--season-page);
- background-image:linear-gradient(color-mix(in srgb,var(--season-header) 82%,transparent),color-mix(in srgb,var(--season-page) 75%,transparent) 80%),url('../../paper-cream-crumpled.jpg');
+ background-image:linear-gradient(color-mix(in srgb,var(--season-header) 82%,transparent),color-mix(in srgb,var(--season-page) 75%,transparent) 80%),url('../../assets/images/paper-cream-crumpled.jpg');
  background-blend-mode:normal,luminosity;background-size:100% 100%,600px 900px;
 }
 /* Canonical seasonal palette from the supplied colour sheet. */
@@ -1505,7 +1505,7 @@ html[data-season]:not([data-season=winter]) #app .home-filter-card .artist-inter
 html[data-season]:not([data-season=winter]) #app .snowflake-pop>img{animation:none}
 html[data-season]:not([data-season=winter]) #app .map :is(.venue-map-label,.venue-fixed-label,.venue-diagram-label){font-family:'SUIT',sans-serif;font-style:normal;font-weight:400;color:#01422B;text-shadow:0 1px 1px #fff,1px 0 1px #fff,-1px 0 1px #fff,0 -1px 1px #fff}
 /* One paper treatment for every full-screen surface and dialog. */
-:root[data-season]{--app-paper-color:var(--season-page,#F4F1EA);--app-paper-image:url('../../paper-cream-crumpled.jpg');--app-paper-wash:color-mix(in srgb,var(--app-paper-color) 72%,transparent)}
+:root[data-season]{--app-paper-color:var(--season-page,#F4F1EA);--app-paper-image:url('../../assets/images/paper-cream-crumpled.jpg');--app-paper-wash:color-mix(in srgb,var(--app-paper-color) 72%,transparent)}
 html[data-season] body,
 html[data-season] #app,
 html[data-season] #app>.main,
@@ -1583,7 +1583,7 @@ html[data-season]:not([data-season=winter]) #app :is(.intro-screen,.login-welcom
 html[data-season]:not([data-season=winter]) dialog,
 html[data-season]:not([data-season=winter]) #modal{
  background-color:var(--app-paper-color);
- background-image:linear-gradient(color-mix(in srgb,var(--app-paper-color) 40%,transparent),color-mix(in srgb,var(--app-paper-color) 40%,transparent)),url('../../paper-cream-crumpled.jpg');
+ background-image:linear-gradient(color-mix(in srgb,var(--app-paper-color) 40%,transparent),color-mix(in srgb,var(--app-paper-color) 40%,transparent)),url('../../assets/images/paper-cream-crumpled.jpg');
  background-blend-mode:normal,luminosity;
  background-size:600px 900px;
  background-repeat:repeat;
@@ -2114,13 +2114,13 @@ html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::a
 html[data-season=spring] #app>.main[data-screen=my]>.narrow{padding-bottom:134px}
 
 /* Theme picker follows the active season's paper; each preview keeps its own tint. */
-html[data-season] #modal:has(.season-theme-list){background-color:var(--app-paper-color);background-image:linear-gradient(var(--app-paper-wash),var(--app-paper-wash)),url('../../paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
-#modal .season-theme-card{background-image:linear-gradient(color-mix(in srgb,var(--season-bg) 78%,transparent),color-mix(in srgb,var(--season-bg) 78%,transparent)),url('../../paper-cream-crumpled.jpg');background-color:var(--season-bg);background-blend-mode:normal,luminosity;background-size:600px 900px}
+html[data-season] #modal:has(.season-theme-list){background-color:var(--app-paper-color);background-image:linear-gradient(var(--app-paper-wash),var(--app-paper-wash)),url('../../assets/images/paper-cream-crumpled.jpg');background-blend-mode:normal,luminosity;background-size:600px 900px}
+#modal .season-theme-card{background-image:linear-gradient(color-mix(in srgb,var(--season-bg) 78%,transparent),color-mix(in srgb,var(--season-bg) 78%,transparent)),url('../../assets/images/paper-cream-crumpled.jpg');background-color:var(--season-bg);background-blend-mode:normal,luminosity;background-size:600px 900px}
 #modal .season-spring{--season-bg:#FBF5F5}#modal .season-summer{--season-bg:#EFF6F7}#modal .season-autumn{--season-bg:#F6EBDD}#modal .season-winter{--season-bg:#01422B}
 #modal .season-summer .season-decoration i{display:none!important}
 
 html[data-season=spring] #modal.season-theme-dialog{--picker-paper:#FBF5F5}html[data-season=summer] #modal.season-theme-dialog{--picker-paper:#EFF6F7}html[data-season=autumn] #modal.season-theme-dialog{--picker-paper:#FAF3E7}html[data-season=winter] #modal.season-theme-dialog{--picker-paper:#F4F1EA}
-html[data-season] #modal.season-theme-dialog{background-color:var(--picker-paper)!important;background-image:linear-gradient(color-mix(in srgb,var(--picker-paper) 72%,transparent),color-mix(in srgb,var(--picker-paper) 72%,transparent)),url('../../paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
+html[data-season] #modal.season-theme-dialog{background-color:var(--picker-paper)!important;background-image:linear-gradient(color-mix(in srgb,var(--picker-paper) 72%,transparent),color-mix(in srgb,var(--picker-paper) 72%,transparent)),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
 
 /* Cherry-lined path stays transparent over the existing paper texture. */
 html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{height:120px;background-image:url('../../assets/svg/my-spring-footer.svg?v=static-spring-18');background-color:transparent;background-size:100% 120px;mask-image:linear-gradient(to bottom,transparent,#000 22px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px)}
@@ -2182,7 +2182,7 @@ html[data-season] #app .account-entry .remember-login:focus-visible{outline:2px 
 html[data-season] #app .remember-login-guide{color:var(--muted)}
 
 /* Login-required notice uses the active season without affecting other dialogs. */
-html[data-season] #modal:has([data-action="auth-prompt-login"]){background-color:var(--bg)!important;background-image:linear-gradient(color-mix(in srgb,var(--bg) 78%,transparent),color-mix(in srgb,var(--bg) 78%,transparent)),url('../../paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity;background-size:600px 900px;border:1px solid var(--border);color:var(--text)}
+html[data-season] #modal:has([data-action="auth-prompt-login"]){background-color:var(--bg)!important;background-image:linear-gradient(color-mix(in srgb,var(--bg) 78%,transparent),color-mix(in srgb,var(--bg) 78%,transparent)),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity;background-size:600px 900px;border:1px solid var(--border);color:var(--text)}
 html[data-season] #modal:has([data-action="auth-prompt-login"]) :is(h2,p){color:var(--text)}
 html[data-season] #modal [data-action="auth-prompt-login"]{background:var(--accent-ink);border-color:var(--accent-ink);color:var(--on-secondary)}
 html[data-season] #modal:has([data-action="auth-prompt-login"]) .btn.soft{background:var(--surface2);border-color:var(--border);color:var(--accent-ink)}
@@ -2551,7 +2551,7 @@ html[data-season=summer] #app main[data-screen=detail]>.detail-sticky-back,html[
 
 /* Unified summer paper canvas, including fixed headers and detail surfaces. */
 html[data-season=summer]{--app-paper-color:#EFF6F7;--app-paper-wash:color-mix(in srgb,#EFF6F7 72%,transparent)}
-html[data-season=summer] body,html[data-season=summer] #app,html[data-season=summer] #app>.main,html[data-season=summer] #app>.top,html[data-season=summer] #app>.nav,html[data-season=summer] #app main[data-screen=detail],html[data-season=summer] #app main[data-screen=detail]>.detail-sticky-back,html[data-season=summer] #app main[data-screen=form] .post-editor-sticky{background-color:#EFF6F7!important;background-image:linear-gradient(#EFF6F7B8,#EFF6F7B8),url('../../paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
+html[data-season=summer] body,html[data-season=summer] #app,html[data-season=summer] #app>.main,html[data-season=summer] #app>.top,html[data-season=summer] #app>.nav,html[data-season=summer] #app main[data-screen=detail],html[data-season=summer] #app main[data-screen=detail]>.detail-sticky-back,html[data-season=summer] #app main[data-screen=form] .post-editor-sticky{background-color:#EFF6F7!important;background-image:linear-gradient(#EFF6F7B8,#EFF6F7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
 html[data-season=summer] #app main[data-screen=detail]>.detail-sticky-back>.back,html[data-season=summer] #app main[data-screen=form] .post-editor-sticky :is(.back,.post-editor-header,.heading,.post-draft-tools){background:transparent!important;background-image:none!important}
 
 /* Rolling shoreline with several foam-edged wave layers, inspired by the reference. */
@@ -2579,7 +2579,7 @@ html[data-season=winter] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.t
 html[data-season=winter] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-round-number,.ticket-change){color:#01422B!important;-webkit-text-fill-color:#01422B!important;opacity:1;text-shadow:none}
 
 /* Winter wishes: plain status text and ivory paper, preserving existing borders. */
-html[data-season=winter] #app main[data-screen=wishes],html[data-season=winter] #app main[data-screen=wishes] .card{background-color:#F4F1EA!important;background-image:linear-gradient(#F4F1EAB8,#F4F1EAB8),url('../../paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity;background-size:600px 900px}
+html[data-season=winter] #app main[data-screen=wishes],html[data-season=winter] #app main[data-screen=wishes] .card{background-color:#F4F1EA!important;background-image:linear-gradient(#F4F1EAB8,#F4F1EAB8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity;background-size:600px 900px}
 html[data-season=winter] #app main[data-screen=wishes] :is(.wish-date-group,.cards,.card-body){background:transparent!important;background-image:none!important}
 html[data-season=winter] #app main[data-screen=wishes] .badge{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;font-weight:700}
 html[data-season=winter] #app main[data-screen=wishes] .badge::before,html[data-season=winter] #app main[data-screen=wishes] .badge::after{content:none!important}
@@ -2595,7 +2595,7 @@ html[data-season=autumn]{--wishes-paper:#FAF3E7;--wishes-paper-wash:#FAF3E7B8}
 html[data-season]:not([data-season=winter]) #app main[data-screen=wishes],
 html[data-season]:not([data-season=winter]) #app main[data-screen=wishes] .card{
  background-color:var(--wishes-paper)!important;
- background-image:linear-gradient(var(--wishes-paper-wash),var(--wishes-paper-wash)),url('../../paper-cream-crumpled.jpg')!important;
+ background-image:linear-gradient(var(--wishes-paper-wash),var(--wishes-paper-wash)),url('../../assets/images/paper-cream-crumpled.jpg')!important;
  background-blend-mode:normal,luminosity;background-size:600px 900px
 }
 html[data-season]:not([data-season=winter]) #app main[data-screen=wishes] :is(.wish-date-group,.cards,.card-body){background:transparent!important;background-image:none!important}
@@ -2621,7 +2621,7 @@ html[data-season] #app main[data-screen=detail] .badge::before,html[data-season]
 html[data-season=autumn] #app main[data-screen=detail],
 html[data-season=autumn] #app main[data-screen=detail]>.detail-sticky-back{
  background-color:#FAF3E7!important;
- background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../paper-cream-crumpled.jpg')!important;
+ background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;
  background-blend-mode:normal,luminosity!important;background-size:600px 900px!important
 }
 html[data-season=autumn] #app main[data-screen=detail] :is(.detail-gallery,.detail-slides,.detail-slide,.detail-photo-open,.detail-gallery-actions,.detail-sticky-back>.back){background:transparent!important;background-image:none!important;box-shadow:none!important}
@@ -2638,7 +2638,7 @@ html[data-season=autumn]:has(main[data-screen=detail]) #app,
 html[data-season=autumn] #app main[data-screen=detail],
 html[data-season=autumn] #app main[data-screen=detail]>.detail-sticky-back{
  background-color:#FAF3E7!important;
- background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../paper-cream-crumpled.jpg')!important;
+ background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;
  background-blend-mode:normal,luminosity!important;background-size:600px 900px!important
 }
 html[data-season=autumn] #app main[data-screen=detail] :is(.panel,.card,.detail-gallery,.detail-slides,.detail-slide,.detail-photo-open,.detail-gallery-actions,.detail-sticky-back>.back){background-color:transparent!important;background-image:none!important;box-shadow:none!important}
@@ -2657,7 +2657,7 @@ html[data-season]:has(main[data-screen=detail]) body{
 }
 
 /* Summer home: seasonal paper and notebook outlines, keeping existing colours. */
-html[data-season=summer] #app .home-main{background-color:#EFF6F7!important;background-image:linear-gradient(#EFF6F7B8,#EFF6F7B8),url('../../paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
+html[data-season=summer] #app .home-main{background-color:#EFF6F7!important;background-image:linear-gradient(#EFF6F7B8,#EFF6F7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
 html[data-season=summer] #app .home-main .home-feed{border:1px solid #B9D9E0!important;border-radius:24px!important;background:transparent!important}
 html[data-season=summer] #app .home-main .home-list-section .home-filter-header>.chips>.pill,
 html[data-season=summer] #app .home-main .home-list-section .home-filter-header>.chips>.pill.on,
@@ -2755,9 +2755,9 @@ html[data-season=autumn] #app>.main[data-screen=my]::after{content:'';display:bl
 html[data-season=autumn] #app>.main[data-screen=my]>.narrow{position:relative;z-index:1}
 
 /* Summer and autumn My pages share seasonal crumpled-paper backgrounds. */
-html[data-season=summer]:has(main[data-screen=my]) #app,html[data-season=summer] #app>.main[data-screen=my]{background-color:#EFF6F7!important;background-image:linear-gradient(#EFF6F7B8,#EFF6F7B8),url('../../paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
+html[data-season=summer]:has(main[data-screen=my]) #app,html[data-season=summer] #app>.main[data-screen=my]{background-color:#EFF6F7!important;background-image:linear-gradient(#EFF6F7B8,#EFF6F7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
 html[data-season=summer] #app>.main[data-screen=my]>.narrow{background:transparent!important;background-image:none!important}
-html[data-season=autumn]:has(main[data-screen=my]) #app,html[data-season=autumn] #app>.main[data-screen=my]{background-color:#FAF3E7!important;background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
+html[data-season=autumn]:has(main[data-screen=my]) #app,html[data-season=autumn] #app>.main[data-screen=my]{background-color:#FAF3E7!important;background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
 html[data-season=autumn] #app>.main[data-screen=my]>.narrow{background:transparent!important;background-image:none!important}
 
 /* Summer scenery sits directly over the pale-blue paper, without an opaque backdrop. */
@@ -2768,8 +2768,8 @@ html[data-season=autumn] #app>.main[data-screen=my]::after{background-color:tran
 
 /* Autumn My: show the paper grain clearly, including behind the woodland footer. */
 html[data-season=autumn]:has(main[data-screen=my]) #app,
-html[data-season=autumn] #app>.main[data-screen=my]{background-color:#FAF3E7!important;background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
-html[data-season=autumn] #app>.main[data-screen=my]::after{background-color:#FAF3E7!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../paper-cream-crumpled.jpg')!important;background-size:100% 150px,600px 900px,600px 900px!important;background-position:center bottom,center bottom,center bottom!important;background-repeat:no-repeat,repeat,repeat!important;background-blend-mode:normal,normal,luminosity!important}
+html[data-season=autumn] #app>.main[data-screen=my]{background-color:#FAF3E7!important;background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
+html[data-season=autumn] #app>.main[data-screen=my]::after{background-color:#FAF3E7!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-size:100% 150px,600px 900px,600px 900px!important;background-position:center bottom,center bottom,center bottom!important;background-repeat:no-repeat,repeat,repeat!important;background-blend-mode:normal,normal,luminosity!important}
 
 /* Autumn map zoom buttons are chestnuts, including the location picker. */
 html[data-season=autumn] :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0 0 3px;margin:0;border:0!important;border-radius:0!important;clip-path:none;mask:none;background:transparent url('../../assets/svg/zoom-autumn-acorn.svg?v=acorn-2') center/40px 44px no-repeat!important;color:#FFFBF4!important;box-shadow:none;filter:none}
@@ -2845,12 +2845,12 @@ html[data-season=autumn] #app .home-main .concert-ticket>.ticket-main .ticket-se
 html[data-season=autumn] #app .home-main .concert-ticket>.ticket-stub,html[data-season=autumn] #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece),html[data-season=autumn] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed #F1E3C8!important}
 
 /* Autumn My: squirrel gathering acorns on a low leaf bed. */
-html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
+html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
 
-html[data-season=autumn] #app>.main[data-screen=my]::after{height:150px!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../paper-cream-crumpled.jpg')!important;background-size:100% 150px,600px 900px,600px 900px!important}
+html[data-season=autumn] #app>.main[data-screen=my]::after{height:150px!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-size:100% 150px,600px 900px,600px 900px!important}
 
 /* Compact autumn forest scene between account deletion and navigation. */
-html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
+html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
 
 /* Autumn concert picker: warm palette without winter ornaments. */
 html[data-season=autumn] #modal.concert-choice-dialog{background-color:#FAF3E7!important;color:#7A4A24!important;border-color:#D9C3A5!important}
@@ -3181,7 +3181,7 @@ html:root[data-season=spring]{--app-paper-color:#FBF5F5}
 html:root[data-season=summer]{--app-paper-color:#EFF6F7}
 html:root[data-season=autumn]{--app-paper-color:#FAF3E7}
 html:root[data-season=winter]{--app-paper-color:#F4F1EA}
-html:root[data-season]{--unified-paper:linear-gradient(color-mix(in srgb,var(--app-paper-color) 72%,transparent),color-mix(in srgb,var(--app-paper-color) 72%,transparent)),url('../../paper-cream-crumpled.jpg')}
+html:root[data-season]{--unified-paper:linear-gradient(color-mix(in srgb,var(--app-paper-color) 72%,transparent),color-mix(in srgb,var(--app-paper-color) 72%,transparent)),url('../../assets/images/paper-cream-crumpled.jpg')}
 html:root[data-season] body{background:#fff!important;background-image:none!important}
 html:root[data-season] body #app,html:root[data-season] body #app>.main,html:root[data-season] body #app>.top,html:root[data-season] body #app>.nav,html:root[data-season] body #app :is(.my-subnav,.post-editor-topbar,.post-editor-header,.interest-footer),html:root[data-season] body dialog{background-color:var(--app-paper-color)!important;background-image:var(--unified-paper)!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important;background-repeat:repeat!important}
 html:root[data-season] body #app .main :is(.narrow,.intro-screen,.login-main,.login-welcome,.join-screen,.interest-screen,.interest-top,.account-entry,.account-scroll,.account-actions,.account-footer,.post-complete,.detail-grid,.post-detail,.detail-media,.post-photo-viewer){background-color:transparent!important;background-image:none!important}

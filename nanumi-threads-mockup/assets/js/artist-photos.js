@@ -1,11 +1,11 @@
 // Wikimedia Commons thumbnails. The six local images come from Weverse and JYP.
 window.artistPhotos = {
-  "&TEAM": "artist-photo-andteam.jpg", // https://weverse.io/andteam/highlight
-  "aoen": "artist-photo-aoen.jpg", // https://weverse.io/aoen/highlight
-  "NCT WISH": "artist-photo-nct-wish.jpg", // https://weverse.io/nctwish/highlight
-  "XngHan&Xoul": "artist-photo-xnghan.jpg", // https://weverse.io/xnghanandxoul/highlight
-  "CIIU": "artist-photo-ciiu.jpg", // https://www.jype.com/Artist
-  "oftheblue": "artist-photo-oftheblue.jpg", // https://www.jype.com/Artist
+  "&TEAM": "assets/images/artist-photo-andteam.jpg", // https://weverse.io/andteam/highlight
+  "aoen": "assets/images/artist-photo-aoen.jpg", // https://weverse.io/aoen/highlight
+  "NCT WISH": "assets/images/artist-photo-nct-wish.jpg", // https://weverse.io/nctwish/highlight
+  "XngHan&Xoul": "assets/images/artist-photo-xnghan.jpg", // https://weverse.io/xnghanandxoul/highlight
+  "CIIU": "assets/images/artist-photo-ciiu.jpg", // https://www.jype.com/Artist
+  "oftheblue": "assets/images/artist-photo-oftheblue.jpg", // https://www.jype.com/Artist
   "TVXQ!": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/TVXQ_December_2023.jpg/330px-TVXQ_December_2023.jpg",
   "SUPER JUNIOR": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/KCON_2015_Super_Junior_DSC02998_%2820357930851%29.jpg/330px-KCON_2015_Super_Junior_DSC02998_%2820357930851%29.jpg",
   "BIGBANG": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/BIGBANG_2011_%28current_members_since_2023%29.jpg/330px-BIGBANG_2011_%28current_members_since_2023%29.jpg",

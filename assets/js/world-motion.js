@@ -5,7 +5,7 @@ window.NanumiWorldMotion=(()=>{
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>';
   const clover='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11C2-4-3 12 10 12-4 22 12 28 12 15c0 13 16 7 2-3 13 0 8-16-2-1Z" fill="currentColor"/></svg>';
-  function mascot(){return '<button type="button" class="living-numi" aria-label="나누미 마스코트와 인사하기"><span class="numi-float"><img class="home-mascot" src="nanumi-welcome.png" alt="" width="84" height="92"></span>'+[0,1,2].map(i=>'<span class="world-spark spark-'+i+'">'+spark+'</span>').join('')+'</button>';}
+  function mascot(){return '<button type="button" class="living-numi" aria-label="나누미 마스코트와 인사하기"><span class="numi-float"><img class="home-mascot" src="assets/images/nanumi-welcome.png" alt="" width="84" height="92"></span>'+[0,1,2].map(i=>'<span class="world-spark spark-'+i+'">'+spark+'</span>').join('')+'</button>';}
   function mount(root){
     observer?.disconnect();
     if(window.IntersectionObserver){observer=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('motion-visible',e.isIntersecting)),{threshold:.1});root.querySelectorAll('.living-numi').forEach(el=>observer.observe(el));}
