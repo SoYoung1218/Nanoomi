@@ -177,7 +177,7 @@ let requests = read('requests',[
   {id:1,user:'demo@nanugil.test',type:typeNames[1],title:'소속사 정보 수정',body:'공식 공지를 확인해주세요.',status:'미반영',result:'공식 정보를 확인할 수 없습니다. 확인할 수 있는 정보를 요청 내용에 보완해주세요.',date:seedTime-hour*48},
   {id:0,user:'demo@nanugil.test',type:typeNames[2],title:'공연장 표기 수정',body:'공연장 이름을 공식 공지와 동일하게 맞춰주세요.',status:'반영',result:'공식 공지를 확인하고 공연장 표기를 수정했습니다.',date:seedTime-hour*72},
 ]);
-const localMapPreview = location.protocol==='file:'||['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const localMapPreview = location.protocol==='file:'||['localhost', '127.0.0.1', '[::1]', '172.20.10.2'].includes(location.hostname);
 const localPostPreview=localMapPreview&&new URLSearchParams(location.search).get('demo')==='post-editor';
 const previewInterestsKey='nanumi-preview-interests-after-login';
 if(localMapPreview&&new URLSearchParams(location.search).get('flow')==='interests')sessionStorage.setItem(previewInterestsKey,String(Date.now()));
@@ -199,6 +199,7 @@ let mineFilter='all';
 let rudolphEarStarted=-Infinity;
 let screen = 'boot', concert = 'd1', artist = events.find(e=>e.id===concert)?.artist, filter = 'all', current = 0;
 let introPage=0;
+let introScrollTarget=null;
 let introTimer;
 let previous = {screen:'home',current:0}, authReturn = previous, signupFlow = false, interestDraft = [];
 let agencyDraft=[];
@@ -596,7 +597,7 @@ window.addEventListener('resize',fitTicketArtistNames);
 document.fonts?.ready.then(fitTicketArtistNames);
 function seasonalMapSymbol(){
  const shapes={
- winter:'<path d="M6 19h24v11q0 3-4 3H10q-4 0-4-3Z"/><path d="M5 14h26q2 0 2 3v3H3v-3q0-3 2-3Z"/><path class="gift-bow" d="M17 13C7 15 5 9 9 5c3-3 7 3 9 7 2-4 6-10 9-7 5 4 2 10-9 8Z"/>',
+ winter:'<path d="M6 18h24v9q0 6-6 6H12q-6 0-6-6Z"/><path d="M8 13h20q5 0 5 5v1q0 3-4 3H7q-4 0-4-3v-1q0-5 5-5Z"/><path class="gift-bow" d="M17 13C8 15 4 10 8 6c4-4 8 2 10 6 2-4 6-10 10-6 4 4 0 9-10 7Z"/>',
  spring:'<path d="M18.00,26.48L18.23,26.82L18.48,27.16L18.75,27.51L19.03,27.84L19.34,28.17L19.66,28.50L20.00,28.81L20.36,29.11L20.73,29.39L21.12,29.66L21.52,29.90L21.94,30.12L22.36,30.32L22.79,30.48L23.23,30.62L23.66,30.72L24.10,30.78L24.53,30.81L24.95,30.80L25.36,30.75L25.75,30.65L26.13,30.52L26.49,30.35L26.82,30.14L27.12,29.89L27.39,29.60L27.64,29.28L27.85,28.94L28.02,28.56L28.17,28.17L28.27,27.75L28.34,27.31L28.38,26.87L28.39,26.41L28.37,25.95L28.31,25.49L28.23,25.03L28.12,24.57L27.99,24.12L27.83,23.68L27.66,23.25L27.47,22.82L27.26,22.42L27.04,22.03L26.81,21.65L26.57,21.29L26.32,20.95L26.06,20.62L26.46,20.51L26.86,20.38L27.27,20.23L27.68,20.06L28.09,19.87L28.50,19.66L28.90,19.43L29.29,19.19L29.68,18.92L30.05,18.63L30.41,18.32L30.74,18.00L31.06,17.66L31.35,17.30L31.61,16.93L31.84,16.54L32.04,16.15L32.20,15.75L32.32,15.35L32.40,14.94L32.43,14.54L32.42,14.14L32.37,13.74L32.27,13.36L32.12,13.00L31.94,12.65L31.71,12.32L31.44,12.01L31.14,11.73L30.81,11.47L30.44,11.24L30.06,11.04L29.64,10.87L29.21,10.72L28.77,10.60L28.31,10.51L27.85,10.44L27.38,10.41L26.91,10.39L26.44,10.40L25.97,10.43L25.51,10.49L25.06,10.56L24.62,10.64L24.19,10.75L23.78,10.87L23.37,11.00L22.98,11.14L23.00,10.73L23.00,10.30L22.98,9.87L22.95,9.43L22.90,8.98L22.82,8.53L22.73,8.08L22.62,7.63L22.48,7.18L22.32,6.73L22.14,6.30L21.94,5.88L21.71,5.47L21.46,5.09L21.19,4.72L20.89,4.38L20.58,4.08L20.25,3.80L19.90,3.56L19.54,3.36L19.16,3.21L18.78,3.09L18.39,3.02L18.00,3.00L17.61,3.02L17.22,3.09L16.84,3.21L16.46,3.36L16.10,3.56L15.75,3.80L15.42,4.08L15.11,4.38L14.81,4.72L14.54,5.09L14.29,5.47L14.06,5.88L13.86,6.30L13.68,6.73L13.52,7.18L13.38,7.63L13.27,8.08L13.18,8.53L13.10,8.98L13.05,9.43L13.02,9.87L13.00,10.30L13.00,10.73L13.02,11.14L12.63,11.00L12.22,10.87L11.81,10.75L11.38,10.64L10.94,10.56L10.49,10.49L10.03,10.43L9.56,10.40L9.09,10.39L8.62,10.41L8.15,10.44L7.69,10.51L7.23,10.60L6.79,10.72L6.36,10.87L5.94,11.04L5.56,11.24L5.19,11.47L4.86,11.73L4.56,12.01L4.29,12.32L4.06,12.65L3.88,13.00L3.73,13.36L3.63,13.74L3.58,14.14L3.57,14.54L3.60,14.94L3.68,15.35L3.80,15.75L3.96,16.15L4.16,16.54L4.39,16.93L4.65,17.30L4.94,17.66L5.26,18.00L5.59,18.32L5.95,18.63L6.32,18.92L6.71,19.19L7.10,19.43L7.50,19.66L7.91,19.87L8.32,20.06L8.73,20.23L9.14,20.38L9.54,20.51L9.94,20.62L9.68,20.95L9.43,21.29L9.19,21.65L8.96,22.03L8.74,22.42L8.53,22.82L8.34,23.25L8.17,23.68L8.01,24.12L7.88,24.57L7.77,25.03L7.69,25.49L7.63,25.95L7.61,26.41L7.62,26.87L7.66,27.31L7.73,27.75L7.83,28.17L7.98,28.56L8.15,28.94L8.36,29.28L8.61,29.60L8.88,29.89L9.18,30.14L9.51,30.35L9.87,30.52L10.25,30.65L10.64,30.75L11.05,30.80L11.47,30.81L11.90,30.78L12.34,30.72L12.77,30.62L13.21,30.48L13.64,30.32L14.06,30.12L14.48,29.90L14.88,29.66L15.27,29.39L15.64,29.11L16.00,28.81L16.34,28.50L16.66,28.17L16.97,27.84L17.25,27.51L17.52,27.16L17.77,26.82Z"/><circle cx="18" cy="18" r="2" fill="#fff" stroke="none"/>',
  summer:'<path d="M13 32q-3 2-5-1l1-4C3 24 1 22 2 18q0-3 3-4-1-6 5-7 2-5 7-4 4-5 8 0 6-1 7 6 5 2 3 8 4 4-1 8L23 32q-3 3-5 1-3 2-5-1Z"/><path class="shell-grooves" d="M17 29Q8 19 6 14m11 15Q11 16 11 8m7 21V5m1 24Q26 15 25 5m-5 24q10-10 12-18" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>',
  autumn:'<path d="M19 3C18 7 10 10 6 17c-6 12 1 17 13 17s19-5 13-17C28 10 20 7 19 3Z"/>'
@@ -932,8 +933,8 @@ function scheduleIntro(){
   if(screen==='onboarding'&&introPage<2)introTimer=setTimeout(()=>setIntroPage(introPage+1),5000);
 }
 function setIntroPage(index){
-  introPage=Math.max(0,Math.min(2,index));
-  updateIntroControls(introPage);
+  introScrollTarget=Math.max(0,Math.min(2,index));
+  updateIntroControls(introScrollTarget);
   scheduleIntro();
   const slides=app.querySelector('.intro-slides');
   slides.scrollTo({left:slides.clientWidth*introPage,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -941,9 +942,10 @@ function setIntroPage(index){
 function updateIntroControls(index){
   const changed=index!==introPage;
   introPage=index;
-  app.querySelectorAll('.intro-dots button').forEach((dot,i)=>dot.setAttribute('aria-current',i===index?'step':'false'));
+  app.querySelectorAll('.intro-dots button').forEach((dot,i)=>{const value=i===index?'step':'false';if(dot.getAttribute('aria-current')!==value)dot.setAttribute('aria-current',value);});
   const next=app.querySelector('.intro-next');
-  next.textContent=index===2?'나누미 시작하기':'다음';
+  const label=index===2?'나누미 시작하기':'다음';
+  if(next.textContent!==label)next.textContent=label;
 
   next.dataset.action=index===2?'intro-finish':'intro-next';
   const skip=app.querySelector('.intro-skip');if(skip)skip.hidden=index===2;
@@ -1712,7 +1714,19 @@ function render() {
     scheduleIntro();
     const slides=app.querySelector('.intro-slides');
     slides.scrollLeft=slides.clientWidth*introPage;
-    slides.addEventListener('scroll',()=>updateIntroControls(Math.round(slides.scrollLeft/slides.clientWidth)),{passive:true});
+    introScrollTarget=null;
+    slides.addEventListener('scroll',()=>{
+      if(!slides.clientWidth)return;
+      if(introScrollTarget!==null){
+        if(Math.abs(slides.scrollLeft-slides.clientWidth*introScrollTarget)>1)return;
+        introScrollTarget=null;
+      }
+      updateIntroControls(Math.max(0,Math.min(2,Math.round(slides.scrollLeft/slides.clientWidth))));
+    },{passive:true});
+    const cancelIntroScroll=()=>{introScrollTarget=null;clearTimeout(introTimer);};
+    slides.addEventListener('pointerdown',cancelIntroScroll,{passive:true});
+    slides.addEventListener('touchstart',cancelIntroScroll,{passive:true});
+    slides.addEventListener('wheel',cancelIntroScroll,{passive:true});
     slides.addEventListener('keydown',e=>{
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIntroPage(introPage+(e.key==='ArrowRight'?1:-1));}
     });
@@ -1831,7 +1845,7 @@ function regionalMapPins(entry){
     }
     groups.push(...venues.values());
   }
-  entry.regionalGroups=groups.map(group=>({...group,coordinate:group.coordinate||pinCoordinates(group.posts[0],entry.venue)}));
+  entry.regionalGroups=groups.map(group=>({...group,coordinate:group.coordinate||venueCenter(venuesById.get(group.posts[0].concertEvent||group.posts[0].event)||venuesById.get(group.posts[0].mapVenue)||entry.venue)}));
   return entry.regionalGroups.map((group,index)=>({lngLat:group.coordinate,kind:'multiple regional-pin',posts:group.posts,regionIndex:index,label:(group.venueName?group.venueName+' · ':'')+group.posts.length+'개 나눔 · 눌러서 펼치기'}));
 }
 function updateVisibleMapCount(entry){
@@ -1892,8 +1906,8 @@ function mapPins(entry) {
   entry.node?.querySelectorAll?.('.map-spread-thread,.map-merge-ghost').forEach(line=>line.remove());
   const pins=[];
   const focused=mode==='full'?mapPosts(mode).find(p=>p.id===entry.focusedPostId):null;
-  const nativeWinter=mode==='full';
-  const regional=!focused&&!nativeWinter&&mode==='full'&&(map.getZoom()<13.5||entry.gatherViewport||entry.venueGroupIds)&&!entry.groupOpenedByUser;
+  const nativeWinter=mode==='full'&&!(mapAllConcerts&&!mapSelection.expanded.size);
+  const regional=!focused&&!nativeWinter&&mode==='full'&&(mapAllConcerts||map.getZoom()<13.5||entry.gatherViewport||entry.venueGroupIds)&&!entry.groupOpenedByUser;
   entry.node.classList.toggle('is-regional-map',regional);
   if(mode==='full'&&map.isStyleLoaded()){
     updateMapRadius(entry);
@@ -1907,8 +1921,8 @@ function mapPins(entry) {
   }
   if(focused)pins.push({lngLat:pinCoordinates(focused,venue),kind:status(focused),posts:[focused],symbol:'gift'});
   const fitAllPosts=mode==='full'?mapPosts(mode):null;
-  const fitAllGather=fitAllPosts?map.getZoom()<mapFitAllZoom(entry,fitAllPosts):false;
-  const viewportRegroup=mode==='full'&&(fitAllPosts?fitAllGather:entry.gatherViewport)&&!mapSelection.expanded.size&&!focused;
+  const fitAllGather=fitAllPosts?(mapAllConcerts||map.getZoom()<mapFitAllZoom(entry,fitAllPosts)):false;
+  const viewportRegroup=mode==='full'&&!regional&&(fitAllPosts?fitAllGather:entry.gatherViewport)&&!mapSelection.expanded.size&&!focused;
   const regroupPosts=viewportRegroup?mapPosts(mode):[];
   if(viewportRegroup&&regroupPosts.length>=3){
     pins.push(...venueAnchoredMapPins(regroupPosts,venue));
@@ -3030,7 +3044,13 @@ document.addEventListener('click',async e=>{
       const list=[...base].sort((a,b)=>{const ai=interests.indexOf(a.artist),bi=interests.indexOf(b.artist);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi)||0;});
       showModal('공연 회차 선택','<div class="stack">'+(list.length?list.map(concertChoice).join(''):empty('등록된 공연 일정이 아직 없어요.'))+'</div>');break;
     }
-    case 'event':if(screen==='map')mapAllConcerts=false;closeModal();filter='all';artist=events.find(e=>e.id===arg).artist;homeAgency=artists.find(([name])=>name===artist)?.[1]||'';if(['spring','summer','autumn','winter'].includes(activeSeason)&&screen==='home'){autumnAgencyCandidate=homeAgency;autumnAwaitingArtist=false;autumnStubChangedAt=Date.now();}changeEvent(arg);if(['spring','summer','autumn','winter'].includes(activeSeason)&&screen==='home')requestHomeTicketTear();if(screen==='map'&&feedStore){try{await loadMapFeed();render();}catch{flash('지도를 새로 불러오지 못했어요.');}}break;
+    case 'event':
+      if(screen==='map'&&!mapAllConcerts&&concert===arg){
+        closeModal();mapAllConcerts=true;mapCardRequested=false;selected=[];mapSelection.reset();resetMapCamera();
+        if(feedStore){try{await loadMapFeed();}catch{flash('지도를 새로 불러오지 못했어요.');}}
+        render();fitAllMapGiveaways();break;
+      }
+      if(screen==='map')mapAllConcerts=false;closeModal();filter='all';artist=events.find(e=>e.id===arg).artist;homeAgency=artists.find(([name])=>name===artist)?.[1]||'';if(['spring','summer','autumn','winter'].includes(activeSeason)&&screen==='home'){autumnAgencyCandidate=homeAgency;autumnAwaitingArtist=false;autumnStubChangedAt=Date.now();}changeEvent(arg);if(['spring','summer','autumn','winter'].includes(activeSeason)&&screen==='home')requestHomeTicketTear();if(screen==='map'&&feedStore){try{await loadMapFeed();render();}catch{flash('지도를 새로 불러오지 못했어요.');}}break;
     case 'interests':if(user)openInterests(false);break;
     case 'interests-reset': {
       if(!user||interestsSaving)break;
@@ -3295,7 +3315,7 @@ document.addEventListener('click',async e=>{
       const entry=liveMaps.get('full'),group=entry?.regionalGroups?.[Number(arg)];if(!group)break;
       closeModal();
       const ids=group.posts.map(post=>post.id);
-      if(group.venueStage||mapVenueCount(group.posts)<=1){expandMapGroup(ids);}
+      if(group.venueStage){expandMapGroup(ids);}
       else{
         entry.venueGroupIds=new Set(ids);entry.groupOpenedByUser=false;entry.gatherViewport=false;
         selected=[];mapSelection.reset();

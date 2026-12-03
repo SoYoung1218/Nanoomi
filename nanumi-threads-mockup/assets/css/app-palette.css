@@ -3499,3 +3499,13 @@ html:root[data-season=winter] body :is(#app,#modal) .map .marker.winter-wreath{b
 html:root[data-season=winter] body :is(#app,#modal) .map .marker.winter-wreath strong{color:#000000!important;font-size:16px!important}
 
 html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{width:32px!important;height:32px!important}
+
+/* Keep the giveaway list and status indexes outlined on mobile Safari. */
+html[data-season] #app .home-main .home-feed{border:1px solid var(--feed-outline,var(--border,#C4D2CC))!important;border-radius:24px!important;box-sizing:border-box}
+html[data-season=spring]{--feed-outline:#E7C9D2}
+html[data-season=summer]{--feed-outline:#B9D9E0}
+html[data-season=autumn]{--feed-outline:#D9C3A5}
+html[data-season=winter]{--feed-outline:#C4D2CC}
+html[data-season] #app .home-main .home-list-section .home-filter-header>.chips>.pill{border-width:1px!important;border-style:solid!important;border-color:var(--feed-outline,var(--border,#C4D2CC))!important}
+
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{width:28px!important;height:28px!important}
