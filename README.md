@@ -27,7 +27,7 @@ SNS에 흩어진 나눔 정보를 아티스트·공연 회차별로 모아,
 이 브랜치는 HTML·CSS·JavaScript로 구현한 나누미 웹 목업입니다.
 
 ```sh
-node preview.cjs
+node tools/preview.cjs
 ```
 
 브라우저에서 `http://127.0.0.1:18083/?onboarding=preview`를 열면 온보딩부터 확인할 수 있습니다.
@@ -63,3 +63,11 @@ Supabase 설정은 `auth-config.js`, 스키마 변경은 `supabase/migrations`�
 - `assets/svg/`: SVG 장식과 아이콘
 
 웹 시작 파일은 루트 `index.html`입니다. Flutter 실행 위치는 기존 `nanumi-flutter/`를 유지합니다.
+
+### 기타 파일
+
+- `assets/maps/`: 지도 스타일 JSON
+- `downloads/nanumi-svg-assets.zip`: SVG 일괄 다운로드
+- `tools/preview.cjs`: 웹 미리보기 서버 (`node tools/preview.cjs`)
+
+최상위에는 시작 파일 `index.html`, 안내 `README.md`, GitHub Pages 설정 `.nojekyll`을 유지합니다.
