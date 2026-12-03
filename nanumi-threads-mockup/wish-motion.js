@@ -42,7 +42,26 @@ window.NanumiWishMotion=class {
     const bounds=document.querySelector('#app').getBoundingClientRect();
     Object.assign(layer.style,{position:'fixed',top:Math.max(0,bounds.top)+'px',height:Math.min(bounds.height,innerHeight)+'px',left:bounds.left+'px',width:bounds.width+'px',overflow:'hidden',pointerEvents:'none',zIndex:'1000'});document.body.append(layer);
     const height=Math.min(bounds.height,innerHeight), summer=season==='summer', autumn=season==='autumn', winter=season==='winter';
-    const count=summer?64:autumn?52:winter?96:96;
+
+    if(summer){
+      let delay=0,index=0,finish=0;
+      while(delay<2000&&index<40){
+        const bubble=document.createElement('span');
+        const size=9+Math.pow(Math.random(),1.5)*13;
+        const side=index%2,central=index%7===6;
+        const x=index%3===0?8+Math.random()*84:side?72+Math.random()*24:4+Math.random()*24;
+        const duration=2300+Math.random()*500, sway=3+Math.random()*6;
+        bubble.innerHTML='<svg viewBox="0 0 20 20" width="100%" height="100%"><circle cx="10" cy="10" r="8" fill="#D9EDF1" fill-opacity=".07" stroke="#70B6C9" stroke-width="1.3"/><path d="M4.5 9A5.6 5.6 0 0 1 8 4.8" fill="none" stroke="#FBFDFC" stroke-width="1.8" stroke-linecap="round"/><path d="M12 15.3a5.6 5.6 0 0 0 3.3-3.2" fill="none" stroke="#D9EDF1" stroke-width="1" stroke-linecap="round"/><circle cx="6" cy="6.5" r=".8" fill="#FBFDFC"/></svg>';
+        Object.assign(bubble.style,{position:'absolute',left:x+'%',top:(height*(.35+Math.random()*.65)+12)+'px',width:size+'px',height:size+'px',opacity:'0',pointerEvents:'none'});layer.append(bubble);
+        const phase=Math.random()*Math.PI*2;
+        const frames=Array.from({length:33},(_,j)=>{const t=j/32;return {offset:t,transform:'translate3d('+((Math.sin(t*Math.PI*3+phase)-Math.sin(phase))*sway)+'px,'+(-(height+40)*t)+'px,0)',opacity:t<.12?t/.12:t>.75?(1-t)/.25:1};});
+        const animation=bubble.animate(frames,{duration,delay,easing:'linear',fill:'both'});animation.onfinish=()=>bubble.remove();
+        finish=Math.max(finish,delay+duration);index++;
+        delay+=45+Math.random()*20;
+      }
+      const timer=setTimeout(()=>this.clearOverlay(id),finish+80);this.overlays.set(id,{node:layer,timer});return;
+    }
+    const count=autumn?52:winter?96:96;
     const shapes={
       drop:'<path d="M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0C19 11 14 6 12 2Z" fill="currentColor" fill-opacity=".65" stroke="currentColor" stroke-width="1.2"/><path d="M8 14q-1 4 2 5" fill="none" stroke="#EFF6F7" stroke-width="1.2" stroke-linecap="round"/>',
       maple:'<path d="m12 2 2 5 4-3-1 6 5-1-3 5 2 2-8 2v4h-2v-4l-8-2 2-2-3-5 5 1-1-6 4 3Z" fill="currentColor"/>',
@@ -109,7 +128,7 @@ window.NanumiWishMotion=class {
     const star='<path d="m6 0 1.7 4.3L12 6l-4.3 1.7L6 12 4.3 7.7 0 6l4.3-1.7Z"/>';
     const season=seasonOverride||document.documentElement.dataset.season||'winter';
 
-    const seasonalShapes={spring:'<g transform="translate(6 6)">'+"<ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(0)\"/><ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(72)\"/><ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(144)\"/><ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(216)\"/><ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(288)\"/>"+'</g>',summer:'<path d="M6 0C5 3 1 6 1 8a5 5 0 0 0 10 0C11 6 7 3 6 0Z"/>',autumn:'<path d="M2 10C-1 2 5 0 11 1c1 7-1 11-9 9Z"/>'};
+    const seasonalShapes={spring:'<g transform="translate(6 6)">'+"<ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(0)\"/><ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(72)\"/><ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(144)\"/><ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(216)\"/><ellipse cy=\"-2.55\" rx=\"1.7\" ry=\"2.55\" transform=\"rotate(288)\"/>"+'</g>',summer:'<path d="M6 0.8C5 3 1.5 5.8 1.5 7.2a4.5 4.5 0 0 0 9 0C10.5 5.8 7 3 6 0.8Z"/>',autumn:'<path d="M2 10C-1 2 5 0 11 1c1 7-1 11-9 9Z"/>'};
     if(seasonalShapes[season]&&!(['spring','summer'].includes(season)&&across))offsets=offsets.slice(0,season==='spring'?3:season==='summer'?2:1);
     const particleShape=seasonalShapes[season]||(!state.on?star:heart);
     return '<span class="wish-particles'+(across?' wish-card-particles':'')+'"'+this.attributes(id).style+' aria-hidden="true">'+offsets.map(([x,y],i)=>'<span class="wish-particle'+(!state.on?' wish-spark':'')+'" style="--dx:'+x+(across?'cqw':'px')+';--dy:'+y+'px;--turn:'+(i%2?18+i:-16-i)+'deg;--particle-color:'+(state.on?(i%2?'#D6C2EE':'#F4B8CD'):(i%2?'#CBB5E7':'#E995B2'))+'"><svg viewBox="0 0 12 12">'+particleShape+'</svg></span>').join('')+'</span>';

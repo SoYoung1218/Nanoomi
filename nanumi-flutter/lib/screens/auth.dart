@@ -416,6 +416,7 @@ class _EmailAuthState extends State<EmailAuth> {
     if (!form.currentState!.validate() || busy) return;
     setState(() => busy = true);
     try {
+      if (!signup) await (await SharedPreferences.getInstance()).remove('pending_email_verification');
       final response = signup
           ? await signupWithPolicy()
           : await widget.data.client.auth.signInWithPassword(
@@ -428,7 +429,9 @@ class _EmailAuthState extends State<EmailAuth> {
           () => message = '이미 가입한 이메일이에요. 이메일 로그인이나 기존 소셜 로그인을 이용해 주세요.',
         );
       } else if (response.session == null) {
-        setState(() => message = '인증 메일을 확인한 뒤 로그인해 주세요.');
+        await (await SharedPreferences.getInstance()).setString('pending_email_verification', email.text.trim().toLowerCase());
+        if (!mounted) return;
+        setState(() => message = '인증 메일을 확인한 뒤 앱으로 돌아와 주세요.');
       } else {
         if (!signup) await rememberSuccessfulLogin();
         if (!mounted) return;
@@ -852,7 +855,7 @@ class _ArtistsPageState extends State<ArtistsPage> {
               height: 52,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 children: [
                   for (final a in ['전체', '하이브', 'SM', 'JYP', 'YG'])
                     Padding(
@@ -877,7 +880,7 @@ class _ArtistsPageState extends State<ArtistsPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
               child: TextField(
                 decoration: InputDecoration(
                   prefixIcon: Padding(
@@ -912,7 +915,7 @@ class _ArtistsPageState extends State<ArtistsPage> {
             ),
             Expanded(
               child: GridView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(8),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   childAspectRatio: 1,
@@ -938,7 +941,7 @@ class _ArtistsPageState extends State<ArtistsPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(8),
               child: Column(
                 children: [
                   Text('${selected.length}개 선택됨'),

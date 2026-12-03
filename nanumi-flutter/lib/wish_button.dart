@@ -110,8 +110,9 @@ class _NanumiWishButtonState extends State<NanumiWishButton>
       milliseconds: reduced
           ? 120
           : adding
-          ? (widget.useOverlay &&
-                    NanumiSeasonTheme.of(context) == NanumiSeason.winter
+          ? (widget.useOverlay && NanumiSeasonTheme.of(context) == NanumiSeason.summer
+                ? 4800
+                : widget.useOverlay && NanumiSeasonTheme.of(context) == NanumiSeason.winter
                 ? 2800
                 : 800)
           : (widget.useOverlay &&

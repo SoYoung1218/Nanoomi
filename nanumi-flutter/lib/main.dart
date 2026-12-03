@@ -156,7 +156,28 @@ class _AppGateState extends State<AppGate> {
   void initState() {
     super.initState();
     load();
-    sub = store.client.auth.onAuthStateChange.listen((s) {
+    sub = store.client.auth.onAuthStateChange.listen((s) async {
+      if (s.event == AuthChangeEvent.signedIn) {
+        final prefs = await SharedPreferences.getInstance();
+        final pending = prefs.getString('pending_email_verification');
+        final account = s.session?.user;
+        if (pending != null && pending == account?.email?.toLowerCase() && account?.emailConfirmedAt != null) {
+          await prefs.remove('pending_email_verification');
+          await store.client.auth.signOut(scope: SignOutScope.local);
+          if (!mounted) return;
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          setState(() { intro = false; guest = false; welcoming = false; });
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            showDialog<void>(context: context, builder: (c) => AlertDialog(
+              title: const Text('이메일 인증'),
+              content: const Text('인증이 완료되었습니다. 로그인하세요.'),
+              actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('확인'))],
+            ));
+          });
+          return;
+        }
+      }
       if (s.event == AuthChangeEvent.signedIn) {
         unawaited(NanumiSeasonSettings.load());
       }

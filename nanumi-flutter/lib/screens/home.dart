@@ -1021,7 +1021,7 @@ class MyPage extends StatelessWidget {
                                 ),
                                 if (NanumiSeasonSettings.current.value ==
                                     season)
-                                  const Icon(Icons.check),
+                                  const Text('✓ 적용 중'),
                               ],
                             ),
                           ),

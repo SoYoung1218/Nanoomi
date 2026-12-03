@@ -65,6 +65,36 @@ class WishOverlayPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = motion.value;
+    if (adding && season == NanumiSeason.summer) {
+      final random = math.Random(817);
+      var delay = 0.0;
+      canvas.save(); canvas.clipRect(Offset.zero & size);
+      for (var i = 0; i < 40 && delay < 2000; i++) {
+        final diameter = 9 + math.pow(random.nextDouble(), 1.5) * 13;
+        final x = i % 3 == 0 ? .08 + random.nextDouble() * .84
+            : i.isEven ? .04 + random.nextDouble() * .24 : .72 + random.nextDouble() * .24;
+        final duration = 2300 + random.nextDouble() * 500;
+        final sway = 3 + random.nextDouble() * 6;
+        final phase = random.nextDouble() * math.pi * 2;
+        final startY = size.height * (.35 + random.nextDouble() * .65) + 12;
+        final p = (t * 4800 - delay) / duration;
+        delay += 45 + random.nextDouble() * 20;
+        if (p <= 0 || p >= 1) continue;
+        final alpha = (p < .12 ? p / .12 : p > .75 ? (1 - p) / .25 : 1.0);
+        final center = Offset(size.width * x + (math.sin(p * math.pi * 3 + phase) - math.sin(phase)) * sway, startY - (size.height + 40) * p);
+        final outline = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3
+          ..color = const Color(0xff70b6c9).withValues(alpha: alpha);
+        canvas.drawCircle(center, diameter / 2, Paint()..color = const Color(0xffd9edf1).withValues(alpha: alpha * .07));
+        canvas.drawCircle(center, diameter / 2, outline);
+        outline.color = const Color(0xfffbfdfc).withValues(alpha: alpha);
+        outline.strokeWidth = 1.8;
+        outline.strokeCap = StrokeCap.round;
+        canvas.drawArc(Rect.fromCircle(center: center, radius: diameter * .34), math.pi * 1.05, math.pi * .35, false, outline);
+        outline.color = const Color(0xffd9edf1).withValues(alpha: alpha);
+        canvas.drawArc(Rect.fromCircle(center: center, radius: diameter * .32), math.pi, math.pi * .45, false, outline);
+      }
+      canvas.restore(); return;
+    }
     final count = !adding
         ? 3
         : switch (season) {
