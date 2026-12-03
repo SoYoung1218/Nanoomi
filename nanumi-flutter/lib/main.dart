@@ -157,7 +157,7 @@ class _AppGateState extends State<AppGate> {
     super.initState();
     load();
     sub = store.client.auth.onAuthStateChange.listen((s) async {
-      if (s.event == AuthChangeEvent.signedIn) {
+      if (s.event == AuthChangeEvent.signedIn || s.event == AuthChangeEvent.initialSession || s.event == AuthChangeEvent.tokenRefreshed) {
         final prefs = await SharedPreferences.getInstance();
         final pending = prefs.getString('pending_email_verification');
         final account = s.session?.user;
@@ -170,9 +170,9 @@ class _AppGateState extends State<AppGate> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
             showDialog<void>(context: context, builder: (c) => AlertDialog(
-              title: const Text('이메일 인증'),
-              content: const Text('인증이 완료되었습니다. 로그인하세요.'),
-              actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('확인'))],
+              title: const Text('이메일 인증 완료', textAlign: TextAlign.center),
+              content: const Text('이메일 인증이 완료되었습니다.\n로그인해 주세요.', textAlign: TextAlign.center),
+              actions: [SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(c), child: const Text('확인')))],
             ));
           });
           return;

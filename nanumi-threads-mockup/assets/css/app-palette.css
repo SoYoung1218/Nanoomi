@@ -3509,3 +3509,93 @@ html[data-season=winter]{--feed-outline:#C4D2CC}
 html[data-season] #app .home-main .home-list-section .home-filter-header>.chips>.pill{border-width:1px!important;border-style:solid!important;border-color:var(--feed-outline,var(--border,#C4D2CC))!important}
 
 html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{width:28px!important;height:28px!important}
+
+/* Reserve the marker preview photo size on iOS, including before decoding. */
+html:root[data-season] body #app .map-dock .map-dock-info>.map-giveaway-photo{display:block!important;visibility:visible!important;opacity:1!important;width:72px!important;height:72px!important;min-width:72px!important;max-width:none!important;min-height:72px!important;object-fit:cover!important;border-radius:12px;align-self:center;background:var(--surface,#ECF0ED)}
+html:root[data-season] body #app .map-dock .map-dock-info{min-height:72px!important}
+@media(max-width:360px){html:root[data-season] body #app .map-dock .map-dock-info>.map-giveaway-photo{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important}html:root[data-season] body #app .map-dock .map-dock-info{min-height:64px!important}}
+
+/* Explicit animation state for the first login mascot on mobile Safari. */
+@media(prefers-reduced-motion:no-preference){
+ html:root[data-season] body #app .auth--social .numi-character{
+  -webkit-animation:numi-enter-sack 6s ease-in-out 0s infinite both;
+  animation:numi-enter-sack 6s ease-in-out 0s infinite both;
+  -webkit-animation-play-state:running;animation-play-state:running;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html:root[data-season] body #app .auth--social .numi-character{animation:none;-webkit-animation:none;left:74%;opacity:1}
+}
+
+/* Match only the onboarding/login wordmarks to the home header lettering. */
+html:root[data-season] body #app :is(.intro-brand,.auth-wordmark){
+ font-family:'JejuStoneWall','Malgun Gothic',sans-serif!important;font-weight:700!important;
+}
+
+html:root[data-season] body #app .auth-wordmark{font-size:clamp(42px,12.5vw,59px)!important}
+
+/* Keep the password visibility control outside the input and stationary. */
+html:root[data-season] body :is(#app,#modal) .password-input-wrap{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;gap:8px!important;align-items:center!important;
+}
+html:root[data-season] body :is(#app,#modal) .password-input-wrap input{min-width:0!important;width:100%!important;padding-right:12px!important}
+html:root[data-season] body :is(#app,#modal) .password-input-wrap .password-toggle,
+html:root[data-season] body :is(#app,#modal) .password-input-wrap .password-toggle:is(:active,:hover,:focus){
+ position:static!important;inset:auto!important;transform:none!important;translate:none!important;scale:1!important;
+ width:40px!important;height:44px!important;min-width:40px!important;padding:0!important;display:grid!important;place-items:center!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important;transition:none!important;color:var(--secondary)!important;
+}
+html:root[data-season] body :is(#app,#modal) .password-toggle svg{width:22px!important;height:22px!important;flex:none;transform:none!important;pointer-events:none}
+
+/* Visibility button sits inside the password field without press movement. */
+html:root[data-season] body :is(#app,#modal) .password-input-wrap{display:block!important;position:relative!important}
+html:root[data-season] body :is(#app,#modal) .password-input-wrap input{padding-right:48px!important}
+html:root[data-season] body :is(#app,#modal) .password-input-wrap .password-toggle,
+html:root[data-season] body :is(#app,#modal) .password-input-wrap .password-toggle:is(:active,:hover,:focus){
+ position:absolute!important;inset:0 4px 0 auto!important;margin:auto 0!important;
+ transform:none!important;translate:none!important;scale:1!important;height:40px!important;
+}
+
+#modal.email-verification-dialog .section-heading{justify-content:center;text-align:center;margin-bottom:18px}
+#modal.email-verification-dialog .section-heading>[data-action="close"]{display:none!important}
+#modal.email-verification-dialog .verification-message{text-align:center;line-height:1.7;margin:0 0 24px}
+#modal.email-verification-dialog .verification-confirm{display:flex;width:100%;min-height:48px;justify-content:center;margin:0 auto;font-size:16px}
+
+#modal.email-verification-dialog .section-heading h2{font-size:25px!important}
+#modal.email-verification-dialog .verification-message{font-size:17px!important;line-height:1.75}
+#modal.email-verification-dialog .verification-confirm{font-size:17px!important}
+
+/* Fit the first login screen to Safari's visible viewport and safe areas. */
+@media(max-width:600px){
+ html:root[data-season] body #app .wrap.main.login-main{
+  box-sizing:border-box;min-height:100vh;min-height:100dvh;height:100vh;height:100dvh;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 24px calc(12px + env(safe-area-inset-bottom,0px))!important;
+  display:flex;flex-direction:column;overflow-x:clip;
+ }
+ html:root[data-season] body #app .login-main>.auth--social{
+  display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:440px;margin:0 auto!important;padding:0!important;
+ }
+ html:root[data-season] body #app .auth--social .auth-wordmark{flex:none;font-size:clamp(36px,7dvh,56px);margin:0 0 6px!important}
+ html:root[data-season] body #app .auth--social .numi-walk{flex:1 1 auto;min-height:100px;max-height:36dvh;height:auto;margin:0 auto!important}
+ html:root[data-season] body #app .auth--social .social-login{flex:none;margin:8px 0 0!important;padding:0!important}
+ html:root[data-season] body #app .auth--social .social-login h2{margin:0 0 6px!important;font-size:13px}
+ html:root[data-season] body #app .auth--social .social-options{margin:0 auto!important;gap:8px}
+ html:root[data-season] body #app .auth--social .social-button{min-height:84px;padding:4px 0!important;gap:5px}
+ html:root[data-season] body #app .auth--social .social-status:empty{display:none}
+ html:root[data-season] body #app .auth--social .auth-links{flex:none;display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0 0!important;padding:0!important}
+ html:root[data-season] body #app .auth--social .auth-signup{min-height:48px!important;padding:10px 14px!important}
+ html:root[data-season] body #app .auth--social .auth-browse{min-height:44px!important;padding:8px 12px!important}
+}
+
+/* Reserve a separate full-width scenery area below the final account action. */
+html:root[data-season] body #app>.main[data-screen=my]{
+ height:auto!important;min-height:calc(100dvh - 59px)!important;overflow:visible!important;
+ padding-bottom:calc(254px + env(safe-area-inset-bottom))!important;
+}
+html:root[data-season] body #app>.main[data-screen=my]>.narrow{
+ height:auto!important;min-height:0!important;padding-bottom:0!important;position:relative;z-index:1;
+}
+html:root[data-season] body #app>.main[data-screen=my]::after{bottom:calc(90px + env(safe-area-inset-bottom))!important;height:140px!important;pointer-events:none!important}
+html:root[data-season] body #app main[data-screen=my] .menu-row[data-action=delete-account]{display:flex!important;min-height:44px!important;margin-top:0!important;visibility:visible!important;opacity:1!important}
+html:root[data-season] body #app main[data-screen=my] .menu-row[data-action=delete-account] strong{font-size:15px!important;color:var(--secondary)!important}
