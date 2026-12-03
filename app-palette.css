@@ -3497,3 +3497,5 @@ html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.sele
 html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol path{fill:var(--marker-state)!important;stroke:#FFFFFF!important;stroke-width:2!important;stroke-linejoin:round}
 html:root[data-season=winter] body :is(#app,#modal) .map .marker.winter-wreath{background:transparent url('map-winter-cluster-snowflake.svg') center/contain no-repeat!important;width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;padding:0!important}
 html:root[data-season=winter] body :is(#app,#modal) .map .marker.winter-wreath strong{color:#000000!important;font-size:16px!important}
+
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{width:32px!important;height:32px!important}
