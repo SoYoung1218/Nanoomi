@@ -876,7 +876,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app>.main[data-screen=my]{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 #app>.main[data-screen=my]::after{top:auto;bottom:calc(74px + env(safe-area-inset-bottom));left:0;right:0;width:100%;height:76px;background:url('../../assets/svg/ticket-village.svg') center bottom/100% 100% no-repeat;opacity:1;pointer-events:none}
 
-#app>.main[data-screen=my]::after{background-image:url('../../assets/svg/my-snowy-cabin.svg?v=night-cabin-snowman-30');background-size:100% 100%}
+#app>.main[data-screen=my]::after{background-image:url('../../assets/svg/my-snowy-cabin.svg?v=transparent-cabin-snowman-31');background-size:100% 100%}
 
 /* Give each My destination room after removing the profile summary. */
 #app main[data-screen=my] .narrow>.stack{gap:7px}
@@ -885,7 +885,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app main[data-screen=my] .narrow>.heading{margin-bottom:14px}
 
 /* Fill the My footer with a small snowy village. */
-#app>.main[data-screen=my]::after{height:104px;background-image:url('../../assets/svg/my-snowy-cabin.svg?v=night-cabin-snowman-30');background-size:100% 100%}
+#app>.main[data-screen=my]::after{height:104px;background-image:url('../../assets/svg/my-snowy-cabin.svg?v=transparent-cabin-snowman-31');background-size:100% 100%}
 #app>.main[data-screen=my]{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
 
 /* All My destinations share the home paper backdrop. */
@@ -1217,7 +1217,7 @@ dialog:has(.season-theme-list){background:#F4F1EA url('../../assets/images/paper
 #app>.main[data-screen=my]::after{left:0;right:0;width:100%;margin:0;padding:0;background-size:100% 100%;background-position:center bottom}
 /* Preserve cabin proportions; only the snow base fills the screen. */
 #app>.main[data-screen=my]>.narrow{padding-bottom:clamp(74px,13dvh,112px)}
-#app>.main[data-screen=my]::after{height:clamp(74px,13dvh,112px);background-image:url('../../assets/svg/my-snowy-cabin.svg?v=night-cabin-snowman-30'),linear-gradient(to bottom,transparent 86%,#FBFBF9 86%);background-size:auto 100%,100% 100%;background-repeat:repeat-x,no-repeat;background-position:center bottom;left:0;right:0;width:100%}
+#app>.main[data-screen=my]::after{height:clamp(74px,13dvh,112px);background-image:url('../../assets/svg/my-snowy-cabin.svg?v=transparent-cabin-snowman-31'),linear-gradient(to bottom,transparent 86%,#FBFBF9 86%);background-size:auto 100%,100% 100%;background-repeat:repeat-x,no-repeat;background-position:center bottom;left:0;right:0;width:100%}
 @media(max-height:650px){#app>.main[data-screen=my]>.narrow{padding-bottom:64px}#app>.main[data-screen=my]::after{height:64px}}
 #modal:has(.season-theme-list)>.section-heading{background:transparent;box-shadow:none}
 .season-theme-list .menu-row{display:flex;align-items:center;justify-content:space-between;width:100%;height:58px;min-height:58px;padding:14px 16px;box-sizing:border-box}
@@ -1346,7 +1346,7 @@ html[data-season] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-t
 /* Keep the perforation unchanged before and after detaching. */
 html[data-season] #app .concert-ticket>.ticket-stub,
 html[data-season] #app .concert-ticket.ticket-is-torn>.ticket-stub,
-html[data-season] #app .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed var(--secondary)}
+html[data-season] #app .concert-ticket>.ticket-tear-piece{border-left:0!important;}
 html[data-season] #app .concert-ticket>.ticket-stub::before,
 html[data-season] #app .concert-ticket>.ticket-stub::after{background:var(--bg)}
 /* Seasonal logo artwork shares the winter logo's existing size and position. */
@@ -1743,7 +1743,7 @@ html[data-season]:not([data-season=winter]) #app .concert-ticket .ticket-tear-pi
 /* Keep the straight perforation visible without semicircular cutouts. */
 html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-stub,
 html[data-season]:not([data-season=winter]) #app .concert-ticket.ticket-is-torn>.ticket-stub,
-html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed var(--secondary)}
+html[data-season]:not([data-season=winter]) #app .concert-ticket>.ticket-tear-piece{border-left:0!important;}
 /* Spring refresh shares the unselected status tab outline. */
 html[data-season=spring] #app .home-main .home-filter-header .bulk-refresh{border:1px solid var(--border);box-shadow:none}
 /* Spring status selection changes only its fill, keeping the soft pink outline. */
@@ -2281,7 +2281,7 @@ html[data-season=summer] #app .ticket-main .ticket-season-art::after{bottom:23%}
 /* Summer A: deep ocean and warm coral, with waves as the only decoration. */
 :root[data-season=summer]{--ticket-stub:#A94C40;--ticket-stub-ink:#EFF6F7}
 html[data-season=summer] #app .concert-ticket>.ticket-main{background:#164F59}
-html[data-season=summer] #app .concert-ticket>.ticket-stub,html[data-season=summer] #app .concert-ticket>.ticket-tear-piece{background:#A94C40;color:#EFF6F7;border-left:1.5px dashed #B9D9E0}
+html[data-season=summer] #app .concert-ticket>.ticket-stub,html[data-season=summer] #app .concert-ticket>.ticket-tear-piece{background:#A94C40;color:#EFF6F7;border-left:0!important;}
 html[data-season=summer] #app .ticket-stub :is(.ticket-artist,.ticket-round,.ticket-round-number,.ticket-change){color:#EFF6F7}
 html[data-season=summer] #app .ticket-round{font-weight:800}
 html[data-season=summer] #app .ticket-main .ticket-season-art::after,html[data-season=summer] #app .ticket-main .ticket-season-art i{display:none!important}
@@ -2691,7 +2691,7 @@ html[data-season=summer] #app .home-main .concert-ticket>.ticket-stub :is(.ticke
 html[data-season=summer] #app .concert-ticket .ticket-village{content:url('../../assets/svg/ticket-summer-yacht.svg');width:44px!important;height:40px!important;animation:none!important}
 html[data-season=summer] #app .home-main .concert-ticket>.ticket-stub,
 html[data-season=summer] #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece),
-html[data-season=summer] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1px dashed #B9D9E0!important}
+html[data-season=summer] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:0!important;}
 
 /* Small seaside accents stay below the copy; droplets accompany the title. */
 html[data-season=summer] #app .home-main .concert-ticket>.ticket-main .ticket-title{padding-left:21px!important;position:relative}
@@ -2709,7 +2709,7 @@ html[data-season=summer] #app .home-main .concert-ticket.ticket-is-torn>.ticket-
 /* Summer ticket perforation: stronger contrast on both ticket states. */
 html[data-season=summer] #app .home-main .concert-ticket>.ticket-stub,
 html[data-season=summer] #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece),
-html[data-season=summer] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed #164F59!important}
+html[data-season=summer] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:0!important;}
 
 /* Summer torn stub: very pale yellow. */
 html[data-season=summer] #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:#FFF7DE!important}
@@ -2834,7 +2834,7 @@ html[data-season=autumn] #app .home-main .concert-ticket>.ticket-stub :is(.ticke
 /* Autumn tree ticket: palette-matched perforation and clear copy. */
 html[data-season=autumn] #app .home-main .concert-ticket>.ticket-stub,
 html[data-season=autumn] #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece),
-html[data-season=autumn] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1px dashed #D9C3A5!important}
+html[data-season=autumn] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:0!important;}
 html[data-season=autumn] #app .home-main .concert-ticket>.ticket-main :is(.ticket-title,.ticket-date,.ticket-venue){max-width:60%!important}
 
 /* Remove the legacy large autumn leaf overlay. */
@@ -2842,7 +2842,7 @@ html[data-season=autumn] #app .home-main .concert-ticket>.ticket-main::after{con
 
 /* Reference-style autumn ticket: two trees and a narrow cream ground. */
 html[data-season=autumn] #app .home-main .concert-ticket>.ticket-main .ticket-season-art{background-image:url('../../assets/svg/ticket-autumn-woodland.svg?v=deep-brown-5')!important}
-html[data-season=autumn] #app .home-main .concert-ticket>.ticket-stub,html[data-season=autumn] #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece),html[data-season=autumn] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed #F1E3C8!important}
+html[data-season=autumn] #app .home-main .concert-ticket>.ticket-stub,html[data-season=autumn] #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece),html[data-season=autumn] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:0!important;}
 
 /* Autumn My: squirrel gathering acorns on a low leaf bed. */
 html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('../../assets/images/paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
@@ -3042,7 +3042,7 @@ html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket
 
 /* Autumn zoom controls: two complete opaque acorns; no winter overlays. */
 html:root[data-season=autumn] body :is(#app,#modal) .map .controls>[data-action=zoom-in],
-html:root[data-season=autumn] body :is(#app,#modal) .map .controls>[data-action=zoom-out]{position:relative!important;width:44px!important;height:48px!important;min-width:44px!important;min-height:48px!important;max-height:48px!important;display:grid!important;place-items:center!important;padding:12px 0 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent url('../../assets/svg/zoom-autumn-acorn.svg?v=acorn-3') center/44px 48px no-repeat!important;color:#FFFBF4!important;box-shadow:none!important;mask:none!important;clip-path:none!important;opacity:1!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>[data-action=zoom-out]{position:relative!important;width:44px!important;height:48px!important;min-width:44px!important;min-height:48px!important;max-height:48px!important;display:grid!important;place-items:center!important;padding:12px 0 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent url('../../assets/svg/zoom-autumn-acorn.svg?v=acorn-3') center/44px 48px no-repeat!important;color:#FFFBF4!important;box-shadow:none!important;mask:none!important;clip-path:none;opacity:1!important}
 html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before,
 html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::after{content:none!important;display:none!important;background:none!important}
 html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]) .icon{width:18px!important;height:18px!important;color:#FFFBF4!important;stroke:#FFFBF4!important;stroke-width:2.5!important}
@@ -3060,7 +3060,7 @@ html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-tor
 
 /* Autumn perforation stays visible before and after tearing. */
 html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-stub,
-html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed #7A4A24!important;box-sizing:border-box}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left:0!important;box-sizing:border-box}
 html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background-color:#F3DFC9!important;background-image:none!important;opacity:1!important}
 
 /* A wider autumn stub keeps artist names readable on one line. */
@@ -3088,7 +3088,7 @@ html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-main{
 
 /* Autumn perforation belongs to the fixed stub, never the moving piece. */
 html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left-color:transparent!important;border-left-style:solid!important}
-html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-stub:not(.ticket-tear-piece){border-left:1.5px dashed #7A4A24!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-stub:not(.ticket-tear-piece){border-left:0!important;}
 
 /* Keep autumn ticket copy anchored while changing agency or artist. */
 html:root[data-season=autumn] body #app .home-main .ticket-main{justify-content:flex-start!important}
@@ -3101,10 +3101,10 @@ html:root[data-season=autumn] body #app .concert-ticket .ticket-round.ticket-sta
 
 /* Keep the autumn stub translucent after tearing; agency selection resets it. */
 html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:rgba(232,195,158,.22)!important;background-image:none!important;opacity:1!important;color:#3D2412!important}
-html:root[data-season=autumn] body #app .home-main .concert-ticket:not(.ticket-is-torn)>.ticket-stub{background:#E8C39E!important;opacity:1!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket:not(.ticket-is-torn)>.ticket-stub:not(.ticket-tear-piece){background:#E8C39E!important;opacity:1!important}
 
 /* The autumn tear carries its perforation, while the remaining edge keeps a seam. */
-html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed #7A4A24!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left:0!important;}
 
 /* Compact spacing below the autumn concert title. */
 html:root[data-season=autumn] body #app .home-main .ticket-main .ticket-title{min-height:0!important;max-height:2.6em;margin-bottom:0!important}
@@ -3122,7 +3122,7 @@ html:root[data-season] body #app .concert-ticket .ticket-round.ticket-stage-hint
 html:root[data-season=spring]{--staged-stub:#9B435C;--staged-torn:rgba(155,67,92,.22);--staged-ink:#FBF5F5;--staged-torn-ink:#9B435C;--staged-seam:#E7C9D2}
 html:root[data-season=summer]{--staged-stub:#F6D77A;--staged-torn:rgba(246,215,122,.22);--staged-ink:#123F47;--staged-torn-ink:#123F47;--staged-seam:#164F59}
 html:root[data-season=winter]{--staged-stub:#A3161A;--staged-torn:rgba(163,22,26,.22);--staged-ink:#FBFBF9;--staged-torn-ink:#01422B;--staged-seam:#C4D2CC}
-html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket>.ticket-stub,html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket>.ticket-tear-piece{background:var(--staged-stub)!important;opacity:1!important;color:var(--staged-ink)!important;border-left:1.5px dashed var(--staged-seam)!important}
+html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket>.ticket-stub,html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket>.ticket-tear-piece{background:var(--staged-stub)!important;color:var(--staged-ink)!important;border-left:0!important;}
 html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket .ticket-stub :is(.ticket-artist,.ticket-round,.ticket-round-number,.ticket-change){color:var(--staged-ink)!important;-webkit-text-fill-color:var(--staged-ink)!important}
 html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:var(--staged-torn)!important;background-image:none!important;color:var(--staged-torn-ink)!important}
 html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-round-number,.ticket-change){color:var(--staged-torn-ink)!important;-webkit-text-fill-color:var(--staged-torn-ink)!important}
@@ -3152,12 +3152,12 @@ html:root[data-season] body #app .concert-ticket>.ticket-fixed-copy::before,html
 
 /* Perforation is revealed only once tearing starts. */
 html:root[data-season] body #app .home-main .concert-ticket:not(.ticket-is-torn)>.ticket-stub{border-left-color:transparent!important}
-html:root[data-season] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub{border-left:1.5px dashed var(--staged-seam,#7A4A24)!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub{border-left:0!important;}
 html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub{border-left-color:#7A4A24!important}
 
 /* Show the seam on the translucent remainder after the tear completes. */
 html:root[data-season] body #app .home-main .concert-ticket:not(.ticket-tear-complete)>.ticket-stub,html:root[data-season] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left-color:transparent!important}
-html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece){border-left:1.5px dashed var(--staged-seam,#7A4A24)!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece){border-left:0!important;}
 html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece){border-left-color:#7A4A24!important}
 
 /* Explicit seam above the paper layers so it remains readable after tearing. */
@@ -3166,7 +3166,7 @@ html:root[data-season=summer]{--finished-seam:#164F59}
 html:root[data-season=autumn]{--finished-seam:#7A4A24}
 html:root[data-season=winter]{--finished-seam:#01422B}
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub:not(.ticket-tear-piece)::before{content:none!important}
-html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece)::before{content:''!important;display:block!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:2px!important;height:100%!important;border:0!important;border-radius:0!important;background:repeating-linear-gradient(to bottom,var(--finished-seam) 0 5px,transparent 5px 9px)!important;box-shadow:none!important;z-index:6!important;opacity:1!important;pointer-events:none!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece)::before{content:none!important;display:none!important}
 
 /* Centre the finished seam exactly on the two ticket panels' boundary. */
 html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece){border-left:0!important}
@@ -3174,7 +3174,7 @@ html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete
 
 /* Reveal the boundary immediately on agency or artist selection. */
 html:root[data-season] body #app .home-main .concert-ticket.ticket-has-selection>.ticket-stub:not(.ticket-tear-piece){border-left:0!important}
-html:root[data-season] body #app .home-main .concert-ticket.ticket-has-selection>.ticket-stub:not(.ticket-tear-piece)::before{content:''!important;display:block!important;position:absolute!important;left:-1px!important;top:0!important;bottom:0!important;width:2px!important;height:100%!important;border:0!important;border-radius:0!important;background:repeating-linear-gradient(to bottom,var(--finished-seam) 0 5px,transparent 5px 9px)!important;box-shadow:none!important;z-index:6!important;opacity:1!important;pointer-events:none!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-has-selection>.ticket-stub:not(.ticket-tear-piece)::before{content:none!important;display:none!important}
 
 /* Final shared page-paper treatment: all app routes, all four seasons. */
 html:root[data-season=spring]{--app-paper-color:#FBF5F5}
@@ -3204,7 +3204,7 @@ html:root[data-season=summer] body #app .home-main .concert-ticket>.ticket-main 
 html:root[data-season=summer] body #app>.main[data-screen=my]::after{left:0!important;right:0!important;width:100%!important;margin:0!important;background-image:url('../../assets/svg/my-summer-footer.svg?v=chair-rotated-20')!important;background-size:cover!important;background-position:center bottom!important;background-repeat:no-repeat!important}
 
 /* Square full-width summer scene below the last menu; show the whole parasol. */
-html:root[data-season=summer] body #app>.main[data-screen=my]::after{border-radius:0!important;clip-path:none!important;mask:none!important;-webkit-mask:none!important;overflow:visible!important;height:140px!important;background-size:100% 100%!important;background-position:center bottom!important}
+html:root[data-season=summer] body #app>.main[data-screen=my]::after{border-radius:0!important;clip-path:none;mask:none!important;-webkit-mask:none!important;overflow:visible!important;height:140px!important;background-size:100% 100%!important;background-position:center bottom!important}
 
 html:root[data-season=spring] body #app>.main[data-screen=my]::after{animation:none!important;transition:none!important}
 
@@ -3217,7 +3217,7 @@ html:root[data-season=winter] body #app .nav button.active[data-action="tab:wish
 
 html:root[data-season=autumn] body #app>.main[data-screen=my]::after{height:140px!important;left:0!important;right:0!important;width:100%!important;background-image:url('../../assets/svg/my-autumn-footer.svg?v=sunset-maple-walk-21')!important;background-size:100% 140px!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;mask:none!important;-webkit-mask:none!important}
 
-html:root[data-season=winter] body #app>.main[data-screen=my]::after{height:140px!important;left:0!important;right:0!important;width:100%!important;background-image:url('../../assets/svg/my-snowy-cabin.svg?v=night-cabin-snowman-30')!important;background-size:100% 140px!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;mask:none!important;-webkit-mask:none!important}
+html:root[data-season=winter] body #app>.main[data-screen=my]::after{height:140px!important;left:0!important;right:0!important;width:100%!important;background-image:url('../../assets/svg/my-snowy-cabin.svg?v=transparent-cabin-snowman-31')!important;background-size:100% 140px!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;mask:none!important;-webkit-mask:none!important}
 
 html:root[data-season=winter] body #app>.main[data-screen=my]::after{background-size:100% 100%!important}
 
@@ -3237,7 +3237,7 @@ html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-act
  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
  padding:0!important;border:0!important;border-radius:0!important;
  background:transparent url('../../assets/svg/map-spring-zoom-petal.svg?v=white-outline-5') center/44px 44px no-repeat!important;
- opacity:1!important;backdrop-filter:none!important;mask:none!important;clip-path:none!important;
+ opacity:1!important;backdrop-filter:none!important;mask:none!important;clip-path:none;
  color:#9B435C!important;box-shadow:none!important;
 }
 html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before,
@@ -3251,7 +3251,7 @@ html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-act
 /* Opaque autumn acorns in both map surfaces. */
 html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){
  background:transparent url('../../assets/svg/zoom-autumn-acorn.svg?v=white-outline-5') center/44px 48px no-repeat!important;
- opacity:1!important;backdrop-filter:none!important;mask:none!important;clip-path:none!important;
+ opacity:1!important;backdrop-filter:none!important;mask:none!important;clip-path:none;
 }
 html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before,
 html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::after{
@@ -3270,7 +3270,7 @@ html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-act
 html:root[data-season] body :is(#app,#modal) .map .controls{z-index:30!important;isolation:isolate}
 html:root[data-season=summer] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]),
 html:root[data-season=summer] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]).drop-pressed{
- background:transparent url('../../assets/svg/zoom-summer-drop.svg?v=white-outline-5') center/44px 44px no-repeat!important;
+ background:transparent url('../../assets/svg/zoom-summer-drop.svg?v=crisp-outline-6') center/44px 44px no-repeat!important;
 }
 html:root[data-season=winter] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){
  background:#FFFFFF!important;border:2px solid #01422B!important;box-shadow:none!important;opacity:1!important;
@@ -3599,3 +3599,174 @@ html:root[data-season] body #app>.main[data-screen=my]>.narrow{
 html:root[data-season] body #app>.main[data-screen=my]::after{bottom:calc(90px + env(safe-area-inset-bottom))!important;height:140px!important;pointer-events:none!important}
 html:root[data-season] body #app main[data-screen=my] .menu-row[data-action=delete-account]{display:flex!important;min-height:44px!important;margin-top:0!important;visibility:visible!important;opacity:1!important}
 html:root[data-season] body #app main[data-screen=my] .menu-row[data-action=delete-account] strong{font-size:15px!important;color:var(--secondary)!important}
+
+/* Fit every seasonal My menu and scenery into the available viewport. */
+html:root[data-season] body #app>.main[data-screen=my]{
+ --my-scenery-height:clamp(48px,11dvh,100px);
+ height:calc(100dvh - 59px)!important;min-height:0!important;box-sizing:border-box!important;
+ padding-top:6px!important;padding-bottom:calc(88px + env(safe-area-inset-bottom) + var(--my-scenery-height))!important;
+ overflow:hidden!important;
+}
+html:root[data-season] body #app>.main[data-screen=my]>.narrow{height:100%!important;min-height:0!important;padding-bottom:0!important;display:flex!important;flex-direction:column!important}
+html:root[data-season] body #app>.main[data-screen=my]>.narrow>.heading{flex:none;margin:0 0 4px!important}
+html:root[data-season] body #app>.main[data-screen=my]>.narrow>.heading h1{font-size:24px!important;line-height:1.3!important}
+html:root[data-season] body #app>.main[data-screen=my]>.narrow>.stack{flex:1!important;min-height:0!important;display:grid!important;grid-auto-rows:minmax(0,1fr)!important;gap:0!important}
+html:root[data-season] body #app main[data-screen=my] .menu-row,
+html:root[data-season] body #app main[data-screen=my] .menu-row[data-action=delete-account]{height:100%!important;min-height:0!important;padding:2px 0!important;margin:0!important;align-items:center!important}
+html:root[data-season] body #app main[data-screen=my] .menu-row strong{font-size:15px!important;line-height:1.3!important}
+html:root[data-season] body #app main[data-screen=my] .menu-row small{font-size:10px!important;line-height:1.2!important;padding:0!important}
+html:root[data-season] body #app>.main[data-screen=my]::after{top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;height:var(--my-scenery-height)!important;background-size:100% 100%!important}
+@media(max-height:650px){
+ html:root[data-season] body #app main[data-screen=my] .menu-row strong{font-size:14px!important}
+ html:root[data-season] body #app main[data-screen=my] .menu-row small{font-size:9px!important}
+ html:root[data-season] body #app>.main[data-screen=my]{--my-scenery-height:48px}
+}
+
+/* Winter scenery fills the reserved space from the last menu to the tab bar. */
+html:root[data-season=winter] body #app>.main[data-screen=my]{--my-scenery-height:clamp(72px,15dvh,140px);padding-bottom:calc(76px + env(safe-area-inset-bottom) + var(--my-scenery-height))!important}
+html:root[data-season=winter] body #app>.main[data-screen=my]::after{bottom:calc(76px + env(safe-area-inset-bottom))!important;height:var(--my-scenery-height)!important;background-size:100% 100%!important;background-position:center bottom!important}
+
+html:root[data-season=winter] body #app>.main[data-screen=my]::after{bottom:var(--my-nav-edge,64px)!important}
+
+/* Share spring home spacing across all four seasons. */
+html:root[data-season] body #app>.main.home-main{padding-left:18px!important;padding-right:18px!important}
+html:root[data-season] body #app .home-main .home-concert-group{padding:0!important;margin:0 0 18px!important}
+html:root[data-season] body #app .home-main .home-list-heading{margin-bottom:12px!important;padding-inline:12px 0!important}
+html:root[data-season] body #app .home-main .home-feed{margin-top:48px!important}
+html:root[data-season] body #app .home-main .home-feed>.home-filter-header{left:7px!important;right:7px!important;top:0!important;width:auto!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;column-gap:4px!important;align-items:end!important}
+html:root[data-season] body #app .home-main .home-feed>.home-filter-header>.chips{display:contents!important}
+html:root[data-season] body #app .home-main .home-filter-header>.chips>.pill,
+html:root[data-season] body #app .home-main .home-filter-header .bulk-refresh{width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:5px 1px!important;margin:0!important;box-sizing:border-box!important}
+html:root[data-season] body #app .home-main .home-filter-header>.home-filter-refresh{height:36px!important;min-width:0!important;margin:0!important;align-self:end!important}
+html:root[data-season] body #app .home-main .home-feed .card.home-giveaway{margin:0!important}
+@media(max-width:360px){html:root[data-season] body #app .home-main .home-feed>.home-filter-header{left:6px!important;right:6px!important;column-gap:3px!important}}
+
+/* Home and map share one outer gutter; do not add a second map inset. */
+html:root[data-season] body #app>.main:is(.home-main,[data-screen=map]){padding-left:18px!important;padding-right:18px!important;box-sizing:border-box}
+html:root[data-season] body #app>.main[data-screen=map]>.giveaway-map-screen{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+html:root[data-season] body #app .giveaway-map-screen>.venue-map-panel{margin-left:0!important;margin-right:0!important;width:100%!important;box-sizing:border-box}
+
+html:root[data-season] body #app .interest-screen .interest-footer{position:relative;z-index:2;pointer-events:auto}
+html:root[data-season] body #app .interest-screen .interest-footer button{pointer-events:auto}
+
+/* Only the droplet silhouette is white; no circular underlay. */
+html:root[data-season=summer] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before,
+html:root[data-season=summer] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::after{content:none!important;display:none!important;background:none!important}
+
+/* Identical one-shot press bounce on every seasonal zoom button. */
+html:root[data-season] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]).drop-pressed{animation:summer-zoom-press 150ms ease-out both!important;transform-origin:center}
+@media(prefers-reduced-motion:reduce){html:root[data-season] body :is(#app,#modal) .map .controls>.drop-pressed{animation:none!important}}
+
+/* Notebook tabs align to one baseline and join the list border. */
+html:root[data-season] body #app .home-main .home-feed{position:relative!important;overflow:visible!important;margin-top:52px!important}
+html:root[data-season] body #app .home-main .home-feed>.home-filter-header{
+ position:absolute!important;left:24px!important;right:16px!important;top:0!important;
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;
+ height:36px!important;padding:0!important;margin:0!important;align-items:end!important;
+ transform:translateY(-100%)!important;box-sizing:border-box!important;
+}
+html:root[data-season] body #app .home-main .home-filter-header>.chips{display:contents!important}
+html:root[data-season] body #app .home-main .home-filter-header>.chips>.pill,
+html:root[data-season] body #app .home-main .home-filter-header .bulk-refresh{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ height:36px!important;min-height:36px!important;max-height:36px!important;min-width:0!important;width:100%!important;
+ margin:0!important;padding:4px 1px!important;border-width:1px!important;border-style:solid!important;
+ border-radius:10px 10px 0 0!important;box-sizing:border-box!important;line-height:1!important;white-space:nowrap!important;
+}
+html:root[data-season] body #app .home-main .home-filter-header>.home-filter-refresh{height:36px!important;min-height:36px!important;margin:0!important;align-self:end!important}
+html:root[data-season] body #app .home-main .home-filter-header .bulk-refresh .icon{width:20px!important;height:20px!important}
+@media(max-width:360px){html:root[data-season] body #app .home-main .home-feed>.home-filter-header{left:16px!important;right:10px!important;gap:3px!important}}
+
+/* All four tickets use the winter dimensions and matching content spacing. */
+html:root[data-season] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) 88px!important;width:100%!important;padding:0!important;border:0!important;border-radius:18px!important;min-height:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{padding:18px!important;min-height:0!important;gap:5px!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub{padding:16px 6px!important;gap:7px!important}
+@media(max-width:360px){html:root[data-season] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) 76px!important}html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{padding:15px 13px!important}}
+
+html:root[data-season] body #app .concert-ticket>.ticket-tear-piece{transition:none!important;animation:none!important;will-change:transform;transform-origin:50% 0!important}
+
+/* Independent ticket tail with complementary zigzag tear edges. */
+html:root[data-season] body #app .home-main .concert-ticket{overflow:visible!important;isolation:isolate}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{border-radius:18px 0 0 18px;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 5%,100% 10%,calc(100% - 5px) 15%,100% 20%,calc(100% - 5px) 25%,100% 30%,calc(100% - 5px) 35%,100% 40%,calc(100% - 5px) 45%,100% 50%,calc(100% - 5px) 55%,100% 60%,calc(100% - 5px) 65%,100% 70%,calc(100% - 5px) 75%,100% 80%,calc(100% - 5px) 85%,100% 90%,calc(100% - 5px) 95%,100% 100%,0 100%)}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub{position:relative;overflow:visible!important;border-radius:0 18px 18px 0!important;border-left:0!important;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,-5px 95%,0 90%,-5px 85%,0 80%,-5px 75%,0 70%,-5px 65%,0 60%,-5px 55%,0 50%,-5px 45%,0 40%,-5px 35%,0 30%,-5px 25%,0 20%,-5px 15%,0 10%,-5px 5%)}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::before{display:none!important;content:none!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub:not(.ticket-tear-piece)::after{content:'';position:absolute;left:-5px;top:0;bottom:0;width:6px;background:inherit;z-index:-1}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){visibility:hidden!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-tear-piece{position:absolute!important;top:0!important;right:0!important;bottom:0!important;z-index:20!important;transform-origin:bottom left!important;will-change:transform,opacity;transition:none!important;pointer-events:none!important;visibility:visible!important}
+html:root[data-season] body #app .home-concert-group .ticket-reset{display:block;margin:8px 0 0 auto;padding:3px 8px;border:0;background:transparent;color:var(--secondary);font-size:11px;cursor:pointer}
+
+/* Keep the selected copy visible as a translucent remainder after tearing. */
+html:root[data-season] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){visibility:visible!important;opacity:1!important}
+html:root[data-season=spring] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:rgba(155,67,92,.22)!important}
+html:root[data-season=summer] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:rgba(246,215,122,.22)!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:rgba(232,195,158,.22)!important}
+html:root[data-season=winter] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:rgba(163,22,26,.22)!important}
+html:root[data-season] body #app .home-concert-group .ticket-reset{display:none!important}
+
+/* Keep the flying piece opaque while a translucent copy remains beneath it. */
+html:root[data-season=spring] body #app .home-main .concert-ticket>.ticket-tear-piece{background:#9B435C!important}
+html:root[data-season=summer] body #app .home-main .concert-ticket>.ticket-tear-piece{background:#F6D77A!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{background:#E8C39E!important}
+html:root[data-season=winter] body #app .home-main .concert-ticket>.ticket-tear-piece{background:#A3161A!important}
+
+/* Sharp interlocking tear edges without a drawn dividing line. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{border-right:0!important;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 5%,100% 10%,calc(100% - 7px) 15%,100% 20%,calc(100% - 7px) 25%,100% 30%,calc(100% - 7px) 35%,100% 40%,calc(100% - 7px) 45%,100% 50%,calc(100% - 7px) 55%,100% 60%,calc(100% - 7px) 65%,100% 70%,calc(100% - 7px) 75%,100% 80%,calc(100% - 7px) 85%,100% 90%,calc(100% - 7px) 95%,100% 100%,0 100%)}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub{border-left:0!important;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,-7px 95%,0 90%,-7px 85%,0 80%,-7px 75%,0 70%,-7px 65%,0 60%,-7px 55%,0 50%,-7px 45%,0 40%,-7px 35%,0 30%,-7px 25%,0 20%,-7px 15%,0 10%,-7px 5%)}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::before{content:none!important;display:none!important;border:0!important;background:none!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub:not(.ticket-tear-piece)::after{left:-7px!important;width:8px!important}
+
+/* Fill the cut-out teeth with the winter stub red, without a white seam. */
+html:root[data-season=winter] body #app .home-main .concert-ticket{background:#A3161A!important;column-gap:0!important}
+html:root[data-season=winter] body #app .home-main .concert-ticket>.ticket-stub{border:0!important;box-shadow:none!important}
+html:root[data-season=winter] body #app .home-main .concert-ticket.ticket-is-torn{background:rgba(163,22,26,.22)!important}
+
+/* Straight ticket boundary without perforation lines or zigzag cutouts. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main,
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub{clip-path:none;border-left:0!important;border-right:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::before,
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::after{content:none!important;display:none!important}
+
+/* Only the flying paper piece acquires a torn edge during the tear. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-tear-piece{clip-path:var(--tear-edge,inset(0));filter:drop-shadow(-2px 3px 3px #00000020)}
+
+/* Small irregular paper teeth; no drawn perforation or body movement. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub{border-left:0!important;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,2px 95%,0px 90%,2px 85%,1px 80%,3px 75%,1px 70%,2px 65%,0px 60%,3px 55%,1px 50%,2px 45%,1px 40%,3px 35%,0px 30%,2px 25%,1px 20%,3px 15%,1px 10%,2px 5%)}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::before{display:none!important;content:none!important}
+@media(prefers-reduced-motion:reduce){html:root[data-season] body #app .home-main .concert-ticket>.ticket-tear-piece{display:flex!important;filter:none!important}}
+
+/* Complementary irregular tear edges visible at the ticket boundary. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{clip-path:polygon(0 0,100% 0%,calc(100% - 3px) 3%,100% 7%,calc(100% - 2px) 11%,100% 15%,calc(100% - 4px) 19%,100% 24%,calc(100% - 2px) 29%,100% 33%,calc(100% - 3px) 38%,100% 43%,calc(100% - 2px) 47%,100% 52%,calc(100% - 4px) 57%,100% 62%,calc(100% - 2px) 66%,100% 71%,calc(100% - 3px) 76%,100% 81%,calc(100% - 2px) 86%,100% 91%,calc(100% - 3px) 96%,100% 100%,0 100%);border-right:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub{clip-path:polygon(0 0,100% 0,100% 100%,0px 100%,-3px 96%,0px 91%,-2px 86%,0px 81%,-3px 76%,0px 71%,-2px 66%,0px 62%,-4px 57%,0px 52%,-2px 47%,0px 43%,-3px 38%,0px 33%,-2px 29%,0px 24%,-4px 19%,0px 15%,-2px 11%,0px 7%,-3px 3%,0px 0%);border-left:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::before{content:none!important;display:none!important}
+
+/* The boundary is a paper silhouette only, never a drawn seam. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub,
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-tear-piece,
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{border:0!important;outline:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::before,
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::after{content:none!important;display:none!important;background:none!important;border:0!important;box-shadow:none!important}
+html:root[data-season] body #app .home-main .concert-ticket{column-gap:0!important;background:var(--staged-stub,var(--ticket-stub))!important}
+
+/* No perforation, teeth, border or gap at the ticket join. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main,
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub{clip-path:none!important;border:0!important;outline:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::before,
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub::after{display:none!important;content:none!important}
+html:root[data-season] body #app .home-main .concert-ticket{gap:0!important}
+
+/* Color boundary follows irregular paper teeth, without any drawn line. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{clip-path:polygon(0 0,100% 0%,calc(100% - 3px) 3%,100% 7%,calc(100% - 2px) 11%,100% 15%,calc(100% - 4px) 19%,100% 24%,calc(100% - 2px) 29%,100% 33%,calc(100% - 3px) 38%,100% 43%,calc(100% - 2px) 47%,100% 52%,calc(100% - 4px) 57%,100% 62%,calc(100% - 2px) 66%,100% 71%,calc(100% - 3px) 76%,100% 81%,calc(100% - 2px) 86%,100% 91%,calc(100% - 3px) 96%,100% 100%,0 100%)!important;z-index:1;border:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub{clip-path:none!important;border:0!important}
+html:root[data-season] body #app .home-main .concert-ticket{gap:0!important;background:var(--staged-stub,var(--ticket-stub))!important}
+
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-tear-piece{transform-origin:4px 100%!important;box-sizing:border-box!important}
+
+/* Paint one translucent surface underneath the left teeth and the remaining stub. */
+html:root[data-season=spring] body #app .home-main .concert-ticket.ticket-is-torn{background:rgba(155,67,92,.22)!important}
+html:root[data-season=summer] body #app .home-main .concert-ticket.ticket-is-torn{background:rgba(246,215,122,.22)!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn{background:rgba(232,195,158,.22)!important}
+html:root[data-season=winter] body #app .home-main .concert-ticket.ticket-is-torn{background:rgba(163,22,26,.22)!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:transparent!important;background-image:none!important;box-shadow:none!important;clip-path:none!important}
+
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-attached-piece{position:absolute!important;top:0!important;right:0!important;bottom:0!important;z-index:19!important;background:transparent!important;padding:0!important;pointer-events:none!important;border:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-tear-piece{filter:none!important}

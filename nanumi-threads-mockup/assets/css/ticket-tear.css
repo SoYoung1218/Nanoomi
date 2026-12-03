@@ -25,4 +25,4 @@
 @keyframes ticket-snowfall-visible{0%{opacity:0;transform:translate(0,-5px)}10%,85%{opacity:.8}100%{opacity:0;transform:translate(7px,240px)}}
 
 /* Detach exactly on the vertical perforation, without a separate zigzag cut. */
-.concert-ticket>.ticket-tear-piece{clip-path:inset(0);border-left:1.5px dashed #ECEFE8}
+.concert-ticket>.ticket-tear-piece{clip-path:inset(0);border-left:0}

@@ -47,11 +47,11 @@ window.NanumiWishMotion=class {
       let delay=0,index=0,finish=0;
       while(delay<2000&&index<40){
         const bubble=document.createElement('span');
-        const size=9+Math.pow(Math.random(),1.5)*13;
+        const size=15+Math.pow(Math.random(),1.3)*20;
         const side=index%2,central=index%7===6;
         const x=index%3===0?8+Math.random()*84:side?72+Math.random()*24:4+Math.random()*24;
-        const duration=2300+Math.random()*500, sway=3+Math.random()*6;
-        bubble.innerHTML='<svg viewBox="0 0 20 20" width="100%" height="100%"><circle cx="10" cy="10" r="8" fill="#D9EDF1" fill-opacity=".07" stroke="#70B6C9" stroke-width="1.3"/><path d="M4.5 9A5.6 5.6 0 0 1 8 4.8" fill="none" stroke="#FBFDFC" stroke-width="1.8" stroke-linecap="round"/><path d="M12 15.3a5.6 5.6 0 0 0 3.3-3.2" fill="none" stroke="#D9EDF1" stroke-width="1" stroke-linecap="round"/><circle cx="6" cy="6.5" r=".8" fill="#FBFDFC"/></svg>';
+        const duration=2500+Math.random()*600, sway=6+Math.random()*9;
+        bubble.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="9.5" fill="#D9EDF1" fill-opacity=".4" stroke="#70B6C9" stroke-width="1.5"/><circle cx="12" cy="12" r="7.7" fill="#FBFDFC" fill-opacity=".2"/><path d="M5.5 10A7 7 0 0 1 10 5.5" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><path d="M14 19a7 7 0 0 0 5-5" fill="none" stroke="#70B6C9" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="7.5" r="1.3" fill="#FFFFFF"/></svg>';
         Object.assign(bubble.style,{position:'absolute',left:x+'%',top:(height*(.35+Math.random()*.65)+12)+'px',width:size+'px',height:size+'px',opacity:'0',pointerEvents:'none'});layer.append(bubble);
         const phase=Math.random()*Math.PI*2;
         const frames=Array.from({length:33},(_,j)=>{const t=j/32;return {offset:t,transform:'translate3d('+((Math.sin(t*Math.PI*3+phase)-Math.sin(phase))*sway)+'px,'+(-(height+40)*t)+'px,0)',opacity:t<.12?t/.12:t>.75?(1-t)/.25:1};});
