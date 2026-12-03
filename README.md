@@ -50,3 +50,7 @@ Supabase 설정은 `auth-config.js`, 스키마 변경은 `supabase/migrations`�
 ## 사계절 자료 정리
 
 통합 브랜치는 `theme`입니다. 계절별 이미지·장식은 `themes/spring`, `themes/summer`, `themes/autumn`, `themes/winter`에, 공통 이미지는 `themes/common`에 정리했습니다. 실행 구조와 공통 코드 설명은 [themes/README.md](themes/README.md)를 참고하세요.
+
+### SVG 폴더
+
+저장소 최상위에 흩어져 있던 웹 SVG는 `assets/svg/` 한 폴더로 이동했습니다. 앱 참조 경로도 함께 변경했습니다. Flutter 전용 SVG는 실행 설정에 맞춰 `nanumi-flutter/assets/`에 유지합니다.

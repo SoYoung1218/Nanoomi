@@ -5,7 +5,7 @@ const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-
 http.createServer(async (req, res) => {
   const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
   const type = types[path.extname(name)];
-  if (!/^[a-z0-9.-]+$/i.test(name) || !type) return res.writeHead(404).end();
+  if ((!/^[a-z0-9./-]+$/i.test(name)||name.split('/').includes('..')) || !type) return res.writeHead(404).end();
   try {
     const content = await fs.readFile(path.join(__dirname, name));
     res.writeHead(200, {'Content-Type':type,'Cache-Control':'no-store'}).end(content);

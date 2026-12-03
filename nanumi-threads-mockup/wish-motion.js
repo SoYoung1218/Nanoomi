@@ -99,7 +99,7 @@ window.NanumiWishMotion=class {
     Object.assign(layer.style,{position:'fixed',inset:'0',pointerEvents:'none',overflow:'hidden',zIndex:'1000'});
     document.body.append(layer);
     for(let i=0;i<10;i++){
-      const blossom=document.createElement('img');blossom.src='concert-spring-blossom.svg';blossom.alt='';
+      const blossom=document.createElement('img');blossom.src='assets/svg/concert-spring-blossom.svg';blossom.alt='';
       const size=17+(i*7)%13,x=bounds.left+bounds.width/2,y=bounds.top+bounds.height/2;
       Object.assign(blossom.style,{position:'absolute',left:x+'px',top:y+'px',width:size+'px',height:size+'px',pointerEvents:'none',opacity:'0'});
       layer.append(blossom);
