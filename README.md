@@ -71,3 +71,23 @@ Supabase 설정은 `auth-config.js`, 스키마 변경은 `supabase/migrations`�
 - `tools/preview.cjs`: 웹 미리보기 서버 (`node tools/preview.cjs`)
 
 최상위에는 시작 파일 `index.html`, 안내 `README.md`, GitHub Pages 설정 `.nojekyll`을 유지합니다.
+
+## 앱 탭에서 웹 목업 로그인
+
+내장 브라우저의 외부 요청이 시간 초과될 때는 다음 로컬 서버를 사용합니다 (Node.js 24 권장).
+
+```sh
+node --use-system-ca tools/local-app-server.cjs
+```
+
+주소: http://127.0.0.1:18084/
+
+이 서버는 지정된 Supabase 프로젝트의 Auth·REST·Storage 요청만 전달합니다. 인증서 검증을 유지하며, 전달 기능은 이 컴퓨터의 접속에만 허용됩니다. 비밀번호나 토큰을 로그에 기록하지 않습니다. 정적 배포와 Flutter 앱은 기존 Supabase 직접 연결을 사용합니다.
+
+로그인 회귀 검사:
+
+```sh
+node tools/verify-auth-session.cjs
+```
+
+실제 앱 탭 로그인과 홈 이동은 확인했습니다. 로그아웃 후 재로그인 전체 흐름과 프로필 재조회는 최종 수정 후 실계정 재확인이 필요합니다.
