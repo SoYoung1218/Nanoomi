@@ -1,0 +1,36 @@
+{
+  "season": "winter",
+  "assets": [
+    "assets/auth-footer-winter.svg",
+    "assets/auth-hero-winter.svg",
+    "assets/map-cluster-wreath.svg",
+    "assets/map-winter-cluster-snowflake.svg",
+    "assets/my-snowy-cabin.svg",
+    "assets/numi-threads-winter.svg",
+    "assets/photo-santa-hat.svg",
+    "assets/receipt-wreath-border.svg",
+    "assets/santa-brand.svg",
+    "assets/ticket-characters.svg",
+    "assets/ticket-village.svg",
+    "assets/ui-heart-active.svg",
+    "assets/ui-heart-saved.svg",
+    "assets/ui-heart.svg",
+    "assets/ui-home-active.svg",
+    "assets/ui-home.svg",
+    "assets/ui-map-active.svg",
+    "assets/ui-map.svg",
+    "assets/ui-my-active.svg",
+    "assets/ui-my.svg",
+    "assets/ui-snowflake.svg",
+    "assets/ui-winter-nav-heart-active.svg",
+    "assets/ui-winter-nav-heart.svg",
+    "assets/wish-winter-ribbon.svg",
+    "assets/write-winter-tree.svg"
+  ],
+  "runtimeRoot": "../..",
+  "sharedCode": [
+    "../../app.js",
+    "../../app-palette.css"
+  ],
+  "flutterProject": "../../nanumi-flutter"
+}

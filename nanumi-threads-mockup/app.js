@@ -303,7 +303,14 @@ function cloverIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path 
 const heading = (title,subtitle='') => '<div class="heading"><h1>'+title+'</h1>'+(subtitle?'<p class="muted">'+subtitle+'</p>':'')+'</div>';
 const back = (action='back') => '<div class="back">'+button(icon('back')+' 뒤로',action)+'</div>';
 const empty = (label,action='') => '<div class="empty"><img src="nanumi-mascot.png" alt="" width="88" height="96" loading="lazy">'+label+action+'</div>';
-const art = p => p.photo ? '<img class="art" src="'+esc(p.photo)+'" alt="'+esc(p.name)+'">' : '<div class="art a'+p.art+'" role="img" aria-label="DAY6 데니멀즈 굿즈"></div>';
+function postPhotoGallery(p){
+  const gallery=window.NanumiPostEditor.gallery(p).filter(photo=>photo?.url);
+  return gallery;
+}
+const art = p => {
+  const photo=postPhotoGallery(p)[0]?.url;
+  return photo?'<img class="art" src="'+esc(photo)+'" alt="'+esc(p.name)+'">':'<div class="art a'+p.art+'" role="img" aria-label="'+esc(p.name)+'"></div>';
+};
 const qty = p => '<span class="qty">'+p.remaining+'개</span>';
 const hasWish = p => (wishes[user]||[]).includes(p.id);
 const seasonalWishPaths={
@@ -589,11 +596,12 @@ window.addEventListener('resize',fitTicketArtistNames);
 document.fonts?.ready.then(fitTicketArtistNames);
 function seasonalMapSymbol(){
  const shapes={
+ winter:'<path d="M6 19h24v11q0 3-4 3H10q-4 0-4-3Z"/><path d="M5 14h26q2 0 2 3v3H3v-3q0-3 2-3Z"/><path class="gift-bow" d="M17 13C7 15 5 9 9 5c3-3 7 3 9 7 2-4 6-10 9-7 5 4 2 10-9 8Z"/>',
  spring:'<path d="M18.00,26.48L18.23,26.82L18.48,27.16L18.75,27.51L19.03,27.84L19.34,28.17L19.66,28.50L20.00,28.81L20.36,29.11L20.73,29.39L21.12,29.66L21.52,29.90L21.94,30.12L22.36,30.32L22.79,30.48L23.23,30.62L23.66,30.72L24.10,30.78L24.53,30.81L24.95,30.80L25.36,30.75L25.75,30.65L26.13,30.52L26.49,30.35L26.82,30.14L27.12,29.89L27.39,29.60L27.64,29.28L27.85,28.94L28.02,28.56L28.17,28.17L28.27,27.75L28.34,27.31L28.38,26.87L28.39,26.41L28.37,25.95L28.31,25.49L28.23,25.03L28.12,24.57L27.99,24.12L27.83,23.68L27.66,23.25L27.47,22.82L27.26,22.42L27.04,22.03L26.81,21.65L26.57,21.29L26.32,20.95L26.06,20.62L26.46,20.51L26.86,20.38L27.27,20.23L27.68,20.06L28.09,19.87L28.50,19.66L28.90,19.43L29.29,19.19L29.68,18.92L30.05,18.63L30.41,18.32L30.74,18.00L31.06,17.66L31.35,17.30L31.61,16.93L31.84,16.54L32.04,16.15L32.20,15.75L32.32,15.35L32.40,14.94L32.43,14.54L32.42,14.14L32.37,13.74L32.27,13.36L32.12,13.00L31.94,12.65L31.71,12.32L31.44,12.01L31.14,11.73L30.81,11.47L30.44,11.24L30.06,11.04L29.64,10.87L29.21,10.72L28.77,10.60L28.31,10.51L27.85,10.44L27.38,10.41L26.91,10.39L26.44,10.40L25.97,10.43L25.51,10.49L25.06,10.56L24.62,10.64L24.19,10.75L23.78,10.87L23.37,11.00L22.98,11.14L23.00,10.73L23.00,10.30L22.98,9.87L22.95,9.43L22.90,8.98L22.82,8.53L22.73,8.08L22.62,7.63L22.48,7.18L22.32,6.73L22.14,6.30L21.94,5.88L21.71,5.47L21.46,5.09L21.19,4.72L20.89,4.38L20.58,4.08L20.25,3.80L19.90,3.56L19.54,3.36L19.16,3.21L18.78,3.09L18.39,3.02L18.00,3.00L17.61,3.02L17.22,3.09L16.84,3.21L16.46,3.36L16.10,3.56L15.75,3.80L15.42,4.08L15.11,4.38L14.81,4.72L14.54,5.09L14.29,5.47L14.06,5.88L13.86,6.30L13.68,6.73L13.52,7.18L13.38,7.63L13.27,8.08L13.18,8.53L13.10,8.98L13.05,9.43L13.02,9.87L13.00,10.30L13.00,10.73L13.02,11.14L12.63,11.00L12.22,10.87L11.81,10.75L11.38,10.64L10.94,10.56L10.49,10.49L10.03,10.43L9.56,10.40L9.09,10.39L8.62,10.41L8.15,10.44L7.69,10.51L7.23,10.60L6.79,10.72L6.36,10.87L5.94,11.04L5.56,11.24L5.19,11.47L4.86,11.73L4.56,12.01L4.29,12.32L4.06,12.65L3.88,13.00L3.73,13.36L3.63,13.74L3.58,14.14L3.57,14.54L3.60,14.94L3.68,15.35L3.80,15.75L3.96,16.15L4.16,16.54L4.39,16.93L4.65,17.30L4.94,17.66L5.26,18.00L5.59,18.32L5.95,18.63L6.32,18.92L6.71,19.19L7.10,19.43L7.50,19.66L7.91,19.87L8.32,20.06L8.73,20.23L9.14,20.38L9.54,20.51L9.94,20.62L9.68,20.95L9.43,21.29L9.19,21.65L8.96,22.03L8.74,22.42L8.53,22.82L8.34,23.25L8.17,23.68L8.01,24.12L7.88,24.57L7.77,25.03L7.69,25.49L7.63,25.95L7.61,26.41L7.62,26.87L7.66,27.31L7.73,27.75L7.83,28.17L7.98,28.56L8.15,28.94L8.36,29.28L8.61,29.60L8.88,29.89L9.18,30.14L9.51,30.35L9.87,30.52L10.25,30.65L10.64,30.75L11.05,30.80L11.47,30.81L11.90,30.78L12.34,30.72L12.77,30.62L13.21,30.48L13.64,30.32L14.06,30.12L14.48,29.90L14.88,29.66L15.27,29.39L15.64,29.11L16.00,28.81L16.34,28.50L16.66,28.17L16.97,27.84L17.25,27.51L17.52,27.16L17.77,26.82Z"/><circle cx="18" cy="18" r="2" fill="#fff" stroke="none"/>',
- summer:'<path d="M4.5 22.5q13.5-27 27 0L18 33.75Z"/><path d="m18 31.5-6.75-15.75m6.75 15.75V11.25m0 20.25 6.75-15.75" fill="none" stroke="#fff" stroke-width="1.5"/>',
- autumn:'<path d="M6 30C-2 12 11 1 32 4 34 25 24 36 6 30Z"/><path d="m8 28 17-17" fill="none" stroke="#fff" stroke-width="1.5"/>'
+ summer:'<path d="M13 32q-3 2-5-1l1-4C3 24 1 22 2 18q0-3 3-4-1-6 5-7 2-5 7-4 4-5 8 0 6-1 7 6 5 2 3 8 4 4-1 8L23 32q-3 3-5 1-3 2-5-1Z"/><path class="shell-grooves" d="M17 29Q8 19 6 14m11 15Q11 16 11 8m7 21V5m1 24Q26 15 25 5m-5 24q10-10 12-18" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>',
+ autumn:'<path d="M19 3C18 7 10 10 6 17c-6 12 1 17 13 17s19-5 13-17C28 10 20 7 19 3Z"/>'
  };
- return '<svg class="season-map-symbol" viewBox="0 0 36 36" fill="currentColor" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true">'+(shapes[activeSeason]||'')+'</svg>';
+ return '<svg class="season-map-symbol" viewBox="'+(activeSeason==='autumn'?'0 0 40 36':'0 0 36 36')+'" fill="currentColor" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true">'+(shapes[activeSeason]||'')+'</svg>';
 }
 function concertTicket(e){
   e=e||{id:"unselected",name:"공연을 선택해 주세요",date:"날짜와 회차를 선택해 주세요",venue:"공연 회차 선택에서 확인할 수 있어요",artist:"공연 선택",round:"회차 선택"};
@@ -776,7 +784,7 @@ function mapGiveawayCard(p) {
   const active=p.id===mapSelection.activeId;
   return '<article class="map-result'+(active?' is-active':'')+'" data-map-card="'+p.id+'" data-action="map-card-select:'+p.id+'" tabindex="0" role="group" aria-label="'+esc(p.name)+(active?' · 선택됨':'')+'" '+(active?'aria-current="true"':'')+'><div class="map-dock-info">'+art(p)
     +'<div>'+badge(p)+'<h3>'+esc(p.name)+'</h3><p>'+esc(postNickname(p))+' · '+esc(p.place)+'</p></div>'+wishBtn(p)+'</div>'
-    +'<p class="map-dock-time">'+esc(new Date(p.start).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'}))+' · '+esc(clock(p.start))+'–'+esc(clock(p.end))+'</p><p class="map-dock-quantity">남은 수량 <strong>'+esc(String(p.remaining))+'개</strong></p>'
+    +'<div class="map-dock-meta"><p class="map-dock-time">'+esc(new Date(p.start).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'}).replace(/\.\s*$/,''))+' '+esc(clock(p.start))+'–'+esc(clock(p.end))+'</p><p class="map-dock-quantity">남은 수량 <strong>'+esc(String(p.remaining))+'개</strong></p></div>'
     +button('상세 보기 →','detail:'+p.id,'primary','aria-label="'+esc(p.name+' 상세 보기')+'"')+'</article>';
 }
 function mapCloverCapacity(){
@@ -860,7 +868,7 @@ function detail() {
   const e=events.find(e=>e.id===p.event);
   const info = (key,value)=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>';
   const hasLocation = e && Number.isFinite(p.x) && Number.isFinite(p.y);
-  const photos=window.NanumiPostEditor.gallery(p).map((photo,i)=>['사진 '+(i+1),photo.url]);
+  const photos=postPhotoGallery(p).map((photo,i)=>['사진 '+(i+1),photo.url]);
   if(detailPhotoSelection.id!==p.id)detailPhotoSelection={id:p.id,index:0};
   const active=Math.min(detailPhotoSelection.index,Math.max(1,photos.length)-1);
   const gallery = hasLocation||photos.length>0
@@ -1858,13 +1866,26 @@ function basketMarkerOffsets(points,width,height,gap=44){
   }
   return offsets;
 }
-// Keep winter posts separate until the camera is farther out than a fit-all view.
-function winterFitAllZoom(entry,available) {
+// Keep posts separate in every season until the camera is farther out than a fit-all view.
+function mapFitAllZoom(entry,available) {
   if(available.length<3)return -Infinity;
   const points=available.map(post=>pinCoordinates(post,entry.venue));
   const bounds=[[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))],[Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]];
   const camera=entry.map.cameraForBounds(bounds,{padding:45,maxZoom:20});
   return Number.isFinite(camera?.zoom)?camera.zoom-.35:-Infinity;
+}
+function venueAnchoredMapPins(available,venue) {
+  const groups=new Map();
+  for(const post of available){
+    const location=events.find(item=>item.id===(post.concertEvent||post.event))||events.find(item=>item.id===post.mapVenue)||venue;
+    const coordinate=venueCenter(location);
+    const key=coordinate.join(',');
+    if(!groups.has(key))groups.set(key,{coordinate,posts:[]});
+    groups.get(key).posts.push(post);
+  }
+  return [...groups.values()].flatMap(group=>group.posts.length>=3
+    ?[{lngLat:group.coordinate,kind:'multiple',posts:group.posts,symbol:'gift',venueAnchored:true}]
+    :group.posts.map(post=>({lngLat:pinCoordinates(post,venue),kind:status(post),posts:[post],symbol:'gift'})));
 }
 function mapPins(entry) {
   const {map,mode,venue}=entry;
@@ -1885,18 +1906,17 @@ function mapPins(entry) {
     if(item)pins.push({...item,kind:'pick-pin',label:item.place,symbol:'pin'});
   }
   if(focused)pins.push({lngLat:pinCoordinates(focused,venue),kind:status(focused),posts:[focused],symbol:'gift'});
-  const winterAvailable=activeSeason==='winter'&&mode==='full'?mapPosts(mode):null;
-  const winterGather=winterAvailable?map.getZoom()<winterFitAllZoom(entry,winterAvailable):false;
-  const viewportRegroup=mode==='full'&&(winterAvailable?winterGather:entry.gatherViewport)&&!mapSelection.expanded.size&&!focused;
+  const fitAllPosts=mode==='full'?mapPosts(mode):null;
+  const fitAllGather=fitAllPosts?map.getZoom()<mapFitAllZoom(entry,fitAllPosts):false;
+  const viewportRegroup=mode==='full'&&(fitAllPosts?fitAllGather:entry.gatherViewport)&&!mapSelection.expanded.size&&!focused;
   const regroupPosts=viewportRegroup?mapPosts(mode):[];
   if(viewportRegroup&&regroupPosts.length>=3){
-    const points=regroupPosts.map(post=>pinCoordinates(post,venue));
-    pins.push({lngLat:[points.reduce((n,p)=>n+p[0],0)/points.length,points.reduce((n,p)=>n+p[1],0)/points.length],kind:'multiple',posts:regroupPosts,symbol:'gift'});
+    pins.push(...venueAnchoredMapPins(regroupPosts,venue));
   }
   if(nativeWinter&&!focused&&!(viewportRegroup&&regroupPosts.length>=3)){
     entry.winterClusters??=new window.NanumiWinterClusters(map,()=>{if(liveMaps.get(mode)===entry)mapPins(entry);});
-    const clustered=winterAvailable
-      ?winterAvailable.map(post=>({lngLat:pinCoordinates(post,venue),kind:status(post),posts:[post],symbol:'gift'}))
+    const clustered=fitAllPosts
+      ?fitAllPosts.map(post=>({lngLat:pinCoordinates(post,venue),kind:status(post),posts:[post],symbol:'gift'}))
       :entry.winterClusters.pins(mapPosts(mode),post=>pinCoordinates(post,venue),status,mapSelection.expanded);
     if(clustered===null)return;
     pins.push(...clustered);
@@ -1940,6 +1960,7 @@ function mapPins(entry) {
   entry.markers=pins.map((pin,pinIndex)=>{
     const wrapper=document.createElement('div');
     wrapper.className='venue-map-pin';
+    if(pin.venueAnchored)wrapper.dataset.venueAnchored='true';
     const label=pin.label||(pin.posts.length===1?pin.posts[0].name:pin.posts.length+'건의 나눔');
     const badge=document.createElement(pin.posts?'button':'span');
     badge.className='marker '+pin.kind+(pin.posts?' giveaway-pin':'')+(pin.posts?.length>1||Number.isInteger(pin.regionIndex)?' cluster':'');
@@ -1956,7 +1977,7 @@ function mapPins(entry) {
       badge.dataset.action=Number.isInteger(pin.regionIndex)?'region-cluster:'+pin.regionIndex:mode==='preview'?'locate:'+pin.posts[0].id:(pin.posts.length>1?'cluster:':'marker:')+pin.posts.map(post=>post.id).join(',');
     }
     badge.innerHTML=pin.posts
-      ?'<span class="map-pin-visual" aria-hidden="true">'+(activeSeason==='winter'?'<span class="social-gift map-gift"><i></i></span>':seasonalMapSymbol())+'</span>'
+      ?'<span class="map-pin-visual" aria-hidden="true">'+seasonalMapSymbol()+'</span>'
       :icon(pin.symbol);
     if(Number.isInteger(pin.regionIndex)){
       badge.classList.add('regional-pin');
@@ -1990,6 +2011,10 @@ function mapPins(entry) {
       const count=document.createElement('strong');count.className='sea-cluster-count';count.textContent=pin.posts.length;count.setAttribute('aria-hidden','true');
       count.style.fontSize=String(pin.posts.length>=1000?15:pin.posts.length>=100?17:19)+'px';
       badge.replaceChildren(count);badge.style.width=badge.style.minWidth='48px';badge.style.height=badge.style.minHeight='48px';badge.style.paddingBottom='0';
+    }
+    if(activeSeason==='autumn'&&pin.posts?.length>1){
+      badge.classList.add('autumn-acorn-cluster');
+      const count=document.createElement('strong');count.textContent=pin.posts.length;count.setAttribute('aria-hidden','true');badge.replaceChildren(count);
     }
     if(activeSeason==='winter'&&pin.posts?.length>1){
       badge.classList.add('winter-wreath');
@@ -2026,7 +2051,7 @@ function mapPins(entry) {
     const targets=entry.markers.map(marker=>({marker,badge:marker.getElement().querySelector('.giveaway-pin')})).filter(p=>p.badge);
     const newById=new Map(targets.flatMap(p=>p.badge.dataset.mapIds.split(',').map(Number).map(id=>[id,p])));
     for(const old of previousPins){
-      const target=newById.get(old.ids[0]);if(!target)continue;
+      const target=newById.get(old.ids[0]);if(!target||target.marker.getElement().dataset.venueAnchored==='true')continue;
       const nextIds=target.badge.dataset.mapIds.split(',').map(Number);
       if(nextIds.length<=old.ids.length||!old.ids.every(id=>nextIds.includes(id)))continue;
       const start=map.project(old.coordinate),end=map.project(target.marker.getLngLat());
@@ -2039,6 +2064,7 @@ function mapPins(entry) {
       motion.finished.catch(()=>{}).finally(()=>ghost.remove());
     }
     for(const target of targets){
+      if(target.marker.getElement().dataset.venueAnchored==='true')continue;
       const ids=target.badge.dataset.mapIds.split(',').map(Number),old=oldById.get(ids[0]);if(!old||old.ids.length===ids.length)continue;
       const from=map.project(old.coordinate),to=map.project(target.marker.getLngLat());
       const splitting=old.ids.length>ids.length;
@@ -2930,13 +2956,30 @@ document.addEventListener('click',async e=>{
       sessionStorage.removeItem('nanumi-mock-social-user');
       user='';if(demoAuth)write('user',user);move('login');flash('로그아웃했습니다.');break;
     case 'wish': {
+      if(screen==='map'){
+        const mapTab=app.querySelector('.nav [data-action="tab:map"]');
+        mapTab?.classList.remove('nav-menu-pop','nav-heart-pop');
+        mapTab?.querySelectorAll('*').forEach(node=>node.getAnimations().forEach(animation=>animation.cancel()));
+      }
       if(requireUser({screen:'detail',current:Number(arg),action:'wish'}))break;
       const item=posts.find(p=>p.id===Number(arg));if(!item)break;
       const on=!hasWish(item);
       try{
         if(!await setWish(item,on))break;
         if(!on&&(screen==='wishes'||screen==='map'&&mapWishOnly))await wishMotion.finished(item.id);
-        if(['wishes','map'].includes(screen))render();
+        if(screen==='map'){
+          // Update wishes without recreating the map or resetting its camera.
+          updateWishControls(item.id);
+          const entry=liveMaps.get('full');
+          if(entry){
+            if(!on&&mapWishOnly){
+              entry.focusedPostId=null;mapSelection.clear();selected=[];mapCardRequested=false;
+              app.querySelector('.map-dock')?.remove();app.querySelector('.map-card-close')?.remove();
+            }
+            mapPins(entry);
+          }
+          saveCurrentView();
+        }else if(screen==='wishes')render();
       }catch{flash('찜을 저장하지 못했어요. 다시 시도해주세요.');}
       break;
     }
