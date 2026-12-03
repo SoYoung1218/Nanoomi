@@ -27,8 +27,18 @@ const esc = (value='') => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<'
 const storagePrefix = 'nanumi-threads-demo-';
 const currentViewKey='nanumi-current-view-v1';
 const reloadedView=(()=>{try{return performance.getEntriesByType('navigation')[0]?.type==='reload'?JSON.parse(sessionStorage.getItem(currentViewKey)||'null'):null;}catch{return null;}})();
-const read = (key,fallback) => {try{return JSON.parse(localStorage.getItem(storagePrefix+key)) ?? fallback;}catch{return fallback;}};
-const write = (key,value) => localStorage.setItem(storagePrefix+key,JSON.stringify(key==='posts'&&Array.isArray(value)?value.filter(p=>!p.mock):value));
+const signupDraftMemory=new Map();
+const read = (key,fallback) => {if(signupDraftMemory.has(key))return signupDraftMemory.get(key);try{return JSON.parse(localStorage.getItem(storagePrefix+key)) ?? fallback;}catch{return fallback;}};
+const write = (key,value) => {
+  const isSignupDraft=key.startsWith('signup-draft:');
+  let stored=key==='posts'&&Array.isArray(value)?value.filter(p=>!p.mock):value;
+  if(isSignupDraft){stored={...value};delete stored.sourcePhoto;signupDraftMemory.set(key,stored);}
+  try{localStorage.setItem(storagePrefix+key,JSON.stringify(stored));}
+  catch(problem){
+    if(problem?.name==='QuotaExceededError'||problem?.code===22||problem?.code===1014){signupDraftMemory.set(key,stored);return;}
+    throw problem;
+  }
+};
 const seasonNames={spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'};
 const requestedSeason=new URLSearchParams(location.search).get('theme');
 function calendarSeason(date=new Date()){
@@ -187,6 +197,7 @@ const authConfig = interestDemo||mapCloverDemo ? null : window.nanumiAuthConfig;
 const oauthReturnKey = 'nanumi-oauth-return';
 const demoAuth = !authConfig;
 let authClient = null;
+let authInitializationIssue="";
 const demoEmail = 'demo@nanugil.test';
 const localAccount = email => read('test-account:'+email,null);
 const localSession = demoAuth ? read('user','') : '';
@@ -781,9 +792,20 @@ function mapView(mode) {
     +'<p class="venue-map-error" role="status" hidden>공연장 지도를 불러오지 못했어요.</p>'
     +(mode==='preview'?'':'<div class="controls">'+iconButton('plus','확대','zoom-in')+iconButton('minus','축소','zoom-out')+'</div>')+'</div>';
 }
+function mapGiveawayPhoto(p){
+  const source=postPhotoGallery(p)[0]?.url||p.photo||(p.photo_gallery||[]).find(item=>item?.url)?.url;
+  let url=source;
+  if(url){
+    try{const parsed=new URL(url,location.href);if(localMapPreview&&['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)&&parsed.origin!==location.origin)url=parsed.pathname+parsed.search;}catch{}
+  }else if(localMapPreview&&!p.remote){
+    const goods=[['스티커','stickers'],['키링','keychain'],['티켓','ticket'],['엽서','postcard'],['배지','badge'],['슬로건','slogan'],['북마크','bookmark'],['메모','memo'],['프레임','frame'],['포스터','poster']];
+    url='mock-goods/'+(goods.find(([name])=>p.name?.includes(name))?.[1]||'photocard')+'.png';
+  }
+  return url?'<img class="art map-giveaway-photo" src="'+esc(url)+'" alt="'+esc(p.name)+' 물품 사진" width="72" height="72" loading="eager" decoding="async">':art(p);
+}
 function mapGiveawayCard(p) {
   const active=p.id===mapSelection.activeId;
-  return '<article class="map-result'+(active?' is-active':'')+'" data-map-card="'+p.id+'" data-action="map-card-select:'+p.id+'" tabindex="0" role="group" aria-label="'+esc(p.name)+(active?' · 선택됨':'')+'" '+(active?'aria-current="true"':'')+'><div class="map-dock-info">'+art(p)
+  return '<article class="map-result'+(active?' is-active':'')+'" data-map-card="'+p.id+'" data-action="map-card-select:'+p.id+'" tabindex="0" role="group" aria-label="'+esc(p.name)+(active?' · 선택됨':'')+'" '+(active?'aria-current="true"':'')+'><div class="map-dock-info">'+mapGiveawayPhoto(p)
     +'<div>'+badge(p)+'<h3>'+esc(p.name)+'</h3><p>'+esc(postNickname(p))+' · '+esc(p.place)+'</p></div>'+wishBtn(p)+'</div>'
     +'<div class="map-dock-meta"><p class="map-dock-time">'+esc(new Date(p.start).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'}).replace(/\.\s*$/,''))+' '+esc(clock(p.start))+'–'+esc(clock(p.end))+'</p><p class="map-dock-quantity">남은 수량 <strong>'+esc(String(p.remaining))+'개</strong></p></div>'
     +button('상세 보기 →','detail:'+p.id,'primary','aria-label="'+esc(p.name+' 상세 보기')+'"')+'</article>';
@@ -2415,6 +2437,7 @@ function focusMap(point,zoom) {
   if(entry)entry.map.easeTo({center:pinCoordinates(point,entry.venue),zoom:zoom??entry.map.getZoom()});
 }
 function showModal(title,body) {
+  modal.classList.toggle('email-verification-dialog',title==='이메일 인증 완료');
   modal.classList.toggle('season-theme-dialog',title==='계절 테마');
   modal.classList.toggle('location-pick-dialog',title==='장소 선택');
   modal.classList.toggle('concert-choice-dialog',title==='공연 회차 선택'||title==='아티스트 선택');
@@ -2483,9 +2506,19 @@ function restoreArtistPreferences(account){
   }
   write('onboarded:'+key,metadata.nanumi_interests_completed===true);
 }
-async function restoreServerProfile(account){
-  const {data,error}=await authClient.from('nanumi_profiles').select('*').eq('id',account.id).maybeSingle();
-  if(error)throw error;
+async function restoreServerProfile(account,accessToken){
+  const token=accessToken||(await authClient.auth.getSession()).data.session?.access_token;
+  if(!token)throw new Error('로그인 정보가 만료됐어요. 다시 로그인해 주세요.');
+  const profileUrl=new URL('/rest/v1/nanumi_profiles',authConfig.url);
+  profileUrl.searchParams.set('select','id,nickname,photo_url,role,marketing');
+  profileUrl.searchParams.set('id','eq.'+account.id);
+  const response=await fetch(profileUrl,{headers:{apikey:authConfig.publishableKey,Authorization:'Bearer '+token},cache:'no-store'});
+  const payload=await response.json();
+  if(!response.ok){
+    let role='unknown';try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');role=JSON.parse(atob(part)).role||'missing';}catch{}
+    throw Object.assign(new Error((payload.message||'프로필을 불러오지 못했어요.')+' [HTTP '+response.status+' / '+(payload.code||'unknown')+' / role='+role+']'),{code:payload.code});
+  }
+  const data=payload[0];
   if(data)write('profile:'+(account.email||'account:'+account.id),{nickname:data.nickname,photo:data.photo_url,role:data.role,marketing:data.marketing,completed:true});
 }
 async function loadArtistCatalog(){
@@ -2501,6 +2534,10 @@ async function loadArtistCatalog(){
     artistSearchAliases.set(item.english_name,[...(artistSearchAliases.get(item.english_name)||[]),item.korean_name,...(item.aliases||[])].filter(Boolean));
     if(item.photo_url)window.artistPhotos[item.english_name]=item.photo_url;
   }
+}
+function loginStepTimeout(task,milliseconds,message){
+  let timer;
+  return Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),milliseconds);})]).finally(()=>clearTimeout(timer));
 }
 function completeLogin(email,signup=false) {
   activeSeason=read('season-theme',calendarSeason());applySeasonTheme();
@@ -2559,6 +2596,16 @@ async function linkAccountProvider(provider,control){
   flash(message);control.disabled=false;
  }
 }
+function restoreSocialLoginButtons(){
+  if(screen!=='login')return;
+  app.querySelectorAll('[data-action^="social-login:"]').forEach(button=>{
+    button.disabled=false;button.removeAttribute('aria-busy');
+  });
+  const message=app.querySelector('#social-login-status');if(message)message.textContent='';
+}
+window.addEventListener('pageshow',restoreSocialLoginButtons);
+window.addEventListener('focus',restoreSocialLoginButtons);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreSocialLoginButtons();});
 async function startSocialLogin(id,loginButton) {
   const provider=socialProviders.find(item=>item.id===id);
   const message=document.querySelector('#social-login-status');
@@ -2602,7 +2649,39 @@ async function startSocialLogin(id,loginButton) {
   }
 }
 const isMockSocialUser = () => ['numi_demo@apple.test','myday_demo@threads.test'].includes(user);
+function showEmailVerificationNotice(){
+  showModal('이메일 인증 완료','<p class="verification-message" role="status">이메일 인증이 완료되었습니다.<br>로그인해 주세요.</p><button type="button" class="btn primary verification-confirm" data-action="close">확인</button>');
+}
+let emailVerificationNoticeBusy=false;
+async function showEmailVerificationComplete(session){
+  if(emailVerificationNoticeBusy)return true;
+  if(!session?.user?.email_confirmed_at)return false;
+  let pending;try{pending=JSON.parse(localStorage.getItem('nanumi-email-verification-pending')||'null');}catch{return false;}
+  if(!pending?.email||pending.email.toLowerCase()!==session.user.email?.toLowerCase())return false;
+  emailVerificationNoticeBusy=true;
+  try{
+    localStorage.removeItem('nanumi-email-verification-pending');
+    await authClient.auth.signOut({scope:'local'});
+    authUserId=null;user='';history.replaceState(null,'',location.pathname);
+    move('email-login');
+    showEmailVerificationNotice();
+    return true;
+  }finally{emailVerificationNoticeBusy=false;}
+}
+function authFailureDetail(problem){
+ const name=String(problem?.name||'Error');
+ const message=String(problem?.message||'알 수 없는 오류').replace(/https?:\/\/\S+/g,'[주소]').replace(/(?:eyJ|sb_)[A-Za-z0-9_.-]+/g,'[숨김]').slice(0,180);
+ return name+': '+message;
+}
 async function initializeAuth() {
+// Auth can continue for this tab if Safari cannot persist a session.
+const authSessionMemory=new Map();
+const authSessionStorage={
+ getItem(key){if(authSessionMemory.has(key))return authSessionMemory.get(key);try{return localStorage.getItem(key);}catch{return null;}},
+ setItem(key,value){authSessionMemory.set(key,value);try{localStorage.setItem(key,value);}catch(problem){if(!['QuotaExceededError','SecurityError'].includes(problem?.name)&&problem?.code!==22&&problem?.code!==1014)throw problem;}},
+ removeItem(key){authSessionMemory.delete(key);try{localStorage.removeItem(key);}catch{}}
+};
+
   const params=new URLSearchParams(location.search);
   const callback=params.has('code')||params.has('error')||params.has('error_code');
   let oauthReturn;
@@ -2611,18 +2690,27 @@ async function initializeAuth() {
       oauthReturn=JSON.parse(sessionStorage.getItem(oauthReturnKey)||'null');
       sessionStorage.removeItem(oauthReturnKey);
     }
-    const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    authClient = createClient(authConfig.url, authConfig.publishableKey, {auth:{flowType:'pkce'}});
-    authClient.auth.onAuthStateChange((event)=>{
+    const createClient=window.supabase?.createClient;
+    if(!createClient)throw new Error('인증 연결 파일을 불러오지 못했어요. 페이지를 다시 열어 주세요.');
+    authClient = createClient(authConfig.url, authConfig.publishableKey, {auth:{flowType:'pkce',storage:authSessionStorage}});
+    authClient.auth.onAuthStateChange((event,session)=>{
+      if(['SIGNED_IN','TOKEN_REFRESHED'].includes(event))setTimeout(()=>showEmailVerificationComplete(session),0);
       if(event==='PASSWORD_RECOVERY')setTimeout(()=>openPasswordReset(),0);
       if(event==='SIGNED_OUT'&&user&&!isMockSocialUser()){
         user='';authUserId=null;requests=requests.filter(r=>!r.remote);requestLoadEpoch++;signupFlow=false;move('login');
       }
     });
+    const recheckVerification=async()=>{
+      if(document.hidden||!localStorage.getItem('nanumi-email-verification-pending'))return;
+      const {data}=await authClient.auth.getSession();
+      await showEmailVerificationComplete(data.session);
+    };
+    window.addEventListener('focus',()=>{void recheckVerification();});
+    document.addEventListener('visibilitychange',()=>{void recheckVerification();});
     const {data, error} = await authClient.auth.getSession();
     if(error) throw error;
     authUserId=data.session?.user?.id||null;
-    await loadArtistCatalog();
+    void loginStepTimeout(loadArtistCatalog(),10000,'아티스트 목록 조회 지연').catch(()=>{});
     const mockSession=sessionStorage.getItem('nanumi-mock-social-user');
     if(mockSession==='numi_demo@apple.test')sessionStorage.removeItem('nanumi-mock-social-user');
     if(mockSession==='myday_demo@threads.test'){
@@ -2632,16 +2720,7 @@ async function initializeAuth() {
       return;
     }
     if(params.get('password-reset')==='1'){if(data.session&&!params.has('error')){openPasswordReset();return;}openAuthHelp('인증 링크가 만료되었거나 유효하지 않아요. 재설정 메일을 다시 요청해 주세요.');return;}
-    const signupPending=JSON.parse(localStorage.getItem('nanumi-email-verification-pending')||'null');
-    if((callback||new URLSearchParams(location.hash.slice(1)).get('type')==='signup')&&!oauthReturn&&data.session?.user?.email_confirmed_at&&signupPending?.email===data.session.user.email){
-      await authClient.auth.signOut({scope:'local'});
-      authUserId=null;user='';
-      localStorage.removeItem('nanumi-email-verification-pending');
-      history.replaceState(null,'',location.pathname);
-      move('email-login');
-      showModal('이메일 인증','<p role="status">인증이 완료되었습니다. 로그인하세요.</p><button type="button" class="btn primary" data-action="close">확인</button>');
-      return;
-    }
+    if(!oauthReturn&&await showEmailVerificationComplete(data.session))return;
     const account=data.session?.user;
     const email=account?.email;
     const accountKey=email||(account?.id?'account:'+account.id:'');
@@ -2650,7 +2729,7 @@ async function initializeAuth() {
       user=accountKey;
       restoreArtistPreferences(account);
       await restoreServerProfile(account);
-      await initializeFeed();
+      void initializeFeed();
       if(params.has('account-link-return')){await openAccountSettings('account');return;}
       if(oauthReturn&&Date.now()-oauthReturn.started<15*60*1000){
         if(Object.hasOwn(screens,oauthReturn.target?.screen))authReturn=oauthReturn.target;
@@ -2670,13 +2749,14 @@ async function initializeAuth() {
     }else if(callback){
       move('login');
       document.querySelector('#social-login-status').textContent='인증 링크가 만료되었거나 유효하지 않습니다. 다시 로그인해주세요.';
-    }else await initializeFeed();
-  }catch{
+    }else void initializeFeed();
+  }catch(problem){
+    authInitializationIssue=authFailureDetail(problem);
     if(callback){
       if(Object.hasOwn(screens,oauthReturn?.target?.screen))authReturn=oauthReturn.target;
       move('login');
       document.querySelector('#social-login-status').textContent='로그인을 완료하지 못했어요. 다시 시도해 주세요.';
-    }else {authClient=null;if(!localMapPreview||!feedReady)feedError='서버에 연결하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';}
+    }else {if(!localMapPreview||!feedReady)feedError='서버에 연결하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';}
   }
 }
 function updateRefreshedHome(){
@@ -3580,18 +3660,22 @@ document.addEventListener('submit',async e=>{
     const submit=form.querySelector('button.btn.primary');
     if(submit.disabled)return;
     submit.disabled=true;
+    const submitLabel=submit.textContent;
+    submit.setAttribute('aria-busy','true');
     error('');
     try {
-      await authReady;
+      await loginStepTimeout(authReady,15000,'인증 서버 준비가 지연되고 있어요. 잠시 후 다시 눌러 주세요.');
       if(demoAuth){
         const message=await submitLocalAuth(email,password,signup);
         if(message)error(message);
+        else if(!signup)openInterests(false);
         return;
       }
-      if(!authClient)return error('인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.');
+      if(!authClient)return error('인증 준비 실패 · '+(authInitializationIssue||'연결 파일을 불러오지 못했어요.'));
+      if(!signup)localStorage.removeItem('nanumi-email-verification-pending');
       const result=signup
         ? await signupWithPolicy(email,password)
-        : await authClient.auth.signInWithPassword({email,password});
+        : await loginStepTimeout(authClient.auth.signInWithPassword({email,password}),15000,'로그인 응답이 지연되고 있어요. 네트워크 연결을 확인하고 다시 시도해 주세요.');
       if(result.error){
         const messages={
           invalid_credentials:'이메일 또는 비밀번호를 확인해주세요.',
@@ -3626,8 +3710,16 @@ document.addEventListener('submit',async e=>{
       }
       authUserId=account.id;
       restoreArtistPreferences(account);
-      await restoreServerProfile(account);
-      await initializeFeed();
+      if(!signup){
+        user=account.email;activeSeason=read('season-theme',calendarSeason());applySeasonTheme();
+        sessionStorage.removeItem('nanumi-signup-return');
+        openInterests(false);
+        void loginStepTimeout(restoreServerProfile(account,result.data.session.access_token),10000,'프로필 조회 지연').catch(()=>flash('프로필을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'));
+        void initializeFeed();
+        return;
+      }
+
+      await loginStepTimeout(restoreServerProfile(account,result.data.session.access_token),10000,'로그인은 확인됐지만 프로필을 불러오지 못했어요. 다시 로그인해 주세요.');
       const pending=JSON.parse(sessionStorage.getItem('nanumi-signup-return') || 'null');
       if(pending?.email===account.email && pending.target && Object.hasOwn(screens,pending.target.screen)){
         authReturn=pending.target;
@@ -3635,10 +3727,11 @@ document.addEventListener('submit',async e=>{
         sessionStorage.removeItem('nanumi-signup-return');
       }
       completeLogin(account.email,signup||Boolean(account.user_metadata?.nanumi_onboarding&&!read('onboarded:'+account.email,false)));
-    }catch{
-      error('인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.');
+      void initializeFeed().then(()=>{if(['home','map'].includes(screen))render();}).catch(()=>flash('나눔 목록을 불러오지 못했어요. 새로고침해 주세요.'));
+    }catch(problem){
+      error('로그인 처리 실패 · '+authFailureDetail(problem));
     }finally{
-      submit.disabled=false;
+      submit.disabled=false;submit.textContent=submitLabel;submit.removeAttribute('aria-busy');
     }
     return;
   }
@@ -3769,6 +3862,10 @@ restore=function(target){
 };
 render();
 startupReady.finally(async()=>{
+  if(localMapPreview&&new URLSearchParams(location.search).get('ui-preview')==='email-verification'){
+    move('email-login');showEmailVerificationNotice();return;
+  }
+
   if(mapCloverDemo){
     const sample=posts.find(p=>p.mock&&events.some(e=>e.id===p.event));
     if(sample){
@@ -3840,7 +3937,7 @@ async function openAvatarAdjust(){
  else{x=gesture.x+(a[0].x-gesture.cx)*ratio;y=gesture.y+(a[0].y-gesture.cy)*ratio;}draw();};
  canvas.onpointerup=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);if(pointers.size)beginGesture();else gesture=null;};
  dialog.querySelector('[data-crop=cancel]').onclick=()=>dialog.close();
- dialog.querySelector('[data-crop=save]').onclick=()=>{registration.photo=canvas.toDataURL('image/jpeg',.88);write('signup-draft:'+user,registration);const preview=app.querySelector('.avatar-adjust img');if(preview)preview.src=registration.photo;const input=app.querySelector('input[name=avatar]');if(input)input.value='';dialog.close();};
+ dialog.querySelector('[data-crop=save]').onclick=()=>{registration.photo=canvas.toDataURL('image/jpeg',.8);delete registration.sourcePhoto;write('signup-draft:'+user,registration);const preview=app.querySelector('.avatar-adjust img');if(preview)preview.src=registration.photo;const input=app.querySelector('input[name=avatar]');if(input)input.value='';dialog.close();};
  dialog.onclose=()=>dialog.remove();dialog.showModal();draw();
 }
 
