@@ -3851,3 +3851,15 @@ html:root[data-season=summer] body #app .login-season-particles i{top:auto!impor
 @keyframes login-random-fall{0%{transform:translate(0,-8px) rotate(var(--decor-turn));opacity:0}12%,78%{opacity:.9}50%{transform:translate(var(--decor-drift),55px) rotate(calc(var(--decor-turn) + 30deg))}100%{transform:translate(0,115px) rotate(calc(var(--decor-turn) + 65deg));opacity:0}}
 @keyframes login-random-rise{0%{transform:translate(0,0) scale(.85);opacity:0}15%,78%{opacity:.9}50%{transform:translate(var(--decor-drift),-65px) scale(1)}100%{transform:translate(0,-130px) scale(1.08);opacity:0}}
 @media(prefers-reduced-motion:reduce){html:root[data-season] body #app .login-season-particles i{animation:none!important;opacity:.75}}
+
+/* Empty lists sit directly on seasonal paper, including home, wishes and mine. */
+html:root[data-season] body #app .main[data-screen] .empty.empty{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important}
+html:root[data-season] body #app .main[data-screen] .empty.empty::before,
+html:root[data-season] body #app .main[data-screen] .empty.empty::after{content:none!important;background:none!important;box-shadow:none!important}
+html:root[data-season] body #app .main[data-screen] .empty.empty>img{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;mix-blend-mode:multiply!important;object-fit:contain}
+/* A genuine alpha cutout keeps the mascot colors unchanged on every paper theme. */
+html:root[data-season] body #app .main[data-screen] .empty.empty>img{mix-blend-mode:normal!important}
+html:root[data-season] body #app main[data-screen=wishes]:has(.empty){min-height:calc(100dvh - 140px);display:flex;flex-direction:column}
+html:root[data-season] body #app main[data-screen=wishes]>.wishes-page:has(.empty){flex:1;display:flex;flex-direction:column;min-height:inherit}
+html:root[data-season] body #app .wishes-page>.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:0!important;padding:24px 16px 48px!important}
+html:root[data-season] body #app .wishes-page>.empty>img{flex:none;margin:0!important}

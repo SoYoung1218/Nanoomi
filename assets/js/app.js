@@ -314,7 +314,7 @@ document.addEventListener('error',e=>{
 function cloverIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 11C1 13 1 2 7 3c3-3 7 1 5 8Zm1 1c-2-11 9-11 8-5 3 3-1 7-8 5Zm-1 1c11-2 11 9 5 8-3 3-7-1-5-8Zm-1-1c2 11-9 11-8 5-3-3 1-7 8-5Z"/><path d="m12 12 7 9" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';}
 const heading = (title,subtitle='') => '<div class="heading"><h1>'+title+'</h1>'+(subtitle?'<p class="muted">'+subtitle+'</p>':'')+'</div>';
 const back = (action='back') => '<div class="back">'+button(icon('back')+' 뒤로',action)+'</div>';
-const empty = (label,action='') => '<div class="empty"><img src="assets/images/nanumi-mascot.png" alt="" width="88" height="96" loading="lazy">'+label+action+'</div>';
+const empty = (label,action='') => '<div class="empty"><img src="assets/images/nanumi-mascot-cutout.png" alt="" width="88" height="96" loading="lazy">'+label+action+'</div>';
 function postPhotoGallery(p){
   const gallery=window.NanumiPostEditor.gallery(p).filter(photo=>photo?.url);
   return gallery;
@@ -652,7 +652,7 @@ function home() {
     +(feedError?'<p class="error" role="alert">'+esc(feedError)+button('다시 시도','home-retry','soft')+'</p>':'')
     +'<div class="feed-end" id="home-feed-end">'+homeFeedTail()+'</div></div></section>';
 }
-function homeEmpty(message){return '<div class="empty home-empty"><img src="assets/images/nanumi-mascot.png" alt="" width="88" height="88"><p>'+message+'</p>'+button('필터 초기화','home-reset','soft')+'</div>';}
+function homeEmpty(message){return '<div class="empty home-empty"><img src="assets/images/nanumi-mascot-cutout.png" alt="" width="88" height="88"><p>'+message+'</p>'+button('필터 초기화','home-reset','soft')+'</div>';}
 function postArtist(p){return p.artist||events.find(e=>e.id===p.event)?.artist||'';}
 function homeFeedQuery(){return {event:concert,artist:concert?null:artist,artistNames:!concert&&!artist&&homeAgency?artists.filter(([,agency])=>agency===homeAgency).map(([name])=>name):null,state:filter,today:homeToday};}
 function homeEventIds(){const company=homeAgency??artists.find(([n])=>n===artist)?.[1];return concert?[concert]:events.filter(e=>(!artist||e.artist===artist)&&(!company||artists.find(([n])=>n===e.artist)?.[1]===company)).map(e=>e.id);}
