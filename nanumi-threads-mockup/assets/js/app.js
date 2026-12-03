@@ -1964,10 +1964,7 @@ function mapPins(entry) {
   for(const pin of pins)if(Number.isInteger(pin.regionIndex))pin.wreathSize=44;
   // Individual markers stay exactly at their registered coordinates.
   const offsets=new Map();
-  const basketOffsets=basketMarkerOffsets(pins.flatMap((pin,index)=>{
-    if(!Number.isInteger(pin.regionIndex))return [];
-    const point=map.project(pin.lngLat);return [{index,x:point.x,y:point.y}];
-  }),entry.node.clientWidth,entry.node.clientHeight);
+  const basketOffsets=new Map(); // Keep grouped markers at their geographical anchor.
   const signature=JSON.stringify([activeSeason,mapSelection.activeId,mapSelection.pulse,[...offsets],[...basketOffsets],pins.map(pin=>[pin.displayLngLat||pin.lngLat||pin.x,pin.y,pin.kind,pin.wreathSize,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])])]);
   if(entry.signature===signature){updateMapMarkerScale(entry);return;}
   entry.signature=signature;
@@ -2046,10 +2043,10 @@ function mapPins(entry) {
     if(offset){
       badge.style.left=offset[0]+'px';badge.style.top=offset[1]+'px';
     }
-    if(pin.posts?.length===1&&mapSelection.expanded.has(pin.posts[0].id)&&mapSelection.recentExpanded.has(pin.posts[0].id)&&entry.lastSpread!==mapSelection.spreadPulse)badge.classList.add('map-spread-pop');
+
     wrapper.style.zIndex=active?'10':pin.posts?.length>1?'5':pin.kind==='live'?'4':pin.kind==='upcoming'?'3':pin.kind==='away'?'2':'1';
     const draggable=mode==='pick'&&pin.kind==='pick-pin';
-    const marker=new (entry.lib||window.maplibregl).Marker({element:wrapper,draggable}).setLngLat(pin.displayLngLat||pin.lngLat||pinCoordinates(pin,venue)).addTo(map);
+    const marker=new (entry.lib||window.maplibregl).Marker({element:wrapper,draggable}).setLngLat(pin.lngLat||pinCoordinates(pin,venue)).addTo(map);
     if(draggable){
       wrapper.classList.add('draggable-location-pin');
       wrapper.setAttribute('aria-label','선택한 장소 마커. 끌어서 위치를 수정할 수 있어요.');
@@ -2064,31 +2061,7 @@ function mapPins(entry) {
     }
     return marker;
   });
-  if(previousPins.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const oldById=new Map(previousPins.flatMap(pin=>pin.ids.map(id=>[id,pin])));
-    const targets=entry.markers.map(marker=>({marker,badge:marker.getElement().querySelector('.giveaway-pin')})).filter(p=>p.badge);
-    const newById=new Map(targets.flatMap(p=>p.badge.dataset.mapIds.split(',').map(Number).map(id=>[id,p])));
-    for(const old of previousPins){
-      const target=newById.get(old.ids[0]);if(!target||target.marker.getElement().dataset.venueAnchored==='true')continue;
-      const nextIds=target.badge.dataset.mapIds.split(',').map(Number);
-      if(nextIds.length<=old.ids.length||!old.ids.every(id=>nextIds.includes(id)))continue;
-      const start=map.project(old.coordinate),end=map.project(target.marker.getLngLat());
-      if(Math.hypot(end.x-start.x,end.y-start.y)<1)continue;
-      const ghost=old.badge.cloneNode(true);ghost.classList.add('map-merge-ghost');
-      ghost.removeAttribute('data-action');ghost.removeAttribute('data-map-ids');ghost.setAttribute('aria-hidden','true');ghost.tabIndex=-1;
-      Object.assign(ghost.style,{position:'absolute',left:start.x+'px',top:start.y+'px',pointerEvents:'none',zIndex:'20',margin:'0'});
-      entry.node.append(ghost);
-      const motion=ghost.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(calc(-50% + '+(end.x-start.x)+'px),calc(-50% + '+(end.y-start.y)+'px)) scale(.25)',opacity:0}],{duration:180,easing:'cubic-bezier(.55,0,.85,.4)'});
-      motion.finished.catch(()=>{}).finally(()=>ghost.remove());
-    }
-    for(const target of targets){
-      if(target.marker.getElement().dataset.venueAnchored==='true')continue;
-      const ids=target.badge.dataset.mapIds.split(',').map(Number),old=oldById.get(ids[0]);if(!old||old.ids.length===ids.length)continue;
-      const from=map.project(old.coordinate),to=map.project(target.marker.getLngLat());
-      const splitting=old.ids.length>ids.length;
-      target.badge.animate(splitting?[{translate:(from.x-to.x)+'px '+(from.y-to.y)+'px',opacity:.25,scale:'.75'},{translate:'0px 0px',opacity:1,scale:'1'}]:[{opacity:0,scale:'.6'},{opacity:0,scale:'.6',offset:.15},{opacity:1,scale:'1.08',offset:.88},{opacity:1,scale:'1'}],{duration:220,easing:'cubic-bezier(.22,.61,.36,1)'});
-    }
-  }
+  // Render each marker directly at its own coordinate; no position tween.
   updateMapMarkerScale(entry);
   entry.lastPulse=mapSelection.pulse;
   entry.lastSpread=mapSelection.spreadPulse;
