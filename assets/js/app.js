@@ -769,7 +769,7 @@ async function initializeFeed(){
     }).subscribe();
   }catch{feedStore=null;feedReady=false;feedError='실제 나눔 서버에 연결하지 못했어요. 다시 시도해 주세요.';}
 }
-const venueMapStyle='./map-detail-style.json?v=20261126-suit-upright';
+const venueMapStyle='./assets/maps/map-detail-style.json?v=20261126-suit-upright';
 const initialMapZoom=15.6;
 const liveMaps=new Map();
 let mapCamera=null;
@@ -2232,7 +2232,7 @@ function drawMaps() {
       const camera=mode==='full'&&mapCamera?.venue===venue.id?mapCamera:null;
       try {
         const map=new lib.Map({container:node.querySelector('.venue-map-surface'),
-          ...(useMapbox?{style:window.nanumiMapboxConfig.style,accessToken:window.nanumiMapboxConfig.accessToken,attributionControl:false}:{style:activeSeason==='spring'?'./map-spring-style.json?v=20261129-natural-spring':venueMapStyle,transformStyle:styleVenueMap,attributionControl:false}),
+          ...(useMapbox?{style:window.nanumiMapboxConfig.style,accessToken:window.nanumiMapboxConfig.accessToken,attributionControl:false}:{style:activeSeason==='spring'?'./assets/maps/map-spring-style.json?v=20261129-natural-spring':venueMapStyle,transformStyle:styleVenueMap,attributionControl:false}),
           localIdeographFontFamily:false,
           center:mode==='detail'?pinCoordinates(post(),venue):mode==='pick'&&pickedPoint?pinCoordinates(pickedPoint,venue):mode==='editor'&&Number.isFinite(formDraft?.x)?pinCoordinates(formDraft,venue):camera?.center||(mode==='full'?pinCoordinates({x:425,y:390},venue):venueCenter(venue)),
           zoom:picking?17:mode==='detail'?16:camera?.zoom||(mode==='full'&&mapAllConcerts?10.8:initialMapZoom),interactive:mode!=='detail'&&mode!=='editor',
