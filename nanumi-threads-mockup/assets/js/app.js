@@ -1856,12 +1856,16 @@ function updateVisibleMapCount(entry){
   const visible=new Set(available.filter(p=>bounds.contains(pinCoordinates(p,entry.venue))).map(p=>p.id));
   label.textContent='현재 화면 나눔 '+visible.size+'건';
 }
+function individualMarkerZoomScale(zoom,season){
+  const maximum=season==='autumn'?.72:1;
+  return maximum*Math.max(.4,Math.min(1,Math.pow(2,(zoom-17)/5)));
+}
 function updateMapMarkerScale(entry){
   if(entry.mode!=='full')return;
-  const scale=Math.max(.45,Math.min(.72,(entry.map.getZoom()-7)/14));
+  const scale=individualMarkerZoomScale(entry.map.getZoom(),activeSeason);
   for(const marker of entry.markers||[]){
     const badge=marker.getElement().querySelector('.giveaway-pin');if(!badge)continue;
-    badge.style.scale=String(badge.classList.contains('cluster')?36/(badge.offsetWidth||48):['spring','summer','winter'].includes(activeSeason)?1:scale);
+    badge.style.scale=String(badge.classList.contains('cluster')?36/(badge.offsetWidth||48):scale);
   }
 }
 function basketMarkerOffsets(points,width,height,gap=44){
