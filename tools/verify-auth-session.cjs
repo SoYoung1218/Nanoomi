@@ -1,0 +1,20 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../assets/js/app.js'),'utf8');
+new vm.Script(source);
+assert(source.indexOf('let clearLocalAuthSession=')<source.indexOf('const authReady ='));
+assert(source.indexOf('let authLogoutTask=')<source.indexOf('const authReady ='));
+const routing=source.slice(source.indexOf('function nanumiBackendUrl('),source.indexOf('async function initializeAuth()'));
+const context={URL,window:{nanumiBackendProxy:true},location:{href:'http://127.0.0.1:18084/',origin:'http://127.0.0.1:18084',hostname:'127.0.0.1'},authConfig:{url:'https://example.supabase.co'}};vm.createContext(context);vm.runInContext(routing,context);
+assert.equal(context.nanumiBackendUrl('https://example.supabase.co/auth/v1/token?grant_type=password'),'http://127.0.0.1:18084/__nanumi_backend/auth/v1/token?grant_type=password');
+assert.equal(context.nanumiBackendUrl(new URL('https://example.supabase.co/rest/v1/rpc/nanumi_current_profile')),'http://127.0.0.1:18084/__nanumi_backend/rest/v1/rpc/nanumi_current_profile');
+assert.equal(context.nanumiBackendUrl('https://other.example/auth/v1/token'),'https://other.example/auth/v1/token');
+context.window.nanumiBackendProxy=false;assert.equal(context.nanumiBackendUrl('https://example.supabase.co/auth/v1/token'),'https://example.supabase.co/auth/v1/token');
+(async()=>{
+ let release,cleared=false,signedIn=false;
+ const logout={logoutClient:{auth:{signOut:()=>new Promise(resolve=>release=resolve)}},clearLocalAuthSession(){assert(!signedIn);cleared=true},console};vm.createContext(logout);
+ const begin=source.indexOf('      authLogoutTask=(async()=>{');const end=source.indexOf('      break;',begin);assert(begin>=0);vm.runInContext(source.slice(begin,end),logout);
+ const next=(async()=>{await logout.authLogoutTask;assert(cleared);signedIn=true})();await Promise.resolve();assert(!signedIn);release();await next;assert(signedIn);
+ const profileSource=source.slice(source.indexOf('async function restoreServerProfile('),source.indexOf('async function loadArtistCatalog'));
+ let saved;const profile={authClient:{rpc:async()=>({error:{code:'PGRST202'}}),from(){return{select(){return this},eq(key,value){assert.equal(value,'owner');return this},limit:async()=>({data:[{id:'owner',nickname:'Numi',photo_url:'',role:'receiver',marketing:false}],error:null})}}},write:(key,value)=>saved=value,Error};vm.createContext(profile);vm.runInContext(profileSource,profile);await profile.restoreServerProfile({id:'owner',email:'test@example.test'});assert.equal(saved.nickname,'Numi');
+ console.log('PASS: initialization order, local routing, production routing, logout/relogin ordering, own-profile fallback');
+})().catch(error=>{console.error(error);process.exitCode=1});
