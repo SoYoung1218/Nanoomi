@@ -876,7 +876,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app>.main[data-screen=my]{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 #app>.main[data-screen=my]::after{top:auto;bottom:calc(74px + env(safe-area-inset-bottom));left:0;right:0;width:100%;height:76px;background:url('ticket-village.svg') center bottom/100% 100% no-repeat;opacity:1;pointer-events:none}
 
-#app>.main[data-screen=my]::after{background-image:url('my-snowy-cabin.svg?v=wide-musicbox-village-29');background-size:100% 100%}
+#app>.main[data-screen=my]::after{background-image:url('my-snowy-cabin.svg?v=night-cabin-snowman-30');background-size:100% 100%}
 
 /* Give each My destination room after removing the profile summary. */
 #app main[data-screen=my] .narrow>.stack{gap:7px}
@@ -885,7 +885,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app main[data-screen=my] .narrow>.heading{margin-bottom:14px}
 
 /* Fill the My footer with a small snowy village. */
-#app>.main[data-screen=my]::after{height:104px;background-image:url('my-snowy-cabin.svg?v=wide-musicbox-village-29');background-size:100% 100%}
+#app>.main[data-screen=my]::after{height:104px;background-image:url('my-snowy-cabin.svg?v=night-cabin-snowman-30');background-size:100% 100%}
 #app>.main[data-screen=my]{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
 
 /* All My destinations share the home paper backdrop. */
@@ -1217,7 +1217,7 @@ dialog:has(.season-theme-list){background:#F4F1EA url('paper-cream-crumpled.jpg'
 #app>.main[data-screen=my]::after{left:0;right:0;width:100%;margin:0;padding:0;background-size:100% 100%;background-position:center bottom}
 /* Preserve cabin proportions; only the snow base fills the screen. */
 #app>.main[data-screen=my]>.narrow{padding-bottom:clamp(74px,13dvh,112px)}
-#app>.main[data-screen=my]::after{height:clamp(74px,13dvh,112px);background-image:url('my-snowy-cabin.svg?v=wide-musicbox-village-29'),linear-gradient(to bottom,transparent 86%,#FBFBF9 86%);background-size:auto 100%,100% 100%;background-repeat:repeat-x,no-repeat;background-position:center bottom;left:0;right:0;width:100%}
+#app>.main[data-screen=my]::after{height:clamp(74px,13dvh,112px);background-image:url('my-snowy-cabin.svg?v=night-cabin-snowman-30'),linear-gradient(to bottom,transparent 86%,#FBFBF9 86%);background-size:auto 100%,100% 100%;background-repeat:repeat-x,no-repeat;background-position:center bottom;left:0;right:0;width:100%}
 @media(max-height:650px){#app>.main[data-screen=my]>.narrow{padding-bottom:64px}#app>.main[data-screen=my]::after{height:64px}}
 #modal:has(.season-theme-list)>.section-heading{background:transparent;box-shadow:none}
 .season-theme-list .menu-row{display:flex;align-items:center;justify-content:space-between;width:100%;height:58px;min-height:58px;padding:14px 16px;box-sizing:border-box}
@@ -3217,7 +3217,7 @@ html:root[data-season=winter] body #app .nav button.active[data-action="tab:wish
 
 html:root[data-season=autumn] body #app>.main[data-screen=my]::after{height:140px!important;left:0!important;right:0!important;width:100%!important;background-image:url('my-autumn-footer.svg?v=sunset-maple-walk-21')!important;background-size:100% 140px!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;mask:none!important;-webkit-mask:none!important}
 
-html:root[data-season=winter] body #app>.main[data-screen=my]::after{height:140px!important;left:0!important;right:0!important;width:100%!important;background-image:url('my-snowy-cabin.svg?v=wide-musicbox-village-29')!important;background-size:100% 140px!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;mask:none!important;-webkit-mask:none!important}
+html:root[data-season=winter] body #app>.main[data-screen=my]::after{height:140px!important;left:0!important;right:0!important;width:100%!important;background-image:url('my-snowy-cabin.svg?v=night-cabin-snowman-30')!important;background-size:100% 140px!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;mask:none!important;-webkit-mask:none!important}
 
 html:root[data-season=winter] body #app>.main[data-screen=my]::after{background-size:100% 100%!important}
 
@@ -3230,3 +3230,270 @@ html:root[data-season=winter] body :is(#app,#modal) .map .controls>[data-action=
  left:8px!important;bottom:-5px!important;width:28px!important;height:10px!important;
  background:#A3161A!important;border-radius:5px!important;z-index:3!important;pointer-events:none!important;
 }
+
+/* Solid cherry-blossom zoom controls, shared by full and expanded maps. */
+html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){
+ position:relative!important;display:grid!important;place-items:center!important;
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent url('map-spring-zoom-petal.svg?v=white-outline-5') center/44px 44px no-repeat!important;
+ opacity:1!important;backdrop-filter:none!important;mask:none!important;clip-path:none!important;
+ color:#9B435C!important;box-shadow:none!important;
+}
+html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before,
+html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::after{
+ content:none!important;display:none!important;
+}
+html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])>.icon{
+ width:18px!important;height:18px!important;stroke:#9B435C!important;stroke-width:2!important;transform:none!important;
+}
+
+/* Opaque autumn acorns in both map surfaces. */
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){
+ background:transparent url('zoom-autumn-acorn.svg?v=white-outline-5') center/44px 48px no-repeat!important;
+ opacity:1!important;backdrop-filter:none!important;mask:none!important;clip-path:none!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before,
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::after{
+ content:none!important;display:none!important;background:none!important;
+}
+
+/* MapLibre markers use z-indices up to 10; controls must sit above them. */
+html:root[data-season=spring] body :is(#app,#modal) .map .controls{
+ position:absolute!important;z-index:30!important;isolation:isolate;
+}
+html:root[data-season=spring] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){
+ opacity:1!important;mix-blend-mode:normal!important;
+}
+
+/* Seasonal outline controls, with solid white interiors. */
+html:root[data-season] body :is(#app,#modal) .map .controls{z-index:30!important;isolation:isolate}
+html:root[data-season=summer] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]),
+html:root[data-season=summer] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]).drop-pressed{
+ background:transparent url('zoom-summer-drop.svg?v=white-outline-5') center/44px 44px no-repeat!important;
+}
+html:root[data-season=winter] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){
+ background:#FFFFFF!important;border:2px solid #01422B!important;box-shadow:none!important;opacity:1!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])>.icon{
+ color:#7A4A24!important;stroke:#7A4A24!important;
+}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{width:36px!important;height:36px!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster{
+ width:48px!important;height:52px!important;min-width:48px!important;min-height:52px!important;
+ padding:13px 0 0!important;border:0!important;border-radius:0!important;
+ background:transparent url('map-autumn-cluster-fish-bread.svg?v=filled-clean-3') center/contain no-repeat!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:none!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster strong{color:#FFFFFF!important;font-size:18px!important;font-weight:800!important;line-height:1;position:relative;z-index:2}
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster::before,
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster::after{content:none!important;display:none!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){
+ width:44px!important;height:48px!important;padding:0!important;
+ background:transparent url('zoom-autumn-leaf.svg') center/44px 44px no-repeat!important;
+ color:#FFFFFF!important;border:0!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])>.icon{color:#FFFFFF!important;stroke:#FFFFFF!important;stroke-width:2.5!important}
+
+/* Winter zoom buttons retain white fill without an outline. */
+html:root[data-season=winter] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){border:0!important;outline:none!important;box-shadow:none!important}
+
+
+/* Retain the original moving capsule, confined to the icon row. */
+html:root[data-season] body #app .nav button{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ gap:5px!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;
+}
+html:root[data-season] body #app .nav button>.nav-icon-slot{
+ width:54px!important;height:34px!important;min-height:34px!important;flex:none!important;
+ display:grid!important;place-items:center!important;background:transparent!important;box-shadow:none!important;
+}
+html:root[data-season] body #app .nav .nav-moving-capsule{display:block!important;top:0!important;height:34px!important}
+html:root[data-season] body #app .nav .nav-moving-capsule::before{width:54px!important;height:34px!important;border-radius:999px!important}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol .acorn-stem{
+ fill:none!important;stroke:var(--marker-state)!important;stroke-width:3.6!important;stroke-linecap:round!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .acorn-stem{stroke:#FFFFFF!important}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster{padding:0!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol .sweet-potato-detail{fill:none!important;stroke:var(--marker-state)!important;stroke-width:1.2!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .sweet-potato-detail{stroke:#FFFFFF!important}
+
+/* Autumn sweet potatoes: outline before selection, colored skin on selection. */
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol>path:first-child{
+ fill:none!important;stroke:var(--marker-state)!important;stroke-width:1.5!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol .sweet-potato-detail{opacity:0!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol>path:first-child{
+ fill:var(--marker-state)!important;stroke:var(--marker-state)!important;stroke-width:1.5!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .sweet-potato-detail{
+ fill:none!important;stroke:#FFFFFF!important;opacity:1!important;
+}
+
+/* The bottom map icon stays still while interacting with wishes on the map. */
+html:root[data-season] body #app:has(>.main[data-screen=map]) .nav [data-action="tab:map"] .brand-ui-icon{
+ animation:none!important;transition:none!important;transform:none!important;
+}
+
+/* Seasonal round close buttons above the selected giveaway card. */
+html:root[data-season=spring] body #app .map-card-close{--close-bg:#F4DFE5;--close-ink:#9B435C;--close-edge:#E7C9D2}
+html:root[data-season=summer] body #app .map-card-close{--close-bg:#D9EDF1;--close-ink:#164F59;--close-edge:#B9D9E0}
+html:root[data-season=autumn] body #app .map-card-close{--close-bg:#F1E3C8;--close-ink:#7A4A24;--close-edge:#D9C3A5}
+html:root[data-season=winter] body #app .map-card-close{--close-bg:#DDE5E0;--close-ink:#01422B;--close-edge:#C4D2CC}
+html:root[data-season] body #app .giveaway-map-screen .map-card-close{
+ background:var(--close-bg)!important;color:var(--close-ink)!important;border:1px solid var(--close-edge)!important;
+ border-radius:50%!important;box-shadow:none!important;display:grid;place-items:center;line-height:1;
+}
+
+/* Readable, right-aligned schedule and stock on every seasonal map card. */
+html:root[data-season] body #app .map-dock .map-result .map-dock-time{
+ text-align:right!important;justify-self:stretch!important;font-size:14px!important;line-height:1.45!important;
+}
+html:root[data-season] body #app .map-dock .map-result .map-dock-quantity{
+ text-align:right!important;justify-self:stretch!important;font-size:15px!important;line-height:1.45!important;
+}
+html:root[data-season] body #app .map-dock .map-result .map-dock-quantity strong{font-size:17px!important;font-weight:800!important}
+
+html:root[data-season] body #app .map-dock .map-result{grid-template-rows:minmax(0,1fr) auto auto!important}
+html:root[data-season] body #app .map-dock .map-dock-meta{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px;min-width:0}
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-time{margin:0!important;text-align:left!important;font-size:13px!important;white-space:nowrap;letter-spacing:-.035em}
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity{margin:0!important;text-align:left!important;font-size:13px!important;white-space:nowrap;padding:6px 8px!important;flex:none}
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity strong{font-size:15px!important}
+
+/* Stock stays inline with the schedule without a background box. */
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity{
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;
+}
+
+/* Align the schedule and remaining stock on a shared baseline. */
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta{
+ display:flex!important;align-items:baseline!important;justify-content:space-between!important;
+ gap:12px!important;width:100%;padding:5px 0!important;margin:0!important;
+}
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-time,
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity{
+ font-size:14px!important;line-height:1.5!important;letter-spacing:-.025em!important;margin:0!important;padding:0!important;
+}
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity strong{font-size:16px!important;font-weight:800!important}
+@media(max-width:360px){
+ html:root[data-season] body #app .map-dock .map-result .map-dock-meta{gap:8px!important}
+ html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-time,
+ html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity{font-size:13px!important}
+}
+
+/* Lift the schedule and stock row slightly within the map card. */
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta{position:relative;top:-5px}
+
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta{top:-9px}
+
+/* Larger map-card content stays within the existing card frame. */
+html:root[data-season] body #app .giveaway-map-screen .map-dock{overflow:hidden!important}
+html:root[data-season] body #app .map-dock .map-result{
+ height:100%!important;box-sizing:border-box!important;padding:12px!important;gap:6px!important;
+ grid-template-rows:minmax(0,1fr) auto 38px!important;overflow:hidden!important;
+}
+html:root[data-season] body #app .map-dock .map-dock-info{grid-template-columns:72px minmax(0,1fr) 34px!important;gap:10px!important;min-height:0;min-width:0}
+html:root[data-season] body #app .map-dock .map-dock-info>.art{width:72px!important;height:72px!important;aspect-ratio:1;object-fit:cover}
+html:root[data-season] body #app .map-dock .map-dock-info>div{min-width:0}
+html:root[data-season] body #app .map-dock .map-dock-info h3{font-size:16px!important;line-height:1.35!important;margin:3px 0!important}
+html:root[data-season] body #app .map-dock .map-dock-info p{font-size:13px!important;line-height:1.4!important}
+html:root[data-season] body #app .map-dock .map-dock-info .badge{font-size:13px!important;line-height:1.3!important}
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta{top:0!important;padding:0 0 4px!important;gap:8px!important}
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-time,
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity{font-size:14px!important}
+html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity strong{font-size:17px!important}
+html:root[data-season] body #app .map-dock .map-result>.primary{font-size:16px!important;min-height:38px!important;height:38px!important;padding:6px 10px!important;line-height:24px!important}
+@media(max-width:360px){
+ html:root[data-season] body #app .map-dock .map-dock-info{grid-template-columns:64px minmax(0,1fr) 30px!important;gap:7px!important}
+ html:root[data-season] body #app .map-dock .map-dock-info>.art{width:64px!important;height:64px!important}
+ html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-time,
+ html:root[data-season] body #app .map-dock .map-result .map-dock-meta .map-dock-quantity{font-size:13px!important}
+}
+
+html:root[data-season=summer] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol :is(.shell-grooves,.shell-shine){fill:none!important;stroke:var(--marker-state)!important;stroke-width:1.1!important}
+html:root[data-season=summer] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol :is(.shell-grooves,.shell-shine){stroke:#FFFFFF!important}
+html:root[data-season=summer] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol .shell-shine{display:none}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster{width:54px!important;min-width:54px!important;height:48px!important;min-height:48px!important;padding:0 0 0 5px!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol .fish-detail{fill:none!important;stroke:var(--marker-state)!important;stroke-width:1!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol .fish-eye{fill:var(--marker-state)!important;stroke:none!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .fish-detail{stroke:#FFFFFF!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .fish-eye{fill:#FFFFFF!important}
+
+html:root[data-season=summer] body :is(#app,#modal) .map .marker.summer-sea-cluster{
+ background:transparent url('map-summer-cluster-shell.svg') center/contain no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;padding:5px 0 0!important;
+}
+html:root[data-season=summer] body :is(#app,#modal) .map .marker.summer-sea-cluster::before,
+html:root[data-season=summer] body :is(#app,#modal) .map .marker.summer-sea-cluster::after{content:none!important;display:none!important}
+html:root[data-season=summer] body :is(#app,#modal) .map .marker.summer-sea-cluster .sea-cluster-count{color:#123F47!important;font-weight:800!important;position:relative;z-index:2}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol>path:first-child{
+ fill:none!important;stroke:var(--marker-state)!important;stroke-width:1.5!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .fish-detail{stroke:var(--marker-state)!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .fish-eye{fill:var(--marker-state)!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster{width:56px!important;min-width:56px!important;height:48px!important;min-height:48px!important;padding:0 3px 0 0!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster strong{color:#9470B5!important;font-size:16px!important}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{overflow:visible!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol>path:first-child{fill:none!important;stroke:var(--marker-state)!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol>path:first-child{fill:var(--marker-state)!important;stroke:var(--marker-state)!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .fish-detail{stroke:#FFFFFF!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol .fish-eye{fill:#FFFFFF!important}
+
+/* Individual autumn fish markers use only their outer silhouette. */
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol :is(.fish-detail,.fish-eye){display:none!important}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster strong{color:#000000!important}
+
+/* Round roasted chestnuts with a pale base and cream zoom symbols. */
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){
+ background:transparent url('zoom-autumn-roasted-chestnut.svg?v=rounded-reference-2') center/44px 44px no-repeat!important;
+ width:44px!important;height:48px!important;padding:0 0 3px!important;border:0!important;box-shadow:none!important;
+ color:#FFFBF4!important;
+}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])>.icon{color:#FFFBF4!important;stroke:#FFFBF4!important;stroke-width:2.5!important}
+
+/* White selection outline around individual seasonal markers. */
+html:root[data-season] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol>path:first-child{
+ stroke:#FFFFFF!important;stroke-width:1.5!important;paint-order:stroke fill;
+}
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) :is(.map-gift,.map-gift::before){border-color:#FFFFFF!important}
+
+html:root[data-season] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol>path:first-child{stroke:#FFFFFF!important;stroke-width:2!important;paint-order:fill stroke}
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) :is(.map-gift,.map-gift::before){border-color:#FFFFFF!important;border-width:2px!important}
+
+/* Autumn: fish-bread zoom controls, chestnut singles and chestnut-burr clusters. */
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){background:transparent url('zoom-autumn-fish-bread.svg?v=plain-centered-2') center/44px 44px no-repeat!important;padding:0 0 0 5px!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol>path:first-child{fill:none!important;stroke:var(--marker-state)!important;stroke-width:2.5!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol>path:first-child{fill:var(--marker-state)!important;stroke:#FFFFFF!important;stroke-width:2!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster{
+ background:transparent url('map-autumn-cluster-chestnut-burr.svg?v=open-husk-2') center/contain no-repeat!important;
+ width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;padding:0!important;
+}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){padding:0!important;display:grid!important;place-items:center!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])>.icon{transform:translateY(-1px)!important}
+
+html:root[data-season=autumn] body :is(#app,#modal) .map .marker.autumn-acorn-cluster strong{font-size:15px!important;color:#000000!important;text-shadow:0 0 2px #DCCDE9,0 0 3px #DCCDE9}
+
+/* Separated ribbon loops and stronger unselected winter gift outlines. */
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .map-gift i{top:-11px!important;transform:none!important}
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .map-gift i::before,
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .map-gift i::after{box-sizing:border-box;width:10px;height:8px;top:0;border-width:2px;transform:none!important;border-radius:7px 7px 3px 7px}
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .map-gift i::before{right:1px!important}
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .map-gift i::after{left:1px!important;transform:scaleX(-1)!important}
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift,
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .map-gift::before{border-width:2.5px!important}
+
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple) .season-map-symbol{width:36px!important;height:36px!important;overflow:visible}
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol path{fill:none!important;stroke:var(--marker-state)!important;stroke-width:2.5!important;stroke-linejoin:round}
+html:root[data-season=winter] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol path{fill:var(--marker-state)!important;stroke:#FFFFFF!important;stroke-width:2!important;stroke-linejoin:round}
+html:root[data-season=winter] body :is(#app,#modal) .map .marker.winter-wreath{background:transparent url('map-winter-cluster-snowflake.svg') center/contain no-repeat!important;width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;padding:0!important}
+html:root[data-season=winter] body :is(#app,#modal) .map .marker.winter-wreath strong{color:#000000!important;font-size:16px!important}

@@ -46,3 +46,7 @@ Supabase 설정은 `auth-config.js`, 스키마 변경은 `supabase/migrations`�
 ## 이어서 개발하기
 
 최신 구현 상태, 실제 검증 결과, 남은 작업과 다음 채팅용 프롬프트는 [docs/CONTINUE.md](docs/CONTINUE.md)를 확인하세요. 기존 공개 사이트의 이메일 가입도 새 서버 API 연결 코드로 업데이트해야 합니다.
+
+## 사계절 자료 정리
+
+통합 브랜치는 `theme`입니다. 계절별 이미지·장식은 `themes/spring`, `themes/summer`, `themes/autumn`, `themes/winter`에, 공통 이미지는 `themes/common`에 정리했습니다. 실행 구조와 공통 코드 설명은 [themes/README.md](themes/README.md)를 참고하세요.

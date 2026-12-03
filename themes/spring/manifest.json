@@ -1,0 +1,41 @@
+{
+  "season": "spring",
+  "assets": [
+    "assets/auth-footer-spring.svg",
+    "assets/auth-hero-spring.svg",
+    "assets/brand-spring.svg",
+    "assets/concert-spring-blossom.svg",
+    "assets/filter-spring-wings.svg",
+    "assets/map-spring-picnic-basket.svg",
+    "assets/map-spring-style.json",
+    "assets/map-spring-zoom-petal.svg",
+    "assets/my-spring-footer.svg",
+    "assets/numi-threads-spring.svg",
+    "assets/photo-spring-butterfly-ribbon.svg",
+    "assets/request-spring-branch.svg",
+    "assets/request-spring-flower.svg",
+    "assets/season-spring-cluster.svg",
+    "assets/season-spring-motif.svg",
+    "assets/spring-complete-bud.svg",
+    "assets/ticket-spring-branch.svg",
+    "assets/ticket-spring-falling-blossom.svg",
+    "assets/ticket-spring-reference.svg",
+    "assets/ui-spring-heart-active.svg",
+    "assets/ui-spring-heart.svg",
+    "assets/ui-spring-home-active.svg",
+    "assets/ui-spring-home.svg",
+    "assets/ui-spring-map-active.svg",
+    "assets/ui-spring-map.svg",
+    "assets/ui-spring-my-active.svg",
+    "assets/ui-spring-my.svg",
+    "assets/ui-spring-nav-heart-active.svg",
+    "assets/ui-spring-nav-heart.svg",
+    "assets/write-spring-blossom.svg"
+  ],
+  "runtimeRoot": "../..",
+  "sharedCode": [
+    "../../app.js",
+    "../../app-palette.css"
+  ],
+  "flutterProject": "../../nanumi-flutter"
+}
