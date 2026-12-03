@@ -288,7 +288,7 @@ window.artistLogos = {
     "white": false
   },
   "Xdinary Heroes": {
-    "file": "artist-logo-xdinary.png",
+    "file": "assets/images/artist-logo-xdinary.png",
     "source": "https://xdinaryheroes.jype.com/",
     "white": true
   },
@@ -298,7 +298,7 @@ window.artistLogos = {
     "white": false
   },
   "YAOCHEN": {
-    "file": "artist-logo-yaochen.png",
+    "file": "assets/images/artist-logo-yaochen.png",
     "source": "https://yaochen.jype.com/",
     "assetSource": "https://d1meds70430yck.cloudfront.net/staff/6/files/gAAAAABqhA2Z6mfg3O-t0icSMHllItQdieWOt4vFQxWGLSzsRxswJ7wiO9cMCJBE071ncdgWM1I7cFT9glsQl3Jpft4Op4KeibFLgf38TPb_8WL-6e-9SQO38I86ChC6mqt9ujri47LbR12gwzg2OmwnTtubggvG5Q%3D%3D/c7be7a75744c1e9a2dd1f07f8913b838a88e3db8.png",
     "alt": "YAOCHEN 공식 로고",
@@ -306,7 +306,7 @@ window.artistLogos = {
     "official": true
   },
   "J.Y. Park": {
-    "file": "artist-logo-jypark.png",
+    "file": "assets/images/artist-logo-jypark.png",
     "source": "https://jyp.jype.com/",
     "assetSource": "https://d1meds70430yck.cloudfront.net/artists/jyp/main/1784720724493-81d7e8c0.png",
     "alt": "J.Y. Park 공식 로고",
