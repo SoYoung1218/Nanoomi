@@ -186,11 +186,9 @@ class ArtistStickerCard extends StatelessWidget {
                     right: -3,
                     top: -3,
                     child: ExcludeSemantics(
-                      child: SvgPicture.asset(
-                        'assets/ui-clover-check.svg',
-                        width: 22,
-                        height: 22,
-                      ),
+                      child: Container(width: 22, height: 22,
+ decoration: const BoxDecoration(color: NanumiPalette.borderSelected, shape: BoxShape.circle),
+ child: const Icon(Icons.check_rounded, size: 16, color: Colors.white)),
                     ),
                   ),
               ],

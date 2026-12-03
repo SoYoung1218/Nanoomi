@@ -8,12 +8,16 @@ window.NanumiTicketTear=(()=>{
   if(!ticket)return;
   const stub=ticket.querySelector('.ticket-stub');
   ticket.classList.toggle('ticket-is-torn',torn);
-  if(!torn)return;
+  if(!torn){ticket.classList.remove('ticket-tear-complete');return;}
   const age=Date.now()-start;
-  if(age>=2000)return;
+  const duration=1800;
+  ticket.classList.toggle('ticket-tear-complete',age>=duration);
+  if(age>=duration||ticket.querySelector('.ticket-tear-piece'))return;
   const ghost=stub.cloneNode(true);
   ghost.classList.add('ticket-tear-piece');
   ghost.setAttribute('aria-hidden','true');
+  // The duplicate carries the text away; the original stub keeps it visible afterwards.
+  ghost.style.width=stub.getBoundingClientRect().width+'px';
   ticket.appendChild(ghost);
   if(document.documentElement.dataset.season==='summer'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    for(let i=0;i<6;i++){
@@ -23,8 +27,15 @@ window.NanumiTicketTear=(()=>{
    }
   }
 
-  const motion=ghost.animate([{opacity:1,transform:'translate(0,0) rotate(0)'},{opacity:0,transform:'translate(36px,26px) rotate(17deg)'}],{duration:2000,fill:'forwards'});
+  const exitX=stub.getBoundingClientRect().width+40;
+  const exitY=ticket.getBoundingClientRect().height+40;
+  const motion=ghost.animate([
+    {opacity:1,transform:'translate(0,0) rotate(0deg)'},
+    {opacity:1,transform:'translate(5px,7px) rotate(4deg)',offset:.22},
+    {opacity:1,transform:'translate('+exitX*.32+'px,'+exitY*.3+'px) rotate(12deg)',offset:.56},
+    {opacity:1,transform:'translate('+exitX+'px,'+exitY+'px) rotate(20deg)'}
+  ],{duration,easing:'cubic-bezier(.35,0,.55,1)',fill:'forwards'});
   motion.currentTime=age;
-  motion.onfinish=()=>ghost.remove();
+  motion.onfinish=()=>{ghost.remove();ticket.classList.add('ticket-tear-complete');};
  },reset(){torn=false;start=0;},chosen(){torn=true;start=Date.now();}};
 })();

@@ -876,7 +876,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app>.main[data-screen=my]{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 #app>.main[data-screen=my]::after{top:auto;bottom:calc(74px + env(safe-area-inset-bottom));left:0;right:0;width:100%;height:76px;background:url('ticket-village.svg') center bottom/100% 100% no-repeat;opacity:1;pointer-events:none}
 
-#app>.main[data-screen=my]::after{background-image:url('my-snowy-cabin.svg');background-size:100% 100%}
+#app>.main[data-screen=my]::after{background-image:url('my-snowy-cabin.svg?v=wide-musicbox-village-29');background-size:100% 100%}
 
 /* Give each My destination room after removing the profile summary. */
 #app main[data-screen=my] .narrow>.stack{gap:7px}
@@ -885,7 +885,7 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #app main[data-screen=my] .narrow>.heading{margin-bottom:14px}
 
 /* Fill the My footer with a small snowy village. */
-#app>.main[data-screen=my]::after{height:104px;background-image:url('my-snowy-cabin.svg?v=20261126-tall-small');background-size:100% 100%}
+#app>.main[data-screen=my]::after{height:104px;background-image:url('my-snowy-cabin.svg?v=wide-musicbox-village-29');background-size:100% 100%}
 #app>.main[data-screen=my]{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
 
 /* All My destinations share the home paper backdrop. */
@@ -1217,7 +1217,7 @@ dialog:has(.season-theme-list){background:#F4F1EA url('paper-cream-crumpled.jpg'
 #app>.main[data-screen=my]::after{left:0;right:0;width:100%;margin:0;padding:0;background-size:100% 100%;background-position:center bottom}
 /* Preserve cabin proportions; only the snow base fills the screen. */
 #app>.main[data-screen=my]>.narrow{padding-bottom:clamp(74px,13dvh,112px)}
-#app>.main[data-screen=my]::after{height:clamp(74px,13dvh,112px);background-image:url('my-snowy-cabin.svg'),linear-gradient(to bottom,transparent 86%,#FBFBF9 86%);background-size:auto 100%,100% 100%;background-repeat:repeat-x,no-repeat;background-position:center bottom;left:0;right:0;width:100%}
+#app>.main[data-screen=my]::after{height:clamp(74px,13dvh,112px);background-image:url('my-snowy-cabin.svg?v=wide-musicbox-village-29'),linear-gradient(to bottom,transparent 86%,#FBFBF9 86%);background-size:auto 100%,100% 100%;background-repeat:repeat-x,no-repeat;background-position:center bottom;left:0;right:0;width:100%}
 @media(max-height:650px){#app>.main[data-screen=my]>.narrow{padding-bottom:64px}#app>.main[data-screen=my]::after{height:64px}}
 #modal:has(.season-theme-list)>.section-heading{background:transparent;box-shadow:none}
 .season-theme-list .menu-row{display:flex;align-items:center;justify-content:space-between;width:100%;height:58px;min-height:58px;padding:14px 16px;box-sizing:border-box}
@@ -1312,7 +1312,7 @@ dialog:has(.season-theme-list){background:#F4F1EA url('paper-cream-crumpled.jpg'
 /* Runtime seasonal palette. Status variables are deliberately independent. */
 :root[data-season=spring]{--bg:#FBF5F5;--secondary:#744452;--accent:#B85C78;--surface:#F9ECF0;--surface2:#F4DFE5;--text:#49313A;--muted:#775A66;--border:#E7A6B5;--ticket-stub:#E7A6B5;--season-page:#FBF5F5;--season-header:#F4DFE5;--season-ticket:#744452}
 :root[data-season=summer]{--bg:#EFF6F7;--secondary:#245E70;--accent:#438EA7;--surface:#E6F1F4;--surface2:#CCE5EB;--text:#204A56;--muted:#4D737D;--border:#A9D1DC;--ticket-stub:#70B6C9;--season-page:#EFF6F7;--season-header:#D2EBF1;--season-ticket:#245E70}
-:root[data-season=autumn]{--bg:#F6EBDD;--secondary:#7A4A24;--accent:#9A7420;--surface:#F5E8D4;--surface2:#EBD9B9;--text:#573B26;--muted:#806447;--border:#CCB58D;--ticket-stub:#C9A227;--season-page:#F6EBDD;--season-header:#EDDCBE;--season-ticket:#7A4A24}
+:root[data-season=autumn]{--bg:#FAF3E7;--secondary:#7A4A24;--accent:#9A7420;--surface:#F5E8D4;--surface2:#EBD9B9;--text:#573B26;--muted:#806447;--border:#CCB58D;--ticket-stub:#C9A227;--season-page:#FAF3E7;--season-header:#EDDCBE;--season-ticket:#7A4A24}
 :root[data-season=winter]{--season-page:#F4F1EA;--season-header:#DDE5E0;--season-ticket:#01422B}
 html[data-season]:not([data-season=winter]) #app,
 html[data-season]:not([data-season=winter]) #app>.main,
@@ -1460,8 +1460,8 @@ html[data-season]:not([data-season=winter]) #app .intro-screen{
  --season-page:#EFF6F7;--season-header:#D9EDF1;--season-ticket:#164F59;--season-ink:#164F59;--season-point:#70B6C9;--season-nav-bg:#D9EDF1;--season-nav-edge:#B9D9E0;--ticket-stub:#70B6C9;
 }
 :root[data-season=autumn]{
- --bg:#F6EBDD;--secondary:#7A4A24;--accent:#C9A227;--surface:#FFFBF4;--surface2:#F1E3C8;--text:#7A4A24;--muted:#9A7A5C;--border:#D9C3A5;--on-accent:#3D2412;--accent2:#7A4A24;--accent-ink:#8B4A2B;--on-secondary:#F6EBDD;
- --season-page:#F6EBDD;--season-header:#F1E3C8;--season-ticket:#7A4A24;--season-ink:#7A4A24;--season-point:#C9A227;--season-nav-bg:#F1E3C8;--season-nav-edge:#D9C3A5;--ticket-stub:#C9A227;
+ --bg:#FAF3E7;--secondary:#7A4A24;--accent:#C9A227;--surface:#FFFBF4;--surface2:#F1E3C8;--text:#7A4A24;--muted:#9A7A5C;--border:#D9C3A5;--on-accent:#3D2412;--accent2:#7A4A24;--accent-ink:#8B4A2B;--on-secondary:#F6EBDD;
+ --season-page:#FAF3E7;--season-header:#F1E3C8;--season-ticket:#7A4A24;--season-ink:#7A4A24;--season-point:#C9A227;--season-nav-bg:#F1E3C8;--season-nav-edge:#D9C3A5;--ticket-stub:#C9A227;
 }
 html[data-season]:not([data-season=winter]) #app :is(.panel,.form-panel,.card,.menu-row,.home-feed){background-color:var(--surface);border-color:var(--border)}
 html[data-season]:not([data-season=winter]) #app main[data-screen=my] .menu-row{background:transparent}
@@ -1573,7 +1573,7 @@ html[data-season]:not([data-season=winter]) #app .wish-button::after{content:non
 /* Match winter's crumpled-paper treatment, tinted per season. */
 :root[data-season=spring]{--app-paper-color:#FBF5F5;--season-page:#FBF5F5;--bg:#FBF5F5}
 :root[data-season=summer]{--app-paper-color:#EFF6F7;--season-page:#EFF6F7;--bg:#EFF6F7}
-:root[data-season=autumn]{--app-paper-color:#F6EBDD;--season-page:#F6EBDD;--bg:#F6EBDD}
+:root[data-season=autumn]{--app-paper-color:#FAF3E7;--season-page:#FAF3E7;--bg:#FAF3E7}
 html[data-season]:not([data-season=winter]) body,
 html[data-season]:not([data-season=winter]) #app,
 html[data-season]:not([data-season=winter]) #app>.main,
@@ -1590,9 +1590,9 @@ html[data-season]:not([data-season=winter]) #modal{
 }
 /* Edge-to-edge seasonal footer illustrations, with undistorted motifs. */
 html[data-season]:not([data-season=winter]) #app>.main[data-screen=my]::after{content:'';position:absolute;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));width:100%;height:clamp(74px,13dvh,112px);margin:0;padding:0;background-color:transparent;background-size:auto 100%;background-position:center bottom;background-repeat:repeat-x;pointer-events:none}
-html[data-season=spring] #app>.main[data-screen=my]::after{background-image:url('my-spring-footer.svg?v=windmill-rabbits')}
-html[data-season=summer] #app>.main[data-screen=my]::after{background-image:url('my-summer-footer.svg')}
-html[data-season=autumn] #app>.main[data-screen=my]::after{background-image:url('my-autumn-footer.svg')}
+html[data-season=spring] #app>.main[data-screen=my]::after{background-image:url('my-spring-footer.svg?v=static-spring-18')}
+html[data-season=summer] #app>.main[data-screen=my]::after{background-image:url('my-summer-footer.svg?v=chair-rotated-20')}
+html[data-season=autumn] #app>.main[data-screen=my]::after{background-image:url('my-autumn-footer.svg?v=sunset-maple-walk-21')}
 @media(max-height:650px){html[data-season]:not([data-season=winter]) #app>.main[data-screen=my]::after{height:64px}}
 /* Restore winter heart particles and remove the wish ribbon everywhere. */
 html[data-season=winter] #app .wish-button::after{content:none;display:none;animation:none}
@@ -1873,7 +1873,7 @@ html[data-season=spring] #toast.toast-refresh-complete{background:#FFFCFA;color:
 /* Spring write-button blossom only; do not recolour other blossom assets. */
 html[data-season=spring]:not([data-season=winter]) #app .top .top-actions .write-giveaway::after{background-image:url('write-spring-blossom.svg')}
 /* Ensure the spring village wins over the shared footer reset. */
-html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{content:'';display:block;background-image:url('my-spring-footer.svg?v=windmill-rabbits-2');background-color:transparent;background-size:auto 100%;background-position:center bottom;background-repeat:repeat-x;border-radius:0;z-index:0;opacity:1}
+html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{content:'';display:block;background-image:url('my-spring-footer.svg?v=static-spring-18');background-color:transparent;background-size:auto 100%;background-position:center bottom;background-repeat:repeat-x;border-radius:0;z-index:0;opacity:1}
 html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]>.narrow{position:relative;z-index:1}
 /* Spring notification settings: paper rows and blush ON switches. */
 html[data-season=spring]:not([data-season=winter]) #app main[data-screen=notificationSettings] .notification-setting{background:transparent;background-image:none;border:0;border-radius:0;box-shadow:none}
@@ -2001,7 +2001,7 @@ html[data-season=spring]:not([data-season=winter]) #app .map .controls>[data-act
 html[data-season=spring]:not([data-season=winter]) #app .map .marker.giveaway-pin.cluster.picnic-basket{position:relative;display:block;padding:0;border:0;border-radius:0;background:transparent url('map-spring-picnic-basket.svg') center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 2px 2px #9B435C20)}
 html[data-season=spring]:not([data-season=winter]) #app .map .marker.giveaway-pin.cluster.picnic-basket>.basket-count{position:absolute;left:0;right:0;top:52%;display:block;color:#fff;font-weight:800;line-height:1.1;text-align:center;padding:0;letter-spacing:-.03em;text-shadow:0 1px 1px #8E75B130;pointer-events:none}
 
-html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{background-image:url('my-spring-footer.svg?v=cherry-picnic-rainbow');background-size:auto 100%;background-repeat:repeat-x;background-position:center bottom}
+html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{background-image:url('my-spring-footer.svg?v=static-spring-18');background-size:auto 100%;background-repeat:repeat-x;background-position:center bottom}
 
 html[data-season=spring] #app .home-giveaway .wish-particles{display:none}
 @media(prefers-reduced-motion:reduce){.spring-wish-overlay{display:none}}
@@ -2110,7 +2110,7 @@ html[data-season=spring] #app .nav button.active img[src*='ui-spring-map-active'
 @media(prefers-reduced-motion:reduce){html[data-season=spring] #app .spring-heart-petals,html[data-season=spring] #app .post-complete-message::before,html[data-season=spring] #app .nav button.active img[src*='ui-spring-map-active']{animation:none!important}}
 
 /* Spring picnic: one tree, full-width hill, clear of bottom navigation. */
-html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{height:110px;bottom:calc(98px + env(safe-area-inset-bottom));background-image:url('my-spring-footer.svg?v=cherry-pavilion-20261130');background-size:100% 110px;background-repeat:no-repeat;background-position:center bottom;mask-image:linear-gradient(to bottom,transparent,#000 24px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 24px)}
+html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{height:110px;bottom:calc(98px + env(safe-area-inset-bottom));background-image:url('my-spring-footer.svg?v=static-spring-18');background-size:100% 110px;background-repeat:no-repeat;background-position:center bottom;mask-image:linear-gradient(to bottom,transparent,#000 24px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 24px)}
 html[data-season=spring] #app>.main[data-screen=my]>.narrow{padding-bottom:134px}
 
 /* Theme picker follows the active season's paper; each preview keeps its own tint. */
@@ -2119,11 +2119,11 @@ html[data-season] #modal:has(.season-theme-list){background-color:var(--app-pape
 #modal .season-spring{--season-bg:#FBF5F5}#modal .season-summer{--season-bg:#EFF6F7}#modal .season-autumn{--season-bg:#F6EBDD}#modal .season-winter{--season-bg:#01422B}
 #modal .season-summer .season-decoration i{display:none!important}
 
-html[data-season=spring] #modal.season-theme-dialog{--picker-paper:#FBF5F5}html[data-season=summer] #modal.season-theme-dialog{--picker-paper:#EFF6F7}html[data-season=autumn] #modal.season-theme-dialog{--picker-paper:#F6EBDD}html[data-season=winter] #modal.season-theme-dialog{--picker-paper:#F4F1EA}
+html[data-season=spring] #modal.season-theme-dialog{--picker-paper:#FBF5F5}html[data-season=summer] #modal.season-theme-dialog{--picker-paper:#EFF6F7}html[data-season=autumn] #modal.season-theme-dialog{--picker-paper:#FAF3E7}html[data-season=winter] #modal.season-theme-dialog{--picker-paper:#F4F1EA}
 html[data-season] #modal.season-theme-dialog{background-color:var(--picker-paper)!important;background-image:linear-gradient(color-mix(in srgb,var(--picker-paper) 72%,transparent),color-mix(in srgb,var(--picker-paper) 72%,transparent)),url('paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
 
 /* Cherry-lined path stays transparent over the existing paper texture. */
-html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{height:120px;background-image:url('my-spring-footer.svg?v=cherry-path-pavilion');background-color:transparent;background-size:100% 120px;mask-image:linear-gradient(to bottom,transparent,#000 22px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px)}
+html[data-season=spring]:not([data-season=winter]) #app>.main[data-screen=my]::after{height:120px;background-image:url('my-spring-footer.svg?v=static-spring-18');background-color:transparent;background-size:100% 120px;mask-image:linear-gradient(to bottom,transparent,#000 22px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px)}
 
 /* Role settings use the same approved seasonal palette as the rest of the app. */
 html[data-season]:not([data-season=winter]) #app .main[data-screen=joinRole]{color:var(--text)}
@@ -2591,7 +2591,7 @@ html[data-season=winter] #app :is(.map-dock,.map-result) .badge::before,html[dat
 /* Seasonal wishes and map cards: plain status labels, seasonal paper. */
 html[data-season=spring]{--wishes-paper:#FBF5F5;--wishes-paper-wash:#FBF5F5B8}
 html[data-season=summer]{--wishes-paper:#EFF6F7;--wishes-paper-wash:#EFF6F7B8}
-html[data-season=autumn]{--wishes-paper:#F6EBDD;--wishes-paper-wash:#F6EBDDB8}
+html[data-season=autumn]{--wishes-paper:#FAF3E7;--wishes-paper-wash:#FAF3E7B8}
 html[data-season]:not([data-season=winter]) #app main[data-screen=wishes],
 html[data-season]:not([data-season=winter]) #app main[data-screen=wishes] .card{
  background-color:var(--wishes-paper)!important;
@@ -2620,8 +2620,8 @@ html[data-season] #app main[data-screen=detail] .badge::before,html[data-season]
 /* Autumn detail: photographs directly on autumn-coloured crumpled paper. */
 html[data-season=autumn] #app main[data-screen=detail],
 html[data-season=autumn] #app main[data-screen=detail]>.detail-sticky-back{
- background-color:#F6EBDD!important;
- background-image:linear-gradient(#F6EBDDB8,#F6EBDDB8),url('paper-cream-crumpled.jpg')!important;
+ background-color:#FAF3E7!important;
+ background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('paper-cream-crumpled.jpg')!important;
  background-blend-mode:normal,luminosity!important;background-size:600px 900px!important
 }
 html[data-season=autumn] #app main[data-screen=detail] :is(.detail-gallery,.detail-slides,.detail-slide,.detail-photo-open,.detail-gallery-actions,.detail-sticky-back>.back){background:transparent!important;background-image:none!important;box-shadow:none!important}
@@ -2637,8 +2637,8 @@ html[data-season=autumn]:has(main[data-screen=detail]) body,
 html[data-season=autumn]:has(main[data-screen=detail]) #app,
 html[data-season=autumn] #app main[data-screen=detail],
 html[data-season=autumn] #app main[data-screen=detail]>.detail-sticky-back{
- background-color:#F6EBDD!important;
- background-image:linear-gradient(#F6EBDDB8,#F6EBDDB8),url('paper-cream-crumpled.jpg')!important;
+ background-color:#FAF3E7!important;
+ background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('paper-cream-crumpled.jpg')!important;
  background-blend-mode:normal,luminosity!important;background-size:600px 900px!important
 }
 html[data-season=autumn] #app main[data-screen=detail] :is(.panel,.card,.detail-gallery,.detail-slides,.detail-slide,.detail-photo-open,.detail-gallery-actions,.detail-sticky-back>.back){background-color:transparent!important;background-image:none!important;box-shadow:none!important}
@@ -2747,17 +2747,17 @@ html[data-season=autumn]:not([data-season=winter]) #app main[data-screen=notific
 html[data-season=autumn]:not([data-season=winter]) #app main[data-screen=notificationSettings] .notification-setting input:checked{background:#C9A227!important;box-shadow:inset 0 0 0 1px #7A4A2488!important}
 
 /* Summer My footer: a quiet, character-free seaside scene. */
-html[data-season=summer] #app>.main[data-screen=my]::after{content:'';display:block;height:140px;background:url('my-summer-footer.svg') center bottom/100% 140px no-repeat!important;border-radius:0;opacity:1;pointer-events:none;z-index:0;mask-image:linear-gradient(to bottom,transparent,#000 18px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18px)}
+html[data-season=summer] #app>.main[data-screen=my]::after{content:'';display:block;height:140px;background:url('my-summer-footer.svg?v=chair-rotated-20') center bottom/100% 140px no-repeat!important;border-radius:0;opacity:1;pointer-events:none;z-index:0;mask-image:linear-gradient(to bottom,transparent,#000 18px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18px)}
 html[data-season=summer] #app>.main[data-screen=my]>.narrow{position:relative;z-index:1}
 
 /* Autumn My footer: sunset woodland with small seasonal motions. */
-html[data-season=autumn] #app>.main[data-screen=my]::after{content:'';display:block;height:150px;background:url('my-autumn-footer.svg') center bottom/100% 150px no-repeat!important;border-radius:0;opacity:1;pointer-events:none;z-index:0;mask-image:linear-gradient(to bottom,transparent,#000 18px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18px)}
+html[data-season=autumn] #app>.main[data-screen=my]::after{content:'';display:block;height:150px;background:url('my-autumn-footer.svg?v=sunset-maple-walk-21') center bottom/100% 150px no-repeat!important;border-radius:0;opacity:1;pointer-events:none;z-index:0;mask-image:linear-gradient(to bottom,transparent,#000 18px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18px)}
 html[data-season=autumn] #app>.main[data-screen=my]>.narrow{position:relative;z-index:1}
 
 /* Summer and autumn My pages share seasonal crumpled-paper backgrounds. */
 html[data-season=summer]:has(main[data-screen=my]) #app,html[data-season=summer] #app>.main[data-screen=my]{background-color:#EFF6F7!important;background-image:linear-gradient(#EFF6F7B8,#EFF6F7B8),url('paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
 html[data-season=summer] #app>.main[data-screen=my]>.narrow{background:transparent!important;background-image:none!important}
-html[data-season=autumn]:has(main[data-screen=my]) #app,html[data-season=autumn] #app>.main[data-screen=my]{background-color:#F6EBDD!important;background-image:linear-gradient(#F6EBDDB8,#F6EBDDB8),url('paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
+html[data-season=autumn]:has(main[data-screen=my]) #app,html[data-season=autumn] #app>.main[data-screen=my]{background-color:#FAF3E7!important;background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
 html[data-season=autumn] #app>.main[data-screen=my]>.narrow{background:transparent!important;background-image:none!important}
 
 /* Summer scenery sits directly over the pale-blue paper, without an opaque backdrop. */
@@ -2768,11 +2768,11 @@ html[data-season=autumn] #app>.main[data-screen=my]::after{background-color:tran
 
 /* Autumn My: show the paper grain clearly, including behind the woodland footer. */
 html[data-season=autumn]:has(main[data-screen=my]) #app,
-html[data-season=autumn] #app>.main[data-screen=my]{background-color:#F6EBDD!important;background-image:linear-gradient(#F6EBDD55,#F6EBDD55),url('paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
-html[data-season=autumn] #app>.main[data-screen=my]::after{background-color:#F6EBDD!important;background-image:url('my-autumn-footer.svg?v=paper-2'),linear-gradient(#F6EBDD55,#F6EBDD55),url('paper-cream-crumpled.jpg')!important;background-size:100% 150px,600px 900px,600px 900px!important;background-position:center bottom,center bottom,center bottom!important;background-repeat:no-repeat,repeat,repeat!important;background-blend-mode:normal,normal,luminosity!important}
+html[data-season=autumn] #app>.main[data-screen=my]{background-color:#FAF3E7!important;background-image:linear-gradient(#FAF3E7B8,#FAF3E7B8),url('paper-cream-crumpled.jpg')!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important}
+html[data-season=autumn] #app>.main[data-screen=my]::after{background-color:#FAF3E7!important;background-image:url('my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('paper-cream-crumpled.jpg')!important;background-size:100% 150px,600px 900px,600px 900px!important;background-position:center bottom,center bottom,center bottom!important;background-repeat:no-repeat,repeat,repeat!important;background-blend-mode:normal,normal,luminosity!important}
 
 /* Autumn map zoom buttons are chestnuts, including the location picker. */
-html[data-season=autumn] :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0 0 3px;margin:0;border:0!important;border-radius:0!important;clip-path:none;mask:none;background:transparent url('zoom-autumn-chestnut.svg') center/44px 44px no-repeat!important;color:#FFFBF4!important;box-shadow:none;filter:none}
+html[data-season=autumn] :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0 0 3px;margin:0;border:0!important;border-radius:0!important;clip-path:none;mask:none;background:transparent url('zoom-autumn-acorn.svg?v=acorn-2') center/40px 44px no-repeat!important;color:#FFFBF4!important;box-shadow:none;filter:none}
 html[data-season=autumn] :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before,html[data-season=autumn] :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::after{content:none!important}
 html[data-season=autumn] :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]) .icon{width:18px;height:18px;stroke:#FFFBF4;stroke-width:2.5}
 
@@ -2841,19 +2841,19 @@ html[data-season=autumn] #app .home-main .concert-ticket>.ticket-main :is(.ticke
 html[data-season=autumn] #app .home-main .concert-ticket>.ticket-main::after{content:none!important;display:none!important;background:none!important}
 
 /* Reference-style autumn ticket: two trees and a narrow cream ground. */
-html[data-season=autumn] #app .home-main .concert-ticket>.ticket-main .ticket-season-art{background-image:url('ticket-autumn-woodland.svg?v=two-trees')!important}
+html[data-season=autumn] #app .home-main .concert-ticket>.ticket-main .ticket-season-art{background-image:url('ticket-autumn-woodland.svg?v=deep-brown-5')!important}
 html[data-season=autumn] #app .home-main .concert-ticket>.ticket-stub,html[data-season=autumn] #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece),html[data-season=autumn] #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed #F1E3C8!important}
 
 /* Autumn My: squirrel gathering acorns on a low leaf bed. */
-html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;background-image:url('my-autumn-footer.svg?v=acorn-squirrel'),linear-gradient(#F6EBDD55,#F6EBDD55),url('paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
+html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;background-image:url('my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
 
-html[data-season=autumn] #app>.main[data-screen=my]::after{height:150px!important;background-image:url('my-autumn-footer.svg?v=woodland-restored'),linear-gradient(#F6EBDD55,#F6EBDD55),url('paper-cream-crumpled.jpg')!important;background-size:100% 150px,600px 900px,600px 900px!important}
+html[data-season=autumn] #app>.main[data-screen=my]::after{height:150px!important;background-image:url('my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('paper-cream-crumpled.jpg')!important;background-size:100% 150px,600px 900px,600px 900px!important}
 
 /* Compact autumn forest scene between account deletion and navigation. */
-html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;background-image:url('my-autumn-footer.svg?v=small-squirrel-basket'),linear-gradient(#F6EBDD55,#F6EBDD55),url('paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
+html[data-season=autumn] #app>.main[data-screen=my]::after{height:110px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;background-image:url('my-autumn-footer.svg?v=sunset-maple-walk-21'),linear-gradient(#FAF3E7B8,#FAF3E7B8),url('paper-cream-crumpled.jpg')!important;background-size:100% 110px,600px 900px,600px 900px!important}
 
 /* Autumn concert picker: warm palette without winter ornaments. */
-html[data-season=autumn] #modal.concert-choice-dialog{background-color:#F6EBDD!important;color:#7A4A24!important;border-color:#D9C3A5!important}
+html[data-season=autumn] #modal.concert-choice-dialog{background-color:#FAF3E7!important;color:#7A4A24!important;border-color:#D9C3A5!important}
 html[data-season=autumn] #modal.concert-choice-dialog .concert-choice{background:#FFFBF4!important;border:1px solid #D9C3A5!important;color:#7A4A24!important}
 html[data-season=autumn] #modal.concert-choice-dialog .concert-choice.is-selected{background:#F1E3C8!important;border-color:#C9A227!important}
 html[data-season=autumn] #modal.concert-choice-dialog .concert-choice strong{color:#7A4A24!important}
@@ -3025,3 +3025,208 @@ html:root[data-season] body #app .intro-dots button[aria-current=step]::after{ba
 @media(max-height:600px){#app .account-entry .account-season-hero{display:none}}
 
 #app .account-entry .account-actions{position:relative}#app .account-small-numi{position:absolute;right:10px;bottom:44px;width:64px;height:70px;object-fit:contain;pointer-events:none}@media(max-height:600px){#app .account-small-numi{width:44px;height:48px;bottom:36px}}
+
+/* Interest selection fills the app; circular check badges in every season. */
+html:root[data-season] body #app .wrap.main.interest-main{width:100%;max-width:none;padding-left:8px;padding-right:8px;box-sizing:border-box}
+html:root[data-season] body #app .interest-screen{width:100%;max-width:none;margin-left:0;margin-right:0;box-sizing:border-box}
+html:root[data-season] body #app .interest-screen .interest-artist-check{width:22px;height:22px;aspect-ratio:1;border-radius:50%!important;overflow:hidden;background:var(--accent-ink);color:var(--on-secondary);border:0}
+
+/* Consistent top-left navigation pills across app pages. */
+html:root[data-season] body #app :is(.my-subnav>.btn:first-child,.account-back,.join-screen>header>[data-action=join-back],[data-action=back],[data-action=join-back]){width:80px;height:40px;min-height:40px;min-width:80px;padding:8px 12px;box-sizing:border-box;border-radius:999px;font-size:14px;line-height:22px;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0}
+html:root[data-season] body #app .account-back{width:40px;min-width:40px;padding:8px}
+html:root[data-season] body #app .my-subnav>.btn.my-exit{width:80px;height:40px;min-height:40px;min-width:80px;border-radius:999px}
+
+/* Larger concert names on the left of all seasonal tickets. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{font-size:20px!important;line-height:1.3!important;white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;min-width:0}
+@media(max-width:360px){html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{font-size:18px!important}}
+
+/* Autumn zoom controls: two complete opaque acorns; no winter overlays. */
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>[data-action=zoom-in],
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>[data-action=zoom-out]{position:relative!important;width:44px!important;height:48px!important;min-width:44px!important;min-height:48px!important;max-height:48px!important;display:grid!important;place-items:center!important;padding:12px 0 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent url('zoom-autumn-acorn.svg?v=acorn-3') center/44px 48px no-repeat!important;color:#FFFBF4!important;box-shadow:none!important;mask:none!important;clip-path:none!important;opacity:1!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before,
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::after{content:none!important;display:none!important;background:none!important}
+html:root[data-season=autumn] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]) .icon{width:18px!important;height:18px!important;color:#FFFBF4!important;stroke:#FFFBF4!important;stroke-width:2.5!important}
+
+html:root[data-season=autumn] body #app .home-main .concert-ticket{border-color:#F1E3C8!important}
+
+/* The visible lower rim of the left ticket matches the cream ground. */
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-main{box-shadow:inset 0 -2px 0 #F1E3C8!important;border-bottom:1px solid #F1E3C8!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket{border-bottom-color:#F1E3C8!important;border-left-color:#F1E3C8!important;box-shadow:none!important}
+
+/* Apricot autumn stub with a softer, opaque torn state. */
+html:root[data-season=autumn]{--ticket-stub:#E8C39E;--ticket-stub-ink:#3D2412}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-stub,html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{background:#E8C39E!important;color:#3D2412!important;opacity:1!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:#F3DFC9!important;color:#3D2412!important;opacity:1!important}
+
+/* Autumn perforation stays visible before and after tearing. */
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-stub,
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed #7A4A24!important;box-sizing:border-box}
+html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background-color:#F3DFC9!important;background-image:none!important;opacity:1!important}
+
+/* A wider autumn stub keeps artist names readable on one line. */
+html:root[data-season=autumn] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) clamp(96px,25%,116px)!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-stub{padding-left:6px!important;padding-right:6px!important;min-width:0}
+html:root[data-season=autumn] body #app .home-main .ticket-stub .ticket-artist{display:block!important;width:max-content!important;max-width:none!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;line-height:1.3!important;letter-spacing:0!important;flex-shrink:0}
+
+/* Autumn ticket geometry matches the winter ticket. */
+html:root[data-season=autumn] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) 88px!important;border:0!important;border-radius:18px!important;width:100%;padding:0}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-main{padding:18px!important;min-height:0!important;border-bottom:0!important;gap:7px}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-main :is(.ticket-title,.ticket-date,.ticket-venue){max-width:100%!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-main :is(.ticket-date,.ticket-venue){padding-right:66px}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-stub{padding:16px 6px!important;gap:7px}
+@media(max-width:360px){html:root[data-season=autumn] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) 76px!important}html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-main{padding:15px 13px!important}}
+
+/* Autumn ticket typography follows winter sizing. */
+html:root[data-season=autumn] body #app .concert-ticket .ticket-eyebrow{font-size:11px;font-weight:500}
+html:root[data-season=autumn] body #app .concert-ticket .ticket-date{font-size:13px;line-height:1.5;font-weight:650}
+html:root[data-season=autumn] body #app .concert-ticket .ticket-venue{font-size:11px;line-height:1.5;font-weight:400}
+html:root[data-season=autumn] body #app .concert-ticket .ticket-round{font-size:19px!important;line-height:1.3!important;letter-spacing:-.04em}
+html:root[data-season=autumn] body #app .concert-ticket .ticket-change{font-size:10px!important;gap:1px!important;line-height:normal!important}
+@media(max-width:360px){html:root[data-season=autumn] body #app .concert-ticket .ticket-date{font-size:12px}html:root[data-season=autumn] body #app .concert-ticket .ticket-round{font-size:18px!important}}
+
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-main{background-color:#65432E!important}
+
+/* Autumn perforation belongs to the fixed stub, never the moving piece. */
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left-color:transparent!important;border-left-style:solid!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-stub:not(.ticket-tear-piece){border-left:1.5px dashed #7A4A24!important}
+
+/* Keep autumn ticket copy anchored while changing agency or artist. */
+html:root[data-season=autumn] body #app .home-main .ticket-main{justify-content:flex-start!important}
+html:root[data-season=autumn] body #app .home-main .ticket-main .ticket-title{min-height:2.6em;max-height:2.6em}
+html:root[data-season=autumn] body #app .home-main .ticket-main :is(.ticket-eyebrow,.ticket-title,.ticket-date,.ticket-venue){animation:none!important;transform:none!important}
+
+html:root[data-season=autumn] body #app .concert-ticket .ticket-round.ticket-stage-hint{font-size:10px!important;line-height:1.5!important;white-space:normal!important;font-weight:500!important;letter-spacing:0!important}
+
+html:root[data-season=autumn] body #app .concert-ticket .ticket-round.ticket-stage-hint{font-size:13px!important;line-height:1.55!important;font-weight:700!important;white-space:nowrap!important;color:#3D2412!important;-webkit-text-fill-color:#3D2412!important}
+
+/* Keep the autumn stub translucent after tearing; agency selection resets it. */
+html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:rgba(232,195,158,.22)!important;background-image:none!important;opacity:1!important;color:#3D2412!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket:not(.ticket-is-torn)>.ticket-stub{background:#E8C39E!important;opacity:1!important}
+
+/* The autumn tear carries its perforation, while the remaining edge keeps a seam. */
+html:root[data-season=autumn] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left:1.5px dashed #7A4A24!important}
+
+/* Compact spacing below the autumn concert title. */
+html:root[data-season=autumn] body #app .home-main .ticket-main .ticket-title{min-height:0!important;max-height:2.6em;margin-bottom:0!important}
+html:root[data-season=autumn] body #app .home-main .ticket-main{gap:5px!important}
+
+/* Shared compact title/date/venue spacing for all seasonal tickets. */
+html:root[data-season] body #app .home-main .ticket-main .ticket-title{min-height:0!important;max-height:2.6em;margin-bottom:0!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{gap:5px!important;justify-content:flex-start!important}
+
+/* Bold concert/artist titles on every seasonal ticket. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{font-weight:800!important}
+
+/* All seasons share the autumn right-stub selection flow. */
+html:root[data-season] body #app .concert-ticket .ticket-round.ticket-stage-hint{font-size:13px!important;line-height:1.55!important;font-weight:700!important;white-space:nowrap!important;letter-spacing:0!important}
+html:root[data-season=spring]{--staged-stub:#9B435C;--staged-torn:rgba(155,67,92,.22);--staged-ink:#FBF5F5;--staged-torn-ink:#9B435C;--staged-seam:#E7C9D2}
+html:root[data-season=summer]{--staged-stub:#F6D77A;--staged-torn:rgba(246,215,122,.22);--staged-ink:#123F47;--staged-torn-ink:#123F47;--staged-seam:#164F59}
+html:root[data-season=winter]{--staged-stub:#A3161A;--staged-torn:rgba(163,22,26,.22);--staged-ink:#FBFBF9;--staged-torn-ink:#01422B;--staged-seam:#C4D2CC}
+html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket>.ticket-stub,html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket>.ticket-tear-piece{background:var(--staged-stub)!important;opacity:1!important;color:var(--staged-ink)!important;border-left:1.5px dashed var(--staged-seam)!important}
+html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket .ticket-stub :is(.ticket-artist,.ticket-round,.ticket-round-number,.ticket-change){color:var(--staged-ink)!important;-webkit-text-fill-color:var(--staged-ink)!important}
+html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:var(--staged-torn)!important;background-image:none!important;color:var(--staged-torn-ink)!important}
+html:root[data-season]:not([data-season=autumn]) body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece) :is(.ticket-artist,.ticket-round,.ticket-round-number,.ticket-change){color:var(--staged-torn-ink)!important;-webkit-text-fill-color:var(--staged-torn-ink)!important}
+
+/* One plump cream nameplate encloses the entire seasonal wordmark. */
+html:root[data-season] body #app .santa-brand-name{left:17px;top:28px;width:69px;height:22px;line-height:22px;font-size:19px;text-align:center;white-space:nowrap;z-index:2}
+html:root[data-season=spring] body #app .santa-brand{background-image:url('brand-spring.svg?v=full-top-2')}
+html:root[data-season=summer] body #app .santa-brand{background-image:url('brand-summer.svg?v=full-top-2')}
+html:root[data-season=autumn] body #app .santa-brand{background-image:url('brand-autumn.svg?v=maple-leaves-3')}
+html:root[data-season=spring] body #app .santa-brand-name{color:#9B435C}
+html:root[data-season=summer] body #app .santa-brand-name{color:#164F59}
+html:root[data-season=autumn] body #app .santa-brand-name{color:#65432E}
+html:root[data-season=winter] body #app .santa-brand-name{color:#01422B}
+
+html:root[data-season=winter] body #app .top .write-giveaway{position:relative;border-radius:50%;background:#01422B;border-color:#01422B;overflow:visible}
+html:root[data-season=winter] body #app .top .write-giveaway .brand-ui-icon{content:url('ui-write-season.svg');width:30px;height:30px;max-width:none}
+html:root[data-season=winter] body #app .top .write-giveaway::after{content:'';position:absolute;right:-3px;top:-5px;width:17px;height:21px;background:url('write-winter-tree.svg') center/contain no-repeat;pointer-events:none}
+
+#modal.season-theme-dialog .season-theme-card:not([aria-pressed=true]) .season-status{display:none}
+#modal.season-theme-dialog .season-theme-card .season-status{margin-left:auto;white-space:nowrap}
+#modal.season-theme-dialog .season-applied-notice{position:absolute;left:20px;right:20px;bottom:8px;z-index:5;margin:0;padding:9px 12px;border-radius:999px;text-align:center;background:var(--secondary);color:var(--on-secondary);font-size:13px;pointer-events:none;box-shadow:0 2px 8px #0002}
+
+/* Only the right ticket paper tears; all typography stays anchored. */
+html:root[data-season] body #app .concert-ticket :is(.ticket-title,.ticket-date,.ticket-venue,.ticket-eyebrow,.ticket-artist,.ticket-round,.ticket-round-number,.ticket-change){animation:none!important;transform:none!important;transition:none!important}
+html:root[data-season] body #app .concert-ticket>.ticket-fixed-copy{position:absolute!important;right:0!important;top:0!important;bottom:0!important;z-index:5!important;pointer-events:none!important;background:transparent!important;background-image:none!important;border-color:transparent!important;opacity:1!important;transform:none!important;animation:none!important}
+html:root[data-season] body #app .concert-ticket>.ticket-fixed-copy::before,html:root[data-season] body #app .concert-ticket>.ticket-fixed-copy::after{content:none!important}
+
+/* Perforation is revealed only once tearing starts. */
+html:root[data-season] body #app .home-main .concert-ticket:not(.ticket-is-torn)>.ticket-stub{border-left-color:transparent!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub{border-left:1.5px dashed var(--staged-seam,#7A4A24)!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-torn>.ticket-stub{border-left-color:#7A4A24!important}
+
+/* Show the seam on the translucent remainder after the tear completes. */
+html:root[data-season] body #app .home-main .concert-ticket:not(.ticket-tear-complete)>.ticket-stub,html:root[data-season] body #app .home-main .concert-ticket>.ticket-tear-piece{border-left-color:transparent!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece){border-left:1.5px dashed var(--staged-seam,#7A4A24)!important}
+html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece){border-left-color:#7A4A24!important}
+
+/* Explicit seam above the paper layers so it remains readable after tearing. */
+html:root[data-season=spring]{--finished-seam:#9B435C}
+html:root[data-season=summer]{--finished-seam:#164F59}
+html:root[data-season=autumn]{--finished-seam:#7A4A24}
+html:root[data-season=winter]{--finished-seam:#01422B}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-stub:not(.ticket-tear-piece)::before{content:none!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece)::before{content:''!important;display:block!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:2px!important;height:100%!important;border:0!important;border-radius:0!important;background:repeating-linear-gradient(to bottom,var(--finished-seam) 0 5px,transparent 5px 9px)!important;box-shadow:none!important;z-index:6!important;opacity:1!important;pointer-events:none!important}
+
+/* Centre the finished seam exactly on the two ticket panels' boundary. */
+html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece){border-left:0!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-tear-complete>.ticket-stub:not(.ticket-tear-piece)::before{left:-1px!important;width:2px!important;transform:none!important}
+
+/* Reveal the boundary immediately on agency or artist selection. */
+html:root[data-season] body #app .home-main .concert-ticket.ticket-has-selection>.ticket-stub:not(.ticket-tear-piece){border-left:0!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-has-selection>.ticket-stub:not(.ticket-tear-piece)::before{content:''!important;display:block!important;position:absolute!important;left:-1px!important;top:0!important;bottom:0!important;width:2px!important;height:100%!important;border:0!important;border-radius:0!important;background:repeating-linear-gradient(to bottom,var(--finished-seam) 0 5px,transparent 5px 9px)!important;box-shadow:none!important;z-index:6!important;opacity:1!important;pointer-events:none!important}
+
+/* Final shared page-paper treatment: all app routes, all four seasons. */
+html:root[data-season=spring]{--app-paper-color:#FBF5F5}
+html:root[data-season=summer]{--app-paper-color:#EFF6F7}
+html:root[data-season=autumn]{--app-paper-color:#FAF3E7}
+html:root[data-season=winter]{--app-paper-color:#F4F1EA}
+html:root[data-season]{--unified-paper:linear-gradient(color-mix(in srgb,var(--app-paper-color) 72%,transparent),color-mix(in srgb,var(--app-paper-color) 72%,transparent)),url('paper-cream-crumpled.jpg')}
+html:root[data-season] body{background:#fff!important;background-image:none!important}
+html:root[data-season] body #app,html:root[data-season] body #app>.main,html:root[data-season] body #app>.top,html:root[data-season] body #app>.nav,html:root[data-season] body #app :is(.my-subnav,.post-editor-topbar,.post-editor-header,.interest-footer),html:root[data-season] body dialog{background-color:var(--app-paper-color)!important;background-image:var(--unified-paper)!important;background-blend-mode:normal,luminosity!important;background-size:600px 900px!important;background-repeat:repeat!important}
+html:root[data-season] body #app .main :is(.narrow,.intro-screen,.login-main,.login-welcome,.join-screen,.interest-screen,.interest-top,.account-entry,.account-scroll,.account-actions,.account-footer,.post-complete,.detail-grid,.post-detail,.detail-media,.post-photo-viewer){background-color:transparent!important;background-image:none!important}
+html:root[data-season] body #modal>.section-heading{background-color:transparent!important;background-image:none!important}
+
+/* Requests empty-state mascot sits directly on the seasonal paper. */
+html:root[data-season] body #app .main[data-screen=requests] .empty{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;outline:none!important;box-shadow:none!important}
+html:root[data-season] body #app .main[data-screen=requests] .empty>img{background:transparent!important;border:0!important;box-shadow:none!important;mix-blend-mode:normal!important;object-fit:contain}
+
+html:root[data-season] body #app .main[data-screen=mine] .empty{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;outline:none!important;box-shadow:none!important}
+html:root[data-season] body #app .main[data-screen=mine] .empty>img{background:transparent!important;border:0!important;box-shadow:none!important;mix-blend-mode:normal!important;object-fit:contain}
+
+/* Summer uses the same outer ticket geometry as winter. */
+html:root[data-season=summer] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) 88px!important;border:0!important;border-radius:18px!important;width:100%;padding:0}
+html:root[data-season=summer] body #app .home-main .concert-ticket>.ticket-main{padding:18px!important;min-height:0!important;gap:5px!important}
+html:root[data-season=summer] body #app .home-main .concert-ticket>.ticket-stub{padding:16px 6px!important;gap:7px}
+html:root[data-season=summer] body #app .home-main .concert-ticket>.ticket-main :is(.ticket-date,.ticket-venue){padding-right:66px}
+@media(max-width:360px){html:root[data-season=summer] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) 76px!important}html:root[data-season=summer] body #app .home-main .concert-ticket>.ticket-main{padding:15px 13px!important}}
+
+html:root[data-season=summer] body #app>.main[data-screen=my]::after{left:0!important;right:0!important;width:100%!important;margin:0!important;background-image:url('my-summer-footer.svg?v=chair-rotated-20')!important;background-size:cover!important;background-position:center bottom!important;background-repeat:no-repeat!important}
+
+/* Square full-width summer scene below the last menu; show the whole parasol. */
+html:root[data-season=summer] body #app>.main[data-screen=my]::after{border-radius:0!important;clip-path:none!important;mask:none!important;-webkit-mask:none!important;overflow:visible!important;height:140px!important;background-size:100% 100%!important;background-position:center bottom!important}
+
+html:root[data-season=spring] body #app>.main[data-screen=my]::after{animation:none!important;transition:none!important}
+
+html:root[data-season=spring] body #app .nav button:not(.active)[data-action="tab:wishes"] .brand-ui-icon{content:url('ui-spring-nav-heart.svg?v=all-nav-1')}
+html:root[data-season=spring] body #app .nav button.active[data-action="tab:wishes"] .brand-ui-icon{content:url('ui-spring-nav-heart-active.svg?v=all-nav-1')}
+html:root[data-season=autumn] body #app .nav button:not(.active)[data-action="tab:wishes"] .brand-ui-icon{content:url('ui-autumn-nav-heart.svg?v=all-nav-1')}
+html:root[data-season=autumn] body #app .nav button.active[data-action="tab:wishes"] .brand-ui-icon{content:url('ui-autumn-nav-heart-active.svg?v=all-nav-1')}
+html:root[data-season=winter] body #app .nav button:not(.active)[data-action="tab:wishes"] .brand-ui-icon{content:url('ui-winter-nav-heart.svg?v=green-shine-2')}
+html:root[data-season=winter] body #app .nav button.active[data-action="tab:wishes"] .brand-ui-icon{content:url('ui-winter-nav-heart-active.svg?v=green-shine-2')}
+
+html:root[data-season=autumn] body #app>.main[data-screen=my]::after{height:140px!important;left:0!important;right:0!important;width:100%!important;background-image:url('my-autumn-footer.svg?v=sunset-maple-walk-21')!important;background-size:100% 140px!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;mask:none!important;-webkit-mask:none!important}
+
+html:root[data-season=winter] body #app>.main[data-screen=my]::after{height:140px!important;left:0!important;right:0!important;width:100%!important;background-image:url('my-snowy-cabin.svg?v=wide-musicbox-village-29')!important;background-size:100% 140px!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;mask:none!important;-webkit-mask:none!important}
+
+html:root[data-season=winter] body #app>.main[data-screen=my]::after{background-size:100% 100%!important}
+
+/* Remove the extra opaque inset from winter zoom buttons. */
+html:root[data-season=winter] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out])::before{content:none!important;display:none!important;background:none!important}
+
+/* Join the winter snowman scarf across the gap between zoom buttons. */
+html:root[data-season=winter] body :is(#app,#modal) .map .controls>[data-action=zoom-in]::before{
+ content:''!important;display:block!important;position:absolute!important;inset:auto!important;
+ left:8px!important;bottom:-5px!important;width:28px!important;height:10px!important;
+ background:#A3161A!important;border-radius:5px!important;z-index:3!important;pointer-events:none!important;
+}

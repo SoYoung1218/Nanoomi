@@ -16,9 +16,7 @@ window.NanumiWorldMotion=(()=>{
       if(ticket&&ticket!==signature)ticketStarted=Date.now();
       ticket=signature;
       const elapsed=Date.now()-ticketStarted;
-      if(elapsed<320&&!reduced())nextTicket.querySelectorAll('.ticket-title,.ticket-date,.ticket-venue,.ticket-round').forEach(el=>{
-        const a=el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'ease-out'});a.currentTime=elapsed;
-      });
+      // Ticket copy stays stationary; only the detachable background animates.
     }
     window.NanumiTicketTear?.mount(root);
     const buttons=[...root.querySelectorAll('.nav button')],index=buttons.findIndex(el=>el.classList.contains('active'));
