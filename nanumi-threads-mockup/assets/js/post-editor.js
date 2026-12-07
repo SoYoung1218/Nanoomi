@@ -6,7 +6,10 @@ window.NanumiPostEditor=(()=>{
   const rawGallery=p=>Array.isArray(p.photos)&&p.photos.length?p.photos.map(photo=>typeof photo==='string'?{url:photo,kind:'물품'}:{...photo}):[
     {url:p.photo,kind:'물품'},...(p.extraPhotos||[]).map(url=>({url,kind:'물품'})),{url:p.outfitPhoto,kind:'착장'},{url:p.locationPhoto,kind:'장소'}
   ].filter(photo=>photo.url);
-  const gallery=p=>rawGallery(p);
+  // Older giveaway records store only the filename for these bundled photos.
+  const gallery=p=>rawGallery(p).map(photo=>
+    /^denimalz-[1-7]\.png$/.test(photo.url)?{...photo,url:'assets/images/'+photo.url}:photo
+  );
   function validate(d){
     const errors={};
     if(!d.name?.trim())errors.name='어떤 물품을 나누나요? 물품 이름을 입력해 주세요.';
