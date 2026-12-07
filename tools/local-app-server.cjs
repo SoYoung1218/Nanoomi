@@ -1,9 +1,11 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
+const threadsAccount=require('./threads-account.cjs').createThreadsAccount();
 const upstream='https://hcvtcbdxzvyrdkfkbcvu.supabase.co';
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
-http.createServer(async(req,res)=>{
+http.createServer({maxHeaderSize:8*1024*1024},async(req,res)=>{
  const url=new URL(req.url,'http://localhost');
+ if(await threadsAccount(req,res,url))return;
  if(url.pathname.startsWith('/__nanumi_backend/')){
   const remote=req.socket.remoteAddress;
   if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(remote)){res.writeHead(403).end();return;}
