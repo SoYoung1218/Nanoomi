@@ -5520,3 +5520,117 @@ html:root[data-season] body #app>main.main:is([data-screen=home],[data-screen=ma
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-schedule-line{position:relative!important;z-index:4;display:flex!important;align-items:baseline;gap:6px;width:100%;min-width:0;max-width:100%;margin:0;padding:0;text-align:left}
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-schedule-line>.ticket-date{display:block!important;flex:0 0 auto;min-width:0;max-width:none!important;padding:0!important;margin:0!important;font-size:11px!important;line-height:1.5!important;white-space:nowrap}
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-schedule-line>.ticket-venue{display:block!important;flex:0 1 auto;min-width:0;max-width:none!important;padding:0!important;margin:0!important;font-size:11px!important;line-height:1.5!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Keep refresh at the far right of the list tabs, across all seasons. */
+html:root[data-season] body #app .giveaway-map-screen>.map-event-row{grid-template-columns:minmax(0,1fr)!important}
+html:root[data-season] body #app .giveaway-map-screen>.map-list-filter{display:flex!important;flex-wrap:nowrap!important;align-items:flex-end!important;gap:4px!important;margin:0 0 -1px 12px!important;width:auto!important;min-width:0!important}
+html:root[data-season] body #app .giveaway-map-screen>.map-list-filter>.map-refresh-button{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;margin:0 0 3px auto!important;padding:0!important;border:1px solid var(--map-refresh-line)!important;border-radius:12px!important;background:var(--map-refresh-wash)!important;color:var(--map-refresh-ink)!important;box-shadow:none!important}
+html[data-season=spring] .giveaway-map-screen{--map-refresh-line:#E9D0DA;--map-refresh-wash:#F7E7ED;--map-refresh-ink:#9B435C}
+html[data-season=summer] .giveaway-map-screen{--map-refresh-line:#C3DFE6;--map-refresh-wash:#E2F1F5;--map-refresh-ink:#246574}
+html[data-season=autumn] .giveaway-map-screen{--map-refresh-line:#E0CCB2;--map-refresh-wash:#F5E9D8;--map-refresh-ink:#895B38}
+html[data-season=winter] .giveaway-map-screen{--map-refresh-line:#CDDCCA;--map-refresh-wash:#EAF0E4;--map-refresh-ink:#235D45}
+
+/* Carry the scenery right to the navigation's measured top border. */
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my]::after{left:0!important;right:0!important;width:100%!important;margin:0!important;bottom:var(--my-nav-edge,64px)!important;background-position:center bottom!important;background-size:cover!important;background-repeat:no-repeat!important}
+
+/* Refresh joins the settings panel on the same baseline as the index tabs. */
+html:root[data-season] body #app .giveaway-map-screen>.map-list-filter{margin-right:12px!important}
+html:root[data-season] body #app .giveaway-map-screen>.map-list-filter>.map-refresh-button{flex-basis:40px!important;width:40px!important;min-width:40px!important;height:32px!important;min-height:32px!important;max-height:32px!important;margin:0 0 0 auto!important;align-self:flex-end!important;border-radius:12px 12px 0 0!important;border-bottom-color:var(--map-refresh-wash)!important;position:relative!important;z-index:2!important}
+
+/* Preserve the completed autumn panorama, including the rightmost branches. */
+html:root[data-season=autumn]:is([data-season]) body #app>.main[data-screen=my]::after{background-image:url('../../assets/images/my-autumn-picnic-complete.png?v=20261207')!important;aspect-ratio:2172/724!important;height:auto!important;background-size:100% auto!important;background-position:center bottom!important}
+
+/* Let the autumn illustration dissolve into the existing seasonal paper. */
+html:root[data-season=autumn]:is([data-season]) body #app>.main[data-screen=my]{background-color:var(--app-paper-color)!important;background-image:var(--unified-paper,linear-gradient(transparent,transparent)),var(--app-paper-image)!important;background-size:600px 900px!important;background-repeat:repeat!important;background-blend-mode:normal,luminosity!important}
+html:root[data-season=autumn]:is([data-season]) body #app>.main[data-screen=my]::after{background-color:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;mask:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.08) 12%,rgba(0,0,0,.4) 25%,rgba(0,0,0,.85) 40%,#000 54%,#000 100%)!important;-webkit-mask:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.08) 12%,rgba(0,0,0,.4) 25%,rgba(0,0,0,.85) 40%,#000 54%,#000 100%)!important}
+
+/* Autumn map: compact selected-show card and independent selection sheet. */
+html[data-season=autumn] #app .autumn-map-concert-card{margin:0 0 14px;padding:12px 14px 15px;border:1px solid #E0CCB2;border-radius:18px;background:linear-gradient(#FFF9EEC9,#FFF9EEC9),var(--app-paper-image);background-size:auto,600px 900px;color:#553B27;box-sizing:border-box;min-width:0}
+html[data-season=autumn] #app .autumn-map-concert-label{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+html[data-season=autumn] #app .autumn-map-concert-label small{font-size:11px;color:#896B4E}
+html[data-season=autumn] #app .autumn-map-show-change{border:0;background:transparent;color:#895B38;padding:0;min-height:28px;font-size:11px;font-weight:700}
+html[data-season=autumn] #app .autumn-map-concert-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+html[data-season=autumn] #app .autumn-map-concert-copy{min-width:0}
+html[data-season=autumn] #app .autumn-map-concert-copy h2{font-size:15px;line-height:1.4;margin:0 0 6px;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+html[data-season=autumn] #app .autumn-map-concert-copy p{margin:4px 0 0;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+html[data-season=autumn] #app .autumn-map-concert-venue{display:flex;align-items:flex-start;gap:4px}
+html[data-season=autumn] #app .autumn-map-concert-venue .icon{width:14px;height:18px;flex:none}
+html[data-season=autumn] #app .autumn-map-round-change{font-size:12px;line-height:1.4;white-space:nowrap;padding:8px;border:1px solid #D7B995;border-radius:10px;background:#F5E9D8;color:#704B2C;min-height:36px}
+html[data-season=autumn] #app .autumn-map-concert-status{font-size:12px;margin-top:8px}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet[open]{position:fixed!important;inset:auto 0 0!important;transform:none!important;translate:none!important;margin:0 auto!important;width:min(100%,480px)!important;max-width:100%!important;max-height:min(75dvh,620px)!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:12px!important;padding:18px 16px calc(16px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;border:1px solid #D9C3A4!important;border-radius:24px 24px 0 0!important;background-color:#FCF6EA!important;background-image:var(--unified-paper),var(--app-paper-image)!important;background-size:600px 900px!important;overflow:hidden!important;color:#553B27!important}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet>.section-heading{position:static!important;flex:none!important;margin:0!important;padding:0!important;gap:12px}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet>.section-heading h2{font-size:16px;margin:0;font-weight:800}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet>.autumn-map-concert-options{display:grid;gap:8px;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:none}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet .autumn-map-concert-choice{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px;border:1px solid #E2CFB5;border-radius:13px;background:#FFFCF5;color:#553B27;min-width:0}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet .autumn-map-concert-choice.is-selected{border-color:#895B38;background:#F1E3C8}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet .autumn-map-concert-choice>span:first-child{display:grid;gap:4px;min-width:0}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet .autumn-map-concert-choice strong{font-size:14px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet .autumn-map-concert-choice small{font-size:12px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+html:root[data-season=autumn] body #modal.autumn-map-concert-sheet .autumn-map-choice-check{flex:0 0 18px;color:#895B38;font-weight:800}
+
+/* Autumn map: passive compact status and one selection button. */
+html[data-season=autumn] #app .autumn-map-concert-compact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 12px;min-width:0}
+html[data-season=autumn] #app .autumn-map-concert-current,html[data-season=autumn] #app .autumn-map-concert-select{height:32px;min-height:32px;box-sizing:border-box;border:1px solid #E0CCB2;border-radius:12px;background:#FFFCF5;color:#895B38;font-size:13px;line-height:1;font-weight:600;padding:0 12px;margin:0;box-shadow:none}
+html[data-season=autumn] #app .autumn-map-concert-current{display:flex;align-items:center;gap:5px;min-width:0;cursor:default}
+html[data-season=autumn] #app .autumn-map-current-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-season=autumn] #app .autumn-map-current-round{flex:none;white-space:nowrap;font-weight:800}
+html[data-season=autumn] #app .autumn-map-concert-select{display:flex;align-items:center;justify-content:center;white-space:nowrap;background:#F5E9D8;font-weight:700}
+html[data-season=autumn] #app .autumn-map-compact-status{font-size:12px;margin:0 0 8px;color:#895B38}
+html[data-season=autumn] #modal.autumn-map-concert-sheet .autumn-map-sheet-show{display:grid;gap:8px;min-width:0}
+html[data-season=autumn] #modal.autumn-map-concert-sheet .autumn-map-sheet-show h3{font-size:13px;line-height:1.5;color:#704B2C;margin:6px 2px 0;overflow-wrap:anywhere}
+
+html[data-season=autumn] #app button.autumn-map-concert-current{cursor:pointer;text-align:left}
+html[data-season=autumn] #app .autumn-map-concert-select:disabled{opacity:.5;cursor:default}
+
+/* Search stays below the autumn performance selector title. */
+html[data-season=autumn] #modal.autumn-map-artist-dialog[open]{display:flex!important;flex-direction:column!important;gap:12px!important;max-height:80dvh!important;overflow:hidden!important}
+html[data-season=autumn] #modal.autumn-map-artist-dialog>.section-heading{position:static!important;flex:none;margin:0!important;padding:0!important}
+html[data-season=autumn] #modal .autumn-map-artist-search{display:block;flex:none;margin:0}
+html[data-season=autumn] #modal .autumn-map-artist-search input{font-size:14px;background:#FFFCF5;border:1px solid #DDC5A7;color:#553B27;border-radius:12px;width:100%;box-sizing:border-box}
+html[data-season=autumn] #modal #autumn-map-artist-results{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:none}
+html[data-season=autumn] #modal #autumn-map-artist-results .concert-choice{min-height:44px;flex:none}
+html[data-season=autumn] #modal .autumn-map-interest-icon{width:16px;height:16px;object-fit:contain;flex:none;margin-right:7px}
+html[data-season=autumn] #modal #autumn-map-artist-results .concert-artist-line{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+
+/* Align both header rows to the settings panel edges. */
+html:root[data-season=autumn] body #app .giveaway-map-screen>.autumn-map-concert-compact{display:grid!important;grid-template-columns:minmax(0,1fr) 88px!important;width:100%!important;box-sizing:border-box!important;gap:8px!important;margin:0 0 10px!important;padding:0!important}
+html:root[data-season=autumn] body #app .autumn-map-concert-current{width:100%!important;max-width:100%!important;min-width:0!important}
+html:root[data-season=autumn] body #app .autumn-map-concert-select{width:88px!important;min-width:88px!important;max-width:88px!important;padding:0 8px!important}
+html:root[data-season=autumn] body #app .giveaway-map-screen>.map-list-filter{margin:0 0 -1px!important;width:100%!important;box-sizing:border-box!important;padding:0!important}
+
+/* Performance status matches the combined footprint of the two 92px tabs and 4px gap. */
+html:root[data-season=autumn] body #app .giveaway-map-screen>.autumn-map-concert-compact{grid-template-columns:minmax(0,188px) minmax(0,1fr) 88px!important;column-gap:8px!important}
+html:root[data-season=autumn] body #app .autumn-map-concert-current{grid-column:1!important}
+html:root[data-season=autumn] body #app .autumn-map-concert-select{grid-column:3!important;justify-self:end!important}
+
+/* Let the full artist/show title use the remaining row width. */
+html:root[data-season=autumn] body #app .giveaway-map-screen>.autumn-map-concert-compact{grid-template-columns:minmax(0,1fr) 88px!important;gap:8px!important}
+html:root[data-season=autumn] body #app .autumn-map-concert-current{grid-column:1!important}
+html:root[data-season=autumn] body #app .autumn-map-concert-select{grid-column:2!important}
+
+/* Empty concert schedules sit directly on the seasonal paper, without a tinted mascot box. */
+html:root[data-season] body #modal.concert-choice-dialog:has(.concert-schedule-empty){background-color:var(--app-paper-color)!important;background-image:var(--unified-paper,linear-gradient(transparent,transparent)),var(--app-paper-image)!important;background-size:600px 900px!important;background-repeat:repeat!important;background-blend-mode:normal,luminosity!important}
+html:root[data-season] body #modal .concert-schedule-empty,html:root[data-season] body #modal .concert-schedule-empty>.empty{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html:root[data-season] body #modal .concert-schedule-empty .empty>img{background:transparent!important;border:0!important;box-shadow:none!important}
+
+
+/* Summer artist cards keep distinct performances and wrap compact round buttons. */
+html[data-season] #modal .summer-artist-round-card{display:grid;gap:10px;padding:12px;border:1px solid #C4DEE3;border-radius:16px;background:#F7FCFC;min-width:0;color:#246574}
+html[data-season] #modal .summer-artist-round-card h3{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.4;margin:0;font-weight:800;overflow-wrap:anywhere}
+html[data-season] #modal .summer-artist-round-card h3 img{flex:none}
+html[data-season] #modal .summer-performance-rounds{display:grid;gap:6px;min-width:0}
+html[data-season] #modal .summer-performance-rounds h4{font-size:12px;line-height:1.5;font-weight:600;margin:0;white-space:normal;overflow-wrap:anywhere}
+html[data-season] #modal .summer-round-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+html[data-season] #modal .summer-round-chip{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;gap:3px;min-height:34px;padding:6px 12px;border:1px solid #BEDBE2;border-radius:12px;background:#FFFEF8;color:#246574;font-size:13px;font-weight:600;white-space:nowrap;line-height:1.4}
+html[data-season] #modal .summer-round-chip.is-selected{background:#DCEEF3;border-color:#246574;font-weight:800}
+html[data-season] #modal .summer-artist-round-list{gap:12px!important}
+
+/* The same map layout and round cards in every season; only the palette changes. */
+html:root[data-season] body #app .giveaway-map-screen>.map-list-filter{margin:0 12px -1px!important;width:auto!important}
+html[data-season=spring] #modal{--round-card-line:#E5CCD3;--round-card-bg:#FFF9F4;--round-card-ink:#9B435C;--round-chip-wash:#F5E4EA}
+html[data-season=summer] #modal{--round-card-line:#C4DEE3;--round-card-bg:#F7FCFC;--round-card-ink:#246574;--round-chip-wash:#DCEEF3}
+html[data-season=autumn] #modal{--round-card-line:#E0CCB2;--round-card-bg:#FFFCF5;--round-card-ink:#895B38;--round-chip-wash:#F5E9D8}
+html[data-season=winter] #modal{--round-card-line:#CDDCCA;--round-card-bg:#FFFCF5;--round-card-ink:#235D45;--round-chip-wash:#E5EEDF}
+html:root[data-season] body #modal .summer-artist-round-card{border-color:var(--round-card-line)!important;background:var(--round-card-bg)!important;color:var(--round-card-ink)!important}
+html:root[data-season] body #modal .summer-round-chip{border-color:var(--round-card-line)!important;background:var(--round-card-bg)!important;color:var(--round-card-ink)!important}
+html:root[data-season] body #modal .summer-round-chip.is-selected{border-color:var(--round-card-ink)!important;background:var(--round-chip-wash)!important}
