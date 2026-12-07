@@ -901,6 +901,53 @@ function selectMapPlacePost(id){
   if(!mapPlaceItems().some(p=>p.id===id)){openMapPlaceList();return;}
   closeModal();selectMapPost(id);
 }
+let autumnMapConcertBusy=false,autumnMapConcertError='',autumnMapSelectedArtist='';
+function autumnMapConcertOptions(){return events.filter(e=>!e.archived&&isSelectableConcert(e));}
+function sameMapShow(a,b){return a&&b&&a.artist===b.artist&&a.name===b.name;}
+function autumnMapConcertCard(){
+ const e=event(),all=mapAllConcerts;
+ const label=all?'공연을 선택해주세요':e?.artist||autumnMapSelectedArtist||'공연을 선택해주세요';
+ return '<div class="autumn-map-concert-compact"><button type="button" class="autumn-map-concert-current" data-action="concert" aria-haspopup="dialog" aria-label="'+esc(label+(!all&&e?' · '+e.round:''))+'"><span class="autumn-map-current-name" title="'+esc(label)+'">'+esc(label)+'</span>'+(!all&&e?'<span class="autumn-map-current-round">· '+esc(e.round)+'</span>':'')+'</button>'
+ +button('회차 선택','map-round-change','autumn-map-concert-select','aria-haspopup="dialog"'+(all||!e?' disabled':''))+'</div>'
+ +(autumnMapConcertBusy?'<p class="autumn-map-compact-status" role="status">나눔 정보를 불러오고 있어요.</p>':'')
+ +(autumnMapConcertError?'<p class="error" role="alert">'+esc(autumnMapConcertError)+button('다시 시도','map-concert-retry','soft')+'</p>':'');
+}
+function renderAutumnMapArtists(){
+ const input=modal.querySelector('#autumn-map-artist-search'),results=modal.querySelector('#autumn-map-artist-results');if(!results)return;
+ const query=normalizeArtistSearch(input?.value||''),interests=user?(favorites[user]||[]):[];
+ const current=mapAllConcerts?'':event()?.artist||autumnMapSelectedArtist;
+ const list=artists.filter(([name,company])=>isAllowedAgency(company)&&(!query||matchesArtistSearch(name,query)||normalizeArtistSearch(company).includes(query)||normalizeArtistSearch(company==='하이브'?'HYBE':company).includes(query))).sort((a,b)=>Number(interests.includes(b[0]))-Number(interests.includes(a[0]))||compareArtistNames(a[0],b[0]));
+ results.innerHTML=list.map(([name,company])=>button('<span class="concert-artist-line">'+(interests.includes(name)?'<img class="autumn-map-interest-icon" src="assets/svg/season-autumn-motif.svg" alt="관심 아티스트">':'')+'<strong class="concert-artist-name">'+esc(name)+'</strong><span class="concert-artist-agency"> • '+esc(company==='하이브'?'HYBE':company)+'</span></span>','map-artist-pick:'+name,'concert-choice'+(current===name?' is-selected':''),'aria-pressed="'+(current===name)+'"')).join('')||'<p role="status">검색 결과가 없어요.</p>';
+}
+function openAutumnMapConcertSheet(rounds=false){
+ const available=autumnMapConcertOptions(),selectedEvent=event();
+ if(!rounds){
+  showModal('공연 선택','<label class="autumn-map-artist-search"><input aria-label="아티스트 또는 소속사 검색" id="autumn-map-artist-search" type="search" placeholder="아티스트 또는 소속사 검색" autocomplete="off"></label><div id="autumn-map-artist-results" class="stack"></div>');
+  modal.classList.add('autumn-map-artist-dialog');
+  renderAutumnMapArtists();
+  return;
+ }
+ const groups=new Map();
+ for(const e of available.filter(e=>!rounds||sameMapShow(e,selectedEvent))){const key=e.artist+'|'+e.name;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);}
+ const ordered=[...groups.values()].sort((a,b)=>Number(sameMapShow(b[0],selectedEvent))-Number(sameMapShow(a[0],selectedEvent)));
+ let body=rounds?'':button('<span><strong>전체 공연</strong><small>모든 공연의 나눔 보기</small></span><span aria-hidden="true">'+(mapAllConcerts?'✓':'')+'</span>','map-concert-all','autumn-map-concert-choice'+(mapAllConcerts?' is-selected':''),'aria-pressed="'+mapAllConcerts+'"');
+ body+=ordered.map(rows=>'<section class="autumn-map-sheet-show"><h3>'+esc(rows[0].name)+'</h3>'+rows.map(e=>button('<span><strong>'+esc(e.round)+'</strong><small>'+esc(e.date)+'</small><small>'+esc(e.venue)+'</small></span><span class="autumn-map-choice-check" aria-hidden="true">'+(!mapAllConcerts&&concert===e.id?'✓':'')+'</span>','map-concert-pick:'+e.id,'autumn-map-concert-choice'+(!mapAllConcerts&&concert===e.id?' is-selected':''),'aria-pressed="'+(!mapAllConcerts&&concert===e.id)+'"')).join('')+'</section>').join('');
+ if(!ordered.length)body+='<p role="status">'+(feedLoading?'공연을 불러오고 있어요.':feedError?'공연 정보를 불러오지 못했어요.':'등록된 공연 회차가 없어요.')+'</p>'+button('다시 불러오기','map-concert-reload','soft');
+ showModal('공연 회차 선택','<div class="autumn-map-concert-options">'+body+'</div>');
+ modal.classList.add('autumn-map-concert-sheet');
+}
+async function applyAutumnMapConcert(id,all=false){
+ if(autumnMapConcertBusy)return;
+ const next=autumnMapConcertOptions().find(e=>e.id===id);
+ if(!all&&!next){flash('선택한 공연 회차를 찾을 수 없어요.');return;}
+ if(next)autumnMapSelectedArtist=next.artist;
+ closeModal();autumnMapConcertBusy=true;autumnMapConcertError='';
+ concert=all?(concert||autumnMapConcertOptions()[0]?.id||null):next.id;mapAllConcerts=all;
+ selected=[];mapSelection.reset();mapCardRequested=false;resetMapCamera();render();
+ try{if(feedStore)await loadMapFeed();}
+ catch{autumnMapConcertError='나눔 정보를 불러오지 못했어요.';}
+ finally{autumnMapConcertBusy=false;if(screen==='map')render();saveCurrentView();}
+}
 function mapScreen() {
   const e=event();
   if(!e)return heading('나눔 지도')+empty('먼저 홈에서 공연 회차를 선택해주세요.',button('홈으로','tab:home','soft'));
@@ -909,8 +956,8 @@ function mapScreen() {
   if(!selected.includes(mapSelection.activeId))mapSelection.activeId=selected[0]||null;
   const items = selected.map(id=>visible.find(p=>p.id===id));
   const activeItem=!mapCardRequested?null:items.find(p=>p.id===mapSelection.activeId);
-  return '<div class="giveaway-map-screen"><div class="map-event-row">'+button(('<img class="map-event-season-icon" src="assets/svg/'+({spring:'season-spring-motif.svg',summer:'home-summer-shell.svg',autumn:'season-autumn-motif.svg',winter:'map-winter-cluster-snowflake.svg'}[activeSeason])+'" alt="" width="16" height="16"><span class="map-event-copy">'+esc(mapAllConcerts?'전체 공연 · 공연 선택':e.name+' · '+e.round)+'</span>')+' <svg class="map-venue-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>','concert','map-event-button','aria-label="공연 회차 변경"')+refreshButton('map')+'</div>'
-    +'<div class="map-list-filter row" role="group" aria-label="지도 나눔 목록">'+pill('전체 목록','map-list:all',!mapWishOnly)+pill('찜한 목록','map-list:wishes',mapWishOnly)+'</div><div class="map-toolbar"><label class="map-closed-toggle"><input class="switch" type="checkbox" data-change="closed" '+(includeClosed?'checked':'')+'>종료 포함</label>'
+  return '<div class="giveaway-map-screen"><div class="map-event-row">'+button(('<img class="map-event-season-icon" src="assets/svg/'+({spring:'season-spring-motif.svg',summer:'home-summer-shell.svg',autumn:'season-autumn-motif.svg',winter:'map-winter-cluster-snowflake.svg'}[activeSeason])+'" alt="" width="16" height="16"><span class="map-event-copy">'+esc(mapAllConcerts?'전체 공연 · 공연 선택':e.name+' · '+e.round)+'</span>')+' <svg class="map-venue-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>','concert','map-event-button','aria-label="공연 회차 변경"')+'</div>'
+    +'<div class="map-list-filter row" role="group" aria-label="지도 나눔 목록">'+pill('전체 목록','map-list:all',!mapWishOnly)+pill('찜한 목록','map-list:wishes',mapWishOnly)+refreshButton('map')+'</div><div class="map-toolbar"><label class="map-closed-toggle"><input class="switch" type="checkbox" data-change="closed" '+(includeClosed?'checked':'')+'>종료 포함</label>'
     +'<div class="map-center-controls" role="group" aria-label="검색 중심">'+pill('공연장 중심','map-center:venue',mapCenterMode==='venue')+pill('현재 위치 중심','map-center:nearby',mapCenterMode==='nearby')+'</div></div>'
     +'<section class="map-panel venue-map-panel'+(items.length>1&&items.length<=5?' has-map-group':items.length>5?' has-map-many':'')+'" aria-label="'+esc(e.venue)+' 나눔 지도">'+mapView('full')
     +'<p class="map-count" role="status">'+'현재 화면 나눔 확인 중…'+'</p>'
@@ -931,11 +978,21 @@ function concertArtistAgency(event){
   const alias=artists.find(([name])=>[artistLabel(name),...(artistSearchAliases.get(name)||[])].some(label=>normalizeArtistSearch(label)===key));
   return alias?.[1]||event.agency||event.agency_name||event.company||'';
 }
+function openSummerArtistRoundCards(){
+ const interests=user?(favorites[user]||[]):[],groups=new Map();
+ const available=events.filter(e=>!e.archived&&(e.artist||e.artist_name));
+ for(const e of available){if(!groups.has(e.artist))groups.set(e.artist,new Map());const shows=groups.get(e.artist);if(!shows.has(e.name))shows.set(e.name,[]);shows.get(e.name).push(e);}
+ const ordered=[...groups].sort((a,b)=>Number(interests.includes(b[0]))-Number(interests.includes(a[0]))||compareArtistNames(a[0],b[0]));
+ const body=ordered.map(([name,shows])=>'<section class="summer-artist-round-card"><h3>'+(interests.includes(name)?'<img src="assets/svg/'+({spring:'concert-spring-blossom.svg',summer:'home-summer-shell.svg',autumn:'season-autumn-motif.svg',winter:'ui-snowflake.svg'}[activeSeason])+'" alt="관심 아티스트" width="16" height="16">':'')+esc(name)+'</h3>'+[...shows].map(([title,rounds])=>'<div class="summer-performance-rounds">'+(shows.size>1?'<h4>'+esc(title)+'</h4>':'')+'<div class="summer-round-buttons">'+rounds.map(e=>{const on=!mapAllConcerts&&concert===e.id;return button(esc(e.round)+(on?'<span aria-hidden="true"> ✓</span>':''),'event:'+e.id,'summer-round-chip'+(on?' is-selected':''),'aria-pressed="'+on+'" title="'+esc(e.name+' · '+e.date+' · '+e.venue)+'" aria-label="'+esc(e.name+' · '+e.round+' · '+e.date)+'"');}).join('')+'</div></div>').join('')+'</section>').join('');
+ showModal('공연 회차 선택','<div class="stack summer-artist-round-list">'+(body||'<p role="status">등록된 공연 일정이 아직 없어요.</p>')+'</div>');
+ modal.classList.add('summer-artist-round-dialog');
+ requestAnimationFrame(()=>modal.querySelector('.summer-round-chip.is-selected')?.scrollIntoView({block:'nearest'}));
+}
 function concertChoice(e){
   const selected=e.id===concert;
   const favorite=Boolean(user&&(favorites[user]||[]).includes(e.artist));
   const snow=favorite?'<img class="concert-favorite-snow" src="'+('assets/svg/'+({spring:'concert-spring-blossom.svg',summer:'home-summer-shell.svg',autumn:'season-autumn-motif.svg',winter:'ui-snowflake.svg'}[activeSeason]||'ui-snowflake.svg'))+'" alt="관심 아티스트" width="15" height="15">':'';
-  const agency=concertArtistAgency(e);
+  const agency=activeSeason==='summer'&&screen==='map'?e.round:concertArtistAgency(e);
   const title=screen==='map'
     ?'<span class="concert-artist-line">'+snow+'<strong class="concert-artist-name">'+esc(e.artist||e.name)+'</strong>'+(agency?'<span class="concert-artist-agency"> • '+esc(agency)+'</span>':'')+'</span>'
     :'<strong>'+snow+esc(e.name)+' · '+esc(e.round)+'</strong>';
@@ -1840,6 +1897,16 @@ const screens={
   mine:myGiveaways,
   wishes:wishlist,
 };
+function alignMySceneryToNavigation(){
+  const main=app.querySelector('main[data-screen="my"]'),nav=app.querySelector(':scope > .nav');
+  if(!main||!nav)return;
+  const rect=nav.getBoundingClientRect();
+  const edge=Math.max(0,window.innerHeight-rect.top);
+  main.style.setProperty('--my-nav-edge',edge+'px');
+  if(activeSeason==='autumn')main.style.setProperty('--my-scenery-height',(main.getBoundingClientRect().width*724/2172)+ 'px');
+}
+window.addEventListener('resize',alignMySceneryToNavigation,{passive:true});
+window.visualViewport?.addEventListener('resize',alignMySceneryToNavigation,{passive:true});
 function render() {
   const visualPreview=new URLSearchParams(location.search),previewScreen=visualPreview.get('ui-preview');
   if(localMapPreview&&['onboarding','login','email-login','signup','joinTerms','joinProfile','joinRole','joinComplete','loginWelcome','notification'].includes(previewScreen)){screen=previewScreen==='notification'?'joinProfile':previewScreen;const season=visualPreview.get('ui-season');if(Object.hasOwn(seasonNames,season)){activeSeason=season;applySeasonTheme();}if(previewScreen==='notification')requestAnimationFrame(()=>{if(!notificationConsent.open)notificationConsent.showModal();});}
@@ -1861,6 +1928,7 @@ function render() {
   const settingsPaper=['profileSettings','notificationSettings','accountSettings','mine','community','communityThreads','request','requests','requestDetail','admin','catalog'].includes(screen)||(screen==='interests'&&!signupFlow)||(screen==='joinRole'&&registration?.editRole);
   const mainLayout=(choosingInterests?' interest-main':screen==='login'?' login-main':screen==='onboarding'?' onboarding-main':screen==='home'?' home-main':'')+(settingsPaper?' my-settings-main':'');
   app.innerHTML=header+'<main class="wrap main'+mainLayout+'" data-screen="'+screen+'">'+banner()+screens[screen]()+'</main>'+(authScreen?'':nav());
+  if(screen==='my')requestAnimationFrame(alignMySceneryToNavigation);
   if(ticketMotion){
     ticketMotionSelectors.forEach((selector,group)=>{
       app.querySelectorAll(selector).forEach((node,index)=>{
@@ -2155,7 +2223,7 @@ function mapPins(entry) {
   }
   if(regional)pins.push(...regionalMapPins(entry));
   if(mode==='full')updateVisibleMapCount(entry);
-  if(!focused&&!nativeWinter&&!regional&&(mode==='full'||mode==='preview')){
+  if(!focused&&!nativeWinter&&!regional&&!(viewportRegroup&&regroupPosts.length>=3)&&(mode==='full'||mode==='preview')){
     const available=mapPosts(mode);
     const expanded=mode==='full'?mapSelection.expanded:new Set();
     let groups;
@@ -2504,7 +2572,7 @@ function drawMaps() {
           // Counts are refreshed by mapPins on moveend, rather than scanning every animation frame.
           node.addEventListener('wheel',event=>{
             if(event.deltaY<=0)return;
-            entry.gatherViewport=true;entry.groupOpenedByUser=false;entry.venueGroupIds=null;mapSelection.collapse();
+            prepareMapRegroup(entry);mapSelection.collapse();
             mapPins(entry);saveCurrentView();
           },{passive:true});
           map.on('zoomstart',()=>{entry.lastGatherZoom=map.getZoom();});
@@ -2513,7 +2581,7 @@ function drawMaps() {
             if(entry.groupCameraMoving)return;
             const zoom=map.getZoom(),wasGathered=entry.gatherViewport;
             if(entry.lastGatherZoom!==undefined){
-              if(zoom<entry.lastGatherZoom-1e-6){entry.gatherViewport=true;entry.groupOpenedByUser=false;entry.venueGroupIds=null;mapSelection.collapse();}
+              if(zoom<entry.lastGatherZoom-1e-6){prepareMapRegroup(entry);mapSelection.collapse();}
               else if(zoom>entry.lastGatherZoom+1e-6)entry.gatherViewport=false;
             }
             entry.lastGatherZoom=zoom;
@@ -2526,7 +2594,7 @@ function drawMaps() {
           if(!entry.draggingLocation)mapPins(entry);
           saveCurrentView();
         });
-        if(mode==='full')window.NanumiMapInteraction.bindZoomOut(map,mapSelection,()=>{entry.gatherViewport=true;entry.groupOpenedByUser=false;entry.venueGroupIds=null;mapPins(entry);saveCurrentView();});
+        if(mode==='full')window.NanumiMapInteraction.bindZoomOut(map,mapSelection,()=>{prepareMapRegroup(entry);mapPins(entry);saveCurrentView();});
         if(mode==='full')map.on('click',event=>{
           const target=event.originalEvent?.target;
           if(target?.closest?.('.venue-map-pin,.giveaway-pin,.map-dock,.map-group-navigation,.map-card-close,.controls,.maplibregl-ctrl'))return;
@@ -2570,6 +2638,9 @@ function hideMapGiveaways(){
   if(count)count.textContent='현재 화면 나눔 확인 중…';
   const entry=liveMaps.get('full');
   if(entry)mapPins(entry);
+}
+function prepareMapRegroup(entry){
+  entry.gatherViewport=true;entry.groupOpenedByUser=false;entry.venueGroupIds=null;
 }
 function expandMapGroup(ids){
   mapCardRequested=false;
@@ -2651,7 +2722,7 @@ function setZoom(target,delta){
   const mode=target.closest('[data-map]')?.dataset.map;
   const entry=liveMaps.get(mode),map=entry?.map;
   if(!map)return;
-  if(mode==='full'&&delta<0){entry.gatherViewport=true;entry.groupOpenedByUser=false;entry.venueGroupIds=null;entry.groupCameraMoving=false;clearTimeout(entry.groupCameraTimer);mapSelection.collapse();mapPins(entry);saveCurrentView();}
+  if(mode==='full'&&delta<0){prepareMapRegroup(entry);entry.groupCameraMoving=false;clearTimeout(entry.groupCameraTimer);mapSelection.collapse();mapPins(entry);saveCurrentView();}
   map.easeTo({zoom:map.getZoom()+delta});
 }
 function focusMap(point,zoom) {
@@ -2669,6 +2740,7 @@ function positionPostDateCalendar(){
 }
 window.addEventListener('resize',positionPostDateCalendar);
 function showModal(title,body) {
+  modal.classList.remove('autumn-map-concert-sheet','autumn-map-artist-dialog','summer-artist-round-dialog');
   modal.classList.toggle('email-verification-dialog',title==='이메일 인증 완료');
   modal.classList.toggle('season-theme-dialog',title==='계절 테마');
   modal.classList.toggle('post-time-sheet',title==='시작 시간 선택'||title==='종료 시간 선택');
@@ -3374,11 +3446,26 @@ document.addEventListener('click',async e=>{
       heading?.scrollIntoView({block:'start'});
       break;
     }
+    case 'map-artist-pick':{
+      if(activeSeason!=='autumn'||screen!=='map'||!artists.some(([name])=>name===arg))break;
+      autumnMapSelectedArtist=arg;
+      const match=autumnMapConcertOptions().find(e=>e.artist===arg&&e.id===concert)||autumnMapConcertOptions().find(e=>e.artist===arg);
+      if(match)await applyAutumnMapConcert(match.id);
+      else{closeModal();concert=null;mapAllConcerts=false;selected=[];mapSelection.reset();mapCardRequested=false;resetMapCamera();render();}
+      break;
+    }
+    case 'map-show-change':if(activeSeason==='autumn'&&screen==='map')openAutumnMapConcertSheet(false);break;
+    case 'map-round-change':if(activeSeason==='autumn'&&screen==='map'&&!mapAllConcerts)openAutumnMapConcertSheet(true);break;
+    case 'map-concert-pick':if(activeSeason==='autumn'&&screen==='map')await applyAutumnMapConcert(arg);break;
+    case 'map-concert-all':if(activeSeason==='autumn'&&screen==='map')await applyAutumnMapConcert(null,true);break;
+    case 'map-concert-retry':if(activeSeason==='autumn'&&screen==='map')await applyAutumnMapConcert(concert,mapAllConcerts);break;
+    case 'map-concert-reload':if(activeSeason==='autumn'&&screen==='map'){closeModal();await initializeFeed();openAutumnMapConcertSheet(false);}break;
     case 'concert': {
+      if(screen==='map'){openSummerArtistRoundCards();break;}
       const interests=user?(favorites[user]||[]):[];
       const base=screen==='map'?events.filter(e=>!e.archived&&isSelectableConcert(e)):homeConcertOptions();
       const list=[...base].sort((a,b)=>{const ai=interests.indexOf(a.artist),bi=interests.indexOf(b.artist);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi)||0;});
-      showModal('공연 회차 선택','<div class="stack">'+(list.length?list.map(concertChoice).join(''):empty('등록된 공연 일정이 아직 없어요.'))+'</div>');break;
+      showModal('공연 회차 선택','<div class="stack">'+(list.length?list.map(concertChoice).join(''):'<div class="concert-schedule-empty">'+empty('등록된 공연 일정이 아직 없어요.')+'</div>')+'</div>');break;
     }
     case 'event':
       if(screen==='map'&&!mapAllConcerts&&concert===arg){
@@ -3827,6 +3914,7 @@ document.addEventListener('invalid',e=>{
   if(field.form.querySelector(':invalid')===field)field.focus();
 },true);
 document.addEventListener('input',e=>{
+  if(e.target.id==='autumn-map-artist-search'){renderAutumnMapArtists();return;}
  if(e.target.id==='community-search')e.target.closest('details').querySelectorAll('.request-type-option').forEach(b=>{b.style.display=matchesArtistSearch(b.textContent,normalizeArtistSearch(e.target.value))?'':'none';});
   if(e.target.dataset.validationHint)clearInputHint(e.target);
   if(e.target.form?.dataset.form==='signup'&&['password','passwordConfirm'].includes(e.target.name))updatePasswordFeedback(e.target.form);
