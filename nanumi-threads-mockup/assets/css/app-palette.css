@@ -5397,3 +5397,6 @@ html:root[data-season=summer]:is([data-season]) body #app>.main[data-screen=my]:
 /* All seasonal My page text uses a consistent black ink. */
 html:root[data-season]:is([data-season]) body #app>.main[data-screen=my],html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] :is(h1,h2,h3,p,strong,small,span,.muted,.menu-row){color:#000000!important;-webkit-text-fill-color:#000000!important}
 html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-row[data-action=delete-account] strong,html:root[data-season]:is([data-season]) body #app .nav [data-action="tab:my"]{color:#000000!important;-webkit-text-fill-color:#000000!important}
+
+/* Blend the summer image edge into the existing seasonal paper canvas. */
+html:root[data-season=summer]:is([data-season]) body #app>.main[data-screen=my]::after{background-color:transparent!important;mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.25) 5%,rgba(0,0,0,.7) 11%,#000 18%,#000 100%)!important;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.25) 5%,rgba(0,0,0,.7) 11%,#000 18%,#000 100%)!important}
