@@ -38,41 +38,15 @@ window.NanumiTicketTear=(()=>{
     motion.onfinish=()=>{ghost.remove();ticket.classList.add('ticket-tear-complete');};
     return;
   }
-  const height=stub.getBoundingClientRect().height,width=stub.getBoundingClientRect().width+4;
-  paper.remove();
-  const count=36,bandHeight=height/count;
-  const motions=[];
-  // Adjacent bands share the same displacement curve, so the paper stays continuous.
-  for(let band=0;band<count;band++){
-    const y=band*bandHeight;
-    const slice=document.createElement('div');
-    Object.assign(slice.style,{position:'absolute',left:'0',top:y+'px',width:width+'px',height:(bandHeight+2)+'px',overflow:'hidden',border:'0',outline:'0',boxShadow:'none',backfaceVisibility:'hidden',transformOrigin:'0 0',willChange:'transform'});
-    const content=paper.cloneNode(true);
-    Object.assign(content.style,{position:'absolute',left:'0',top:-y+'px',width:width+'px',height:height+'px'});
-    slice.append(content);ghost.append(slice);
-    const frames=Array.from({length:121},(_,i)=>{
-      const t=i/120,release=Math.min(1,t/.68),front=height*release;
-      const detached=Math.max(0,(t-.68)/.32),fall=detached*detached;
-      const bend=Math.max(0,front-y)/height;
-      const pull=32*bend*bend;
-      const nextBend=Math.max(0,front-(y+bandHeight))/height;
-      const shear=(32*nextBend*nextBend-pull)/bandHeight;
-      const jitter=Math.sin(t*Math.PI*72)*.35*Math.sin(release*Math.PI)*bend;
-      return {offset:t,transform:'matrix(1,0,'+shear+',1,'+(pull+jitter)+',0)',opacity:1};
-    });
-    const anim=slice.animate(frames,{duration:motionDuration,easing:'linear',fill:'forwards'});
-    anim.currentTime=Math.max(0,Date.now()-start);motions.push(anim);
-  }
-  // The full paper (edge, background and lettering) falls as one connected piece.
-  const wholeFrames=Array.from({length:145},(_,i)=>{
-    const t=i/144,peel=Math.min(1,t/.55),smoothPeel=peel*peel*(3-2*peel);
-    const fall=Math.max(0,(t-.40)/.60),smoothFall=fall*fall*(3-2*fall);
-    return {offset:t,transform:'translate3d('+(24*smoothFall)+'px,'+(150*smoothFall)+'px,0) rotate('+(17*smoothPeel+13*smoothFall)+'deg)',opacity:1-Math.pow(smoothFall,1.1)};
+  // One rigid piece: edge, colored paper and text share the same uninterrupted motion.
+  // No per-band shear, staged release or end-of-animation hold.
+  const frames=Array.from({length:121},(_,i)=>{
+    const t=i/120;
+    return {offset:t,transform:'translate3d('+(24*t)+'px,'+(150*Math.pow(t,1.25))+'px,0) rotate('+(30*t)+'deg)',opacity:1-Math.pow(t,1.35)};
   });
-  const wholeMotion=ghost.animate(wholeFrames,{duration:motionDuration,easing:'linear',fill:'forwards'});
-  wholeMotion.currentTime=Math.max(0,Date.now()-start);motions.push(wholeMotion);
-  motion={get playState(){return motions[0].playState;},cancel(){motions.forEach(item=>item.cancel());}};
-  motions[0].onfinish=()=>{ghost.remove();ticket.classList.add('ticket-tear-complete');};
+  motion=ghost.animate(frames,{duration:motionDuration,easing:'linear',fill:'forwards'});
+  motion.currentTime=Math.max(0,Date.now()-start);
+  motion.onfinish=()=>{ghost.remove();ticket.classList.add('ticket-tear-complete');};
 
  }
  function trigger(ticket){if(motion&&motion.playState==='running')return;reset();torn=true;start=Date.now();play(ticket);}

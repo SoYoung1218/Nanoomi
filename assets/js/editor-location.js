@@ -15,7 +15,7 @@ window.NanumiEditorLocation={attach({map,lib,node,hasSelection,consented=false})
       const position=[coords.longitude,coords.latitude];
       if(!marker){const element=document.createElement('span');element.className='editor-user-location';element.setAttribute('aria-label','내 위치');element.title='내 위치';marker=new lib.Marker({element}).setLngLat(position).addTo(map);}
       else marker.setLngLat(position);
-      message('파란 점은 내 위치예요. 나눔할 곳을 지도에서 눌러 주세요.');
+      message('');
       if(follow){follow=false;map.easeTo({center:position,zoom:Math.max(map.getZoom(),16)});}
     },error=>{
       if(disposed||generation!==epoch)return;

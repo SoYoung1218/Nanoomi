@@ -19,7 +19,7 @@ const glyph = {
   refreshHome:'<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 9a9 9 0 0 1 16.4-2L22 10M22 5v5h-5M20.6 15a9 9 0 0 1-16.4 2L2 14M2 19v-5h5"/></g>',
   location:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
 };
-const icon = (name) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+glyph[name]+(name==='refreshHome'&&activeSeason==='spring'&&!['detail','wishes'].includes(screen)?'<path d="M18 3c4-2 6 0 5 3-4 1-6 0-5-3Z" fill="#E7A6B5" stroke="#9B435C" stroke-width=".6"/>':'')+'</svg>';
+const icon = (name) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+glyph[name]+(name==='refreshHome'&&activeSeason==='spring'&&!['home','detail','wishes','map'].includes(screen)?'<path d="M18 3c4-2 6 0 5 3-4 1-6 0-5-3Z" fill="#E7A6B5" stroke="#9B435C" stroke-width=".6"/>':'')+'</svg>';
 const brandIcon = (name,active=false) => '<img class="brand-ui-icon" src="assets/svg/ui-'+(activeSeason!=='winter'&&['home','map','my','heart'].includes(name)?activeSeason+'-':'')+name+(active&&['home','map','my','heart'].includes(name)?'-active':'')+'.svg?v=20261203-static-summer-heart-shine" alt="" aria-hidden="true" width="24" height="24" draggable="false">';
 const passwordEye = shown => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(shown?'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M3 3l18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a21 21 0 0 1-3.1 3.9M6.1 6.1A22 22 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 5.3-1.4M10 10a3 3 0 0 0 4 4"/>')+'</svg>';
 const passwordToggle = name => '<button type="button" class="password-toggle" data-action="password-visibility:'+name+'" aria-label="'+(name==='passwordConfirm'?'비밀번호 확인':'비밀번호')+' 보기" aria-pressed="false">'+passwordEye(false)+'</button>';
@@ -132,6 +132,7 @@ let agencies=[...new Set([...selectableAgencies,
 let threadsPosts=read('threads-posts',[]);
 let threadsError=false;
 const threadsSearch=new Map();
+let ownThreadsPosts=[],ownThreadsOwner=null,ownThreadsAfter=null;
 const typeNames = ['아티스트 추가','소속사 정보 수정','공연 추가·수정','앱 이용 의견','기타'];
 const statusText = {live:'진행 중',away:'자리 비움',upcoming:'예정',ended:'종료'};
 const statusOrder = ['live','away','upcoming','ended'];
@@ -287,6 +288,11 @@ function resumeAgencyTap(){
   if(check)check.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'}).currentTime=elapsed;
 }
 const pendingInterestSnowflakes=new Set();
+function compareArtistNames(a,b){
+  const left=artistLabel(a),right=artistLabel(b);
+  const group=text=>/^[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(text)?0:1;
+  return group(left)-group(right)||left.localeCompare(right,'ko',{numeric:true,sensitivity:'base'});
+}
 function homeLogoPill(name,action,active,pinned){
   const snowPop=pinned&&pendingInterestSnowflakes.delete(action);
   const pin=pinned?'<span class="home-clover artist-interest-snowflake'+(snowPop?' snowflake-pop':'')+'" aria-label="관심 등록"><img src="'+(activeSeason==='winter'?'assets/svg/ui-snowflake.svg':'assets/svg/season-'+activeSeason+'-motif.svg')+'" alt="" width="13" height="13"></span>':'';
@@ -298,7 +304,7 @@ function homeLogoPill(name,action,active,pinned){
   return '<button type="button" class="home-filter-card '+(agency?'home-filter-card--agency':'home-filter-card--artist')+(hasLogo?' has-logo':' is-text-only')+(active?' is-current':'')+(pinned?' is-favorite':'')+'"'
     +' aria-label="'+esc(label+(pinned?' · 관심 등록':''))+'" title="'+esc(label)+'" aria-pressed="'+active+'" data-action="'+esc(action)+'">'
     +pin+logo+'<span class="home-filter-label">'+esc(label)+'</span>'
-    +(active?'<span class="home-filter-check" aria-hidden="true">✓</span>':'')+'</button>';
+    +'</button>';
 }
 function homeLogoFailed(image){
   const card=image.closest('.home-filter-card');
@@ -316,6 +322,11 @@ const heading = (title,subtitle='') => '<div class="heading"><h1>'+title+'</h1>'
 const back = (action='back') => '<div class="back">'+button(icon('back')+' 뒤로',action)+'</div>';
 const empty = (label,action='') => '<div class="empty"><img src="assets/images/nanumi-mascot-cutout.png" alt="" width="88" height="96" loading="lazy">'+label+action+'</div>';
 function postPhotoGallery(p){
+  const samplePost=p.mock||(!p.remote&&Number(p.id)>0&&Number(p.id)<100000&&['demo@nanugil.test','myday@nanugil.test'].includes(p.owner));
+  if(samplePost){
+    const goods=[['투명 포토카드','transparent-card'],['스티커','stickers'],['키링','keychain'],['티켓','ticket'],['엽서','postcard'],['배지','badge'],['슬로건','slogan'],['북마크','bookmark'],['메모','memo'],['프레임','frame'],['포스터','poster']];
+    return [{url:'mock-goods/'+(goods.find(([name])=>p.name?.includes(name))?.[1]||'photocard')+'.png',kind:'물품'}];
+  }
   const gallery=window.NanumiPostEditor.gallery(p).filter(photo=>photo?.url);
   return gallery;
 }
@@ -333,13 +344,13 @@ const seasonalWishPaths={
 const wishHeart = () => '<svg class="icon wish-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C9 18.4 3 14.1 3 8.9a4.9 4.9 0 0 1 9-2.6 4.9 4.9 0 0 1 9 2.6c0 5.2-6 9.5-9 11.6Z"/></svg>';
 const wishBtn = (p,withParticles=true,particleSeason=null) => {
   const motion=wishMotion.attributes(p.id),busy=wishBusy.has(p.id);
-  if(screen==='detail'&&activeSeason==='winter'){withParticles=false;motion.className='';}
+  if(screen==='map'||screen==='detail'&&['winter','autumn'].includes(activeSeason)){withParticles=false;motion.className='';}
   return '<button type="button" class="icon-btn wish-button'+(hasWish(p)?' is-saved':'')+motion.className+'"'+motion.style+' aria-label="'+(hasWish(p)?'찜 해제':'찜하기')+'" aria-pressed="'+hasWish(p)+'" aria-busy="'+busy+'" data-action="wish:'+p.id+'" '+(busy||wishMotion.locked(p.id)?'disabled':'')+'>'+wishHeart()+(withParticles?wishMotion.particles(p.id,false,particleSeason):'')+'</button>';
 };
 function updateWishControls(id){
   const p=posts.find(item=>item.id===id);if(!p)return;
   const motion=wishMotion.attributes(id),busy=wishBusy.has(id);
-  const overlayOnly=screen==='detail'&&activeSeason==='winter';
+  const overlayOnly=screen==='map'||screen==='detail'&&['winter','autumn'].includes(activeSeason);
   if(overlayOnly)motion.className='';
   app.querySelectorAll('[data-action="wish:'+id+'"]').forEach(el=>{
     el.className='icon-btn wish-button'+(hasWish(p)?' is-saved':'')+motion.className;
@@ -347,7 +358,7 @@ function updateWishControls(id){
     el.setAttribute('aria-label',hasWish(p)?'찜 해제':'찜하기');el.setAttribute('aria-pressed',String(hasWish(p)));el.setAttribute('aria-busy',String(busy));
     el.style.setProperty('--wish-elapsed','-'+Math.min(wishMotion.state(id)?.duration||0,Date.now()-(wishMotion.state(id)?.started||Date.now()))+'ms');
     const card=el.closest('.home-giveaway,.card,.map-result,.detail-copy'),state=wishMotion.state(id);
-    const particleSeason=card?.classList.contains('home-giveaway')?(activeSeason==='autumn'?'winter':activeSeason==='autumn'?'winter':activeSeason==='spring'?'spring':null):null;
+    const particleSeason=card?.classList.contains('home-giveaway')?activeSeason:null;
     el.innerHTML=wishHeart()+(overlayOnly||card&&state?.on?'':wishMotion.particles(id,false,particleSeason));
     if(overlayOnly){card?.classList.remove('wish-card-glow');card?.querySelectorAll('.wish-particles,.wish-card-particles').forEach(node=>node.remove());return;}
     if(card){
@@ -362,7 +373,7 @@ function homeGiveawayCard(p){
   const motion=wishMotion.state(p.id),glow=motion?.on&&!motion.reduced;
   return '<article class="card home-giveaway'+(glow?' wish-card-glow':'')+'"'+(glow?wishMotion.attributes(p.id).style:'')+' data-post-id="'+p.id+'"><button class="home-goods-image envelope-thumb" data-action="detail:'+p.id+'" aria-label="'+esc(p.name+' 상세 보기')+'">'+'<span class="envelope-photo">'+art(p)+'</span><span class="envelope-pocket" aria-hidden="true"></span>'+'</button>'
     +'<button type="button" class="card-body" data-action="detail:'+p.id+'">'+badge(p)+'<h3>'+esc(p.name)+'</h3>'
-    +'<span class="home-stock">남은 수량 <strong>'+p.remaining+'개</strong></span><span class="home-giver">'+esc(postNickname(p))+'</span></button>'+wishBtn(p,!motion?.on,activeSeason==='autumn'?'winter':activeSeason==='spring'?'spring':null)+(motion?.on?wishMotion.particles(p.id,true,activeSeason==='autumn'?'winter':activeSeason==='spring'?'spring':null):'')+'</article>';
+    +'<span class="home-stock">남은 수량 <strong>'+p.remaining+'개</strong></span><span class="home-giver">'+esc(postNickname(p))+'</span></button>'+wishBtn(p,!motion?.on,activeSeason)+(motion?.on?wishMotion.particles(p.id,true,activeSeason):'')+'</article>';
 }
 function card(p,showEvent=false,pinned=false) {
   const show = events.find(e=>e.id===p.event);
@@ -397,6 +408,7 @@ function move(next,reset=true) {
   if(next!=='login'&&location.hash==='#login')history.replaceState(history.state,'',location.href.split('#')[0]);
   screen = next;
   render();
+  if(next==='detail')void refreshDetailOnEntry();
   if(reset) window.scrollTo(0,0);
   saveCurrentView();
 }
@@ -479,6 +491,17 @@ function requireUser(next) {
   showModal('로그인이 필요한 서비스예요!','<p>로그인하고 나누미의 다양한 기능을 이용해 보세요.</p><div class="stack">'+button('로그인하기','auth-prompt-login','primary')+button('계속 둘러보기','close','soft')+'</div>');
   return true;
 }
+let detailEntryEpoch=0;
+async function refreshDetailOnEntry(){
+  const token=++detailEntryEpoch,id=current,store=feedStore,owner=authUserId;
+  if(!store||screen!=='detail')return;
+  try{
+    const row=await store.get(id);
+    if(token!==detailEntryEpoch||screen!=='detail'||current!==id||store!==feedStore||owner!==authUserId)return;
+    if(row)mergeFeed([row]);else posts=posts.filter(p=>p.id!==id);
+    const saved=feedAnchor();render();restoreFeedAnchor(saved);
+  }catch{if(token===detailEntryEpoch&&screen==='detail'&&current===id)flash('최신 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.');}
+}
 function openDetail(id) {
   previous = {screen,current,...(screen==='home'?{scrollY:window.scrollY,focusPost:id,rails:[...app.querySelectorAll('[data-filter-rail]')].map(el=>[el.dataset.filterRail,el.scrollLeft])}:{})};
   current = id;
@@ -552,7 +575,7 @@ function banner() {
 }
 function homeArtistList(pinned,groups,selectedArtist,agency=''){
 
-  const fixed=pinned.filter(name=>groups.includes(name)),others=groups.filter(name=>!fixed.includes(name));
+  const fixed=pinned.filter(name=>groups.includes(name)).sort(compareArtistNames),others=groups.filter(name=>!fixed.includes(name));
   return '<div class="home-artist-layout'+(!others.length?' only-pinned':'')+'">'+(fixed.length?'<div class="home-fixed-artists filter-rail" role="group" aria-label="'+esc(agency?agency+' 관심 아티스트':'고정한 관심 아티스트')+'" data-filter-rail="pinned-'+esc(agency)+'" data-pinned-artists data-drag-rail>'+fixed.map(name=>homeLogoPill(name,'artist:'+name,selectedArtist===name,true)).join('')+'</div>':'')
     +(others.length?'<div class="home-artist-scroll filter-rail" role="group" aria-label="아티스트" data-filter-rail="artist" data-drag-rail>'+others.map(name=>homeLogoPill(name,'artist:'+name,selectedArtist===name,false)).join('')+'</div>':'')+'</div>';
 }
@@ -611,7 +634,7 @@ document.fonts?.ready.then(fitTicketArtistNames);
 function seasonalMapSymbol(){
  const shapes={
  winter:'<path d="M6 18h24v9q0 6-6 6H12q-6 0-6-6Z"/><path d="M8 13h20q5 0 5 5v1q0 3-4 3H7q-4 0-4-3v-1q0-5 5-5Z"/><path class="gift-bow" d="M17 13C8 15 4 10 8 6c4-4 8 2 10 6 2-4 6-10 10-6 4 4 0 9-10 7Z"/>',
- spring:'<path d="M18.00,26.48L18.23,26.82L18.48,27.16L18.75,27.51L19.03,27.84L19.34,28.17L19.66,28.50L20.00,28.81L20.36,29.11L20.73,29.39L21.12,29.66L21.52,29.90L21.94,30.12L22.36,30.32L22.79,30.48L23.23,30.62L23.66,30.72L24.10,30.78L24.53,30.81L24.95,30.80L25.36,30.75L25.75,30.65L26.13,30.52L26.49,30.35L26.82,30.14L27.12,29.89L27.39,29.60L27.64,29.28L27.85,28.94L28.02,28.56L28.17,28.17L28.27,27.75L28.34,27.31L28.38,26.87L28.39,26.41L28.37,25.95L28.31,25.49L28.23,25.03L28.12,24.57L27.99,24.12L27.83,23.68L27.66,23.25L27.47,22.82L27.26,22.42L27.04,22.03L26.81,21.65L26.57,21.29L26.32,20.95L26.06,20.62L26.46,20.51L26.86,20.38L27.27,20.23L27.68,20.06L28.09,19.87L28.50,19.66L28.90,19.43L29.29,19.19L29.68,18.92L30.05,18.63L30.41,18.32L30.74,18.00L31.06,17.66L31.35,17.30L31.61,16.93L31.84,16.54L32.04,16.15L32.20,15.75L32.32,15.35L32.40,14.94L32.43,14.54L32.42,14.14L32.37,13.74L32.27,13.36L32.12,13.00L31.94,12.65L31.71,12.32L31.44,12.01L31.14,11.73L30.81,11.47L30.44,11.24L30.06,11.04L29.64,10.87L29.21,10.72L28.77,10.60L28.31,10.51L27.85,10.44L27.38,10.41L26.91,10.39L26.44,10.40L25.97,10.43L25.51,10.49L25.06,10.56L24.62,10.64L24.19,10.75L23.78,10.87L23.37,11.00L22.98,11.14L23.00,10.73L23.00,10.30L22.98,9.87L22.95,9.43L22.90,8.98L22.82,8.53L22.73,8.08L22.62,7.63L22.48,7.18L22.32,6.73L22.14,6.30L21.94,5.88L21.71,5.47L21.46,5.09L21.19,4.72L20.89,4.38L20.58,4.08L20.25,3.80L19.90,3.56L19.54,3.36L19.16,3.21L18.78,3.09L18.39,3.02L18.00,3.00L17.61,3.02L17.22,3.09L16.84,3.21L16.46,3.36L16.10,3.56L15.75,3.80L15.42,4.08L15.11,4.38L14.81,4.72L14.54,5.09L14.29,5.47L14.06,5.88L13.86,6.30L13.68,6.73L13.52,7.18L13.38,7.63L13.27,8.08L13.18,8.53L13.10,8.98L13.05,9.43L13.02,9.87L13.00,10.30L13.00,10.73L13.02,11.14L12.63,11.00L12.22,10.87L11.81,10.75L11.38,10.64L10.94,10.56L10.49,10.49L10.03,10.43L9.56,10.40L9.09,10.39L8.62,10.41L8.15,10.44L7.69,10.51L7.23,10.60L6.79,10.72L6.36,10.87L5.94,11.04L5.56,11.24L5.19,11.47L4.86,11.73L4.56,12.01L4.29,12.32L4.06,12.65L3.88,13.00L3.73,13.36L3.63,13.74L3.58,14.14L3.57,14.54L3.60,14.94L3.68,15.35L3.80,15.75L3.96,16.15L4.16,16.54L4.39,16.93L4.65,17.30L4.94,17.66L5.26,18.00L5.59,18.32L5.95,18.63L6.32,18.92L6.71,19.19L7.10,19.43L7.50,19.66L7.91,19.87L8.32,20.06L8.73,20.23L9.14,20.38L9.54,20.51L9.94,20.62L9.68,20.95L9.43,21.29L9.19,21.65L8.96,22.03L8.74,22.42L8.53,22.82L8.34,23.25L8.17,23.68L8.01,24.12L7.88,24.57L7.77,25.03L7.69,25.49L7.63,25.95L7.61,26.41L7.62,26.87L7.66,27.31L7.73,27.75L7.83,28.17L7.98,28.56L8.15,28.94L8.36,29.28L8.61,29.60L8.88,29.89L9.18,30.14L9.51,30.35L9.87,30.52L10.25,30.65L10.64,30.75L11.05,30.80L11.47,30.81L11.90,30.78L12.34,30.72L12.77,30.62L13.21,30.48L13.64,30.32L14.06,30.12L14.48,29.90L14.88,29.66L15.27,29.39L15.64,29.11L16.00,28.81L16.34,28.50L16.66,28.17L16.97,27.84L17.25,27.51L17.52,27.16L17.77,26.82Z"/><circle cx="18" cy="18" r="2" fill="#fff" stroke="none"/>',
+ spring:'<path d="M12.254 10.092A5.800 5.800 0 1 1 23.746 10.092A5.800 5.800 0 1 1 27.297 21.021A5.800 5.800 0 1 1 18.000 27.775A5.800 5.800 0 1 1 8.703 21.021A5.800 5.800 0 1 1 12.254 10.092Z"/><g class="spring-map-pistil"><path d="M18 18V13M18 18l4.75-1.55M18 18l2.94 4.05M18 18l-2.94 4.05M18 18l-4.75-1.55"/><circle cx="18" cy="13" r="1.1"/><circle cx="22.75" cy="16.45" r="1.1"/><circle cx="20.94" cy="22.05" r="1.1"/><circle cx="15.06" cy="22.05" r="1.1"/><circle cx="13.25" cy="16.45" r="1.1"/></g>',
  summer:'<path d="M13 32q-3 2-5-1l1-4C3 24 1 22 2 18q0-3 3-4-1-6 5-7 2-5 7-4 4-5 8 0 6-1 7 6 5 2 3 8 4 4-1 8L23 32q-3 3-5 1-3 2-5-1Z"/><path class="shell-grooves" d="M17 29Q8 19 6 14m11 15Q11 16 11 8m7 21V5m1 24Q26 15 25 5m-5 24q10-10 12-18" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>',
  autumn:'<path d="M19 3C18 7 10 10 6 17c-6 12 1 17 13 17s19-5 13-17C28 10 20 7 19 3Z"/>'
  };
@@ -623,7 +646,7 @@ function concertTicket(e){
   const stubName=candidate?(autumnAgencyCandidate==='하이브'?'HYBE':autumnAgencyCandidate):artistLabel(e.artist);
   const stubRound=candidate?'아티스트를\n골라주세요':e.round;
   return '<section class="home-concert-group"><button type="button" class="concert-ticket'+(candidate||artist?' ticket-has-selection':'')+'" data-ticket-signature="'+esc(e.id+'|'+e.date+'|'+e.round)+'" data-action="concert" aria-label="선택한 공연 '+esc(e.name+' · '+e.date+' · '+e.round)+' · 공연 회차 변경">'
-    +'<span class="ticket-main"><span class="ticket-butterfly" aria-hidden="true"><svg viewBox="0 0 30 26"><g class="butterfly-wing-left"><path d="M15 10C-2-9-3 14 12 13-1 27 17 27 15 10Z" fill="#9B435C"/></g><g class="butterfly-wing-right"><path d="M15 10C32-9 33 14 18 13 31 27 13 27 15 10Z" fill="#9B435C"/></g><path d="M15 7v16m0-15-3-4m3 4 3-4" fill="none" stroke="#9B435C" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="ticket-season-art" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ticket-characters"></span><span class="ticket-beach-dogs" aria-hidden="true"><img src="assets/svg/ticket-summer-dog-one.svg" alt=""><img src="assets/svg/ticket-summer-dog-two.svg" alt=""></span><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="assets/svg/ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span><span class="ticket-venue">'+esc(e.venue)+'</span></span>'
+    +'<span class="ticket-main"><span class="ticket-butterfly" aria-hidden="true"><svg viewBox="0 0 30 26"><g class="butterfly-wing-left"><path d="M15 10C-2-9-3 14 12 13-1 27 17 27 15 10Z" fill="#9B435C"/></g><g class="butterfly-wing-right"><path d="M15 10C32-9 33 14 18 13 31 27 13 27 15 10Z" fill="#9B435C"/></g><path d="M15 7v16m0-15-3-4m3 4 3-4" fill="none" stroke="#9B435C" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="ticket-season-art" aria-hidden="true"><i></i><i></i><i></i><i></i>'+(activeSeason==='summer'?'<span class="ticket-summer-sun"></span><span class="ticket-summer-cloud ticket-summer-cloud-one"></span><span class="ticket-summer-cloud ticket-summer-cloud-two"></span>':'')+'</span><span class="ticket-characters"></span><span class="ticket-beach-dogs" aria-hidden="true"><img src="assets/svg/ticket-summer-dog-one.svg" alt=""><img src="assets/svg/ticket-summer-dog-two.svg" alt=""></span><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="assets/svg/ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span><span class="ticket-venue">'+esc(e.venue)+'</span></span>'
     +'<span class="ticket-stub"><span class="ticket-artist">'+esc(stubName)+'</span><strong class="ticket-round'+(candidate?' ticket-stage-hint':'')+'" data-ticket-round>'+esc(stubRound).replace(/\n/g,'<br>').replace(/\d+/g,number=>'<span class="ticket-round-number">'+number+'</span>')+'</strong>'+(candidate?'':'<span class="ticket-change">회차 변경 '+icon('right')+'</span>')+'</span></button>'
     +'</section>';
 }
@@ -669,7 +692,9 @@ function homeRefreshTime(){
   return '<time class="home-refreshed-at" datetime="'+new Date(homeRefreshedAt).toISOString()+'" aria-live="polite" aria-label="나눔 목록 마지막 갱신 '+label+'"><strong>목록 갱신</strong> '+label+'</time>';
 }
 function refreshButton(scope){
-  return '<button type="button" class="icon-btn bulk-refresh '+(scope==='map'?'map-refresh-button':'')+'" data-action="'+scope+'-refresh" aria-label="'+(scope==='map'?'지도':scope==='wishes'?'찜한 나눔':'나눔 목록')+' 전체 새로고침" aria-busy="'+refreshBusy+'" '+(refreshBusy||feedLoading?'disabled':'')+'>'+icon('refreshHome')+'</button>';
+  const motif={spring:'concert-spring-blossom.svg',summer:'home-summer-shell.svg',autumn:'season-autumn-motif.svg',winter:'ui-snowflake.svg'}[activeSeason];
+  const decoration=scope==='map'&&motif?'<img class="map-refresh-season-art" src="assets/svg/'+motif+'" alt="" aria-hidden="true">':'';
+  return '<button type="button" class="icon-btn bulk-refresh '+(scope==='map'?'map-refresh-button':'')+'" data-action="'+scope+'-refresh" aria-label="'+(scope==='map'?'지도':scope==='wishes'?'찜한 나눔':'나눔 목록')+' 전체 새로고침" aria-busy="'+refreshBusy+'" '+(refreshBusy||feedLoading?'disabled':'')+'>'+icon('refreshHome')+decoration+'</button>';
 }
 function updateRefreshButtons(){app.querySelectorAll('.bulk-refresh').forEach(el=>{el.disabled=refreshBusy||feedLoading;el.setAttribute('aria-busy',String(refreshBusy));});}
 function feedAnchor(){
@@ -747,8 +772,9 @@ async function setWish(item,on){
   const account=user,before=(wishes[account]||[]).includes(item.id);
   const apply=value=>{const ids=new Set(wishes[account]||[]);value?ids.add(item.id):ids.delete(item.id);wishes[account]=[...ids];};
   wishRevision++;wishBusy.add(item.id);wishPending.set(item.id,{account,on});
-  apply(on);wishMotion.start(item.id,on);updateWishControls(item.id);
-  if(screen==='detail'){if(on)wishMotion.seasonRain(activeSeason);else wishMotion.clearOverlay('spring-detail-rain');}
+  apply(on);if(screen!=='map')wishMotion.start(item.id,on);else wishMotion.cancel(item.id);updateWishControls(item.id);
+  if(activeSeason==='autumn'&&['map','detail'].includes(screen)){if(on)wishMotion.autumnMapLeaves();else wishMotion.clearOverlay('spring-detail-rain');}
+  else if(screen==='detail'){if(on)wishMotion.seasonRain(activeSeason);else wishMotion.clearOverlay('spring-detail-rain');}
 
 
   try{
@@ -758,7 +784,7 @@ async function setWish(item,on){
     }
     write('wishes',wishes);
     return true;
-  }catch(error){apply(before);write('wishes',wishes);wishMotion.cancel(item.id);if(screen==='detail')wishMotion.clearOverlay('spring-detail-rain');throw error;}
+  }catch(error){apply(before);write('wishes',wishes);wishMotion.cancel(item.id);if(screen==='detail'||screen==='map'&&activeSeason==='autumn')wishMotion.clearOverlay('spring-detail-rain');throw error;}
   finally{wishRevision++;wishPending.delete(item.id);wishBusy.delete(item.id);updateWishControls(item.id);}
 }
 function feedRecord(p){return {event_id:p.concertEvent===undefined?p.event:p.concertEvent,artist_name:postArtist(p),map_venue_id:p.mapVenue||p.event,photo_gallery:(p.photos||[]).map(({url,kind})=>({url,kind})),owner_id:authUserId,nickname:memberProfile()?.nickname||'나눔하는 팬',name:p.name.trim(),description:p.description.trim(),place:p.place.trim(),starts_at:new Date(p.start).toISOString(),ends_at:new Date(p.end).toISOString(),remaining:p.remaining,total:p.total,photo:p.photo||'',outfit_photo:p.outfitPhoto||'',location_photo:p.locationPhoto||'',x:p.x,y:p.y,paused:Boolean(p.paused),ended:Boolean(p.ended),source:p.source==='threads'?'threads':'direct'};}
@@ -772,17 +798,50 @@ async function initializeFeed(){
     if(store.rows)mergeFeed(store.rows);
     feedStore=store;
     await reloadHomeFeed();
+    if(screen==='detail')void refreshDetailOnEntry();
     if(screen==='map'){await loadMapFeed();render();}
     if(!authClient)return;
     if(authUserId)await syncCloudWishes();
     if(feedChannel)await authClient.removeChannel(feedChannel);
     feedChannel=authClient.channel('nanumi-home').on('postgres_changes',{event:'*',schema:'public',table:'nanumi_giveaways'},()=>{
-      clearTimeout(initializeFeed.timer);initializeFeed.timer=setTimeout(()=>{if(['home','detail','map','wishes','mine'].includes(screen))refresh(screen);},250);
+      scheduleLiveFeed();
     }).on('postgres_changes',{event:'*',schema:'public',table:'nanumi_wishes',filter:'user_id=eq.'+authUserId},()=>{
       if(authUserId)syncCloudWishes().then(()=>{if(['home','detail','wishes','map'].includes(screen))render();}).catch(()=>{});
-    }).subscribe();
+    }).subscribe(status=>{if(status==='SUBSCRIBED')scheduleLiveFeed();});
   }catch{feedStore=null;feedReady=false;feedError='실제 나눔 서버에 연결하지 못했어요. 다시 시도해 주세요.';}
 }
+let liveFeedBusy=false,liveFeedTimer;
+function scheduleLiveFeed(){clearTimeout(liveFeedTimer);liveFeedTimer=setTimeout(()=>void syncLiveFeed(),150);}
+async function syncLiveFeed(){
+  if(liveFeedBusy||document.hidden||offline||simulatedOffline||modal.open||refreshBusy||feedLoading||!feedStore||isMockSocialUser()||!['home','detail','map','wishes','mine'].includes(screen))return;
+  const store=feedStore,origin=screen,owner=authUserId,key=homeQueryKey(),id=current;
+  liveFeedBusy=true;
+  try{
+    let rows,replaceIds,result;
+    if(origin==='home'){
+      result=await store.page({...homeFeedQuery(),page:homePage,size:homePageSize});rows=result.rows;replaceIds=feedRows.map(p=>p.id);
+    }else if(origin==='map'){
+      rows=mapAllConcerts?await store.mapAll():await store.forEvent(concert);
+      replaceIds=posts.filter(p=>p.remote&&(mapAllConcerts||(p.concertEvent===undefined?p.event:p.concertEvent)===concert)).map(p=>p.id);
+    }else if(origin==='mine'){
+      if(!owner)return;rows=await store.own(owner);replaceIds=posts.filter(p=>p.remote&&p.owner===owner).map(p=>p.id);
+    }else{
+      replaceIds=origin==='detail'?[id]:(wishes[user]||[]).filter(id=>id>0);rows=await store.byIds(replaceIds);
+    }
+    if(store!==feedStore||owner!==authUserId||origin!==screen||key!==homeQueryKey()||id!==current||modal.open)return;
+    const before=JSON.stringify(posts),oldTotal=feedTotal;
+    const found=new Set(rows.map(r=>Number(r.id)));
+    posts=posts.filter(p=>!p.remote||!replaceIds.includes(p.id)||found.has(p.id));mergeFeed(rows);
+    if(result){feedRows=rows.map(fromFeed);feedTotal=result.total;homePage=result.page;}
+    if(before!==JSON.stringify(posts)||oldTotal!==feedTotal){
+      const saved=feedAnchor();if(origin==='home')updateRefreshedHome();else render();restoreFeedAnchor(saved);
+    }
+  }catch{/* Retry on reconnect, foreground return, or the next poll. */}
+  finally{liveFeedBusy=false;}
+}
+setInterval(()=>void syncLiveFeed(),15000);
+window.addEventListener('online',scheduleLiveFeed);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleLiveFeed();});
 const venueMapStyle='./assets/maps/map-detail-style.json?v=20261126-suit-upright';
 const initialMapZoom=15.6;
 const liveMaps=new Map();
@@ -850,7 +909,7 @@ function mapScreen() {
   if(!selected.includes(mapSelection.activeId))mapSelection.activeId=selected[0]||null;
   const items = selected.map(id=>visible.find(p=>p.id===id));
   const activeItem=!mapCardRequested?null:items.find(p=>p.id===mapSelection.activeId);
-  return '<div class="giveaway-map-screen"><div class="map-event-row">'+button(esc(mapAllConcerts?'전체 공연 · 공연 선택':e.venue+' · '+e.round)+' <svg class="map-venue-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>','concert','map-event-button','aria-label="공연 회차 변경"')+refreshButton('map')+'</div>'
+  return '<div class="giveaway-map-screen"><div class="map-event-row">'+button(('<img class="map-event-season-icon" src="assets/svg/'+({spring:'season-spring-motif.svg',summer:'home-summer-shell.svg',autumn:'season-autumn-motif.svg',winter:'map-winter-cluster-snowflake.svg'}[activeSeason])+'" alt="" width="16" height="16"><span class="map-event-copy">'+esc(mapAllConcerts?'전체 공연 · 공연 선택':e.name+' · '+e.round)+'</span>')+' <svg class="map-venue-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>','concert','map-event-button','aria-label="공연 회차 변경"')+refreshButton('map')+'</div>'
     +'<div class="map-list-filter row" role="group" aria-label="지도 나눔 목록">'+pill('전체 목록','map-list:all',!mapWishOnly)+pill('찜한 목록','map-list:wishes',mapWishOnly)+'</div><div class="map-toolbar"><label class="map-closed-toggle"><input class="switch" type="checkbox" data-change="closed" '+(includeClosed?'checked':'')+'>종료 포함</label>'
     +'<div class="map-center-controls" role="group" aria-label="검색 중심">'+pill('공연장 중심','map-center:venue',mapCenterMode==='venue')+pill('현재 위치 중심','map-center:nearby',mapCenterMode==='nearby')+'</div></div>'
     +'<section class="map-panel venue-map-panel'+(items.length>1&&items.length<=5?' has-map-group':items.length>5?' has-map-many':'')+'" aria-label="'+esc(e.venue)+' 나눔 지도">'+mapView('full')
@@ -863,12 +922,26 @@ function mapScreen() {
     +'<div class="legend venue-map-legend" aria-label="나눔 상태 범례"><span><i class="dot"></i>진행 중</span><span><i class="dot away"></i>자리 비움</span><span><i class="dot upcoming"></i>예정</span><span><i class="dot closed"></i>종료</span><span><i class="dot multiple"></i>나눔 여러 개</span></div>'
     +'</div>';
 }
+function concertArtistAgency(event){
+  const key=normalizeArtistSearch(event.artist||'');
+  const match=artists.find(([name])=>normalizeArtistSearch(name)===key);
+  if(match?.[1])return match[1];
+  const entry=(currentArtistCatalog?.artists||[]).find(item=>[item.name,...(item.aliases||[]),...(artistSearchAliases.get(item.name)||[])].some(name=>normalizeArtistSearch(name)===key));
+  if(entry?.agency)return entry.agency;
+  const alias=artists.find(([name])=>[artistLabel(name),...(artistSearchAliases.get(name)||[])].some(label=>normalizeArtistSearch(label)===key));
+  return alias?.[1]||event.agency||event.agency_name||event.company||'';
+}
 function concertChoice(e){
   const selected=e.id===concert;
   const favorite=Boolean(user&&(favorites[user]||[]).includes(e.artist));
-  const snow=favorite?'<img class="concert-favorite-snow" src="'+(activeSeason==='spring'?'assets/svg/concert-spring-blossom.svg':'assets/svg/ui-snowflake.svg')+'" alt="관심 아티스트" width="15" height="15">':'';
-  const ribbon='<svg class="concert-choice-ribbon" viewBox="0 0 28 28" aria-hidden="true"><path d="M13 11C5 0 0 6 5 12c2 2 5 1 8-1Zm2 0c8-11 13-5 8 1-2 2-5 1-8-1Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m11 14-3 10 5-3 2 3 1-10m1 0 4 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="12" r="3" fill="currentColor"/></svg>';
-  return button('<span class="concert-choice-copy"><strong>'+snow+esc(e.name)+' · '+esc(e.round)+'</strong><small>'+esc(e.date)+' · '+esc(e.venue)+'</small>'+'</span>'+(selected&&!['spring','autumn'].includes(activeSeason)?ribbon:icon('right')),'event:'+e.id,'concert-choice'+(selected?' is-selected':''),'aria-pressed="'+selected+'"');
+  const snow=favorite?'<img class="concert-favorite-snow" src="'+('assets/svg/'+({spring:'concert-spring-blossom.svg',summer:'home-summer-shell.svg',autumn:'season-autumn-motif.svg',winter:'ui-snowflake.svg'}[activeSeason]||'ui-snowflake.svg'))+'" alt="관심 아티스트" width="15" height="15">':'';
+  const agency=concertArtistAgency(e);
+  const title=screen==='map'
+    ?'<span class="concert-artist-line">'+snow+'<strong class="concert-artist-name">'+esc(e.artist||e.name)+'</strong>'+(agency?'<span class="concert-artist-agency"> • '+esc(agency)+'</span>':'')+'</span>'
+    :'<strong>'+snow+esc(e.name)+' · '+esc(e.round)+'</strong>';
+  const info=esc(e.date)+' · '+(screen==='map'?esc(e.round)+' · ':'')+esc(e.venue);
+
+  return button('<span class="concert-choice-copy">'+title+(screen==='map'?'':'<small>'+info+'</small>')+'</span>','event:'+e.id,'concert-choice'+(selected?' is-selected':''),'aria-pressed="'+selected+'"');
 }
 function threadsShare(p,e) {
   const text = [
@@ -981,31 +1054,63 @@ function loginDecorationLayout(season){
   const random=(min,max)=>min+Math.random()*(max-min);
   loginDecorationLayouts.set(season,Array.from({length:5},(_,i)=>({
    x:8+i*18+random(-3,3),y:random(3,19),size:random(14,25),
-   delay:-random(0,9),duration:random(7,11),drift:random(-18,18),turn:random(-45,45),variant:Math.floor(random(0,2))
+   delay:-random(0,9),duration:random(7,11),opacity:random(.45,.9),drift:random(-18,18),turn:random(-45,45),variant:Math.floor(random(0,2))
   })));
  }
  return loginDecorationLayouts.get(season);
 }
+function loginLandscape(){
+ const bloom=(x,y,r=1)=>'<g transform="translate('+x+' '+y+') scale('+r+')"><g fill="#E7A6B5">'+[0,72,144,216,288].map(a=>'<ellipse cx="0" cy="-5" rx="3.5" ry="5" transform="rotate('+a+')"/>').join('')+'</g><circle r="2" fill="#9B435C"/></g>';
+ const petal=(x,y,a)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="3" ry="6" transform="rotate('+a+' '+x+' '+y+')" fill="#E7A6B5"/>';
+ const leaf=(x,y,a)=>'<path d="M-7 0Q-3-9 8-3Q7 7-7 0Z" transform="translate('+x+' '+y+') rotate('+a+')" fill="#C97642"/>';
+ const scenes={
+ spring:'',
+ summer:'<g fill="none" stroke="#D9EDF1" stroke-width="3" opacity=".75"><path d="M272 26q15-10 29 0t30 0m-48 15q15-10 30 0m-14-29 5 44"/></g><path d="M8 188Q95 174 171 186t169-1v12H8Z" fill="#F3E7CB" opacity=".65"/><path d="M8 181q48-9 96 0t96 0 140 0" fill="none" stroke="#6BB6CC" stroke-width="2" opacity=".45"/><path d="M12 187q48-7 96 0t96 0 136 0" fill="none" stroke="#6BB6CC" stroke-width="2" opacity=".7"/>',
+ autumn:'<ellipse cx="299" cy="56" rx="52" ry="37" fill="url(#login-sunset-glow)"/><ellipse cx="162" cy="189" rx="113" ry="5" fill="#8B603E" opacity=".09"/>'+leaf(74,185,25)+leaf(147,190,-25)+leaf(209,184,65),
+ winter:'<path d="M252 28q43 26 88 0" fill="none" stroke="#01422B" stroke-width="1.1" opacity=".65"/><g class="login-warm-bulbs" fill="#F4D99B"><circle cx="263" cy="36" r="3.2"/><circle cx="285" cy="43" r="3.2"/><circle cx="309" cy="43" r="3.2"/><circle cx="331" cy="35" r="3.2"/></g>'
+ };
+ return '<svg class="login-landscape login-landscape-'+activeSeason+'" viewBox="0 0 350 220" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="login-sunset-glow"><stop stop-color="#F2C6A5" stop-opacity=".55"/><stop offset="1" stop-color="#F2C6A5" stop-opacity="0"/></radialGradient></defs>'+scenes[activeSeason]+'</svg>';
+}
+function loginSeasonTrail(){
+ const marks={
+ spring:'<svg viewBox="0 0 22 24"><path d="M11 22C3 21 0 13 3 7C5 3 9 3 11 5C14 1 19 4 20 8C23 15 18 21 11 22Z" fill="#E7A6B5"/><path d="m10 19 2-10" stroke="#9B435C" stroke-opacity=".3" fill="none"/></svg>',
+ summer:'<svg viewBox="0 0 26 24"><path d="M13 22C6 18-1 13 3 9q2-4 5-2 0-6 5-6t5 6q4-2 5 2c4 5-3 10-10 13Z" fill="#D9EDF1" stroke="#6BB6CC" stroke-width="1.3"/><path d="M13 20V5m-2 15L7 9m8 11 4-11" stroke="#6BB6CC" stroke-width=".9" fill="none"/></svg>',
+ autumn:'<svg viewBox="0 0 26 26"><path d="m13 2 3 6 5-3-1 7 5 1-6 5 1 4-7-3-7 3 1-4-6-5 5-1-1-7 5 3Z" fill="#C97642"/><path d="M13 9v16m0-8-5-4m5 2 5-4" stroke="#8B603E" stroke-width="1" fill="none"/></svg>',
+ winter:'<svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7m-13-4 4 4 4-4m-8 18 4-4 4 4" fill="none" stroke="#FFFCF5" stroke-width="2" stroke-linecap="round"/></svg>'
+ };
+ return '<span class="numi-trail seasonal-trail" aria-hidden="true">'+[0,11,22,33,44,55,66].map((x,i)=>'<i style="--trail-x:'+x+'%;--trail-turn:'+(-25+i%3*23)+'deg;animation-name:numi-trail-step-'+i+'">'+marks[activeSeason]+'</i>').join('')+'</span>';
+}
 function loginSeasonScene(){
  const flower='<svg viewBox="0 0 24 24"><g fill="#E7A6B5"><ellipse cx="12" cy="6" rx="4" ry="6"/><ellipse cx="12" cy="6" rx="4" ry="6" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6" rx="4" ry="6" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6" rx="4" ry="6" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6" rx="4" ry="6" transform="rotate(288 12 12)"/></g><circle cx="12" cy="12" r="2" fill="#FFFCFA"/></svg>';
  const butterfly='<svg viewBox="0 0 30 24"><path d="M15 10C-1-6 0 17 13 13 0 27 17 25 15 10ZM15 10C31-6 30 17 17 13 30 27 13 25 15 10Z" fill="#E7A6B5"/><path d="M15 7v14" stroke="#9B435C" stroke-width="2"/></svg>';
- const acorn='<svg viewBox="0 0 24 28"><path d="M5 11q0 12 7 15 7-3 7-15" fill="#C9A227"/><path d="M3 12Q2 4 12 5q10-1 9 7Z" fill="#7A4A24"/><path d="M12 5V1" stroke="#7A4A24" stroke-width="2"/></svg>';
- const leaf='<svg viewBox="0 0 24 28"><path d="M3 24Q-1 4 21 2q4 19-18 22" fill="#C9A227"/><path d="M3 26 18 7" stroke="#7A4A24" fill="none"/></svg>';
- const snow='<svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7m-13-4 4 4 4-4m-8 18 4-4 4 4" stroke="#C4D2CC" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
+ const acorn='<svg viewBox="0 0 24 28"><path d="M5 11q0 12 7 15 7-3 7-15" fill="#C97642"/><path d="M3 12Q2 4 12 5q10-1 9 7Z" fill="#8B603E"/><path d="M12 5V1" stroke="#8B603E" stroke-width="2"/></svg>';
+ const leaf='<svg viewBox="0 0 24 28"><path d="M3 24Q-1 4 21 2q4 19-18 22" fill="#C97642"/><path d="M3 26 18 7" stroke="#8B603E" fill="none"/></svg>';
+ const snow='<svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7m-13-4 4 4 4-4m-8 18 4-4 4 4" stroke="#FFFCF5" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
  const shell='<img src="assets/svg/interest-summer-shell.svg" alt="">';
- const tree='<svg viewBox="0 0 48 35"><path d="M0 31q12-9 24 0t24 0v4H0" fill="#FBFBF9"/><path d="m34 3-7 10h4l-9 12h24l-9-12h4Z" fill="#01422B"/><path d="M33 25v7h3v-7" fill="#7A4A24"/></svg>';
+ const tree='<svg viewBox="0 0 48 35"><path d="M0 31q12-9 24 0t24 0v4H0" fill="#FFFCF5"/><path d="m34 3-7 10h4l-9 12h24l-9-12h4Z" fill="#01422B"/><path d="M33 25v7h3v-7" fill="#8B603E"/></svg>';
  const props={spring:butterfly,summer:shell+'<span class="login-small-wave"></span>',autumn:acorn+acorn,winter:tree};
- const particle=activeSeason==='spring'?'<svg viewBox="0 0 20 26"><path d="M10 24C-4 16 1 2 9 5L12 1C23 7 20 20 10 24Z" fill="#E7A6B5"/><path d="m10 21 2-13" stroke="#9B435C" stroke-opacity=".25" fill="none"/></svg>':activeSeason==='summer'?"<svg viewBox=\"0 0 28 28\"><circle cx=\"14\" cy=\"14\" r=\"11\" fill=\"#D9EDF1\" fill-opacity=\".22\" stroke=\"#70B6C9\" stroke-width=\"1.7\"/><path d=\"M7 12a7 7 0 0 1 6-6\" stroke=\"#FBFDFC\" stroke-width=\"2.5\" stroke-linecap=\"round\" fill=\"none\"/></svg>":activeSeason==='autumn'?leaf:snow;
- return {accessory:activeSeason==='spring'?flower+'<span class="login-numi-butterfly">'+butterfly+'</span>':activeSeason==='summer'?'<img src="assets/svg/numi-threads-summer.svg" alt="">':activeSeason==='autumn'?'<svg viewBox="0 0 120 131"><path d="M35 74q24 12 48 0l-2 12q-25 7-45-1Z" fill="#C97642"/><path d="m73 82-3 24 11-2 2-23" fill="#C97642"/></svg><span class="login-held-acorn">'+acorn+'</span>': '<svg viewBox="0 0 120 131"><path d="M28 25Q42-8 71 5l21 20-13 7-12-15-25 14Z" fill="#A3161A"/><path d="M28 27q24-7 48 0" stroke="#FBFBF9" stroke-width="9" stroke-linecap="round"/><circle cx="91" cy="27" r="6" fill="#FBFBF9"/></svg>',decor:'<span class="login-season-props" aria-hidden="true">'+props[activeSeason]+'</span><span class="login-season-particles" aria-hidden="true">'+loginDecorationLayout(activeSeason).map((d,i)=>'<i style="--i:'+i+';--decor-x:'+d.x.toFixed(1)+'%;--decor-y:'+d.y.toFixed(1)+'%;--decor-size:'+d.size.toFixed(1)+'px;--decor-delay:'+d.delay.toFixed(2)+'s;--decor-duration:'+d.duration.toFixed(2)+'s;--decor-drift:'+d.drift.toFixed(1)+'px;--decor-turn:'+d.turn.toFixed(1)+'deg">'+(activeSeason==='autumn'&&d.variant?'<svg viewBox="0 0 24 28"><path d="M12 21C-6 15 0 1 5 3l7 4 7-4c5-2 11 12-7 18Z" fill="#C9A227"/><path d="M12 9v18" stroke="#7A4A24" stroke-width="1.3"/></svg>':particle)+'</i>').join('')+'</span>'};
+ if(activeSeason!=='spring')return {accessory:'',decor:'<span class="login-season-props" aria-hidden="true">'+props[activeSeason]+'</span>'};
+ const particle=activeSeason==='spring'?'<svg viewBox="0 0 20 26"><path d="M10 23C2 22 0 14 3 8C5 4 8 4 10 6C13 2 17 4 18 8C22 15 17 22 10 23Z" fill="#E7A6B5"/><path d="m10 21 2-13" stroke="#9B435C" stroke-opacity=".25" fill="none"/></svg>':activeSeason==='summer'?"<svg viewBox=\"0 0 28 28\"><circle cx=\"14\" cy=\"14\" r=\"11\" fill=\"#D9EDF1\" fill-opacity=\".22\" stroke=\"#70B6C9\" stroke-width=\"1.7\"/><path d=\"M7 12a7 7 0 0 1 6-6\" stroke=\"#FBFDFC\" stroke-width=\"2.5\" stroke-linecap=\"round\" fill=\"none\"/></svg>":activeSeason==='autumn'?leaf:snow;
+ return {accessory:activeSeason==='spring'?flower+'<span class="login-numi-butterfly">'+butterfly+'</span>':activeSeason==='summer'?'<img src="assets/svg/numi-threads-summer.svg" alt="">':activeSeason==='autumn'?'<svg viewBox="0 0 120 131"><path d="M35 74q24 12 48 0l-2 12q-25 7-45-1Z" fill="#C97642"/><path d="m73 82-3 24 11-2 2-23" fill="#C97642"/></svg><span class="login-held-acorn">'+acorn+'</span>': '<svg viewBox="0 0 120 131"><path d="M28 25Q42-8 71 5l21 20-13 7-12-15-25 14Z" fill="#A3161A"/><path d="M28 27q24-7 48 0" stroke="#FFFCF5" stroke-width="9" stroke-linecap="round"/><circle cx="91" cy="27" r="6" fill="#FFFCF5"/></svg>',decor:loginLandscape()+'<span class="login-season-props" aria-hidden="true">'+props[activeSeason]+'</span><span class="login-season-particles" aria-hidden="true">'+loginDecorationLayout(activeSeason).map((d,i)=>'<i style="--i:'+i+';--decor-x:'+d.x.toFixed(1)+'%;--decor-y:'+d.y.toFixed(1)+'%;--decor-size:'+d.size.toFixed(1)+'px;--decor-delay:'+d.delay.toFixed(2)+'s;--decor-duration:'+d.duration.toFixed(2)+'s;--decor-drift:'+d.drift.toFixed(1)+'px;--decor-turn:'+d.turn.toFixed(1)+'deg">'+(activeSeason==='autumn'&&d.variant?'<svg viewBox="0 0 24 28"><path d="M12 21C-6 15 0 1 5 3l7 4 7-4c5-2 11 12-7 18Z" fill="#C97642"/><path d="M12 9v18" stroke="#8B603E" stroke-width="1.3"/></svg>':particle)+'</i>').join('')+'</span>'};
+}
+// User-supplied seasonal artwork stays fixed; only the feet articulate.
+function loginWalkingNumi(){
+ const src='assets/images/login-numi-'+activeSeason+'.png';
+ const leg=(name,x)=>'<g class="numi-rig-leg numi-rig-leg-'+name+'" style="transform-origin:'+x+'px 106px"><ellipse cx="'+x+'" cy="111" rx="6.5" ry="8" fill="url(#numi-limb-mint)"/><g class="numi-rig-knee numi-rig-knee-'+name+'" style="transform-origin:'+x+'px 115px"><ellipse cx="'+x+'" cy="120" rx="6" ry="7" fill="url(#numi-limb-mint)"/><ellipse cx="'+(x+3)+'" cy="125" rx="8" ry="4.5" fill="url(#numi-limb-mint)"/></g></g>';
+ return '<svg class="numi-walk-rig" viewBox="0 0 120 131" aria-hidden="true"><defs><linearGradient id="numi-limb-mint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C2EED6"/><stop offset="1" stop-color="#9DDEBE"/></linearGradient><clipPath id="numi-original-upper-body"><rect width="120" height="108"/></clipPath></defs>'
+ +leg('back',40)+'<ellipse cx="55" cy="103" rx="23" ry="11" fill="url(#numi-limb-mint)"/>'
+ +'<image class="numi-rig-torso" href="'+src+'" width="120" height="131" preserveAspectRatio="xMidYMid meet" clip-path="url(#numi-original-upper-body)"/>'
+ +leg('front',64)+'</svg>';
 }
 function auth() {
   const loginScene=loginSeasonScene();
+  const loginNumi="assets/images/login-numi-"+activeSeason+".png";
   const signup = screen==='signup';
-  const numiWalk='<div class="numi-walk" role="img" aria-label="선물 요정 누미가 발자국을 따라 걸어가 보따리 안으로 들어가는 모습">'
-    +'<span class="numi-trail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'
+  const numiWalk='<div class="numi-walk" role="img" aria-label="선물 요정 누미가 걸어간 자리에 계절 장식을 남기며 보따리 안으로 들어가는 모습">'
+    +loginSeasonTrail()
 
-    +'<span class="numi-character"><img class="auth-mascot" src="assets/images/nanumi-mascot.png" alt="" width="120" height="131"></span>'
-    +'<span class="numi-sack" aria-hidden="true"><i></i></span>'+loginScene.decor+'</div>';
+    +'<span class="numi-character"><img class="auth-mascot" src="'+loginNumi+'" alt="" width="120" height="131">'+loginWalkingNumi()+'</span>'
+    +'<span class="numi-sack" aria-hidden="true"><img src="assets/images/login-gift-sack-reference.png" alt="" width="160" height="148"><span class="numi-sack-peek"><img src="'+loginNumi+'" alt="" width="120" height="131"></span><img class="numi-sack-front" src="assets/images/login-gift-sack-reference.png" alt="" width="160" height="148"></span>'+loginScene.decor+'</div>';
   if(screen==='login'){
     return '<div class="auth auth--social"><h1 class="auth-wordmark">나누미</h1>'+numiWalk+socialLogin()
       +'<div class="auth-links">'+button('회원가입 / 로그인','signup','auth-signup')
@@ -1052,13 +1157,18 @@ function requestMyExit(){
 }
 function seasonThemeCards(){
  const drawings={
- spring:'<path d="M14.00,20.78L14.18,21.06L14.38,21.33L14.60,21.60L14.83,21.87L15.07,22.14L15.33,22.40L15.60,22.65L15.89,22.89L16.19,23.11L16.50,23.32L16.82,23.52L17.15,23.70L17.49,23.85L17.83,23.99L18.18,24.09L18.53,24.17L18.88,24.23L19.22,24.25L19.56,24.24L19.89,24.20L20.20,24.12L20.50,24.02L20.79,23.88L21.05,23.71L21.30,23.51L21.52,23.28L21.71,23.03L21.88,22.75L22.02,22.45L22.13,22.13L22.22,21.80L22.28,21.45L22.31,21.09L22.31,20.73L22.29,20.36L22.25,19.99L22.18,19.62L22.10,19.26L21.99,18.90L21.87,18.54L21.73,18.20L21.58,17.86L21.41,17.53L21.23,17.22L21.05,16.92L20.85,16.63L20.65,16.36L20.45,16.10L20.77,16.00L21.09,15.90L21.42,15.78L21.74,15.65L22.07,15.50L22.40,15.33L22.72,15.15L23.03,14.95L23.34,14.74L23.64,14.51L23.93,14.26L24.20,14.00L24.45,13.73L24.68,13.44L24.89,13.14L25.08,12.84L25.23,12.52L25.36,12.20L25.45,11.88L25.52,11.55L25.54,11.23L25.54,10.91L25.49,10.60L25.41,10.29L25.30,10.00L25.15,9.72L24.97,9.46L24.76,9.21L24.51,8.98L24.25,8.78L23.96,8.59L23.64,8.43L23.31,8.29L22.97,8.17L22.61,8.08L22.25,8.01L21.88,7.96L21.50,7.92L21.13,7.91L20.75,7.92L20.38,7.95L20.01,7.99L19.65,8.05L19.30,8.12L18.95,8.20L18.62,8.29L18.30,8.40L17.99,8.51L18.00,8.18L18.00,7.84L17.99,7.50L17.96,7.14L17.92,6.79L17.86,6.42L17.79,6.06L17.69,5.70L17.59,5.34L17.46,4.99L17.31,4.64L17.15,4.30L16.97,3.98L16.77,3.67L16.55,3.38L16.32,3.11L16.06,2.86L15.80,2.64L15.52,2.45L15.23,2.29L14.93,2.16L14.63,2.07L14.31,2.02L14.00,2.00L13.69,2.02L13.37,2.07L13.07,2.16L12.77,2.29L12.48,2.45L12.20,2.64L11.94,2.86L11.68,3.11L11.45,3.38L11.23,3.67L11.03,3.98L10.85,4.30L10.69,4.64L10.54,4.99L10.41,5.34L10.31,5.70L10.21,6.06L10.14,6.42L10.08,6.79L10.04,7.14L10.01,7.50L10.00,7.84L10.00,8.18L10.01,8.51L9.70,8.40L9.38,8.29L9.05,8.20L8.70,8.12L8.35,8.05L7.99,7.99L7.62,7.95L7.25,7.92L6.87,7.91L6.50,7.92L6.12,7.96L5.75,8.01L5.39,8.08L5.03,8.17L4.69,8.29L4.36,8.43L4.04,8.59L3.75,8.78L3.49,8.98L3.24,9.21L3.03,9.46L2.85,9.72L2.70,10.00L2.59,10.29L2.51,10.60L2.46,10.91L2.46,11.23L2.48,11.55L2.55,11.88L2.64,12.20L2.77,12.52L2.92,12.84L3.11,13.14L3.32,13.44L3.55,13.73L3.80,14.00L4.07,14.26L4.36,14.51L4.66,14.74L4.97,14.95L5.28,15.15L5.60,15.33L5.93,15.50L6.26,15.65L6.58,15.78L6.91,15.90L7.23,16.00L7.55,16.10L7.35,16.36L7.15,16.63L6.95,16.92L6.77,17.22L6.59,17.53L6.42,17.86L6.27,18.20L6.13,18.54L6.01,18.90L5.90,19.26L5.82,19.62L5.75,19.99L5.71,20.36L5.69,20.73L5.69,21.09L5.72,21.45L5.78,21.80L5.87,22.13L5.98,22.45L6.12,22.75L6.29,23.03L6.48,23.28L6.70,23.51L6.95,23.71L7.21,23.88L7.50,24.02L7.80,24.12L8.11,24.20L8.44,24.24L8.78,24.25L9.12,24.23L9.47,24.17L9.82,24.09L10.17,23.99L10.51,23.85L10.85,23.70L11.18,23.52L11.50,23.32L11.81,23.11L12.11,22.89L12.40,22.65L12.67,22.40L12.93,22.14L13.17,21.87L13.40,21.60L13.62,21.33L13.82,21.06Z" fill="#E7A6B5"/><circle cx="14" cy="14" r="3" fill="#FFF0BD"/>',
+ spring:'<path d="M9.443 7.728A4.600 4.600 0 1 1 18.557 7.728A4.600 4.600 0 1 1 21.373 16.396A4.600 4.600 0 1 1 14.000 21.753A4.600 4.600 0 1 1 6.627 16.396A4.600 4.600 0 1 1 9.443 7.728Z" fill="#E7A6B5"/>',
  summer:'<circle cx="19" cy="8" r="5" fill="#F4C86A"/><path d="M2 19q5-6 10 0t14 0v7H2Z" fill="#70B6C9"/><path d="M2 15q5-5 10 0t14 0" fill="none" stroke="#438EA7" stroke-width="2"/>',
  autumn:'<path d="m14 1 4 6 7-1-2 7 4 4-9 3-4 7-4-7-9-3 5-5-2-6 7 1Z" fill="#C9A227"/><path d="M14 8v18m0-10-6-4m6 7 6-5" stroke="#7A4A24" stroke-width="1.5" fill="none"/>',
  winter:'<path d="M14 2v24M4 8l20 12M4 20 24 8M10 4l4 4 4-4M10 24l4-4 4 4M4 12l5-1-1-5M24 16l-5 1 1 5M4 16l5 1-1 5M24 12l-5-1 1-5" stroke="#FBFBF9" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
  };
  return '<div class="season-theme-list">'+[['봄','spring'],['여름','summer'],['가을','autumn'],['겨울','winter']].map(([name,season])=>{
- const particles=Array.from({length:8},(_,i)=>'<i style="--i:'+i+';--petal-x:'+((i*37+5)%94)+'%;--drift:'+(i%2?'-4':'4')+'px;--fall-delay:'+(-i*1300)+'ms;--fall-time:'+(8500+i%3*800)+'ms">'+(season==='winter'?'<svg viewBox="0 0 28 28">'+drawings.winter+'</svg>':'')+'</i>').join('');
+ const cache=seasonThemeCards.decorations||(seasonThemeCards.decorations={});
+ const particles=cache[season]||(cache[season]=Array.from({length:8},(_,i)=>{
+ const size=9+Math.random()*8,x=3+(i+Math.random())/8*91,turn=Math.random()*100-50;
+ return '<i style="--i:'+i+';--petal-x:'+x+'%;--drift:'+(Math.random()*20-10)+'px;--fall-delay:'+(-Math.random()*11000)+'ms;--fall-time:'+(8000+Math.random()*5000)+'ms;width:'+size+'px;height:'+size+'px"><svg viewBox="0 0 28 28" style="transform:rotate('+turn+'deg)">'+drawings[season]+'</svg></i>';
+ }).join(''));
+
  return '<button type="button" data-action="select-season:'+season+'" aria-pressed="'+(season===activeSeason)+'" class="menu-row season-theme-card season-'+season+'"><span class="season-decoration" aria-hidden="true">'+particles+'</span><span class="season-label"><svg class="season-title-icon" viewBox="0 0 28 28" aria-hidden="true">'+drawings[season]+'</svg><strong>'+name+'</strong></span><small class="season-status">'+(season===activeSeason?'✓ 적용 중':'')+'</small></button>';
  }).join('')+'</div>';
 }
@@ -1070,7 +1180,9 @@ function my() {
 }
 function profileSettings(){
   const profile=profileDraft||memberProfile()||{};
-  return '<div class="narrow">'+heading('프로필 수정')+'<form class="form form-panel" data-form="profile-settings"><div class="profile-photo-panel"><img class="my-profile-preview" src="'+esc(profile.photo||'assets/images/nanumi-mascot.png')+'" alt="내 프로필"><label>프로필 사진 변경<input type="file" name="profileAvatar" accept="image/jpeg,image/png,image/webp,image/gif"></label></div><label>닉네임<input name="profileNickname" value="'+esc(profile.nickname||'')+'" minlength="2" maxlength="12" required autocomplete="nickname"></label><small class="muted">한글·영문·숫자·밑줄 2~12자</small><div class="panel"><strong>로그인 계정</strong><p>'+esc(user)+'</p></div><p class="error" role="alert"></p><button type="submit" class="btn primary" '+(profileSaving?'disabled':'')+'>'+(profileSaving?'저장 중…':'저장')+'</button></form></div>';
+  const hasPhoto=Boolean(profile.photo)&&!/^assets\/images\/(?:nanumi-mascot|login-numi-(?:spring|summer|autumn|winter))\.png(?:[?#]|$)/.test(profile.photo);
+  const defaultPhoto='assets/images/profile-numi-face-'+activeSeason+'.png';
+  return '<div class="narrow">'+heading('프로필 수정')+'<form class="form form-panel" data-form="profile-settings"><div class="profile-photo-panel"><span class="profile-avatar-frame'+(hasPhoto?'':' is-default-numi')+'"><img class="my-profile-preview" src="'+esc(hasPhoto?profile.photo:defaultPhoto)+'" alt="'+(hasPhoto?'내 프로필 사진':seasonNames[activeSeason]+' 누미 기본 프로필')+'"></span><div class="profile-photo-field"><label class="profile-photo-change">프로필 사진 변경<input type="file" name="profileAvatar" accept="image/jpeg,image/png,image/webp,image/gif" '+(profileSaving?'disabled':'')+'></label>'+(hasPhoto?'<button type="button" class="profile-photo-delete" data-action="profile-photo-delete" '+(profileSaving?'disabled':'')+'>사진 삭제</button>':'')+'</div></div><label>닉네임<input name="profileNickname" value="'+esc(profile.nickname||'')+'" minlength="2" maxlength="12" required autocomplete="nickname"></label><small class="muted">한글·영문·숫자·밑줄 2~12자</small><p class="error" role="alert"></p><button type="submit" class="btn primary" '+(profileSaving?'disabled':'')+'>'+(profileSaving?'저장 중…':'저장')+'</button></form></div>';
 }
 function notificationSettings(){
   return '<div class="narrow">'+heading('알림 설정')+(settingsError?'<p class="error" role="alert">'+esc(settingsError)+'</p>'+button('다시 불러오기','notification-settings','soft'):notificationDraft?'<div class="stack">'+[['enabled','전체 알림'],['start','나눔 시작 알림'],['wishes','찜한 나눔 알림'],['notices','공지사항 알림'],['changes','장소·시간 변경 알림'],['ended','나눔 종료 알림']].map(([key,label])=>'<label class="menu-row notification-setting"><strong>'+label+'</strong><input type="checkbox" class="switch" data-notification="'+key+'" '+(notificationDraft[key]?'checked ':'')+(notificationSaving||(activeSeason!=='spring'&&key!=='enabled'&&!notificationDraft.enabled)?'disabled ':'')+'></label>').join('')+'</div>':'<p role="status">설정을 불러오고 있어요…</p>')+'</div>';
@@ -1168,7 +1280,7 @@ function artistResults() {
   const list=artists.filter(([name,company])=>selectableAgencies.includes(company)
     &&(!agency||company===agency)
     &&(!choosing||!interestAgency||company===interestAgency)
-    &&matchesArtistSearch(name,query));
+    &&matchesArtistSearch(name,query)).sort((a,b)=>compareArtistNames(a[0],b[0]));
   if(choosing){
     const agencies=document.querySelector('#interest-agencies');
     const activeAction=agencies.contains(document.activeElement)?document.activeElement.dataset.action:null;
@@ -1219,15 +1331,15 @@ function editorLocationMap(){
   const venue=events.find(e=>e.id===(formDraft.event||formDraft.mapVenue))||events[0];
   if(!venue)return '<p class="helper">공연장 정보를 불러온 뒤 다시 시도해 주세요.</p>';
   formDraft.mapVenue=venue.id;
-  return '<div class="map venue-map-map post-location-map" data-map="editor" data-venue="'+esc(venue.id)+'"><div class="venue-map-surface" aria-label="장소 선택 지도"></div><p class="editor-map-loading" role="status">지도를 불러오고 있어요…</p><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요. 연결을 확인해 주세요.</p><div class="controls">'+iconButton('location','내 위치 표시','editor-location')+iconButton('plus','확대','zoom-in')+iconButton('minus','축소','zoom-out')+'</div><span class="editor-location-message" role="status">위치를 허용하면 파란 점으로 내 위치가 표시돼요.</span></div>';
+  return '<div class="map venue-map-map post-location-map" data-map="editor" data-venue="'+esc(venue.id)+'"><div class="venue-map-surface" aria-label="장소 선택 지도"></div><p class="editor-map-loading" role="status">지도를 불러오고 있어요…</p><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요. 연결을 확인해 주세요.</p><div class="controls">'+iconButton('location','내 위치 표시','editor-location')+iconButton('plus','확대','zoom-in')+iconButton('minus','축소','zoom-out')+'</div><span class="editor-location-message" role="status"></span></div>';
 }
 function postArtistDialogResults(){
   const input=modal.querySelector('#post-artist-dialog-search'),results=modal.querySelector('#post-artist-dialog-results');if(!input||!results)return;
   const query=normalizeArtistSearch(input.value);
-  const interestOrder=user?favorites[user]||[]:[];
-  const matches=artists.filter(([name])=>matchesArtistSearch(name,query)).sort((a,b)=>{const ai=interestOrder.indexOf(a[0]),bi=interestOrder.indexOf(b[0]);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi)||0;});
-  const ribbon='<svg class="concert-choice-ribbon" viewBox="0 0 28 28" aria-hidden="true"><path d="M13 11C5 0 0 6 5 12c2 2 5 1 8-1Zm2 0c8-11 13-5 8 1-2 2-5 1-8-1Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m11 14-3 10 5-3 2 3 1-10m1 0 4 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  results.innerHTML=matches.map(([name,agency])=>{const selected=formDraft?.artist===name;const snow=interestOrder.includes(name)?'<img class="post-artist-interest-snow" src="assets/svg/ui-snowflake.svg" width="15" height="15" alt="관심 아티스트">':'';return button('<span class="concert-choice-copy"><strong>'+snow+esc(artistLabel(name))+'</strong><small>'+esc(name)+' · '+esc(agencyName(agency))+'</small></span>'+(selected?ribbon:icon('right')),'post-artist-select:'+name,'concert-choice'+(selected?' is-selected':''),'aria-pressed="'+selected+'"');}).join('')||'<p class="post-artist-search-note">일치하는 아티스트가 없어요.</p>';
+  const interestOrder=user?[...(favorites[user]||[])].sort(compareArtistNames):[];
+  const matches=artists.filter(([name])=>matchesArtistSearch(name,query)).sort((a,b)=>{const ai=interestOrder.indexOf(a[0]),bi=interestOrder.indexOf(b[0]);return (ai<0?1:0)-(bi<0?1:0)||(ai>=0&&bi>=0?compareArtistNames(a[0],b[0]):0);});
+  const seasonalIcon={spring:'season-spring-motif.svg?v=reference-round-five',summer:'home-summer-shell.svg',autumn:'interest-autumn-ginkgo.svg',winter:'ui-snowflake.svg'}[activeSeason];
+  results.innerHTML=matches.map(([name,agency])=>{const selected=formDraft?.artist===name;return button((interestOrder.includes(name)?'<img class="post-artist-option-motif" src="assets/svg/'+seasonalIcon+'" alt="관심 아티스트" width="16" height="16">':'')+'<strong class="post-artist-option-name">'+esc(artistLabel(name))+'</strong><small class="post-artist-option-agency">• '+esc(agencyName(agency))+'</small>','post-artist-select:'+name,'concert-choice post-artist-option'+(interestOrder.includes(name)?' has-interest-icon':'')+(selected?' is-selected':''),'aria-pressed="'+selected+'" title="'+esc(artistLabel(name)+' · '+agencyName(agency))+'"');}).join('')||'<p class="post-artist-search-note">일치하는 아티스트가 없어요.</p>';
 }
 function openPostArtistDialog(){
   const form=app.querySelector('[data-form="post"]');if(form)saveDraft(form);
@@ -1242,29 +1354,34 @@ async function saveTemporaryPost(){
   const form=app.querySelector('[data-form="post"]');if(!form)return;
   saveDraft(form);postDraftBusy=true;
   try{
-    await window.NanumiPostDrafts.save(postDraftOwner(),structuredClone(formDraft));
+    const saved=await window.NanumiPostDrafts.save(postDraftOwner(),structuredClone(formDraft));
+    formDraft._draftKey=saved.key;
     const hint=app.querySelector('.post-draft-status');
     if(hint)hint.textContent='임시저장 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
     flash('이 기기에 임시저장했어요.');
   }catch{flash('임시저장하지 못했어요. 기기의 저장 공간을 확인해 주세요.');}
   finally{postDraftBusy=false;}
 }
-let pendingPostDraft=null;
+let pendingPostDraft=null,temporaryPostList=[];
 async function loadTemporaryPost(){
   if(postDraftBusy||postSaving||!user)return;
   postDraftBusy=true;
   try{
-    const saved=await window.NanumiPostDrafts.load(postDraftOwner(),formDraft.id);
-    if(!saved){flash('저장된 작성 내용이 없어요.');return;}
-    pendingPostDraft={...saved,owner:postDraftOwner()};
-    showModal('임시저장을 불러올까요?','<p>현재 작성 중인 내용 대신 '+esc(new Date(saved.savedAt).toLocaleString('ko-KR'))+'에 저장한 내용을 불러와요.</p><div class="stack">'+button('불러오기','post-draft-restore','primary')+button('계속 작성','close','soft')+'</div>');
+    const owner=postDraftOwner();
+    const rows=await window.NanumiPostDrafts.list(owner);
+    if(owner!==postDraftOwner())return;
+    temporaryPostList=rows.map(saved=>({...saved,owner}));
+    if(!rows.length){flash('저장된 작성 내용이 없어요.');return;}
+    showModal('임시저장 불러오기','<div class="stack temporary-post-list">'+rows.map((saved,index)=>button(esc(saved.draft.name?.trim()||'제목 없는 나눔'),'post-draft-select:'+index,'soft temporary-post-title')).join('')+'</div>');
   }catch{flash('임시저장을 불러오지 못했어요. 다시 시도해 주세요.');}
   finally{postDraftBusy=false;}
 }
 function postFieldTarget(form,name){
   if(name==='artist')return form.querySelector('[data-action="post-artist-open"]');
   if(name==='gallery')return form.querySelector('.post-gallery-add');
-  if(name==='location')return form.querySelector('[data-action="pick"]');
+  if(name==='location')return form.querySelector('.post-location-map');
+  if(name==='date')return form.querySelector('.post-date-open');
+  if(['startTime','endTime'].includes(name))return form.querySelector('[data-action="post-time-open:'+name+'"]');
   const field=form.elements[name];return field?.type==='hidden'?form.elements.total:field;
 }
 function validatePostForm(form){
@@ -1280,18 +1397,25 @@ function postFieldErrors(form,errors){
   form.querySelectorAll('.post-field-error').forEach(el=>el.textContent='');
   form.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
   form.querySelectorAll('[data-required-placeholder]').forEach(el=>{el.placeholder=el.dataset.requiredPlaceholder;delete el.dataset.requiredPlaceholder;});
+  form.querySelectorAll('.post-inbox-hint').forEach(el=>el.remove());
   const targets=[];
   for(const [name,message] of Object.entries(errors)){
     const field=postFieldTarget(form,name);
+    const emptyText=field?.matches('input,textarea')&&!field.value.trim();
+    const insideOnly=emptyText||['gallery','artist','location'].includes(name);
     let hint=form.querySelector('#post-error-'+name);
-    if(!hint&&field){hint=document.createElement('span');hint.id='post-error-'+name;hint.className='post-field-error';hint.setAttribute('role','alert');field.insertAdjacentElement('afterend',hint);}
-    if(hint)hint.textContent=message;
+    if(insideOnly&&field){
+      if(!emptyText){const inside=document.createElement('span');inside.className='post-inbox-hint';inside.setAttribute('role','alert');inside.textContent=message;field.append(inside);}
+    }else{
+      if(!hint&&field){hint=document.createElement('span');hint.id='post-error-'+name;hint.className='post-field-error';hint.setAttribute('role','alert');field.insertAdjacentElement('afterend',hint);}
+      if(hint)hint.textContent=message;
+    }
     if(field){
       field.setAttribute('aria-invalid','true');
       if(field.matches('input:not([type=date]):not([type=time]),textarea')&&!field.value.trim()){
         field.dataset.requiredPlaceholder=field.placeholder||'';field.placeholder=message;
       }
-      if(field.matches('label'))field.tabIndex=0;
+      if(field.matches('label,.post-location-map'))field.tabIndex=0;
       targets.push(field);
     }
   }
@@ -1377,7 +1501,7 @@ async function persistPost(){
     postReceiptPhoto={id:saved.id,url:receiptSource||saved.photo};
     if(saved.remote&&!localPostPreview)requestAnimationFrame(()=>setTimeout(()=>{try{write('posts',posts);}catch{/* Server data is already durable. */}},0));
     // Server save is complete: show the receipt before secondary cleanup and feed reads.
-    void window.NanumiPostDrafts.remove(postDraftOwner(),d.id).catch(()=>{});
+    void window.NanumiPostDrafts.remove(postDraftOwner(),d._draftKey||d.id).catch(()=>{});
     previous={screen:'home',current:0};current=saved.id;closeModal();move(original?'detail':'postComplete');
     void preparePublishedHome(saved).catch(()=>{ /* The saved post remains available in posts. */ });
     if(original)flash('나눔을 수정했어요.');
@@ -1467,7 +1591,7 @@ function reviewStatuses(status) {
 function requestForm() {
   const d=requestDraft;
   const feedback=!isInfoRequest(d.type);
-  return '<div class="narrow">'+back('community')+heading(inquiryMode?'문의 작성':'요청 작성')+'<form class="form form-panel" data-form="request">'
+  return '<div class="narrow">'+back(inquiryMode?'requests':'community')+heading(inquiryMode?'문의 작성':'요청 작성')+'<form class="form form-panel" data-form="request">'
     +'<div class="request-type-field"><span id="request-type-caption">요청 유형</span><select name="type" data-change="request-type" hidden aria-hidden="true" tabindex="-1">'+typeNames.map(t=>'<option '+(t===d.type?'selected':'')+'>'+t+'</option>').join('')+'</select><details class="request-type-dropdown"><summary aria-labelledby="request-type-caption request-type-current"><span id="request-type-current">'+esc(d.type)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="request-type-options">'+typeNames.map((t,i)=>button(esc(t),'request-type-pick:'+i,'request-type-option'+(t===d.type?' is-selected':''),'aria-pressed="'+(t===d.type)+'"')).join('')+'</div></details></div>'
     +'<label>제목<input name="title" maxlength="150" required value="'+esc(d.title)+'"></label>'
     +'<label class="request-letter-field"><span>'+(feedback?'내용':'요청 내용')+'</span><span class="request-letter-paper"><span class="request-letter-heading" aria-hidden="true">나누미에게 '+icon('gift')+'</span><textarea name="body" maxlength="5000" required placeholder="요청하실 내용을 편하게 적어 주세요.">'+esc(d.body)+'</textarea></span></label>'
@@ -1477,7 +1601,7 @@ function requestForm() {
 }
 function requestList() {
   const mine=requests.filter(r=>r.user===user).sort((a,b)=>b.date-a.date);
-  return '<div class="narrow">'+back('community')+heading(inquiryMode?'문의 내역':'내 요청')+(inquiryMode?button('문의 작성','inquiry-write','primary'):'')+(requestError?'<p class="error" role="alert">'+requestError+'</p>':'')+'<div class="stack">'+(requestLoading&&!mine.length?'<p role="status">요청을 확인하고 있어요.</p>':mine.length?mine.map(r=>'<button class="menu-row request-list-row" data-action="request-detail:'+r.id+'"><span><strong>'+esc(r.title)+'</strong><br><small>'+esc(r.type+' · '+date(r.date))+'</small></span><span class="request-list-trailing"><span class="request-current-status">'+esc(requestStatus(r.status))+'</span></span></button>').join(''):empty('제출한 요청이 없습니다.').replace('assets/images/nanumi-mascot.png','assets/images/nanumi-welcome.png'))+'</div></div>';
+  return '<div class="narrow'+(inquiryMode?' inquiries-page':'')+'">'+back(inquiryMode?'tab:my':'community')+(inquiryMode?'<div class="inquiry-list-heading">'+heading('문의 내역')+button('문의 작성','inquiry-write','primary')+'</div>':heading('내 요청'))+(requestError?'<p class="error" role="alert">'+requestError+'</p>':'')+'<div class="stack'+(inquiryMode?' inquiry-list-content':'')+'">'+(requestLoading&&!mine.length?(inquiryMode?'':'<p role="status">요청을 확인하고 있어요.</p>'):mine.length?mine.map(r=>'<button class="menu-row request-list-row" data-action="request-detail:'+r.id+'"><span><strong>'+esc(r.title)+'</strong><br><small>'+esc(r.type+' · '+date(r.date))+'</small></span><span class="request-list-trailing"><span class="request-current-status">'+esc(requestStatus(r.status))+'</span></span></button>').join(''):empty('제출한 요청이 없습니다.').replace('assets/images/nanumi-mascot.png','assets/images/nanumi-welcome.png'))+'</div></div>';
 }
 function requestThreadsLink(request) {
   const text = ['[나누미 요청]',request.type+' · '+request.title].join('\n');
@@ -1493,7 +1617,7 @@ function listPage(title,items,none,backAction='') {
 function wishlist(){
   if(!user)return '<div class="narrow">'+heading('찜')+empty('로그인하면 저장한 나눔을 모아볼 수 있어요.',button('로그인','login','primary'))+'</div>';
   const groups=window.NanumiCollections.dayGroups(posts.filter(p=>hasWish(p)||wishMotion.state(p.id)?.on===false));
-  return '<div class="narrow wishes-page"><div class="wishes-heading">'+heading('찜한 나눔')+refreshButton('wishes')+'</div>'+(groups.length?groups.map(group=>'<section class="wish-date-group"><div class="row section-heading"><h2>'+esc(group.label)+'</h2></div><div class="cards">'+group.items.map(p=>card(p,true)).join('')+'</div></section>').join(''):empty('찜한 나눔이 없습니다.'))+'</div>';
+  return '<div class="narrow wishes-page"><div class="wishes-heading">'+heading('찜한 나눔')+refreshButton('wishes')+'</div>'+(groups.length?groups.map(group=>'<section class="wish-date-group"><div class="row section-heading"><h2>'+esc(group.label)+'</h2></div><div class="cards">'+group.items.map(p=>card(p,true)).join('')+'</div></section>').join(''):'<div class="empty wishes-empty-illustration"><img src="assets/images/wishes-empty-'+activeSeason+'.png?v=20261207" alt="아직 찜한 나눔이 없어요. 마음에 드는 나눔을 모아보세요!"></div>')+'</div>';
 }
 function myGiveaways(){
   if(!user||!sharingFan())return '<div class="narrow my-giveaways">'+heading('내가 등록한 나눔')+empty('나눔하는 팬으로 이용할 수 있어요.')+'</div>';
@@ -1510,6 +1634,29 @@ function threadsPermalink(value) {
     return 'https://www.threads.com'+url.pathname.replace(/\/$/,'');
   } catch { return ''; }
 }
+async function ownThreadsRequest(path,method='GET'){
+  if(!authClient||!authUserId)throw Error('로그인한 뒤 내 Threads를 연결해 주세요.');
+  const {data,error}=await authClient.auth.getSession();
+  if(error||!data.session?.access_token)throw Error('로그인한 뒤 다시 시도해 주세요.');
+  const response=await fetch('/__nanumi_threads/'+path,{method,headers:{Authorization:'Bearer '+data.session.access_token},signal:AbortSignal.timeout(15000)});
+  const result=await response.json().catch(()=>({message:'내 Threads 연결은 서버 설정 후 사용할 수 있어요.'}));
+  if(!response.ok){const e=Error(result.message||'내 Threads 글을 불러오지 못했어요.');e.code=result.code;throw e;}
+  return result;
+}
+async function openOwnThreads(more=false){
+  const owner=authUserId;if(!owner)return;
+  if(!more||ownThreadsOwner!==owner){ownThreadsPosts=[];ownThreadsAfter=null;ownThreadsOwner=owner;}
+  showModal('내 Threads 나눔글','<p role="status">내 게시글을 불러오고 있어요…</p>');
+  try{
+    const result=await ownThreadsRequest('posts'+(more&&ownThreadsAfter?'?after='+encodeURIComponent(ownThreadsAfter):''));
+    if(owner!==authUserId)return;
+    ownThreadsPosts=[...new Map([...ownThreadsPosts,...result.posts].filter(p=>threadsPermalink(p.url)).map(p=>[p.id,p])).values()];ownThreadsAfter=result.after;
+    showModal('내 Threads 나눔글','<div class="stack"><p class="helper">내가 올린 글 중 나눔글을 골라주세요. 다음 화면에서 공연 회차·장소·시간·수량을 확인해 등록할 수 있어요.</p>'+ownThreadsPosts.map((p,i)=>'<article class="panel stack"><strong>@'+esc(p.author)+'</strong><p>'+esc(p.text)+'</p><a class="btn soft" href="'+esc(threadsPermalink(p.url))+'" target="_blank" rel="noopener noreferrer">Threads 원문 보기</a>'+button('이 글로 나눔 작성','own-threads-select:'+i,'primary')+'</article>').join('')+(!ownThreadsPosts.length?'<p>가져올 수 있는 내 게시글이 없어요.</p>':'')+(ownThreadsAfter?button('이전 게시글 더 보기','own-threads-more','soft'):'')+button('내용 붙여넣기로 가져오기','threads-paste','soft')+'</div>');
+  }catch(error){
+    if(owner!==authUserId)return;
+    showModal('내 Threads 연결','<div class="stack"><p role="status">'+esc(error.message)+'</p>'+(error.code==='threads_connect_required'?button('내 Threads 계정 연결','own-threads-connect','primary'):'')+button('내용 붙여넣기로 가져오기','threads-paste','soft')+'</div>');
+  }
+}
 async function loadThreads(eventId) {
   const item=events.find(e=>e.id===eventId);
   if(!item)return;
@@ -1517,8 +1664,14 @@ async function loadThreads(eventId) {
   threadsSearch.set(eventId,state);
   render();
   try{
-    await new Promise(resolve=>setTimeout(resolve,650));
-    state.mock=true;state.posts=demoThreadsPosts.filter(post=>post.event===eventId);
+    if(isMockSocialUser()){
+      state.mock=true;state.posts=demoThreadsPosts.filter(post=>post.event===eventId);
+    }else{
+      if(!authClient)throw Error('연결을 확인하고 다시 시도해 주세요.');
+      const {data,error}=await authClient.from('nanumi_threads_posts').select('id,event_id,author,published_at,summary,url').eq('event_id',eventId).order('published_at',{ascending:false}).limit(100);
+      if(error)throw error;
+      state.posts=(data||[]).filter(post=>threadsPermalink(post.url)).map(post=>({event:post.event_id,author:post.author,published:Date.parse(post.published_at),summary:post.summary,url:threadsPermalink(post.url)}));
+    }
   }catch{state.error=true;}
   finally{
     state.loading=false;
@@ -1527,13 +1680,13 @@ async function loadThreads(eventId) {
 }
 function threadsFeed(e,showHeading=true) {
   const state=threadsSearch.get(e.id);
-  const posts=[...threadsPosts.filter(p=>p.event===e.id),...(state?.posts||[])];
+  const posts=[...new Map([...threadsPosts.filter(p=>p.event===e.id&&threadsPermalink(p.url)),...(state?.posts||[])].map(p=>[p.url||p.author+':'+p.published,p])).values()];
   const matches=posts.sort((a,b)=>b.published-a.published);
   const page=paginate(matches, 'threads:'+e.id);
   const entries=page.items.map(p=>'<article class="panel stack"><div class="row between"><strong>Threads · @'+esc(p.author)+'</strong><small>'+date(p.published)+'</small></div><p>'+esc(p.summary)+'</p>'
-    +(p.url?'<a class="btn" href="'+esc(threadsPermalink(p.url))+'">Threads에서 보기</a>':button('Threads에서 보기','demo-threads-post:'+demoThreadsPosts.indexOf(p),'soft'))+'</article>').join('');
+    +(p.url?'<a class="btn" href="'+esc(threadsPermalink(p.url))+'" target="_blank" rel="noopener noreferrer">Threads에서 보기</a>':button('Threads에서 보기','demo-threads-post:'+demoThreadsPosts.indexOf(p),'soft'))+'</article>').join('');
   return '<section class="stack" style="margin-top:24px" '+(showHeading?'aria-labelledby="threads-heading"><h2 id="threads-heading">Threads 나눔글</h2>':'aria-label="공연 회차의 Threads 나눔글">')
-    +'<p class="helper">목업 게시글이에요. 실제 Threads API 검색은 계정 연결과 권한 승인이 필요해요.</p>'+(state?.loading?'<div role="status">'+threadsEmpty('Threads 공개 나눔글을 불러오고 있어요.')+'</div>'
+    +'<p class="helper">'+(state?.mock?'체험용 예시 글이에요.':'선택한 공연 회차에 연결된 공개 나눔글이에요. 수량과 진행 여부는 Threads 원문에서 확인해 주세요.')+'</p>'+(state?.loading?'<div role="status">'+threadsEmpty('Threads 공개 나눔글을 불러오고 있어요.')+'</div>'
     :threadsError||state?.error?threadsEmpty('Threads 나눔글을 불러오지 못했습니다.',button('다시 시도','retry-threads','soft'))+entries
     :entries?'<p id="giveaway-list-heading" class="muted" tabindex="-1" role="status">나눔글 '+matches.length+'건</p>'+entries+page.controls:threadsEmpty('이 공연 회차에 등록된 Threads 나눔글이 없습니다.'))+'</section>';
 }
@@ -1668,7 +1821,7 @@ async function finishRegistration(nextArtists){
     if(!data.user)throw new Error('로그인이 만료됐어요. 다시 로그인해주세요.');
     const {error}=await authClient.from('nanumi_profiles').upsert({id:data.user.id,nickname:profile.nickname,photo_url:profile.photo,role:profile.role,marketing:profile.marketing,terms_accepted_at:new Date().toISOString(),privacy_accepted_at:new Date().toISOString()});
     if(error)throw new Error(error.code==='23505'?'이미 사용 중인 닉네임이에요.':'가입 정보를 저장하지 못했어요. 다시 시도해주세요.');
-    const {error:metadataError}=await authClient.auth.updateUser({data:{nanumi_profile:profile,nanumi_interests:nextArtists,nanumi_interests_completed:true}});
+    const {error:metadataError}=await authClient.auth.updateUser({data:{nanumi_profile:{...profile,photo:''},nanumi_interests:nextArtists,nanumi_interests_completed:true}});
     if(metadataError)throw new Error('가입 정보를 저장하지 못했어요. 다시 시도해주세요.');
   }
   write('profile:'+user,profile);
@@ -1687,13 +1840,18 @@ const screens={
 function alignMySceneryWithNav(){
   const main=app.querySelector('main[data-screen="my"]'),nav=app.querySelector('.nav');
   if(!main||!nav)return;
-  const bottom=Math.max(0,main.getBoundingClientRect().bottom-nav.getBoundingClientRect().top);
-  main.style.setProperty('--my-nav-edge',bottom+'px');
+  const update=()=>{
+    const navTop=nav.getBoundingClientRect().top;
+    main.style.setProperty('--my-nav-edge',Math.max(0,main.getBoundingClientRect().bottom-navTop)+'px');
+    const last=main.querySelector('[data-action="delete-account"]');
+    if(last)main.style.setProperty('--my-footer-available',Math.max(0,navTop-last.getBoundingClientRect().bottom)+'px');
+  };
+  update();
   alignMySceneryWithNav.observer?.disconnect();
   if(window.ResizeObserver){
-    const observer=new ResizeObserver(()=>{
-      main.style.setProperty('--my-nav-edge',Math.max(0,main.getBoundingClientRect().bottom-nav.getBoundingClientRect().top)+'px');
-    });observer.observe(nav);alignMySceneryWithNav.observer=observer;
+    const observer=new ResizeObserver(update);observer.observe(nav);observer.observe(main);
+    const last=main.querySelector('[data-action="delete-account"]');if(last)observer.observe(last);
+    alignMySceneryWithNav.observer=observer;
   }
 }
 window.addEventListener('resize',()=>requestAnimationFrame(alignMySceneryWithNav));
@@ -1702,9 +1860,9 @@ function render() {
   const visualPreview=new URLSearchParams(location.search),previewScreen=visualPreview.get('ui-preview');
   if(localMapPreview&&['onboarding','login','email-login','signup','joinTerms','joinProfile','joinRole','joinComplete','loginWelcome','notification'].includes(previewScreen)){screen=previewScreen==='notification'?'joinProfile':previewScreen;const season=visualPreview.get('ui-season');if(Object.hasOwn(seasonNames,season)){activeSeason=season;applySeasonTheme();}if(previewScreen==='notification')requestAnimationFrame(()=>{if(!notificationConsent.open)notificationConsent.showModal();});}
 
-  const ticketMotionSelectors=['.ticket-butterfly','.ticket-butterfly .butterfly-wing-left','.ticket-butterfly .butterfly-wing-right','.ticket-season-art i'];
+  const ticketMotionSelectors=['.ticket-butterfly','.ticket-butterfly .butterfly-wing-left','.ticket-butterfly .butterfly-wing-right','.ticket-season-art i','.ticket-summer-cloud'];
   const ticketMotionAt=performance.now();
-  const ticketMotion=screen==='home'&&activeSeason==='spring'&&render.ticketMotionSeason==='spring'
+  const ticketMotion=screen==='home'&&['spring','summer'].includes(activeSeason)&&render.ticketMotionSeason===activeSeason
     ?ticketMotionSelectors.map(selector=>[...app.querySelectorAll(selector)].map(node=>(node.getAnimations?.()||[]).map(animation=>({name:animation.animationName,time:animation.currentTime,state:animation.playState,rate:animation.playbackRate})))):null;
   const previousHomeScroll=window.scrollY;
   const oldDock=app.querySelector('.map-dock'),oldDockScroll=oldDock?.scrollTop||0;
@@ -1845,7 +2003,15 @@ function mapPosts(mode) {
 }
 const venueCenter = venue => [venue.lng,venue.lat];
 const longitudeMeters = venue => 111320*Math.cos(venue.lat*Math.PI/180);
-const pinCoordinates = (point,venue) => [venue.lng+(point.x-500)/longitudeMeters(venue),venue.lat-(point.y-450)/111320];
+const pinCoordinates = (point,venue) => {
+  // Post offsets belong to their own registered venue, including the all-concert map.
+  if(pinCoordinates.events!==events||pinCoordinates.eventCount!==events.length){
+    pinCoordinates.events=events;pinCoordinates.eventCount=events.length;
+    pinCoordinates.venues=new Map(events.map(event=>[event.id,event]));
+  }
+  const origin=pinCoordinates.venues.get(point.mapVenue)||pinCoordinates.venues.get(point.concertEvent||point.event)||venue;
+  return [origin.lng+(point.x-500)/longitudeMeters(origin),origin.lat-(point.y-450)/111320];
+};
 function mapDistanceMeters(a,b,venue){return window.NanumiMapGeometry.distance(pinCoordinates(a,venue),pinCoordinates(b,venue));}
 function setMapRadius(next){
   if(!mapRadii.includes(next)||next===radius)return;
@@ -1927,7 +2093,7 @@ function updateMapMarkerScale(entry){
   const scale=individualMarkerZoomScale(entry.map.getZoom(),activeSeason);
   for(const marker of entry.markers||[]){
     const badge=marker.getElement().querySelector('.giveaway-pin');if(!badge)continue;
-    badge.style.scale=String(badge.classList.contains('cluster')?36/(badge.offsetWidth||48):scale);
+    badge.style.scale=String(badge.classList.contains('cluster')?36/(parseFloat(badge.style.width)||48):scale);
   }
 }
 function basketMarkerOffsets(points,width,height,gap=44){
@@ -2028,13 +2194,27 @@ function mapPins(entry) {
   const offsets=new Map();
   const basketOffsets=new Map(); // Keep grouped markers at their geographical anchor.
   const signature=JSON.stringify([activeSeason,mapSelection.activeId,mapSelection.pulse,[...offsets],[...basketOffsets],pins.map(pin=>[pin.displayLngLat||pin.lngLat||pin.x,pin.y,pin.kind,pin.wreathSize,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])])]);
-  if(entry.signature===signature){updateMapMarkerScale(entry);return;}
+  // Visibility changes with the camera even when post data remains unchanged.
   entry.signature=signature;
-  const previousPins=mode==='full'?(entry.markers||[]).map(marker=>({
-    coordinate:marker.getLngLat(),badge:marker.getElement().querySelector('.giveaway-pin'),
-  })).filter(item=>item.badge).map(item=>({...item,ids:item.badge.dataset.mapIds.split(',').map(Number)})):[];
-  entry.markers.forEach(marker=>marker.remove());
-  entry.markers=pins.map((pin,pinIndex)=>{
+  // Reuse unchanged markers instead of removing every DOM/SVG on each selection or move.
+  const previous=new Map((entry.markers||[]).map(marker=>[marker.nanumiKey,marker]));
+  const size=entry.node.getBoundingClientRect(),margin=80;
+  const visiblePins=mode==='full'?pins.filter(pin=>{
+    if(pin.posts?.length===1&&pin.posts[0].id===mapSelection.activeId)return true;
+    const point=map.project(pin.lngLat||pinCoordinates(pin,venue));
+    return point.x>=-margin&&point.y>=-margin&&point.x<=size.width+margin&&point.y<=size.height+margin;
+  }):pins;
+  entry.markers=visiblePins.map((pin,pinIndex)=>{
+    const key=JSON.stringify([activeSeason,pin.lngLat||pinCoordinates(pin,venue),pin.kind,pin.wreathSize,pin.regionIndex,pin.label,pin.venueAnchored,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])]);
+    const old=previous.get(key);
+    if(old){
+      previous.delete(key);
+      const badge=old.getElement().querySelector('.giveaway-pin');
+      const active=pin.posts?.length===1&&pin.posts[0].id===mapSelection.activeId;
+      if(badge){badge.classList.toggle('selected',active);badge.setAttribute('aria-pressed',String(active));badge.classList.toggle('map-pulse',Boolean(active&&entry.lastPulse!==mapSelection.pulse));}
+      old.getElement().style.zIndex=active?'10':pin.posts?.length>1?'5':pin.kind==='live'?'4':pin.kind==='upcoming'?'3':pin.kind==='away'?'2':'1';
+      return old;
+    }
     const wrapper=document.createElement('div');
     wrapper.className='venue-map-pin';
     if(pin.venueAnchored)wrapper.dataset.venueAnchored='true';
@@ -2100,6 +2280,11 @@ function mapPins(entry) {
       number.setAttribute('aria-hidden','true');
       badge.replaceChildren(number);
     }
+    if(pin.posts?.length>1){
+      badge.classList.remove('spring-blossom-cluster','summer-sea-cluster','autumn-acorn-cluster','winter-wreath');
+      badge.classList.add('unified-map-cluster');
+      badge.innerHTML='<span class="map-pin-visual" aria-hidden="true">'+seasonalMapSymbol()+'</span><strong class="unified-cluster-count" aria-hidden="true">'+pin.posts.length+'</strong>';
+    }
     wrapper.append(badge);
     const offset=basketOffsets.get(pinIndex)||(pin.posts?.length===1?offsets.get(pin.posts[0].id):null);
     if(offset){
@@ -2107,15 +2292,22 @@ function mapPins(entry) {
     }
 
     wrapper.style.zIndex=active?'10':pin.posts?.length>1?'5':pin.kind==='live'?'4':pin.kind==='upcoming'?'3':pin.kind==='away'?'2':'1';
-    const draggable=mode==='pick'&&pin.kind==='pick-pin';
+    const draggable=['pick','editor'].includes(mode)&&pin.kind==='pick-pin';
     const marker=new (entry.lib||window.maplibregl).Marker({element:wrapper,draggable}).setLngLat(pin.lngLat||pinCoordinates(pin,venue)).addTo(map);
+    marker.nanumiKey=key;
     if(draggable){
       wrapper.classList.add('draggable-location-pin');
       wrapper.setAttribute('aria-label','선택한 장소 마커. 끌어서 위치를 수정할 수 있어요.');
       marker.on('dragstart',()=>{entry.draggingLocation=true;});
       marker.on('dragend',()=>{
         const point=marker.getLngLat();
-        pickedPoint={x:Math.round(500+(point.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(point.lat-venue.lat)*111320)};
+        const selectedPoint={x:Math.round(500+(point.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(point.lat-venue.lat)*111320)};
+        if(mode==='editor'){
+          Object.assign(formDraft,selectedPoint);
+          const label=app.querySelector('.place-picked'),error=app.querySelector('#post-error-location');
+          if(label)label.textContent='지도 위치를 지정했어요. 핀을 끌거나 지도를 다시 눌러 변경할 수 있어요.';
+          if(error)error.textContent='';
+        }else pickedPoint=selectedPoint;
         entry.draggingLocation=false;
         const confirm=modal.querySelector('[data-action="confirm-pick"]');if(confirm)confirm.disabled=false;
         const hint=modal.querySelector('.pick-help');if(hint)hint.textContent='마커를 끌어 수정했어요. 이 위치로 지정해 주세요.';
@@ -2123,6 +2315,7 @@ function mapPins(entry) {
     }
     return marker;
   });
+  previous.forEach(marker=>marker.remove());
   // Render each marker directly at its own coordinate; no position tween.
   updateMapMarkerScale(entry);
   entry.lastPulse=mapSelection.pulse;
@@ -2288,7 +2481,7 @@ function drawMaps() {
           ...(useMapbox?{style:window.nanumiMapboxConfig.style,accessToken:window.nanumiMapboxConfig.accessToken,attributionControl:false}:{style:activeSeason==='spring'?'./assets/maps/map-spring-style.json?v=20261129-natural-spring':venueMapStyle,transformStyle:styleVenueMap,attributionControl:false}),
           localIdeographFontFamily:false,
           center:mode==='detail'?pinCoordinates(post(),venue):mode==='pick'&&pickedPoint?pinCoordinates(pickedPoint,venue):mode==='editor'&&Number.isFinite(formDraft?.x)?pinCoordinates(formDraft,venue):camera?.center||(mode==='full'?pinCoordinates({x:425,y:390},venue):venueCenter(venue)),
-          zoom:picking?17:mode==='detail'?16:camera?.zoom||(mode==='full'&&mapAllConcerts?10.8:initialMapZoom),interactive:mode!=='detail'&&mode!=='editor',
+          zoom:picking?17:mode==='detail'?16:camera?.zoom||(mode==='full'&&mapAllConcerts?10.8:initialMapZoom),interactive:mode!=='detail',
           minZoom:picking?2:4,maxZoom:22,dragRotate:false,pitchWithRotate:false,touchPitch:false});
         map.touchZoomRotate.disableRotation();
         entry={node,mode,venue,map,lib,markers:[],lastPulse:mapSelection.pulse};
@@ -2322,7 +2515,7 @@ function drawMaps() {
           map.on('dragstart',showOtherMarkers);
           map.on('movestart',event=>{if(event.originalEvent)showOtherMarkers();});
           node.addEventListener('wheel',showOtherMarkers,{passive:true});
-          map.on('move',()=>updateVisibleMapCount(entry));
+          // Counts are refreshed by mapPins on moveend, rather than scanning every animation frame.
           node.addEventListener('wheel',event=>{
             if(event.deltaY<=0)return;
             entry.gatherViewport=true;entry.groupOpenedByUser=false;entry.venueGroupIds=null;mapSelection.collapse();
@@ -2353,7 +2546,7 @@ function drawMaps() {
           if(target?.closest?.('.venue-map-pin,.giveaway-pin,.map-dock,.map-group-navigation,.map-card-close,.controls,.maplibregl-ctrl'))return;
           hideMapGiveaways();saveCurrentView();
         });
-        if(mode==='pick'){
+        if(picking){
           const choose=lngLat=>{
             if(mode==='editor'){
               Object.assign(formDraft,{x:Math.round(500+(lngLat.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(lngLat.lat-venue.lat)*111320)});
@@ -2403,8 +2596,10 @@ function expandMapGroup(ids){
   mapSelection.expand(members);
   mapSelection.activeId=null;
   selected=[];
-  render();
+  app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(node=>node.remove());
+  if(entry)mapPins(entry);
   focusExpandedGroup(members);
+  saveCurrentView();
 }
 function selectMapPost(id,{expand=null}={}){
   const visible=new Set(mapPosts('full').map(p=>p.id));
@@ -2458,8 +2653,9 @@ function focusExpandedGroup(ids,maxZoom=21){
   clearTimeout(entry.groupCameraTimer);
   entry.groupCameraTimer=setTimeout(()=>{entry.groupCameraMoving=false;},400);
   const bounds=[[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]];
-  const camera=entry.map.cameraForBounds(bounds,{padding:45,maxZoom:18});
-  entry.map.easeTo({...camera,zoom:Math.min(20,Math.max(14.5,entry.map.getZoom()+.8,camera?.zoom||14.5)),padding:{top:40,bottom:45,left:40,right:40},duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
+  const camera=entry.map.cameraForBounds(bounds,{padding:45,maxZoom:Math.min(18,maxZoom)});
+  // Expand in place: never recenter on a different point or rebuild the map.
+  entry.map.easeTo({center:entry.map.getCenter(),zoom:Math.max(entry.map.getZoom(),Math.min(maxZoom,20,Math.max(entry.map.getZoom()+.8,camera?.zoom||entry.map.getZoom()))),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
 }
 function setZoom(target,delta){
   if(['spring','summer','autumn','winter'].includes(activeSeason)){
@@ -2476,15 +2672,27 @@ function focusMap(point,zoom) {
   const entry=liveMaps.get('full');
   if(entry)entry.map.easeTo({center:pinCoordinates(point,entry.venue),zoom:zoom??entry.map.getZoom()});
 }
+function positionPostDateCalendar(){
+  if(!modal.open||!modal.classList.contains('post-date-sheet'))return;
+  const field=app.querySelector('.post-date-open');if(!field)return;
+  const anchor=field.getBoundingClientRect(),sheet=modal.getBoundingClientRect(),canvas=app.getBoundingClientRect();
+  const left=Math.max(Math.max(16,canvas.left+8),Math.min(anchor.left,Math.min(innerWidth-16,canvas.right-8)-sheet.width));
+  const below=anchor.bottom+6,above=anchor.top-sheet.height-6;
+  const top=below+sheet.height<=innerHeight-12?below:above>=12?above:Math.max(12,Math.min(below,innerHeight-sheet.height-12));
+  modal.style.setProperty('--post-date-left',left+'px');modal.style.setProperty('--post-date-top',top+'px');
+}
+window.addEventListener('resize',positionPostDateCalendar);
 function showModal(title,body) {
   modal.classList.toggle('email-verification-dialog',title==='이메일 인증 완료');
   modal.classList.toggle('season-theme-dialog',title==='계절 테마');
+  modal.classList.toggle('post-time-sheet',title==='시작 시간 선택'||title==='종료 시간 선택');
+  modal.classList.toggle('post-date-sheet',title==='나눔 날짜 선택');
   modal.classList.toggle('location-pick-dialog',title==='장소 선택');
   modal.classList.toggle('concert-choice-dialog',title==='공연 회차 선택'||title==='아티스트 선택');
   modal.classList.toggle('post-artist-dialog',title==='아티스트 선택');
   modal.classList.toggle('artist-search-dialog',title==='아티스트 찾기');
   modal.classList.toggle('map-place-sheet',title==='이 장소 나눔 전체보기');
-  modal.innerHTML='<div class="row between section-heading"><h2>'+title+'</h2>'+button('닫기','close')+'</div>'+body;
+  modal.innerHTML='<div class="row between section-heading"><h2>'+title+'</h2>'+((modal.classList.contains('post-time-sheet')||modal.classList.contains('post-date-sheet'))?'<button type="button" class="time-sheet-close" data-action="close" aria-label="닫기"><span aria-hidden="true">×</span></button>':button('닫기','close'))+'</div>'+body;
   modal.showModal();
   drawMaps();
 }
@@ -2722,16 +2930,25 @@ function nanumiBackendUrl(input){
  return input;
 }
 async function initializeAuth() {
-// Auth can continue for this tab if Safari cannot persist a session.
+// Read the latest persisted token: other tabs may already have rotated it.
 const authSessionMemory=new Map();
+const authSessionVolatile=new Set();
 const authSessionStorage={
- getItem(key){if(authSessionMemory.has(key))return authSessionMemory.get(key);try{return localStorage.getItem(key);}catch{return null;}},
- setItem(key,value){authSessionMemory.set(key,value);try{localStorage.setItem(key,value);}catch(problem){if(!['QuotaExceededError','SecurityError'].includes(problem?.name)&&problem?.code!==22&&problem?.code!==1014)throw problem;}},
- removeItem(key){authSessionMemory.delete(key);try{localStorage.removeItem(key);}catch{}}
+ getItem(key){
+   if(authSessionVolatile.has(key))return authSessionMemory.get(key)??null;
+   try{const value=localStorage.getItem(key);if(value===null)authSessionMemory.delete(key);else authSessionMemory.set(key,value);return value;}
+   catch{return authSessionMemory.get(key)??null;}
+ },
+ setItem(key,value){
+   authSessionMemory.set(key,value);
+   try{localStorage.setItem(key,value);authSessionVolatile.delete(key);}
+   catch(problem){if(!['QuotaExceededError','SecurityError'].includes(problem?.name)&&problem?.code!==22&&problem?.code!==1014)throw problem;authSessionVolatile.add(key);}
+ },
+ removeItem(key){authSessionMemory.delete(key);authSessionVolatile.delete(key);try{localStorage.removeItem(key);}catch{}}
 };
 
   clearLocalAuthSession=()=>{
-    authSessionMemory.clear();
+    authSessionMemory.clear();authSessionVolatile.clear();
     const project=new URL(authConfig.url).hostname.split('.')[0];
     for(const suffix of ['','-code-verifier','-user']){try{localStorage.removeItem('sb-'+project+'-auth-token'+suffix);}catch{}}
   };
@@ -2745,7 +2962,7 @@ const authSessionStorage={
     }
     const createClient=window.supabase?.createClient;
     if(!createClient)throw new Error('인증 연결 파일을 불러오지 못했어요. 페이지를 다시 열어 주세요.');
-    authClient = createClient(authConfig.url, authConfig.publishableKey, {auth:{flowType:'pkce',storage:authSessionStorage},global:{fetch:async(input,options={})=>{const controller=new AbortController();const abort=()=>controller.abort();options.signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,12000);try{return await fetch(nanumiBackendUrl(input),{...options,signal:controller.signal});}finally{clearTimeout(timer);options.signal?.removeEventListener('abort',abort);}}}});
+    authClient = createClient(authConfig.url, authConfig.publishableKey, {auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:authSessionStorage},global:{fetch:async(input,options={})=>{const controller=new AbortController();const abort=()=>controller.abort();options.signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,12000);try{const target=nanumiBackendUrl(input);const response=await fetch(target,{...options,signal:controller.signal});if(!response.ok)console.warn('Nanumi backend response',new URL(typeof target==='string'?target:target.url,location.href).pathname,response.status);return response;}catch(problem){console.warn('Nanumi backend connection',problem?.name||'Error');throw problem;}finally{clearTimeout(timer);options.signal?.removeEventListener('abort',abort);}}}});
     authClient.auth.onAuthStateChange((event,session)=>{
       if(['SIGNED_IN','TOKEN_REFRESHED'].includes(event))setTimeout(()=>showEmailVerificationComplete(session),0);
       if(event==='PASSWORD_RECOVERY')setTimeout(()=>openPasswordReset(),0);
@@ -2760,8 +2977,14 @@ const authSessionStorage={
     };
     window.addEventListener('focus',()=>{void recheckVerification();});
     document.addEventListener('visibilitychange',()=>{void recheckVerification();});
-    const {data, error} = await loginStepTimeout(authClient.auth.getSession(),14000,'저장된 로그인 세션 확인이 지연되고 있어요.');
+    let {data, error} = await loginStepTimeout(authClient.auth.getSession(),14000,'저장된 로그인 세션 확인이 지연되고 있어요.');
     if(error) throw error;
+    // Replace legacy tokens containing inline profile images before sending headers.
+    if(data.session?.access_token?.length>8192){
+      const refreshed=await loginStepTimeout(authClient.auth.refreshSession(),14000,'저장된 로그인 정보를 갱신하고 있어요. 잠시 후 다시 시도해 주세요.');
+      if(refreshed.error)throw refreshed.error;
+      data=refreshed.data;
+    }
     if(logoutRequested)return;
     authUserId=data.session?.user?.id||null;
     void loginStepTimeout(loadArtistCatalog(),10000,'아티스트 목록 조회 지연').catch(()=>{});
@@ -2970,12 +3193,23 @@ document.addEventListener('click',async e=>{
     case 'tab': if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map')mapCardRequested=false;if(arg==='map'&&screen!=='map'&&screen!=='detail'){if(screen==='home')mapAllConcerts=!concert;selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&feedStore&&concert){try{await loadMapFeed();}catch{flash('지도를 새로 불러오지 못했어요.');}}move(arg);if(arg==='map')fitAllMapGiveaways();break;
     case 'auth-prompt-login':closeModal();move('login');break;
     case 'browse':sessionStorage.removeItem('nanumi-mock-social-user');user='';authReturn={screen:'home',current:0};move('home');break;
+    case 'profile-photo-delete':{
+      if(profileSaving||!profileDraft)break;
+      const form=app.querySelector('[data-form="profile-settings"]');
+      profileDraft.nickname=form?.elements.profileNickname.value??profileDraft.nickname;
+      profileDraft.photo='';profileDraft.file=null;profileDraft.photoRemoved=true;render();break;
+    }
     case 'profile-settings':if(!requireUser({screen:'my',current})){profileDraft={...memberProfile()};move('profileSettings');}break;
     case 'select-season':
       if(!Object.hasOwn(seasonNames,arg))break;
       if(activeSeason===arg)break;
       activeSeason=arg;write('season-theme',arg);applySeasonTheme();render();
-      showModal('계절 테마',seasonThemeCards());
+      // Keep the existing ornament nodes and their animation timelines alive.
+      modal.querySelectorAll('.season-theme-card').forEach(card=>{
+        const selected=card.dataset.action==='select-season:'+arg;
+        card.setAttribute('aria-pressed',String(selected));
+        const status=card.querySelector('.season-status');if(status)status.textContent=selected?'✓ 적용 중':'';
+      });
       break;
     case 'season-theme':
       showModal('계절 테마',seasonThemeCards());break;
@@ -3259,12 +3493,29 @@ document.addEventListener('click',async e=>{
       returnAfterAuth();
       break;
     }
+    case 'post-date-open':{
+      const form=app.querySelector('[data-form="post"]'),field=form?.elements.date;if(!field||!window.NanumiDateCalendar)break;
+      showModal('나눔 날짜 선택','<div class="post-date-calendar"></div>');
+      const dispose=window.NanumiDateCalendar.mount(modal.querySelector('.post-date-calendar'),field.value,value=>{field.value=value;const display=form.querySelector('.post-date-open');if(display)display.value=value;field.dispatchEvent(new Event('change',{bubbles:true}));saveDraft(form);dispose();closeModal();display?.focus();});positionPostDateCalendar();break;
+    }
+    case 'post-time-open':{
+      if(!['startTime','endTime'].includes(arg))break;
+      const form=app.querySelector('[data-form="post"]'),field=form?.elements[arg];if(!field||!window.NanumiTimeWheel)break;
+      showModal((arg==='startTime'?'시작':'종료')+' 시간 선택',window.NanumiTimeWheel.render());
+      window.NanumiTimeWheel.mount(modal,field.value,value=>{field.value=value;const display=form.querySelector('[data-action="post-time-open:'+arg+'"]');if(display)display.value=window.NanumiTimeWheel.format(value);field.dispatchEvent(new Event('change',{bubbles:true}));saveDraft(form);closeModal();display?.focus();});break;
+    }
     case 'post-preview':showPostPreview();break;
     case 'post-draft-save':await saveTemporaryPost();break;
     case 'post-draft-load':await loadTemporaryPost();break;
+    case 'post-draft-select':{
+      const saved=temporaryPostList[Number(arg)];
+      if(!saved||!user||saved.owner!==postDraftOwner())break;
+      pendingPostDraft=saved;
+      showModal('임시저장을 불러올까요?','<p>현재 작성 중인 내용을 선택한 임시저장 글로 바꿔요.</p><div class="stack">'+button('불러오기','post-draft-restore','primary')+button('계속 작성','close','soft')+'</div>');break;
+    }
     case 'post-draft-restore':{
       if(pendingPostDraft?.owner!==postDraftOwner()||!user)break;
-      formDraft=pendingPostDraft.draft;pendingPostDraft=null;
+      formDraft={...pendingPostDraft.draft,_draftKey:pendingPostDraft.key};pendingPostDraft=null;temporaryPostList=[];
       closeModal();render();flash('저장한 작성 내용을 불러왔어요.');break;
     }
     case 'post-publish':{
@@ -3276,7 +3527,16 @@ document.addEventListener('click',async e=>{
     case 'register':formDraft=null;if(requireUser({screen:'form',current:0}))break;if(!sharingFan()){showModal('나눔하는 팬으로 참여하기','<p>나눔을 등록하려면 나눔하는 팬으로 변경해주세요.</p>'+button('역할 변경하기','role-settings','primary'));break;}
       showModal('나눔 등록','<div class="stack register-methods">'+button((activeSeason==='winter'?icon('gift'):'<img class="register-write-icon" src="assets/svg/ui-write-season.svg" alt="" aria-hidden="true">')+' 직접 글 작성','register-direct','primary')+button('Threads 글 불러오기','register-threads','soft')+'</div>');break;
     case 'register-direct':if(user&&sharingFan()){closeModal();startForm();}break;
-    case 'register-threads':if(user&&sharingFan())showModal('Threads 글 불러오기','<form class="form" data-form="threads-import"><label>게시글 내용<textarea name="body" rows="6" required maxlength="3000" placeholder="나눔할 Threads 글의 내용을 붙여넣어주세요."></textarea></label><p class="helper">현재는 내용 붙여넣기로 가져와요. Threads API 계정 연결은 준비 중이에요. 장소·시간·수량을 확인해 주세요.</p><p class="error" role="alert"></p><button class="btn primary">이 내용으로 나눔 작성</button></form>');break;
+    case 'register-threads':if(user&&sharingFan())await openOwnThreads();break;
+    case 'own-threads-more':if(user&&sharingFan())await openOwnThreads(true);break;
+    case 'own-threads-connect':{
+      try{const result=await ownThreadsRequest('connect','POST');const url=new URL(result.url);if(url.protocol!=='https:'||url.hostname!=='threads.net')throw Error('Threads 연결 주소를 확인하지 못했어요.');location.assign(url.href);}catch(error){showModal('내 Threads 연결','<p role="status">'+esc(error.message)+'</p>');}break;
+    }
+    case 'own-threads-select':{
+      const p=ownThreadsOwner===authUserId&&ownThreadsPosts[Number(arg)];if(!p||!user||!sharingFan())break;
+      closeModal();startForm();formDraft.source='threads';formDraft.name=p.text.split('\n')[0].slice(0,70)||'Threads 나눔';formDraft.description=(p.text+'\n\nThreads 원문: '+threadsPermalink(p.url)).slice(0,5000);render();break;
+    }
+    case 'threads-paste':if(user&&sharingFan())showModal('Threads 글 붙여넣기','<form class="form" data-form="threads-import"><label>게시글 내용<textarea name="body" rows="6" required maxlength="3000" placeholder="내 Threads 나눔글 내용을 붙여넣어주세요."></textarea></label><p class="helper">공연 회차·장소·시간·수량을 확인해 주세요.</p><p class="error" role="alert"></p><button class="btn primary">이 내용으로 나눔 작성</button></form>');break;
     case 'role-settings':closeModal();registration={...memberProfile(),terms:true,privacy:true,editRole:true};move('joinRole');break;
     case 'form-back':if(app.querySelector('[data-form="post"]'))saveDraft(app.querySelector('[data-form="post"]'));if(formDraft?.name||formDraft?.photos?.length){showModal('작성을 마칠까요?','<p>작성하던 내용은 이 창에서 이어서 수정할 수 있어요.</p><div class="stack">'+button('계속 작성','close','primary')+button('작성 취소','post-exit','soft')+'</div>');}else move(formDraft.id?'detail':'home');break;
     case 'post-exit':closeModal();move(formDraft.id?'detail':'home');break;
@@ -3300,7 +3560,7 @@ document.addEventListener('click',async e=>{
     case 'community-concert-pick':{
       const matching=events.filter(e=>communityArtist==='전체'||e.artist===communityArtist);
       const option=['',...matching.map(e=>e.id)][Number(arg)];if(option===undefined)break;
-      communityConcert=option;render();break;
+      communityConcert=option;if(option)await loadThreads(option);else render();break;
     }
     case 'community-threads':move('communityThreads');break;
     case 'load-threads':threadsError=false;await loadThreads(communityConcert);break;
@@ -3317,9 +3577,11 @@ document.addEventListener('click',async e=>{
       const form=app.querySelector('[data-form="post"]');if(!form)break;
       form.elements.artist.value=arg;
       form.querySelector('.post-artist-open-label').textContent=artistLabel(arg);
-      closeModal();
+      form.querySelector('.post-artist-search-hint')?.remove();
+
       form.elements.artist.dispatchEvent(new Event('change',{bubbles:true}));
       form.querySelector('#post-error-artist').textContent='';
+      postArtistDialogResults();
       break;
     }
     case 'post-complete-detail':previous={screen:'home',current:0};move('detail');break;
@@ -3607,7 +3869,7 @@ document.addEventListener('change',async e=>{
     const file=e.target.files?.[0];if(!file)return;
     profileDraft.nickname=e.target.form.elements.profileNickname.value;
     if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>2*1024*1024){flash('JPG·PNG·WebP·GIF 사진을 2MB 이하로 선택해 주세요.');e.target.value='';return;}
-    const key=user;profileDraft.file=file;
+    const key=user;profileDraft.file=file;profileDraft.photoRemoved=false;
     profileDraft.photo=await fileData(file);
     if(user===key&&screen==='profileSettings')render();
     return;
@@ -3659,11 +3921,12 @@ document.addEventListener('submit',async e=>{
     const name=String(data.get('profileNickname')||'').trim(),key=user,submit=form.querySelector('[type="submit"]');
     profileSaving=true;submit.disabled=true;submit.textContent='저장 중…';
     try{
-      await checkNickname(name);
+      if(!validNickname(name))throw new Error('닉네임은 한글·영문·숫자·밑줄 2~12자로 입력해주세요.');
+      if(demoAuth||isMockSocialUser())await checkNickname(name);
       let profile;
       if(demoAuth||isMockSocialUser())profile={...memberProfile(),nickname:name,photo:profileDraft.photo||''};
       else{
-        const row=await new window.NanumiAccount(authClient).saveProfile({nickname:name,file:profileDraft.file,currentPhoto:memberProfile()?.photo||''});
+        const row=await new window.NanumiAccount(authClient).saveProfile({nickname:name,file:profileDraft.file,currentPhoto:profileDraft.photoRemoved?'':memberProfile()?.photo||''});
         profile={nickname:row.nickname,photo:row.photo_url,role:row.role,marketing:row.marketing,completed:true};
       }
       if(user!==key)return;
@@ -4044,3 +4307,5 @@ document.addEventListener('submit',async event=>{
  }else{const session=await authClient.auth.getSession();if(!session.data.session)throw Error('유효한 재설정 링크로 다시 접속해 주세요.');const account=session.data.session.user;if(!account.identities?.some(identity=>identity.provider==='email'))throw Error('소셜 로그인 전용 계정은 카카오·구글에서 비밀번호를 변경해 주세요.');const result=await authClient.auth.updateUser({password:String(data.get('password'))});if(result.error)throw result.error;await authClient.auth.signOut();history.replaceState({},'',location.pathname);closeModal();move('email-login');flash('비밀번호가 변경됐어요. 새 비밀번호로 로그인해 주세요.');}
  }catch(problem){error.textContent=problem.status===429?'요청이 많아요. 잠시 후 다시 시도해 주세요.':problem.message||'인증 요청에 실패했어요. 다시 시도해 주세요.';}finally{recoverySubmitting=false;submit.disabled=false;}
 });
+
+document.addEventListener('keydown',event=>{if(event.target.matches?.('.post-time-open,.post-date-open')&&['Enter',' '].includes(event.key)){event.preventDefault();event.target.click();}});
