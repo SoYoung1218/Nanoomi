@@ -1162,7 +1162,7 @@ function loginSeasonScene(){
  const acorn='<svg viewBox="0 0 24 28"><path d="M5 11q0 12 7 15 7-3 7-15" fill="#C97642"/><path d="M3 12Q2 4 12 5q10-1 9 7Z" fill="#8B603E"/><path d="M12 5V1" stroke="#8B603E" stroke-width="2"/></svg>';
  const leaf='<svg viewBox="0 0 24 28"><path d="M3 24Q-1 4 21 2q4 19-18 22" fill="#C97642"/><path d="M3 26 18 7" stroke="#8B603E" fill="none"/></svg>';
  const snow='<svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7m-13-4 4 4 4-4m-8 18 4-4 4 4" stroke="#FFFCF5" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
- const shell='<img src="assets/svg/interest-summer-shell.svg" alt="">';
+ const shell='<svg viewBox="0 0 26 24"><path d="M13 22C6 18-1 13 3 9q2-4 5-2 0-6 5-6t5 6q4-2 5 2c4 5-3 10-10 13Z" fill="#D9EDF1" stroke="#6BB6CC" stroke-width="1.3"/><path d="M13 20V5m-2 15L7 9m8 11 4-11" stroke="#6BB6CC" stroke-width=".9" fill="none"/></svg>';
  const tree='<svg viewBox="0 0 48 35"><path d="M0 31q12-9 24 0t24 0v4H0" fill="#FFFCF5"/><path d="m34 3-7 10h4l-9 12h24l-9-12h4Z" fill="#01422B"/><path d="M33 25v7h3v-7" fill="#8B603E"/></svg>';
  const props={spring:butterfly,summer:shell+'<span class="login-small-wave"></span>',autumn:acorn+acorn,winter:tree};
  if(activeSeason!=='spring')return {accessory:'',decor:'<span class="login-season-props" aria-hidden="true">'+props[activeSeason]+'</span>'};
