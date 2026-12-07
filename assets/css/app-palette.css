@@ -5799,3 +5799,7 @@ html[data-season] #app .profile-nickname-row [data-action="profile-nickname-chec
 html[data-season] #app [data-form="profile-settings"] .profile-nickname-row [data-action="profile-nickname-check"]{background:var(--sharing-tab-bg);color:var(--sharing-ink);border:1px solid var(--sharing-outline);padding-inline:17px}
 html[data-season] #app [data-form="profile-settings"]>button[type=submit]{background:var(--sharing-ink);border-color:var(--sharing-ink);color:#FFFFFF}
 html[data-season] #app [data-form="profile-settings"] .profile-nickname-row input:focus{outline-color:var(--sharing-ink);border-color:var(--sharing-ink)}
+
+/* Keep a concert subtitle together when it moves onto the next ticket line. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{display:block!important;white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-height:none!important;height:auto!important;overflow:visible!important;text-overflow:clip!important;word-break:normal;overflow-wrap:break-word;line-height:1.35!important}
+html:root[data-season] body #app .home-main .ticket-title .ticket-title-subtitle{display:inline-block;max-width:100%;vertical-align:top;white-space:normal;word-break:normal;overflow-wrap:break-word}

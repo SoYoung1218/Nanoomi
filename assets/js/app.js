@@ -20,7 +20,14 @@ const glyph = {
   location:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
 };
 const icon = (name) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+glyph[name]+(name==='refreshHome'&&activeSeason==='spring'&&!['home','detail','wishes','map','mine'].includes(screen)?'<path d="M18 3c4-2 6 0 5 3-4 1-6 0-5-3Z" fill="#E7A6B5" stroke="#9B435C" stroke-width=".6"/>':'')+'</svg>';
-const brandIcon = (name,active=false) => '<img class="brand-ui-icon" src="assets/svg/ui-'+(activeSeason!=='winter'&&['home','map','my','heart'].includes(name)?activeSeason+'-':'')+name+(active&&['home','map','my','heart'].includes(name)?'-active':'')+'.svg?v=20261203-static-summer-heart-shine" alt="" aria-hidden="true" width="24" height="24" draggable="false">';
+const brandIcon = (name,active=false) => {
+  const seasonal=['home','map','my','heart'].includes(name);
+  const prefix=seasonal&&activeSeason!=='winter'?activeSeason+'-':'';
+  const suffix=seasonal&&active?'-active':'';
+  const file=activeSeason==='summer'&&screen==='home'&&name==='map'
+    ?'home-summer-shell.svg':'ui-'+prefix+name+suffix+'.svg?v=20261203-static-summer-heart-shine';
+  return '<img class="brand-ui-icon" src="assets/svg/'+file+'" alt="" aria-hidden="true" width="24" height="24" draggable="false">';
+};
 const passwordEye = shown => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(shown?'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M3 3l18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a21 21 0 0 1-3.1 3.9M6.1 6.1A22 22 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 5.3-1.4M10 10a3 3 0 0 0 4 4"/>')+'</svg>';
 const passwordToggle = name => '<button type="button" class="password-toggle" data-action="password-visibility:'+name+'" aria-label="'+(name==='passwordConfirm'?'비밀번호 확인':'비밀번호')+' 보기" aria-pressed="false">'+passwordEye(false)+'</button>';
 const esc = (value='') => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -624,6 +631,12 @@ const ticketFontsReady=Promise.allSettled([
   document.documentElement.classList.add('ticket-fonts-ready');
   requestAnimationFrame(fitTicketArtistNames);
 });
+function ticketTitleText(name){
+  const title=String(name||'');
+  const parts=title.match(/^(.*?\S)\s+([‘“「『〈《\[<'"][\s\S]+[’”」』〉》\]>'"])\s*$/);
+  if(!parts)return esc(title);
+  return '<span class="ticket-title-main">'+esc(parts[1])+'</span> <span class="ticket-title-subtitle">'+esc(parts[2])+'</span>';
+}
 function fitTicketArtistNames(){
   app.querySelectorAll('.ticket-stub .ticket-artist').forEach(label=>{
     const baseSize=homeAgency&&!artist?18:15;
@@ -650,7 +663,7 @@ function concertTicket(e){
   const stubName=candidate?(homeAgency==='하이브'?'HYBE':homeAgency):artistLabel(e.artist);
   const stubRound=candidate?'아티스트를\n골라주세요':e.round;
   return '<section class="home-concert-group"><button type="button" class="concert-ticket'+(candidate||artist?' ticket-has-selection':'')+'" data-ticket-signature="'+esc(e.id+'|'+e.date+'|'+e.round)+'" data-action="concert" aria-label="선택한 공연 '+esc(e.name+' · '+e.date+' · '+e.round)+' · 공연 회차 변경">'
-    +'<span class="ticket-main"><span class="ticket-butterfly" aria-hidden="true"><svg viewBox="0 0 30 26"><g class="butterfly-wing-left"><path d="M15 10C-2-9-3 14 12 13-1 27 17 27 15 10Z" fill="#9B435C"/></g><g class="butterfly-wing-right"><path d="M15 10C32-9 33 14 18 13 31 27 13 27 15 10Z" fill="#9B435C"/></g><path d="M15 7v16m0-15-3-4m3 4 3-4" fill="none" stroke="#9B435C" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="ticket-season-art" aria-hidden="true"><i></i><i></i><i></i><i></i>'+(activeSeason==='summer'?'<span class="ticket-summer-sun"></span><span class="ticket-summer-cloud ticket-summer-cloud-one"></span><span class="ticket-summer-cloud ticket-summer-cloud-two"></span>':'')+'</span><span class="ticket-characters"></span><span class="ticket-beach-dogs" aria-hidden="true"><img src="assets/svg/ticket-summer-dog-one.svg" alt=""><img src="assets/svg/ticket-summer-dog-two.svg" alt=""></span><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="assets/svg/ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-schedule-line"><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span>'+(e.venue?'<span class="ticket-venue">'+esc(e.venue)+'</span>':'')+'</span></span>'
+    +'<span class="ticket-main"><span class="ticket-butterfly" aria-hidden="true"><svg viewBox="0 0 30 26"><g class="butterfly-wing-left"><path d="M15 10C-2-9-3 14 12 13-1 27 17 27 15 10Z" fill="#9B435C"/></g><g class="butterfly-wing-right"><path d="M15 10C32-9 33 14 18 13 31 27 13 27 15 10Z" fill="#9B435C"/></g><path d="M15 7v16m0-15-3-4m3 4 3-4" fill="none" stroke="#9B435C" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="ticket-season-art" aria-hidden="true"><i></i><i></i><i></i><i></i>'+(activeSeason==='summer'?'<span class="ticket-summer-sun"></span><span class="ticket-summer-cloud ticket-summer-cloud-one"></span><span class="ticket-summer-cloud ticket-summer-cloud-two"></span>':'')+'</span><span class="ticket-characters"></span><span class="ticket-beach-dogs" aria-hidden="true"><img src="assets/svg/ticket-summer-dog-one.svg" alt=""><img src="assets/svg/ticket-summer-dog-two.svg" alt=""></span><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="assets/svg/ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+ticketTitleText(e.name)+'</strong><span class="ticket-schedule-line"><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span>'+(e.venue?'<span class="ticket-venue">'+esc(e.venue)+'</span>':'')+'</span></span>'
     +'<span class="ticket-stub"><span class="ticket-artist">'+esc(stubName)+'</span><strong class="ticket-round'+(candidate?' ticket-stage-hint':'')+'" data-ticket-round>'+esc(stubRound).replace(/\n/g,'<br>').replace(/\d+/g,number=>'<span class="ticket-round-number">'+number+'</span>')+'</strong>'+(candidate?'':'<span class="ticket-change" data-action="concert">회차 변경 '+icon('right')+'</span>')+'</span></button>'
     +'</section>';
 }
