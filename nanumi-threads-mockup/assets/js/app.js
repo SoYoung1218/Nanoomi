@@ -19,7 +19,7 @@ const glyph = {
   refreshHome:'<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 9a9 9 0 0 1 16.4-2L22 10M22 5v5h-5M20.6 15a9 9 0 0 1-16.4 2L2 14M2 19v-5h5"/></g>',
   location:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
 };
-const icon = (name) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+glyph[name]+(name==='refreshHome'&&activeSeason==='spring'&&!['home','detail','wishes','map'].includes(screen)?'<path d="M18 3c4-2 6 0 5 3-4 1-6 0-5-3Z" fill="#E7A6B5" stroke="#9B435C" stroke-width=".6"/>':'')+'</svg>';
+const icon = (name) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+glyph[name]+(name==='refreshHome'&&activeSeason==='spring'&&!['home','detail','wishes','map','mine'].includes(screen)?'<path d="M18 3c4-2 6 0 5 3-4 1-6 0-5-3Z" fill="#E7A6B5" stroke="#9B435C" stroke-width=".6"/>':'')+'</svg>';
 const brandIcon = (name,active=false) => '<img class="brand-ui-icon" src="assets/svg/ui-'+(activeSeason!=='winter'&&['home','map','my','heart'].includes(name)?activeSeason+'-':'')+name+(active&&['home','map','my','heart'].includes(name)?'-active':'')+'.svg?v=20261203-static-summer-heart-shine" alt="" aria-hidden="true" width="24" height="24" draggable="false">';
 const passwordEye = shown => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(shown?'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M3 3l18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a21 21 0 0 1-3.1 3.9M6.1 6.1A22 22 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 5.3-1.4M10 10a3 3 0 0 0 4 4"/>')+'</svg>';
 const passwordToggle = name => '<button type="button" class="password-toggle" data-action="password-visibility:'+name+'" aria-label="'+(name==='passwordConfirm'?'비밀번호 확인':'비밀번호')+' 보기" aria-pressed="false">'+passwordEye(false)+'</button>';
@@ -118,17 +118,20 @@ for(const entry of currentArtistCatalog?.artists||[])artistSearchAliases.set(ent
 function matchesArtistSearch(name,query) {
   return [name,artistLabel(name),...(artistSearchAliases.get(name)??[])].some(label=>normalizeArtistSearch(label).includes(query));
 }
-const agencyName = name => name==='하이브(HYBE)' ? '하이브' : name.replace(/^(SM|JYP|YG)엔터테인먼트$/, '$1');
-let events=read('catalog-events',defaultEvents);
+const agencyName = name => /^(HYBE|하이브(?:\(HYBE\))?)$/i.test(name) ? '하이브' : name.replace(/^(SM|JYP|YG)엔터테인먼트$/, '$1');
+const allowedAgencies=['JYP','하이브','SM','YG'];
+const isAllowedAgency=name=>allowedAgencies.includes(agencyName(name||''));
+const isSelectableConcert=e=>artists.some(([name,company])=>name===e.artist&&isAllowedAgency(company));
+let events=window.NanumiConcertSchedule?.merge(read('catalog-events',defaultEvents))||read('catalog-events',defaultEvents);
 const artistCatalog = new Map(defaultArtists.map(([name,company])=>[name.toLowerCase(),[name,company]]));
 for (const [name,company] of read('catalog-artists',[])) {
   const key=name.toLowerCase();
   if (!currentArtistCatalog&&!artistCatalog.has(key)) artistCatalog.set(key,[name,agencyName(company)]);
 }
-let artists=[...artistCatalog.values()];
-const selectableAgencies = agencyGroups.map(([company])=>company);
-let agencies=[...new Set([...selectableAgencies,
-  ...read('catalog-agencies',[]).map(agencyName), ...artists.map(([,company])=>company)])];
+let artists=[...artistCatalog.values()].filter(([,company])=>isAllowedAgency(company));
+for(const show of window.NanumiConcertSchedule?.rows||[]){if(isAllowedAgency(show.agency)&&!artists.some(([name])=>name===show.artist))artists.push([show.artist,agencyName(show.agency)]);}
+const selectableAgencies = [...allowedAgencies];
+let agencies=[...allowedAgencies];
 let threadsPosts=read('threads-posts',[]);
 let threadsError=false;
 const threadsSearch=new Map();
@@ -254,7 +257,7 @@ const homePageSize=5;
 let feedReady=false,feedLoading=false,feedTotal=0,feedRows=[],feedEpoch=0,feedError='',feedTodayCount=0;
 let feedChannel,feedStore=null,feedObserver,feedCursor=null,feedMore=false,feedAppendError='',wishBusy=new Set(),wishPending=new Map(),wishRevision=0;
 const wishMotion=new window.NanumiWishMotion({onEnd:updateWishControls});
-const event = () => events.find(e=>e.id===concert);
+const event = () => events.find(e=>e.id===concert&&!e.archived);
 const post = () => posts.find(p=>p.id===current);
 const own = p => Boolean(user && (p?.owner===user||authUserId&&p?.owner===authUserId));
 const status = (p,now=Date.now()) => p.ended||p.remaining===0||now>=p.end?'ended':now<p.start?'upcoming':p.paused?'away':'live';
@@ -322,13 +325,9 @@ const heading = (title,subtitle='') => '<div class="heading"><h1>'+title+'</h1>'
 const back = (action='back') => '<div class="back">'+button(icon('back')+' 뒤로',action)+'</div>';
 const empty = (label,action='') => '<div class="empty"><img src="assets/images/nanumi-mascot-cutout.png" alt="" width="88" height="96" loading="lazy">'+label+action+'</div>';
 function postPhotoGallery(p){
-  const samplePost=p.mock||(!p.remote&&Number(p.id)>0&&Number(p.id)<100000&&['demo@nanugil.test','myday@nanugil.test'].includes(p.owner));
-  if(samplePost){
-    const goods=[['투명 포토카드','transparent-card'],['스티커','stickers'],['키링','keychain'],['티켓','ticket'],['엽서','postcard'],['배지','badge'],['슬로건','slogan'],['북마크','bookmark'],['메모','memo'],['프레임','frame'],['포스터','poster']];
-    return [{url:'mock-goods/'+(goods.find(([name])=>p.name?.includes(name))?.[1]||'photocard')+'.png',kind:'물품'}];
-  }
-  const gallery=window.NanumiPostEditor.gallery(p).filter(photo=>photo?.url);
-  return gallery;
+  const goods=[['투명 포토카드','transparent-card'],['스티커','stickers'],['키링','keychain'],['티켓','ticket'],['엽서','postcard'],['배지','badge'],['슬로건','slogan'],['북마크','bookmark'],['메모','memo'],['프레임','frame'],['포스터','poster']];
+  const illustration=goods.find(([name])=>p.name?.includes(name))?.[1]||'photocard';
+  return [{url:'mock-goods/'+illustration+'.png',kind:'물품'}];
 }
 const art = p => {
   const photo=postPhotoGallery(p)[0]?.url;
@@ -575,27 +574,26 @@ function banner() {
 }
 function homeArtistList(pinned,groups,selectedArtist,agency=''){
 
-  const fixed=pinned.filter(name=>groups.includes(name)).sort(compareArtistNames),others=groups.filter(name=>!fixed.includes(name));
+  const schedule=window.NanumiConcertSchedule;
+  const compareShows=(a,b)=>(schedule?.firstDate(a,events)??Infinity)-(schedule?.firstDate(b,events)??Infinity)||compareArtistNames(a,b);
+  const fixed=[],others=[...groups].sort(compareShows);
   return '<div class="home-artist-layout'+(!others.length?' only-pinned':'')+'">'+(fixed.length?'<div class="home-fixed-artists filter-rail" role="group" aria-label="'+esc(agency?agency+' 관심 아티스트':'고정한 관심 아티스트')+'" data-filter-rail="pinned-'+esc(agency)+'" data-pinned-artists data-drag-rail>'+fixed.map(name=>homeLogoPill(name,'artist:'+name,selectedArtist===name,true)).join('')+'</div>':'')
-    +(others.length?'<div class="home-artist-scroll filter-rail" role="group" aria-label="아티스트" data-filter-rail="artist" data-drag-rail>'+others.map(name=>homeLogoPill(name,'artist:'+name,selectedArtist===name,false)).join('')+'</div>':'')+'</div>';
+    +(others.length?'<div class="home-artist-scroll filter-rail" role="group" aria-label="아티스트" data-filter-rail="artist" data-drag-rail>'+others.map(name=>homeLogoPill(name,'artist:'+name,selectedArtist===name,pinned.includes(name))).join('')+'</div>':'')+'</div>';
 }
 function homeConcertOptions(){
   const names=new Set(artists.filter(([,company])=>!homeAgency||company===homeAgency).map(([name])=>name));
-  return events.filter(e=>(!artist||e.artist===artist)&&(!homeAgency||names.has(e.artist)));
+  return events.filter(e=>!e.archived&&isSelectableConcert(e)&&(!artist||e.artist===artist)&&(!homeAgency||names.has(e.artist)));
 }
 let ticketCharactersAt=0;
 let lastTornHomeSelection='';
-let autumnAgencyCandidate;
-let autumnAwaitingArtist=false;
-let autumnStubChangedAt=0;
 let autumnTicketEpoch=0;
 function requestHomeTicketTear(){
  if(['spring','summer','autumn','winter'].includes(activeSeason)){
    const epoch=++autumnTicketEpoch;
    window.NanumiTicketTear?.reset();
-   if(!artist)return;
+   if(!homeAgency||!artist||!event())return;
    setTimeout(()=>{
-     if(epoch!==autumnTicketEpoch||!['spring','summer','autumn','winter'].includes(activeSeason)||screen!=='home'||!events.some(e=>e.id===concert&&e.artist===artist))return;
+     if(epoch!==autumnTicketEpoch||!['spring','summer','autumn','winter'].includes(activeSeason)||screen!=='home'||!homeAgency||!artist||!event())return;
      window.NanumiTicketTear?.chosen();render();
 
    },550);
@@ -622,7 +620,7 @@ const ticketFontsReady=Promise.allSettled([
 });
 function fitTicketArtistNames(){
   app.querySelectorAll('.ticket-stub .ticket-artist').forEach(label=>{
-    const baseSize=['spring','summer','autumn','winter'].includes(activeSeason)&&autumnAwaitingArtist?18:15;
+    const baseSize=homeAgency&&!artist?18:15;
     label.style.fontSize=baseSize+'px';
     const available=Math.max(1,label.parentElement.clientWidth-12);
     const measured=label.scrollWidth;
@@ -641,18 +639,18 @@ function seasonalMapSymbol(){
  return '<svg class="season-map-symbol" viewBox="'+(activeSeason==='autumn'?'0 0 40 36':'0 0 36 36')+'" fill="currentColor" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true">'+(shapes[activeSeason]||'')+'</svg>';
 }
 function concertTicket(e){
-  e=e||{id:"unselected",name:"공연을 선택해 주세요",date:"날짜와 회차를 선택해 주세요",venue:"공연 회차 선택에서 확인할 수 있어요",artist:"공연 선택",round:"회차 선택"};
-  const candidate=['spring','summer','autumn','winter'].includes(activeSeason)&&autumnAwaitingArtist&&autumnAgencyCandidate;
-  const stubName=candidate?(autumnAgencyCandidate==='하이브'?'HYBE':autumnAgencyCandidate):artistLabel(e.artist);
+  const candidate=homeAgency&&!artist;
+  e=e||{id:'unselected',name:artist?artistLabel(artist)+' 공연 일정':candidate?'아티스트를 선택해 주세요':'공연을 선택해 주세요',date:artist?'등록된 공연 일정이 아직 없어요':candidate?'선택한 소속사의 아티스트를 골라주세요':'날짜와 회차를 선택해 주세요',venue:'',artist:artist||'공연 선택',round:artist?'일정 없음':'회차 선택'};
+  const stubName=candidate?(homeAgency==='하이브'?'HYBE':homeAgency):artistLabel(e.artist);
   const stubRound=candidate?'아티스트를\n골라주세요':e.round;
   return '<section class="home-concert-group"><button type="button" class="concert-ticket'+(candidate||artist?' ticket-has-selection':'')+'" data-ticket-signature="'+esc(e.id+'|'+e.date+'|'+e.round)+'" data-action="concert" aria-label="선택한 공연 '+esc(e.name+' · '+e.date+' · '+e.round)+' · 공연 회차 변경">'
-    +'<span class="ticket-main"><span class="ticket-butterfly" aria-hidden="true"><svg viewBox="0 0 30 26"><g class="butterfly-wing-left"><path d="M15 10C-2-9-3 14 12 13-1 27 17 27 15 10Z" fill="#9B435C"/></g><g class="butterfly-wing-right"><path d="M15 10C32-9 33 14 18 13 31 27 13 27 15 10Z" fill="#9B435C"/></g><path d="M15 7v16m0-15-3-4m3 4 3-4" fill="none" stroke="#9B435C" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="ticket-season-art" aria-hidden="true"><i></i><i></i><i></i><i></i>'+(activeSeason==='summer'?'<span class="ticket-summer-sun"></span><span class="ticket-summer-cloud ticket-summer-cloud-one"></span><span class="ticket-summer-cloud ticket-summer-cloud-two"></span>':'')+'</span><span class="ticket-characters"></span><span class="ticket-beach-dogs" aria-hidden="true"><img src="assets/svg/ticket-summer-dog-one.svg" alt=""><img src="assets/svg/ticket-summer-dog-two.svg" alt=""></span><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="assets/svg/ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span><span class="ticket-venue">'+esc(e.venue)+'</span></span>'
-    +'<span class="ticket-stub"><span class="ticket-artist">'+esc(stubName)+'</span><strong class="ticket-round'+(candidate?' ticket-stage-hint':'')+'" data-ticket-round>'+esc(stubRound).replace(/\n/g,'<br>').replace(/\d+/g,number=>'<span class="ticket-round-number">'+number+'</span>')+'</strong>'+(candidate?'':'<span class="ticket-change">회차 변경 '+icon('right')+'</span>')+'</span></button>'
+    +'<span class="ticket-main"><span class="ticket-butterfly" aria-hidden="true"><svg viewBox="0 0 30 26"><g class="butterfly-wing-left"><path d="M15 10C-2-9-3 14 12 13-1 27 17 27 15 10Z" fill="#9B435C"/></g><g class="butterfly-wing-right"><path d="M15 10C32-9 33 14 18 13 31 27 13 27 15 10Z" fill="#9B435C"/></g><path d="M15 7v16m0-15-3-4m3 4 3-4" fill="none" stroke="#9B435C" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="ticket-season-art" aria-hidden="true"><i></i><i></i><i></i><i></i>'+(activeSeason==='summer'?'<span class="ticket-summer-sun"></span><span class="ticket-summer-cloud ticket-summer-cloud-one"></span><span class="ticket-summer-cloud ticket-summer-cloud-two"></span>':'')+'</span><span class="ticket-characters"></span><span class="ticket-beach-dogs" aria-hidden="true"><img src="assets/svg/ticket-summer-dog-one.svg" alt=""><img src="assets/svg/ticket-summer-dog-two.svg" alt=""></span><span class="ticket-snow" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--snow-i:'+i+'"></i>').join('')+'</span><img class="ticket-village" src="assets/svg/ticket-village.svg" alt="" aria-hidden="true"><span class="ticket-eyebrow">'+icon('calendar')+' 선택한 공연</span><strong class="ticket-title">'+esc(e.name)+'</strong><span class="ticket-schedule-line"><span class="ticket-date" data-ticket-date>'+esc(e.date)+'</span>'+(e.venue?'<span class="ticket-venue">'+esc(e.venue)+'</span>':'')+'</span></span>'
+    +'<span class="ticket-stub"><span class="ticket-artist">'+esc(stubName)+'</span><strong class="ticket-round'+(candidate?' ticket-stage-hint':'')+'" data-ticket-round>'+esc(stubRound).replace(/\n/g,'<br>').replace(/\d+/g,number=>'<span class="ticket-round-number">'+number+'</span>')+'</strong>'+(candidate?'':'<span class="ticket-change" data-action="concert">회차 변경 '+icon('right')+'</span>')+'</span></button>'
     +'</section>';
 }
 function home() {
   const selectedArtist = artist;
-  const selectedAgency = ['spring','summer','autumn','winter'].includes(activeSeason)&&autumnAgencyCandidate!==undefined?autumnAgencyCandidate:homeAgency??artists.find(([name])=>name===selectedArtist)?.[1];
+  const selectedAgency = homeAgency??artists.find(([name])=>name===selectedArtist)?.[1];
   const pinned = [...new Set(user ? favorites[user]||[] : [])].filter(name=>artists.some(([artistName])=>artistName===name));
   const pinnedAgencies=[...new Set([...(user?favoriteAgencies[user]||[]:[]),...pinned.map(name=>artists.find(([n])=>n===name)?.[1])])].filter(name=>selectableAgencies.includes(name));
   const companies=[...new Set([...pinnedAgencies,...selectableAgencies])];
@@ -692,9 +690,7 @@ function homeRefreshTime(){
   return '<time class="home-refreshed-at" datetime="'+new Date(homeRefreshedAt).toISOString()+'" aria-live="polite" aria-label="나눔 목록 마지막 갱신 '+label+'"><strong>목록 갱신</strong> '+label+'</time>';
 }
 function refreshButton(scope){
-  const motif={spring:'concert-spring-blossom.svg',summer:'home-summer-shell.svg',autumn:'season-autumn-motif.svg',winter:'ui-snowflake.svg'}[activeSeason];
-  const decoration=scope==='map'&&motif?'<img class="map-refresh-season-art" src="assets/svg/'+motif+'" alt="" aria-hidden="true">':'';
-  return '<button type="button" class="icon-btn bulk-refresh '+(scope==='map'?'map-refresh-button':'')+'" data-action="'+scope+'-refresh" aria-label="'+(scope==='map'?'지도':scope==='wishes'?'찜한 나눔':'나눔 목록')+' 전체 새로고침" aria-busy="'+refreshBusy+'" '+(refreshBusy||feedLoading?'disabled':'')+'>'+icon('refreshHome')+decoration+'</button>';
+  return '<button type="button" class="icon-btn bulk-refresh '+(scope==='map'?'map-refresh-button':'')+'" data-action="'+scope+'-refresh" aria-label="'+(scope==='map'?'지도':scope==='wishes'?'찜한 나눔':'나눔 목록')+' 전체 새로고침" aria-busy="'+refreshBusy+'" '+(refreshBusy||feedLoading?'disabled':'')+'>'+icon('refreshHome')+'</button>';
 }
 function updateRefreshButtons(){app.querySelectorAll('.bulk-refresh').forEach(el=>{el.disabled=refreshBusy||feedLoading;el.setAttribute('aria-busy',String(refreshBusy));});}
 function feedAnchor(){
@@ -780,7 +776,7 @@ async function setWish(item,on){
   try{
     if(item.remote&&!isMockSocialUser()){
       if(!authUserId)throw Error('로그인 상태를 다시 확인해 주세요.');
-      await feedStore.wish(item.id,on);
+      await feedStore.wish(authUserId,item.id,on);
     }
     write('wishes',wishes);
     return true;
@@ -794,7 +790,10 @@ async function initializeFeed(){
   const store=window.NanumiLocalFeed?new window.NanumiLocalFeed(realStore,artists,defaultEvents):realStore;
   try{
     const rows=await store.events();
-    if(rows.length){events=rows.map(e=>({id:e.id,artist:e.artist_name,name:e.name,venue:e.venue,round:e.round,date:e.date,lat:e.lat,lng:e.lng}));}
+    if(rows.length){
+      const normalized=rows.map(e=>({...e,artist:e.artist_name||e.artist}));events=window.NanumiConcertSchedule?.merge(normalized)||normalized;
+      if(screen==='home'&&artist&&!event())concert=linkedHomeConcert();
+    }
     if(store.rows)mergeFeed(store.rows);
     feedStore=store;
     await reloadHomeFeed();
@@ -840,6 +839,14 @@ async function syncLiveFeed(){
   finally{liveFeedBusy=false;}
 }
 setInterval(()=>void syncLiveFeed(),15000);
+let detailClockStatus=null;
+setInterval(()=>{
+  if(screen!=='detail'||document.hidden||modal.open)return;
+  const item=posts.find(p=>p.id===current);if(!item)return;
+  const signature=item.id+':'+status(item);
+  if(detailClockStatus!==null&&detailClockStatus!==signature)render();
+  detailClockStatus=signature;
+},1000);
 window.addEventListener('online',scheduleLiveFeed);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleLiveFeed();});
 const venueMapStyle='./assets/maps/map-detail-style.json?v=20261126-suit-upright';
@@ -854,15 +861,8 @@ function mapView(mode) {
     +(mode==='preview'?'':'<div class="controls">'+iconButton('plus','확대','zoom-in')+iconButton('minus','축소','zoom-out')+'</div>')+'</div>';
 }
 function mapGiveawayPhoto(p){
-  const source=postPhotoGallery(p)[0]?.url||p.photo||(p.photo_gallery||[]).find(item=>item?.url)?.url;
-  let url=source;
-  if(url){
-    try{const parsed=new URL(url,location.href);if(localMapPreview&&['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)&&parsed.origin!==location.origin)url=parsed.pathname+parsed.search;}catch{}
-  }else if(localMapPreview&&!p.remote){
-    const goods=[['스티커','stickers'],['키링','keychain'],['티켓','ticket'],['엽서','postcard'],['배지','badge'],['슬로건','slogan'],['북마크','bookmark'],['메모','memo'],['프레임','frame'],['포스터','poster']];
-    url='mock-goods/'+(goods.find(([name])=>p.name?.includes(name))?.[1]||'photocard')+'.png';
-  }
-  return url?'<img class="art map-giveaway-photo" src="'+esc(url)+'" alt="'+esc(p.name)+' 물품 사진" width="72" height="72" loading="eager" decoding="async">':art(p);
+  const [{url}]=postPhotoGallery(p);
+  return '<img class="art map-giveaway-photo" src="'+esc(url)+'" alt="'+esc(p.name)+' 물품 사진" width="72" height="72" loading="eager" decoding="async">';
 }
 function mapGiveawayCard(p) {
   const active=p.id===mapSelection.activeId;
@@ -962,7 +962,7 @@ function threadsPostUrl(text) {
 let detailPhotoSelection={id:null,index:0};
 function detail() {
   const p=post();
-  if(!p)return back()+empty('나눔 게시글을 찾을 수 없습니다.');
+  if(!p)return '<section class="post-not-found">'+back()+empty('나눔 게시글을 찾을 수 없습니다.')+'</section>';
   const e=events.find(e=>e.id===p.event);
   const info = (key,value)=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>';
   const hasLocation = e && Number.isFinite(p.x) && Number.isFinite(p.y);
@@ -1319,7 +1319,7 @@ const postEventSummary = id => {
   const item=events.find(e=>e.id===id);
   return item ? item.name+' · '+item.venue : '';
 };
-const postFormEvents=()=>isMockSocialUser()||localPostPreview?events:events.filter(e=>!e.id.startsWith('local-artist-'));
+const postFormEvents=()=>events.filter(e=>!e.archived&&isSelectableConcert(e)&&(isMockSocialUser()||localPostPreview||e.serverRegistered!==false));
 function startForm(p) {
   const now=Date.now(),endOfDay=dayEnd(now),start=Math.min(Math.floor(now/minute)*minute,endOfDay-minute);
   const chosen=p?(p.concertEvent===undefined?p.event:p.concertEvent):concert||null;
@@ -1521,7 +1521,7 @@ async function preparePublishedHome(saved){
 function postComplete(){
   const p=post();if(!p)return empty('등록한 나눔을 찾을 수 없어요.');
   const representative=(postReceiptPhoto?.id===p.id?postReceiptPhoto.url:'')||window.NanumiPostEditor.gallery(p)[0]?.url||p.photo||'';
-  return '<section class="post-complete narrow stack"><div class="post-receipt-envelope"><div class="post-receipt-letter"><div class="post-complete-photo">'+(representative?'<img class="post-receipt-image" src="'+esc(representative)+'" alt="'+esc(p.name)+' 대표 사진">':'<p>대표 사진을 불러오지 못했어요.</p>')+'</div><h2 class="post-complete-name">'+esc(p.name)+'</h2><p class="post-complete-quantity">수량 <strong>'+esc(String(p.total))+'개</strong></p><h1 class="post-complete-message" role="status">'+(localPostPreview?'등록 완료 화면 미리보기':'나눔이 등록되었어요!')+'</h1></div><div class="post-receipt-envelope-front" aria-hidden="true"></div></div><div class="post-receipt-actions">'+button('등록한 나눔 보기','post-complete-detail','primary')+button('나눔 목록으로 이동하기','post-complete-home','soft')+'</div></section>';
+  return '<section class="post-complete narrow stack"><div class="post-receipt-envelope"><div class="post-receipt-letter"><div class="post-complete-photo">'+(representative?'<img class="post-receipt-image" src="'+esc(representative)+'" alt="'+esc(p.name)+' 대표 사진">':'<p>대표 사진을 불러오지 못했어요.</p>')+'</div><div class="post-complete-summary"><h2 class="post-complete-name">'+esc(p.name)+'</h2><p class="post-complete-quantity">총 <strong>'+esc(String(p.total))+'개</strong></p></div><h1 class="post-complete-message" role="status">'+(localPostPreview?'등록 완료 화면 미리보기':'나눔이 등록되었어요!')+'</h1></div><div class="post-receipt-envelope-front" aria-hidden="true"></div></div><div class="post-receipt-actions">'+button('등록한 나눔 보기','post-complete-detail','primary')+button('나눔 목록으로 이동하기','post-complete-home','soft')+'</div></section>';
 }
 function community() {
   return '<div class="narrow">'+back('tab:my')+heading('커뮤니티 게시판','공연·아티스트 정보 추가나 수정, 앱 이용 의견을 보낼 수 있어요.')
@@ -1561,7 +1561,7 @@ function threadsEmpty(label,action=''){
  return '<div class="empty threads-season-empty"><span class="threads-season-numi" role="img" aria-label="'+seasonNames[activeSeason]+' 소품을 착용한 누미"><img class="threads-numi-base" src="assets/images/nanumi-welcome.png" alt=""><img class="threads-numi-accessory" src="assets/svg/numi-threads-'+activeSeason+'.svg" alt=""><span class="threads-numi-spark" aria-hidden="true"></span>'+(activeSeason==='summer'?'<span class="threads-numi-splash" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i style="--dx:'+([-51,-39,-27,29,42,54,-46,-20,23,48][i])+'px;--dy:'+([-40,-61,-35,-47,-65,-32,-25,-73,-69,-45][i])+'px;--delay:'+(i%5*45)+'ms;--drop-size:'+(5+i%3*2)+'px"></i>').join('')+'</span>':'')+'</span><p>'+label+'</p>'+action+'</div>';
 }
 function communityThreads() {
-  const matching=events.filter(e=>communityArtist==='전체'||e.artist===communityArtist);
+  const matching=events.filter(e=>!e.archived&&isSelectableConcert(e)&&(communityArtist==='전체'||e.artist===communityArtist));
   const selectedEvent=matching.find(e=>e.id===communityConcert);
   const search=threadsSearch.get(communityConcert);
   const names=['전체',...artists.map(a=>a[0])];
@@ -1660,7 +1660,9 @@ async function openOwnThreads(more=false){
 async function loadThreads(eventId) {
   const item=events.find(e=>e.id===eventId);
   if(!item)return;
-  const state={loading:true,posts:[]};
+  const previous=threadsSearch.get(eventId);
+  if(previous?.loading)return;
+  const state={loading:true,posts:previous?.posts||[]};
   threadsSearch.set(eventId,state);
   render();
   try{
@@ -1686,7 +1688,7 @@ function threadsFeed(e,showHeading=true) {
   const entries=page.items.map(p=>'<article class="panel stack"><div class="row between"><strong>Threads · @'+esc(p.author)+'</strong><small>'+date(p.published)+'</small></div><p>'+esc(p.summary)+'</p>'
     +(p.url?'<a class="btn" href="'+esc(threadsPermalink(p.url))+'" target="_blank" rel="noopener noreferrer">Threads에서 보기</a>':button('Threads에서 보기','demo-threads-post:'+demoThreadsPosts.indexOf(p),'soft'))+'</article>').join('');
   return '<section class="stack" style="margin-top:24px" '+(showHeading?'aria-labelledby="threads-heading"><h2 id="threads-heading">Threads 나눔글</h2>':'aria-label="공연 회차의 Threads 나눔글">')
-    +'<p class="helper">'+(state?.mock?'체험용 예시 글이에요.':'선택한 공연 회차에 연결된 공개 나눔글이에요. 수량과 진행 여부는 Threads 원문에서 확인해 주세요.')+'</p>'+(state?.loading?'<div role="status">'+threadsEmpty('Threads 공개 나눔글을 불러오고 있어요.')+'</div>'
+    +'<p class="helper">'+(state?.mock?'체험용 예시 글이에요.':'선택한 공연 회차에 연결된 공개 나눔글이에요. 수량과 진행 여부는 Threads 원문에서 확인해 주세요.')+'</p>'+(state?.loading?'<p role="status">Threads 공개 나눔글을 불러오고 있어요.</p>'+entries
     :threadsError||state?.error?threadsEmpty('Threads 나눔글을 불러오지 못했습니다.',button('다시 시도','retry-threads','soft'))+entries
     :entries?'<p id="giveaway-list-heading" class="muted" tabindex="-1" role="status">나눔글 '+matches.length+'건</p>'+entries+page.controls:threadsEmpty('이 공연 회차에 등록된 Threads 나눔글이 없습니다.'))+'</section>';
 }
@@ -1711,7 +1713,8 @@ function saveCatalog(mode,data) {
   const equal=(a,b)=>a.toLowerCase()===b.toLowerCase();
   if(mode==='catalog-agency'){
     if(!name||agencies.some(a=>equal(a,name)))return '새 소속사 이름을 입력해주세요.';
-    const next=[...agencies,name];
+    if(!isAllowedAgency(name))return '소속사는 JYP, HYBE, SM, YG만 사용할 수 있어요.';
+    const next=[...agencies,agencyName(name)];
     write('catalog-agencies',next);
     agencies=next;
   }
@@ -1837,26 +1840,7 @@ const screens={
   mine:myGiveaways,
   wishes:wishlist,
 };
-function alignMySceneryWithNav(){
-  const main=app.querySelector('main[data-screen="my"]'),nav=app.querySelector('.nav');
-  if(!main||!nav)return;
-  const update=()=>{
-    const navTop=nav.getBoundingClientRect().top;
-    main.style.setProperty('--my-nav-edge',Math.max(0,main.getBoundingClientRect().bottom-navTop)+'px');
-    const last=main.querySelector('[data-action="delete-account"]');
-    if(last)main.style.setProperty('--my-footer-available',Math.max(0,navTop-last.getBoundingClientRect().bottom)+'px');
-  };
-  update();
-  alignMySceneryWithNav.observer?.disconnect();
-  if(window.ResizeObserver){
-    const observer=new ResizeObserver(update);observer.observe(nav);observer.observe(main);
-    const last=main.querySelector('[data-action="delete-account"]');if(last)observer.observe(last);
-    alignMySceneryWithNav.observer=observer;
-  }
-}
-window.addEventListener('resize',()=>requestAnimationFrame(alignMySceneryWithNav));
 function render() {
-  requestAnimationFrame(alignMySceneryWithNav);
   const visualPreview=new URLSearchParams(location.search),previewScreen=visualPreview.get('ui-preview');
   if(localMapPreview&&['onboarding','login','email-login','signup','joinTerms','joinProfile','joinRole','joinComplete','loginWelcome','notification'].includes(previewScreen)){screen=previewScreen==='notification'?'joinProfile':previewScreen;const season=visualPreview.get('ui-season');if(Object.hasOwn(seasonNames,season)){activeSeason=season;applySeasonTheme();}if(previewScreen==='notification')requestAnimationFrame(()=>{if(!notificationConsent.open)notificationConsent.showModal();});}
 
@@ -2771,10 +2755,11 @@ async function loadArtistCatalog(){
     .select('english_name,korean_name,aliases,photo_url,agency:nanumi_agencies(name)')
     .eq('active',true).order('sort_order');
   if(error||!data?.length)return;
-  const next=data.filter(item=>item.english_name&&item.agency?.name);
+  const next=data.filter(item=>item.english_name&&item.agency?.name&&isAllowedAgency(item.agency.name));
   if(!next.length)return;
   artists=next.map(item=>[item.english_name,agencyName(item.agency.name)]);
-  selectableAgencies.splice(0,selectableAgencies.length,...new Set(artists.map(([,company])=>company)));
+  for(const show of window.NanumiConcertSchedule?.rows||[]){if(isAllowedAgency(show.agency)&&!artists.some(([name])=>name===show.artist))artists.push([show.artist,agencyName(show.agency)]);}
+  selectableAgencies.splice(0,selectableAgencies.length,...allowedAgencies);
   for(const item of next){
     artistSearchAliases.set(item.english_name,[...(artistSearchAliases.get(item.english_name)||[]),item.korean_name,...(item.aliases||[])].filter(Boolean));
     if(item.photo_url)window.artistPhotos[item.english_name]=item.photo_url;
@@ -3078,7 +3063,9 @@ async function refresh(scope) {
         const found=new Set(rows.map(row=>Number(row.id)));
         posts=posts.filter(p=>!ids.includes(p.id)||found.has(p.id));mergeFeed(rows);
       }else if(scope==='detail'){
-        const row=await feedStore.get(detailId);if(row){mergeFeed([row]);detailQuantityCheckedAt.set(detailId,Date.now());}else posts=posts.filter(p=>p.id!==detailId);
+        const store=feedStore,owner=authUserId,row=await store.get(detailId);
+        if(store!==feedStore||owner!==authUserId||screen!==origin||current!==detailId)return;
+        if(row){mergeFeed([row]);detailQuantityCheckedAt.set(detailId,Date.now());}else posts=posts.filter(p=>p.id!==detailId);
       }else if(scope==='map'){
         await loadMapFeed();
         if(key===homeQueryKey()&&feedReady&&!isMockSocialUser()){
@@ -3111,7 +3098,7 @@ async function refresh(scope) {
       if(scope==='home')updateRefreshedHome();else render();
       restoreFeedAnchor(saved);
     }
-    if(scope==='home'||scope==='map')showRefreshComplete(checkedAt);else flash('방금 업데이트됐어요.');
+    showRefreshComplete(checkedAt);
   }catch{flash('정보를 불러오지 못했어요. 다시 시도해 주세요.');}
   finally{refreshBusy=false;updateHomeTail();}
 }
@@ -3358,25 +3345,13 @@ document.addEventListener('click',async e=>{
     }
     case 'artists': showModal('아티스트 찾기',artistFields());artistResults();break;
     case 'home-agency': {
-      if(['spring','summer','autumn','winter'].includes(activeSeason)){
-        const active=autumnAgencyCandidate??homeAgency??artists.find(([name])=>name===artist)?.[1];
-        autumnAgencyCandidate=arg;autumnAwaitingArtist=true;autumnStubChangedAt=Date.now();
-        autumnTicketEpoch++;window.NanumiTicketTear?.reset();
-        render();animateAgencyTap(arg);break;
-      }
-      const active=homeAgency??artists.find(([name])=>name===artist)?.[1];
-      window.NanumiTicketTear?.reset();ticketCharactersAt=0;homeAgency=active===arg?'':arg;artist=null;filter='all';homeToday=false;requestHomeTicketTear();changeEvent(linkedHomeConcert());animateAgencyTap(arg);break;
+      homeAgency=arg;artist=null;filter='all';homeToday=false;
+      changeEvent(null);requestHomeTicketTear();animateAgencyTap(arg);break;
     }
     case 'artist':
-      if(['spring','summer','autumn','winter'].includes(activeSeason)){
-        if(artist===arg&&!autumnAwaitingArtist){closeModal();break;}
-        autumnAwaitingArtist=false;autumnStubChangedAt=Date.now();
-        homeAgency=artists.find(([name])=>name===arg)?.[1]||'';
-        autumnAgencyCandidate=homeAgency;artist=arg;filter='all';homeToday=false;
-        closeModal();requestHomeTicketTear();changeEvent(linkedHomeConcert());break;
-      }
-      if(artist===arg){artist=null;filter='all';closeModal();requestHomeTicketTear();changeEvent(linkedHomeConcert());break;}
-      homeAgency=artists.find(([name])=>name===arg)?.[1]||'';artist=arg;filter='all';homeToday=false;closeModal();requestHomeTicketTear();changeEvent(linkedHomeConcert());break;
+      if(artist===arg&&event()){closeModal();requestHomeTicketTear();render();break;}
+      homeAgency=artists.find(([name])=>name===arg)?.[1]||'';artist=arg;filter='all';homeToday=false;
+      closeModal();changeEvent(linkedHomeConcert());requestHomeTicketTear();break;
     case 'avatar-adjust':if(registration?.sourcePhoto||registration?.photo)openAvatarAdjust();else app.querySelector('input[name=avatar]')?.click();break;
     case 'filter':rudolphEarStarted=Date.now();filter=arg;listPages.delete('home');reloadHomeFeed();render();break;
     case 'home-refresh':await refresh('home');break;
@@ -3399,7 +3374,7 @@ document.addEventListener('click',async e=>{
     }
     case 'concert': {
       const interests=user?(favorites[user]||[]):[];
-      const base=screen==='map'?events:homeConcertOptions();
+      const base=screen==='map'?events.filter(e=>!e.archived&&isSelectableConcert(e)):homeConcertOptions();
       const list=[...base].sort((a,b)=>{const ai=interests.indexOf(a.artist),bi=interests.indexOf(b.artist);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi)||0;});
       showModal('공연 회차 선택','<div class="stack">'+(list.length?list.map(concertChoice).join(''):empty('등록된 공연 일정이 아직 없어요.'))+'</div>');break;
     }
@@ -3409,7 +3384,7 @@ document.addEventListener('click',async e=>{
         if(feedStore){try{await loadMapFeed();}catch{flash('지도를 새로 불러오지 못했어요.');}}
         render();fitAllMapGiveaways();break;
       }
-      if(screen==='map')mapAllConcerts=false;closeModal();filter='all';artist=events.find(e=>e.id===arg).artist;homeAgency=artists.find(([name])=>name===artist)?.[1]||'';if(['spring','summer','autumn','winter'].includes(activeSeason)&&screen==='home'){autumnAgencyCandidate=homeAgency;autumnAwaitingArtist=false;autumnStubChangedAt=Date.now();}changeEvent(arg);if(['spring','summer','autumn','winter'].includes(activeSeason)&&screen==='home')requestHomeTicketTear();if(screen==='map'&&feedStore){try{await loadMapFeed();render();}catch{flash('지도를 새로 불러오지 못했어요.');}}break;
+      if(screen==='map')mapAllConcerts=false;closeModal();filter='all';artist=events.find(e=>e.id===arg).artist;homeAgency=artists.find(([name])=>name===artist)?.[1]||'';changeEvent(arg);if(screen==='home')requestHomeTicketTear();if(screen==='map'&&feedStore){try{await loadMapFeed();render();}catch{flash('지도를 새로 불러오지 못했어요.');}}break;
     case 'interests':if(user)openInterests(false);break;
     case 'interests-reset': {
       if(!user||interestsSaving)break;
@@ -3558,7 +3533,7 @@ document.addEventListener('click',async e=>{
       communityArtist=name;communityConcert='';render();break;
     }
     case 'community-concert-pick':{
-      const matching=events.filter(e=>communityArtist==='전체'||e.artist===communityArtist);
+      const matching=events.filter(e=>!e.archived&&isSelectableConcert(e)&&(communityArtist==='전체'||e.artist===communityArtist));
       const option=['',...matching.map(e=>e.id)][Number(arg)];if(option===undefined)break;
       communityConcert=option;if(option)await loadThreads(option);else render();break;
     }
@@ -3570,7 +3545,7 @@ document.addEventListener('click',async e=>{
       form.elements.type.value=type;storeRequestDraft(form);render();
       app.querySelector('.request-type-dropdown>summary')?.focus();break;
     }
-    case 'request-refresh':await loadRequests();break;
+    case 'request-refresh':await loadRequests();if(!requestError){checkedAt=Date.now();showRefreshComplete(checkedAt);}break;
     case 'post-artist-open':openPostArtistDialog();break;
     case 'post-artist-select':{
       if(!artists.some(([name])=>name===arg))break;
@@ -3612,7 +3587,7 @@ document.addEventListener('click',async e=>{
     case 'retry':if(offline||simulatedOffline){flash('연결을 확인하고 다시 시도해주세요.');break;}loadError=false;checkedAt=Date.now();render();break;
     case 'fail-next':failNext=true;flash('다음 수량 저장에서 오류를 체험할 수 있습니다.');break;
     case 'conflict-next':conflictNext=true;flash('다음 수량 저장에서 동시 수정을 체험할 수 있습니다.');break;
-    case 'mine-refresh':if(refreshBusy)break;refreshBusy=true;updateRefreshButtons();try{if(feedStore&&authUserId&&!isMockSocialUser()){const rows=await feedStore.own(authUserId);posts=posts.filter(p=>!p.remote||p.owner!==authUserId);mergeFeed(rows);}render();flash('내 나눔을 갱신했어요.');}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}finally{refreshBusy=false;updateRefreshButtons();}break;
+    case 'mine-refresh':if(refreshBusy)break;refreshBusy=true;updateRefreshButtons();try{if(feedStore&&authUserId&&!isMockSocialUser()){const rows=await feedStore.own(authUserId);posts=posts.filter(p=>!p.remote||p.owner!==authUserId);mergeFeed(rows);}render();checkedAt=Date.now();showRefreshComplete(checkedAt);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}finally{refreshBusy=false;updateRefreshButtons();}break;
     case 'auth-help':openAuthHelp();break;
     case 'mine-filter':mineFilter=arg;render();break;
     case 'mine-delete':{

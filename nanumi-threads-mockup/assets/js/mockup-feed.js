@@ -1,6 +1,6 @@
 'use strict';
 // Local preview fixtures only. Nothing in this adapter writes fixtures to Supabase.
-if (location.protocol==='file:'||['localhost','127.0.0.1','[::1]','172.20.10.2'].includes(location.hostname)) {
+if (location.protocol==='file:'||(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname))) {
   window.NanumiLocalFeed = class {
     constructor(real, artists, fallbackEvents) {
       this.real=real;this.artists=artists;this.fallbackEvents=fallbackEvents;this.rows=[];
@@ -9,45 +9,29 @@ if (location.protocol==='file:'||['localhost','127.0.0.1','[::1]','172.20.10.2']
       let original=[];
       if(this.real){try{original=await this.real.events();}catch{/* Keep local previews readable when the server is unavailable. */}}
       const events=[...(original.length?original:this.fallbackEvents.map(e=>({...e,artist_name:e.artist})))];
-      const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
-      const venues=[
-        {venue:'잠실실내체육관',lat:37.5146,lng:127.0732},
-        {venue:'KSPO DOME',lat:37.51916,lng:127.127514},
-        {venue:'고척스카이돔',lat:37.4982,lng:126.8671},
-        {venue:'블루스퀘어',lat:37.54087,lng:127.00249},
-        {venue:'킨텍스',lat:37.6687,lng:126.7457},
-        {venue:'인스파이어 아레나',lat:37.466692,lng:126.390678},
-        {venue:'부산 벡스코',lat:35.1691,lng:129.1363},
-        {venue:'부산 사직실내체육관',lat:35.19234,lng:129.06071},
-        {venue:'대구 엑스코',lat:35.90713,lng:128.61306},
-        {venue:'광주 김대중컨벤션센터',lat:35.146777,lng:126.840481},
-        {venue:'대전 월드컵경기장',lat:36.365147,lng:127.325004},
-      ];
-      this.artists.forEach(([artist],i)=>{
-        if(!events.some(e=>e.artist_name===artist))events.push({id:'local-artist-'+i,artist_name:artist,name:artist+' FAN LIVE',...venues[i%venues.length],round:'1회차',date:day+' · 18:00',mock:true});
-      });
-      const goods=['포토카드 세트','응원 스티커','미니 키링','기념 티켓','포토 엽서','원형 배지','투명 포토카드','응원 슬로건','북마크','메모지','포토 프레임','미니 포스터'];
-      const places=['입구 주변','건물 앞 만남 장소','공연장 주변','입구 옆 안내 공간','공연장 앞','안내 부스 주변'];
-      // Preview offsets are metres from each venue, kept close to the building
-      // instead of scattering the same 200m pattern across coastlines and lakes.
-      const nearBuilding=[[485,470],[520,475],[545,460],[540,425],[505,415],[475,430]];
-      const venuePositions={
-        'KSPO DOME':[[545,470],[565,505],[535,525],[495,530],[470,500],[560,440]],
-        '인스파이어 아레나':[[490,480],[525,485],[550,465],[540,430],[505,420],[480,450]],
-      };
-      this.rows=events.flatMap((e,ei)=>Array.from({length:12},(_,j)=>{
-        const state=['live','live','away','upcoming','ended','live'][j%6];
-        const now=Date.now(),start=state==='upcoming'?now+3600000:now-3600000,end=now+7200000;
-        // Preview posts have their own geographic locations, never a display grid.
-        // Different artists at the same venue also use different points.
-        const seed=ei*12+j+1,angle=seed*2.399963229728653;
-        const reach=e.venue==='인스파이어 아레나'?65:260;
-        const distance=35+((seed*73)%reach);
-        const [baseX,baseY]=(venuePositions[e.venue]||nearBuilding)[j%6];
-        const x=baseX+Math.cos(angle)*distance,y=baseY+Math.sin(angle)*distance;
-        const name=e.artist_name+' '+goods[j],id=-(100000+ei*12+j);
-        return {id,event_id:e.id,map_venue_id:e.id,artist_name:e.artist_name,owner_id:null,nickname:['클로버팬','누미친구','초록리본','선물요정'][j%4],name,description:e.artist_name+' 팬들과 함께 나누려고 준비했어요. 한 분당 하나씩 가져가 주세요. 현장에서 물품을 확인하고 받아 주세요.',place:e.venue+' · '+places[j%6],starts_at:new Date(start).toISOString(),ends_at:new Date(end).toISOString(),total:40,remaining:state==='ended'?0:8+j*2,paused:state==='away',ended:state==='ended',state,x:x+(j>=6?10:0),y:y+(j>=6?8:0),photo:this.picture(e.artist_name,goods[j],j),photo_gallery:[],outfit_photo:'',location_photo:'',created_at:new Date(now-j*60000).toISOString(),updated_at:new Date(now-30000).toISOString(),quantity_updated_at:new Date(now-30000).toISOString(),start_day:day,mock:true};
-      }));
+      // Explicitly requested preview giveaways; never saved to the server.
+      const names=new Set(this.artists.map(([name])=>name));
+      const shows=(window.NanumiConcertSchedule?.merge(events)||events).filter(e=>!e.archived&&names.has(e.artist||e.artist_name));
+      // Artists without a confirmed concert still have artist-only sample listings.
+      const covered=new Set(shows.map(e=>e.artist||e.artist_name));
+      for(const [artist] of this.artists)if(!covered.has(artist))shows.push({id:null,artist,artist_name:artist,map_venue_id:events[0]?.id||'d1'});
+      const now=Date.now(),hour=3600000,day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date(now));
+      const catalog=[['포토카드','photocard'],['띠부실 스티커','stickers'],['아크릴 키링','keychain'],['기념 티켓','ticket'],['일러스트 엽서','postcard'],['원형 배지','badge'],['투명 포토카드','transparent-card'],['응원 슬로건','slogan'],['북마크','bookmark'],['메모지','memo'],['포토 프레임','frame'],['미니 포스터','poster']];
+      this.rows=shows.flatMap((e,index)=>{
+        let seed=2166136261;
+        for(const char of (e.artist||e.artist_name)+'|'+(e.id||''))seed=Math.imul(seed^char.charCodeAt(0),16777619)>>>0;
+        const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+        const shuffled=[...catalog];
+        for(let j=shuffled.length-1;j>0;j--){const k=Math.floor(random()*(j+1));[shuffled[j],shuffled[k]]=[shuffled[k],shuffled[j]];}
+        const goods=shuffled.slice(0,8);
+        return goods.map(([name,photo],i)=>{
+        const state=['live','away','upcoming','ended'][i%4],ended=state==='ended';
+        return {id:-(index*goods.length+i+1),mock:true,event_id:e.id,map_venue_id:e.map_venue_id||e.id,artist_name:e.artist||e.artist_name,
+          owner_id:'mock-giveaway',nickname:'나눔하는 팬',name:name+' 나눔',description:'준비한 굿즈를 함께 나눠요. 한 분당 한 개씩 가져가 주세요.',
+          place:'정문 앞 벤치',starts_at:new Date(now+(state==='upcoming'?hour:-hour)).toISOString(),ends_at:new Date(now+(ended?-60000:8*hour)).toISOString(),start_day:day,
+          remaining:ended?0:15-i,total:20,photo:'mock-goods/'+photo+'.png',photo_gallery:[],x:45+(i%4)*3,y:45+Math.floor(i/4)*5,
+          paused:state==='away',ended,state,source:'mock',created_at:new Date(now-i*1000).toISOString(),updated_at:new Date(now).toISOString()};
+      });});
       return events;
     }
     picture(artist,goods,index){

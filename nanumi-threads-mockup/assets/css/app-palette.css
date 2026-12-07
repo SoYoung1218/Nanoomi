@@ -2730,7 +2730,7 @@ html[data-season] #app .request-letter-paper>textarea::-webkit-scrollbar{display
 
 /* Spring and autumn request stationery: airy seasonal decoration rows. */
 html[data-season=spring] #app .request-letter-paper::before{height:22px;background:url('../../assets/svg/request-spring-branch.svg') top/100% 22px no-repeat}
-html[data-season=autumn] #app .request-letter-paper::before{height:22px;background:url('../../assets/svg/request-autumn-leaves.svg') top/100% 22px no-repeat}
+html[data-season=autumn] #app .request-letter-paper::before{height:22px;background:url('../../assets/svg/request-autumn-leaves.svg?v=20261207-single-row') top/100% 22px no-repeat}
 html[data-season=spring] #app .request-letter-heading{color:#9B435C}
 html[data-season=autumn] #app .request-letter-heading{color:#7A4A24}
 html[data-season=spring] #app .request-letter-heading>.icon,html[data-season=autumn] #app .request-letter-heading>.icon{display:none}
@@ -5400,3 +5400,123 @@ html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-r
 
 /* Blend the summer image edge into the existing seasonal paper canvas. */
 html:root[data-season=summer]:is([data-season]) body #app>.main[data-screen=my]::after{background-color:transparent!important;mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.25) 5%,rgba(0,0,0,.7) 11%,#000 18%,#000 100%)!important;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.25) 5%,rgba(0,0,0,.7) 11%,#000 18%,#000 100%)!important}
+
+/* Summer shares spring zoom spacing, with a rounder white water drop. */
+html:root:is([data-season=spring],[data-season=summer]) body :is(#app,#modal) .map .controls{gap:4px!important}
+html:root[data-season=summer] body :is(#app,#modal) .map .controls>:is([data-action=zoom-in],[data-action=zoom-out]){margin:0!important;background-image:url("../../assets/svg/zoom-summer-drop.svg?v=round-drop-spring-gap")!important;padding:6px 0 0!important}
+
+/* Compact home filters on phone screens, shared by all four seasons. */
+@media(max-width:480px){
+ html:root[data-season] body #app .home-main .home-filter-card.home-filter-card--agency{width:76px!important;min-width:76px!important;flex:0 0 76px!important;height:44px!important;min-height:44px!important;padding:5px 7px!important;gap:2px!important;border-radius:14px!important;box-sizing:border-box}
+ html:root[data-season] body #app .home-main .home-filter-card.home-filter-card--artist{width:60px!important;min-width:60px!important;flex:0 0 60px!important;height:62px!important;min-height:62px!important;padding:14px 5px 5px!important;gap:2px!important;border-radius:14px!important;box-sizing:border-box}
+ html:root[data-season] body #app .home-main .home-filter-card .home-filter-symbol{height:23px!important;max-height:23px!important;min-height:0!important}
+ html:root[data-season] body #app .home-main .home-filter-card .home-brand-logo{max-width:100%!important;width:48px!important;height:23px!important;object-fit:contain}
+ html:root[data-season] body #app .home-main .home-filter-card--agency .home-filter-symbol{height:15px!important;max-height:15px!important}
+ html:root[data-season] body #app .home-main .home-filter-card--agency .home-brand-logo{height:15px!important}
+ html:root[data-season] body #app .home-main .home-filter-card .home-filter-label{font-size:10px!important;line-height:1.2!important}
+ html:root[data-season] body #app .home-main .home-filter-card.is-text-only .home-filter-label{font-size:11px!important}
+ html:root[data-season] body #app .home-main .home-filter-card.is-favorite .home-clover.artist-interest-snowflake{width:12px!important;height:12px!important;min-width:12px!important;right:5px!important;top:5px!important}
+ html:root[data-season] body #app .home-main .home-filter-card.is-favorite .home-clover.artist-interest-snowflake>img{width:12px!important;height:12px!important}
+ html:root[data-season] body #app .home-main .artist-filters .filter-rail{gap:7px!important;min-height:0!important}
+ html:root[data-season] body #app .home-main .home-artist-layout{padding-top:4px;padding-bottom:6px;gap:7px}
+}
+
+/* Keep the post artist search close to its header without overlapping Close. */
+html:root[data-season] body #modal.post-artist-dialog[open]{gap:0!important}
+html:root[data-season] body #modal.post-artist-dialog>.section-heading{position:static!important;inset:auto!important;transform:none!important;align-items:center!important;margin:0 0 8px!important;padding:0!important;flex:0 0 auto}
+html:root[data-season] body #modal.post-artist-dialog>.post-artist-dialog-search{margin:0 0 10px!important;padding:0!important;flex:0 0 auto}
+html:root[data-season] body #modal.post-artist-dialog .post-artist-search-wrap{position:relative;display:block;margin:0;padding:0}
+
+/* Keep the account menu in document flow and reserve room for the scenery and fixed navigation. */
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my]{
+ --my-nav-edge:calc(84px + env(safe-area-inset-bottom));
+ --my-scenery-height:clamp(92px,28vw,140px);
+ --my-footer-available:var(--my-scenery-height);
+ position:relative;
+ height:auto!important;
+ min-height:calc(100dvh - 59px)!important;
+ padding-top:14px!important;
+ padding-bottom:calc(var(--my-nav-edge) + var(--my-scenery-height) + 12px)!important;
+ overflow:visible!important;
+}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my]>.narrow{
+ display:block!important;
+ height:auto!important;
+ min-height:0!important;
+}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my]>.narrow>.heading{margin:0 0 12px!important}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my]>.narrow>.stack{
+ display:grid!important;
+ grid-auto-rows:auto!important;
+ gap:4px!important;
+ height:auto!important;
+ overflow:visible!important;
+}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-row,
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-row[data-action=delete-account]{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:center!important;
+ gap:12px!important;
+ height:auto!important;
+ min-height:44px!important;
+ padding:8px 0!important;
+}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-row>span{
+ display:grid;
+ gap:3px;
+ min-width:0;
+ overflow-wrap:anywhere;
+ word-break:keep-all;
+}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-row :is(strong,small){
+ display:block!important;
+ line-height:1.4!important;
+ white-space:normal!important;
+}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-row small{font-size:12px!important}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-row>span>br{display:none}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my] .menu-row>.icon{width:18px;height:18px}
+html:root[data-season]:is([data-season]) body #app>.main[data-screen=my]::after{
+ top:auto!important;
+ bottom:var(--my-nav-edge)!important;
+ height:var(--my-scenery-height)!important;
+ min-height:0!important;
+ aspect-ratio:auto!important;
+ pointer-events:none!important;
+}
+
+/* Fit all five My giveaway states and plain refresh on one phone row. */
+html:root[data-season] body #app .my-giveaways .mine-status-filters{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr)) 30px!important;gap:3px!important;align-items:center;flex-wrap:nowrap!important;width:100%;min-width:0}
+html:root[data-season] body #app .my-giveaways .mine-status-filters .mine-filter-item{display:block!important;min-width:0}
+html:root[data-season] body #app .my-giveaways .mine-status-filters .pill{display:flex!important;align-items:center;justify-content:center;width:100%!important;min-width:0!important;height:32px!important;min-height:32px!important;padding:3px 1px!important;font-size:10px!important;line-height:1.2!important;letter-spacing:-.04em;white-space:nowrap!important;gap:2px!important;box-sizing:border-box}
+html:root[data-season] body #app .my-giveaways .mine-status-filters .bulk-refresh{width:30px!important;min-width:30px!important;height:32px!important;min-height:32px!important;padding:0!important;margin:0!important;box-sizing:border-box}
+html:root[data-season] body #app .my-giveaways .mine-status-filters .bulk-refresh::before,html:root[data-season] body #app .my-giveaways .mine-status-filters .bulk-refresh::after{content:none!important;display:none!important}
+html:root[data-season] body #app .my-giveaways .mine-status-filters .bulk-refresh>.icon{width:16px!important;height:16px!important}
+
+/* Deleted/unavailable giveaways keep the same full-height seasonal paper. */
+html:root[data-season] body #app>main.main[data-screen=detail]:has(.post-not-found){min-height:calc(100dvh - 59px)!important;background-color:var(--app-paper-color)!important;background-image:var(--unified-paper,linear-gradient(var(--app-paper-wash),var(--app-paper-wash))),var(--app-paper-image)!important;background-size:600px 900px!important;background-repeat:repeat!important;background-blend-mode:normal,luminosity!important}
+html:root[data-season] body #app .post-not-found,html:root[data-season] body #app .post-not-found .empty{background:transparent!important;border:0!important;box-shadow:none!important}
+html:root[data-season] body #app .post-not-found .empty{color:var(--text);padding-block:40px}
+
+/* Fixed map page gutters for every season and viewport. */
+html:root[data-season] body #app>main.main[data-screen=map]{padding-left:15px!important;padding-right:15px!important;box-sizing:border-box!important}
+html:root[data-season] body #app>main.main[data-screen=map]>.giveaway-map-screen{width:100%!important;min-width:0!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box!important}
+
+/* Align the concert ticket selector with refresh and the settings panel edges. */
+html:root[data-season] body #app .giveaway-map-screen>.map-event-row{display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0 0 12px!important;padding:0!important}
+html:root[data-season] body #app .giveaway-map-screen>.map-event-row>.map-event-button{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;max-width:none!important;min-width:0!important;height:40px!important;min-height:40px!important;max-height:40px!important;margin:0!important;padding:0 16px!important;gap:8px!important;box-sizing:border-box!important;text-align:left!important;line-height:1.3!important}
+html:root[data-season] body #app .giveaway-map-screen>.map-event-row>.map-refresh-button{display:flex!important;align-items:center!important;justify-content:center!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;align-self:center!important}
+html:root[data-season] body #app .giveaway-map-screen .map-event-copy{display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;line-height:1.3!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html:root[data-season] body #app .giveaway-map-screen .map-event-season-icon,html:root[data-season] body #app .giveaway-map-screen .map-venue-chevron{display:block!important;flex:0 0 16px!important;width:16px!important;height:16px!important;margin:0!important;align-self:center!important;transform:none!important}
+
+/* Match the home content gutters to the map across all seasons. */
+html:root[data-season] body #app>main.main.home-main[data-screen=home]{padding-left:15px!important;padding-right:15px!important;box-sizing:border-box!important}
+
+/* Shared fixed content gutters for home, map and wishes in all seasons. */
+html:root[data-season] body #app>main.main:is([data-screen=home],[data-screen=map],[data-screen=wishes]){padding-left:15px!important;padding-right:15px!important;box-sizing:border-box!important}
+
+/* Date/time and venue share the same ticket line, above seasonal scenery. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-schedule-line{position:relative!important;z-index:4;display:flex!important;align-items:baseline;gap:6px;width:100%;min-width:0;max-width:100%;margin:0;padding:0;text-align:left}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-schedule-line>.ticket-date{display:block!important;flex:0 0 auto;min-width:0;max-width:none!important;padding:0!important;margin:0!important;font-size:11px!important;line-height:1.5!important;white-space:nowrap}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-schedule-line>.ticket-venue{display:block!important;flex:0 1 auto;min-width:0;max-width:none!important;padding:0!important;margin:0!important;font-size:11px!important;line-height:1.5!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
