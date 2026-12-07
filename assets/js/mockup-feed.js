@@ -26,10 +26,13 @@ if (location.protocol==='file:'||(['localhost','127.0.0.1','[::1]'].includes(loc
         const goods=shuffled.slice(0,8);
         return goods.map(([name,photo],i)=>{
         const state=['live','away','upcoming','ended'][i%4],ended=state==='ended';
+        const angle=(i+random()*.45)*Math.PI/4,radius=35+random()*145;
+        const x=500+Math.cos(angle)*radius,y=450+Math.sin(angle)*radius;
+        const places=['정문 앞 벤치','동문 안내판 옆','남쪽 산책로','서문 앞 쉼터','북쪽 광장','매표소 옆 벤치','입구 오른쪽 공터','공연장 뒤편 쉼터'];
         return {id:-(index*goods.length+i+1),mock:true,event_id:e.id,map_venue_id:e.map_venue_id||e.id,artist_name:e.artist||e.artist_name,
           owner_id:'mock-giveaway',nickname:'나눔하는 팬',name:name+' 나눔',description:'준비한 굿즈를 함께 나눠요. 한 분당 한 개씩 가져가 주세요.',
-          place:'정문 앞 벤치',starts_at:new Date(now+(state==='upcoming'?hour:-hour)).toISOString(),ends_at:new Date(now+(ended?-60000:8*hour)).toISOString(),start_day:day,
-          remaining:ended?0:15-i,total:20,photo:'mock-goods/'+photo+'.png',photo_gallery:[],x:45+(i%4)*3,y:45+Math.floor(i/4)*5,
+          place:places[i],starts_at:new Date(now+(state==='upcoming'?hour:-hour)).toISOString(),ends_at:new Date(now+(ended?-60000:8*hour)).toISOString(),start_day:day,
+          remaining:ended?0:15-i,total:20,photo:'mock-goods/'+photo+'.png',photo_gallery:[],x,y,
           paused:state==='away',ended,state,source:'mock',created_at:new Date(now-i*1000).toISOString(),updated_at:new Date(now).toISOString()};
       });});
       return events;

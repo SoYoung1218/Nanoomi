@@ -1982,7 +1982,9 @@ function mapPosts(mode) {
     const origin=locations.get(p.mapVenue||p.event);if(!origin)return [];
     const coordinate=pinCoordinates(p,origin);
     if(!coordinate.every(Number.isFinite)||(!(mode==='full'&&mapCenterMode==='venue')&&window.NanumiMapGeometry.distance(center,coordinate)>radius+1e-6))return [];
-    return [{...p,x:500+(coordinate[0]-venue.lng)*longitudeMeters(venue),y:450-(coordinate[1]-venue.lat)*111320}];
+    // Keep offsets in the post's own venue coordinate system.
+    // pinCoordinates resolves that venue again when rendering individual markers.
+    return [{...p}];
   });
 }
 const venueCenter = venue => [venue.lng,venue.lat];
@@ -2170,7 +2172,7 @@ function mapPins(entry) {
       const gathering=mode==='full'&&entry.gatherViewport&&!mapSelection.expanded.size&&group.posts.length>1;
       const x=gathering?group.posts.reduce((sum,p)=>sum+p.x,0)/group.posts.length:post.x;
       const y=gathering?group.posts.reduce((sum,p)=>sum+p.y,0)/group.posts.length:post.y;
-      pins.push({x,y,kind:group.posts.length>1?'multiple':status(post),posts:group.posts,symbol:'gift'});
+      pins.push({x,y,...(group.posts.length===1?{lngLat:pinCoordinates(post,venue)}:{}),kind:group.posts.length>1?'multiple':status(post),posts:group.posts,symbol:'gift'});
     }
   }
   for(const pin of pins)if(Number.isInteger(pin.regionIndex))pin.wreathSize=44;
@@ -2638,8 +2640,8 @@ function focusExpandedGroup(ids,maxZoom=21){
   entry.groupCameraTimer=setTimeout(()=>{entry.groupCameraMoving=false;},400);
   const bounds=[[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]];
   const camera=entry.map.cameraForBounds(bounds,{padding:45,maxZoom:Math.min(18,maxZoom)});
-  // Expand in place: never recenter on a different point or rebuild the map.
-  entry.map.easeTo({center:entry.map.getCenter(),zoom:Math.max(entry.map.getZoom(),Math.min(maxZoom,20,Math.max(entry.map.getZoom()+.8,camera?.zoom||entry.map.getZoom()))),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
+  // Fit the actual members, not the venue anchor, so expansion keeps every pin in view.
+  entry.map.easeTo({center:camera?.center||entry.map.getCenter(),zoom:camera?.zoom??entry.map.getZoom(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
 }
 function setZoom(target,delta){
   if(['spring','summer','autumn','winter'].includes(activeSeason)){
