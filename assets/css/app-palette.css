@@ -5634,3 +5634,14 @@ html[data-season=winter] #modal{--round-card-line:#CDDCCA;--round-card-bg:#FFFCF
 html:root[data-season] body #modal .summer-artist-round-card{border-color:var(--round-card-line)!important;background:var(--round-card-bg)!important;color:var(--round-card-ink)!important}
 html:root[data-season] body #modal .summer-round-chip{border-color:var(--round-card-line)!important;background:var(--round-card-bg)!important;color:var(--round-card-ink)!important}
 html:root[data-season] body #modal .summer-round-chip.is-selected{border-color:var(--round-card-ink)!important;background:var(--round-chip-wash)!important}
+
+/* Spring individual blossoms need a stronger outline over the map tiles. */
+html:root[data-season=spring] body :is(#app,#modal) .map .giveaway-pin:not(.cluster):not(.multiple){opacity:1!important;filter:drop-shadow(0 1px 1px #FFFFFF)!important}
+html:root[data-season=spring] body :is(#app,#modal) .map .giveaway-pin:not(.selected):not(.cluster):not(.multiple) .season-map-symbol>path:first-child{stroke:var(--marker-state)!important;stroke-width:3.6!important;stroke-linejoin:round!important;stroke-linecap:round!important;fill:none!important}
+html:root[data-season=spring] body :is(#app,#modal) .map .giveaway-pin.selected:not(.cluster):not(.multiple) .season-map-symbol>path:first-child{stroke:#FFFFFF!important;stroke-width:3!important;fill:var(--marker-state)!important}
+
+/* Slightly smaller seasonal empty-wishlist mascots, keeping the same centre and proportions. */
+html:root[data-season] body #app .wishes-page>.empty.wishes-empty-illustration>img{width:min(88%,300px)!important;max-height:52dvh!important;height:auto!important;object-fit:contain!important}
+
+/* Grow only the artwork around its centre; the map anchor and button stay fixed. */
+html:root[data-season] body #app .map .giveaway-pin:not(.cluster):not(.multiple)>.map-pin-visual{transform-origin:50% 50%!important;translate:none!important}

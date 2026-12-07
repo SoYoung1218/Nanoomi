@@ -2139,15 +2139,20 @@ function updateVisibleMapCount(entry){
   label.textContent='현재 화면 나눔 '+visible.size+'건';
 }
 function individualMarkerZoomScale(zoom,season){
-  const maximum=season==='autumn'?.72:1;
-  return maximum*Math.max(.4,Math.min(1,Math.pow(2,(zoom-17)/5)));
+  const maximum=.9;
+  return maximum*Math.max(.55,Math.min(1,Math.pow(2,(zoom-17)/5)));
 }
 function updateMapMarkerScale(entry){
   if(entry.mode!=='full')return;
   const scale=individualMarkerZoomScale(entry.map.getZoom(),activeSeason);
   for(const marker of entry.markers||[]){
     const badge=marker.getElement().querySelector('.giveaway-pin');if(!badge)continue;
-    badge.style.scale=String(badge.classList.contains('cluster')?36/(parseFloat(badge.style.width)||48):scale);
+    if(badge.classList.contains('cluster'))badge.style.scale=String(30/(parseFloat(badge.style.width)||48));
+    else{
+      badge.style.scale='1';
+      const visual=badge.querySelector('.map-pin-visual');
+      if(visual)visual.style.scale=String(scale);
+    }
   }
 }
 function basketMarkerOffsets(points,width,height,gap=44){
@@ -2191,9 +2196,13 @@ function mapPins(entry) {
   const {map,mode,venue}=entry;
   entry.node?.querySelectorAll?.('.map-spread-thread,.map-merge-ghost').forEach(line=>line.remove());
   const pins=[];
+  const winterDynamic=mode==='full';
   const focused=mode==='full'?mapPosts(mode).find(p=>p.id===entry.focusedPostId):null;
-  const nativeWinter=mode==='full'&&!(mapAllConcerts&&!mapSelection.expanded.size);
-  const regional=!focused&&!nativeWinter&&mode==='full'&&(mapAllConcerts||map.getZoom()<13.5||entry.gatherViewport||entry.venueGroupIds)&&!entry.groupOpenedByUser;
+  if(mode==='full'&&entry.regroupStage==='venue'&&map.getZoom()<(entry.regionRegroupZoom??13))entry.regroupStage='region';
+  const venueRegroup=mode==='full'&&entry.regroupStage==='venue';
+  const regionRegroup=mode==='full'&&entry.regroupStage==='region';
+  const nativeWinter=!winterDynamic&&mode==='full'&&!regionRegroup&&!(mapAllConcerts&&!mapSelection.expanded.size);
+  const regional=!winterDynamic&&!focused&&mode==='full'&&!venueRegroup&&(regionRegroup||(!nativeWinter&&(mapAllConcerts||map.getZoom()<13.5||entry.gatherViewport||entry.venueGroupIds)&&!entry.groupOpenedByUser));
   entry.node.classList.toggle('is-regional-map',regional);
   if(mode==='full'&&map.isStyleLoaded()){
     updateMapRadius(entry);
@@ -2208,10 +2217,23 @@ function mapPins(entry) {
   if(focused)pins.push({lngLat:pinCoordinates(focused,venue),kind:status(focused),posts:[focused],symbol:'gift'});
   const fitAllPosts=mode==='full'?mapPosts(mode):null;
   const fitAllGather=fitAllPosts?(mapAllConcerts||map.getZoom()<mapFitAllZoom(entry,fitAllPosts)):false;
-  const viewportRegroup=mode==='full'&&!regional&&(fitAllPosts?fitAllGather:entry.gatherViewport)&&!mapSelection.expanded.size&&!focused;
+  const viewportRegroup=!winterDynamic&&mode==='full'&&!regional&&(venueRegroup||(fitAllPosts?fitAllGather:entry.gatherViewport))&&!mapSelection.expanded.size&&!focused;
   const regroupPosts=viewportRegroup?mapPosts(mode):[];
   if(viewportRegroup&&regroupPosts.length>=3){
     pins.push(...venueAnchoredMapPins(regroupPosts,venue));
+  }
+  if(winterDynamic&&!focused){
+    entry.winterClusters??=new window.NanumiWinterClusters(map,()=>{if(liveMaps.get(mode)===entry)mapPins(entry);});
+    const locations=new Map(events.map(e=>[e.id,e]));
+    const available=mapPosts(mode),regionalWinter=map.getZoom()<11&&!entry.winterVenueScope;
+    const regions=new Map(cityMapGroups(available).flatMap(group=>group.posts.map(post=>[post.id,group.cityName])));
+    const clustered=entry.winterClusters.pins(available,post=>pinCoordinates(post,venue),status,mapSelection.expanded,post=>{
+      if(regionalWinter)return 'region:'+regions.get(post.id);
+      const origin=locations.get(post.mapVenue||post.concertEvent||post.event)||venue;
+      return origin.lng+'|'+origin.lat;
+    },regionalWinter||Boolean(entry.gatherViewport));
+    if(clustered===null)return;
+    pins.push(...clustered);
   }
   if(nativeWinter&&!focused&&!(viewportRegroup&&regroupPosts.length>=3)){
     entry.winterClusters??=new window.NanumiWinterClusters(map,()=>{if(liveMaps.get(mode)===entry)mapPins(entry);});
@@ -2223,7 +2245,7 @@ function mapPins(entry) {
   }
   if(regional)pins.push(...regionalMapPins(entry));
   if(mode==='full')updateVisibleMapCount(entry);
-  if(!focused&&!nativeWinter&&!regional&&!(viewportRegroup&&regroupPosts.length>=3)&&(mode==='full'||mode==='preview')){
+  if(!winterDynamic&&!focused&&!nativeWinter&&!regional&&!(viewportRegroup&&regroupPosts.length>=3)&&(mode==='full'||mode==='preview')){
     const available=mapPosts(mode);
     const expanded=mode==='full'?mapSelection.expanded:new Set();
     let groups;
@@ -2259,7 +2281,7 @@ function mapPins(entry) {
     return point.x>=-margin&&point.y>=-margin&&point.x<=size.width+margin&&point.y<=size.height+margin;
   }):pins;
   entry.markers=visiblePins.map((pin,pinIndex)=>{
-    const key=JSON.stringify([activeSeason,pin.lngLat||pinCoordinates(pin,venue),pin.kind,pin.wreathSize,pin.regionIndex,pin.label,pin.venueAnchored,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])]);
+    const key=JSON.stringify([activeSeason,pin.lngLat||pinCoordinates(pin,venue),pin.kind,pin.wreathSize,pin.regionIndex,pin.label,pin.venueAnchored,pin.winterRegion,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])]);
     const old=previous.get(key);
     if(old){
       previous.delete(key);
@@ -2285,7 +2307,7 @@ function mapPins(entry) {
       badge.dataset.mapPost=pin.posts.length===1?pin.posts[0].id:'';
       badge.dataset.mapIds=pin.posts.map(post=>post.id).join(',');
       if(active&&entry.lastPulse!==mapSelection.pulse)badge.classList.add('map-pulse');
-      badge.dataset.action=Number.isInteger(pin.regionIndex)?'region-cluster:'+pin.regionIndex:mode==='preview'?'locate:'+pin.posts[0].id:(pin.posts.length>1?'cluster:':'marker:')+pin.posts.map(post=>post.id).join(',');
+      badge.dataset.action=pin.winterRegion?'winter-region:'+pin.posts.map(post=>post.id).join(','):Number.isInteger(pin.regionIndex)?'region-cluster:'+pin.regionIndex:mode==='preview'?'locate:'+pin.posts[0].id:(pin.posts.length>1?'cluster:':'marker:')+pin.posts.map(post=>post.id).join(',');
     }
     badge.innerHTML=pin.posts
       ?'<span class="map-pin-visual" aria-hidden="true">'+seasonalMapSymbol()+'</span>'
@@ -2349,6 +2371,7 @@ function mapPins(entry) {
     const draggable=['pick','editor'].includes(mode)&&pin.kind==='pick-pin';
     const marker=new (entry.lib||window.maplibregl).Marker({element:wrapper,draggable}).setLngLat(pin.lngLat||pinCoordinates(pin,venue)).addTo(map);
     marker.nanumiKey=key;
+    revealWinterGroupMarker(entry,marker,pin);
     if(draggable){
       wrapper.classList.add('draggable-location-pin');
       wrapper.setAttribute('aria-label','선택한 장소 마커. 끌어서 위치를 수정할 수 있어요.');
@@ -2570,18 +2593,14 @@ function drawMaps() {
           map.on('movestart',event=>{if(event.originalEvent)showOtherMarkers();});
           node.addEventListener('wheel',showOtherMarkers,{passive:true});
           // Counts are refreshed by mapPins on moveend, rather than scanning every animation frame.
-          node.addEventListener('wheel',event=>{
-            if(event.deltaY<=0)return;
-            prepareMapRegroup(entry);mapSelection.collapse();
-            mapPins(entry);saveCurrentView();
-          },{passive:true});
-          map.on('zoomstart',()=>{entry.lastGatherZoom=map.getZoom();});
-          map.on('zoom',()=>{
+          map.on('zoomstart',cameraEvent=>{entry.lastGatherZoom=map.getZoom();entry.userZoomGesture=Boolean(cameraEvent?.originalEvent);});
+          map.on('zoom',cameraEvent=>{
             updateMapMarkerScale(entry);
             if(entry.groupCameraMoving)return;
             const zoom=map.getZoom(),wasGathered=entry.gatherViewport;
+            if(!entry.userZoomGesture&&!cameraEvent?.originalEvent){entry.lastGatherZoom=zoom;return;}
             if(entry.lastGatherZoom!==undefined){
-              if(zoom<entry.lastGatherZoom-1e-6){prepareMapRegroup(entry);mapSelection.collapse();}
+              if(zoom<entry.lastGatherZoom-1e-6)maybeRegroupMap(entry,zoom);
               else if(zoom>entry.lastGatherZoom+1e-6)entry.gatherViewport=false;
             }
             entry.lastGatherZoom=zoom;
@@ -2589,12 +2608,11 @@ function drawMaps() {
           });
         }
         map.on('moveend',()=>{
-          if(entry.groupCameraMoving){clearTimeout(entry.groupCameraTimer);entry.groupCameraMoving=false;entry.lastGatherZoom=map.getZoom();}
+          if(entry.groupCameraMoving){clearTimeout(entry.groupCameraTimer);entry.groupCameraMoving=false;entry.lastGatherZoom=map.getZoom();entry.regroupAfterZoom=map.getZoom()-1.5;}
           if(mode==='full'&&liveMaps.get(mode)===entry)mapCamera={venue:venue.id,center:map.getCenter(),zoom:map.getZoom()};
           if(!entry.draggingLocation)mapPins(entry);
           saveCurrentView();
         });
-        if(mode==='full')window.NanumiMapInteraction.bindZoomOut(map,mapSelection,()=>{prepareMapRegroup(entry);mapPins(entry);saveCurrentView();});
         if(mode==='full')map.on('click',event=>{
           const target=event.originalEvent?.target;
           if(target?.closest?.('.venue-map-pin,.giveaway-pin,.map-dock,.map-group-navigation,.map-card-close,.controls,.maplibregl-ctrl'))return;
@@ -2627,7 +2645,7 @@ function drawMaps() {
 }
 function hideMapGiveaways(){
   mapCardRequested=false;
-  const focusedEntry=liveMaps.get('full');if(focusedEntry)focusedEntry.focusedPostId=null;
+  const focusedEntry=liveMaps.get('full');if(focusedEntry){focusedEntry.map.stop();focusedEntry.focusedPostId=null;}
   if(screen!=='map'||!selected.length)return;
   selected=[];
   mapSelection.clear();
@@ -2639,8 +2657,30 @@ function hideMapGiveaways(){
   const entry=liveMaps.get('full');
   if(entry)mapPins(entry);
 }
+function maybeRegroupMap(entry,zoom){
+  if(entry.groupCameraMoving)return false;
+  if(entry.regroupAfterZoom!=null&&zoom>entry.regroupAfterZoom)return false;
+  prepareMapRegroup(entry);mapSelection.collapse();entry.regroupAfterZoom=null;
+  return true;
+}
 function prepareMapRegroup(entry){
+  entry.winterVenueScope=false;if(entry.winterClusters){entry.winterClusters.regionMembers=null;entry.winterClusters.regionSnapshot=[];}
+  if(mapSelection.expanded.size||entry.groupOpenedByUser){
+    entry.regroupStage='venue';
+    entry.regionRegroupZoom=Math.min(13.5,(entry.venueOverviewZoom??14)-.75);
+  }
   entry.gatherViewport=true;entry.groupOpenedByUser=false;entry.venueGroupIds=null;
+}
+function revealWinterGroupMarker(entry,marker,pin){
+  if(pin.posts?.length!==1||!entry.markerReveal)return;
+  const reveal=entry.markerReveal,id=pin.posts[0].id,index=reveal.order.get(id);
+  if(index===undefined||reveal.shown.has(id)||!mapSelection.expanded.has(id))return;
+  reveal.shown.add(id);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const node=marker.getElement(),delay=Math.max(0,reveal.start+index*reveal.step-performance.now());
+  node.style.pointerEvents='none';
+  const animation=node.animate([{opacity:0},{opacity:1}],{delay,duration:180,easing:'ease-out',fill:'both'});
+  animation.onfinish=()=>{node.style.pointerEvents='';animation.cancel();};
 }
 function expandMapGroup(ids){
   mapCardRequested=false;
@@ -2649,7 +2689,8 @@ function expandMapGroup(ids){
   const members=[...new Set(ids)].filter(id=>visible.has(id));
   if(!members.length)return;
   const entry=liveMaps.get('full');
-  if(entry){entry.groupOpenedByUser=true;entry.gatherViewport=false;entry.venueGroupIds=null;}
+  if(entry){entry.venueOverviewZoom=entry.map.getZoom();entry.regroupStage=null;entry.groupOpenedByUser=true;entry.gatherViewport=false;entry.venueGroupIds=null;}
+  if(entry)entry.markerReveal={order:new Map(members.map((id,index)=>[id,index])),shown:new Set(),start:performance.now()+350,step:Math.min(45,1200/Math.max(1,members.length-1))};
   mapSelection.expand(members);
   mapSelection.activeId=null;
   selected=[];
@@ -2703,16 +2744,17 @@ function updateMapCardNavigation(){
 }
 function focusExpandedGroup(ids,maxZoom=21){
   const entry=liveMaps.get('full');if(!entry?.map.fitBounds)return;
-  const points=mapPosts('full').filter(p=>ids.includes(p.id)).map(p=>pinCoordinates(p,entry.venue));
-  if(points.length<2)return;
+  const members=new Set(ids);
+  const points=mapPosts('full').filter(p=>members.has(p.id)).map(p=>pinCoordinates(p,entry.venue)).filter(p=>p.every(Number.isFinite));
+  if(!points.length)return;
   const lngs=points.map(p=>p[0]),lats=points.map(p=>p[1]);
+  entry.map.stop();
   entry.groupCameraMoving=true;
   clearTimeout(entry.groupCameraTimer);
-  entry.groupCameraTimer=setTimeout(()=>{entry.groupCameraMoving=false;},400);
+  entry.groupCameraTimer=setTimeout(()=>{entry.groupCameraMoving=false;},450);
   const bounds=[[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]];
-  const camera=entry.map.cameraForBounds(bounds,{padding:45,maxZoom:Math.min(18,maxZoom)});
-  // Fit the actual members, not the venue anchor, so expansion keeps every pin in view.
-  entry.map.easeTo({center:camera?.center||entry.map.getCenter(),zoom:camera?.zoom??entry.map.getZoom(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
+  // Fit the complete clicked family. A minimum zoom could push its members offscreen.
+  entry.map.fitBounds(bounds,{padding:{top:44,bottom:44,left:44,right:44},maxZoom:Math.min(18,maxZoom),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
 }
 function setZoom(target,delta){
   if(['spring','summer','autumn','winter'].includes(activeSeason)){
@@ -2722,7 +2764,7 @@ function setZoom(target,delta){
   const mode=target.closest('[data-map]')?.dataset.map;
   const entry=liveMaps.get(mode),map=entry?.map;
   if(!map)return;
-  if(mode==='full'&&delta<0){prepareMapRegroup(entry);entry.groupCameraMoving=false;clearTimeout(entry.groupCameraTimer);mapSelection.collapse();mapPins(entry);saveCurrentView();}
+  if(mode==='full'&&delta<0){entry.map.stop();entry.groupCameraMoving=false;clearTimeout(entry.groupCameraTimer);if(maybeRegroupMap(entry,map.getZoom()+delta)){mapPins(entry);saveCurrentView();}}
   map.easeTo({zoom:map.getZoom()+delta});
 }
 function focusMap(point,zoom) {
@@ -3768,7 +3810,7 @@ document.addEventListener('click',async e=>{
       const ids=group.posts.map(post=>post.id);
       if(group.venueStage){expandMapGroup(ids);}
       else{
-        entry.venueGroupIds=new Set(ids);entry.groupOpenedByUser=false;entry.gatherViewport=false;
+        entry.regroupStage=null;entry.venueGroupIds=new Set(ids);entry.groupOpenedByUser=false;entry.gatherViewport=false;
         selected=[];mapSelection.reset();
         app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(node=>node.remove());
         mapPins(entry);
@@ -3776,6 +3818,24 @@ document.addEventListener('click',async e=>{
         saveCurrentView();
       }
       break;
+    }
+    case 'winter-region':{
+      const entry=liveMaps.get('full');if(!entry?.winterClusters)break;
+      entry.map.stop();
+      const ids=arg.split(',').map(Number);
+      const wanted=new Set(ids),venues=new Map(events.map(e=>[e.id,e]));
+      const locations=new Set(mapPosts('full').filter(post=>wanted.has(post.id)).map(post=>{
+        const origin=venues.get(post.mapVenue||post.concertEvent||post.event)||entry.venue;
+        return origin.lng+'|'+origin.lat;
+      }));
+      // A region with one venue has no intermediate venue choice to make.
+      if(locations.size===1){expandMapGroup(ids);break;}
+      entry.winterClusters.regionSnapshot=entry.winterClusters.lastPins;
+      entry.winterClusters.regionMembers=new Set(ids);entry.winterVenueScope=true;
+      entry.focusedPostId=null;entry.groupOpenedByUser=true;entry.gatherViewport=false;entry.regroupStage=null;
+      mapSelection.reset();selected=[];mapCardRequested=false;
+      app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(node=>node.remove());
+      mapPins(entry);focusExpandedGroup(ids,12);saveCurrentView();break;
     }
     case 'cluster':{expandMapGroup(arg.split(',').map(Number));break;}
     case 'map-card-close':hideMapGiveaways();break;
