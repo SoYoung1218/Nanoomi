@@ -5645,3 +5645,157 @@ html:root[data-season] body #app .wishes-page>.empty.wishes-empty-illustration>i
 
 /* Grow only the artwork around its centre; the map anchor and button stay fixed. */
 html:root[data-season] body #app .map .giveaway-pin:not(.cluster):not(.multiple)>.map-pin-visual{transform-origin:50% 50%!important;translate:none!important}
+
+/* Shared square photo tiles, including the add tile, across all seasons. */
+#app main[data-screen=form] .post-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-items:start;padding-top:9px}
+#app main[data-screen=form] .post-photo-grid #post-photo-area,#app main[data-screen=form] .post-photo-grid .post-photo-slides.unified-photo-strip{display:contents}
+#app main[data-screen=form] .post-photo-grid .post-photo-slide{width:100%;min-width:0;aspect-ratio:1;margin:0;padding:0}
+#app main[data-screen=form] .post-photo-grid .photo-sort-handle{width:100%;height:100%;aspect-ratio:1}
+#app main[data-screen=form] .post-photo-grid .photo-sort-handle>img{width:100%;height:100%;object-fit:contain}
+#app main[data-screen=form] .post-photo-section .post-photo-grid .post-gallery-add{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:auto;min-height:0;aspect-ratio:1;margin:0;padding:8px;border-radius:14px;font-size:12px}
+#app main[data-screen=form] .post-photo-grid .post-gallery-add>span{font-size:24px;line-height:1}
+
+/* Spring giver hub; receiver and other seasonal screens retain their layout. */
+html[data-season=spring] #app .sharing-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;margin:12px 0 16px;border:1px solid #E6C5CE;border-radius:16px;background:#FBF3F4}
+html[data-season=spring] #app .sharing-tabs button{min-width:0;min-height:44px;padding:8px;border:1px solid transparent;border-radius:12px;background:transparent;color:#714C57;font:inherit;font-size:14px;cursor:pointer}
+html[data-season=spring] #app .sharing-tabs .is-selected{background:#F2DDE4;border-color:#CE94A6;color:#81354F;font-weight:700}
+html[data-season=spring] #app .sharing-mine-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+html[data-season=spring] #app .sharing-mine-actions .btn{flex:1;min-height:40px;font-size:13px}
+html[data-season=spring] #app .sharing-tabs button:focus-visible{outline:2px solid #9B435C;outline-offset:2px}
+
+/* Centre Numi empty-state illustrations in the available page space in every season. */
+html:root[data-season] body #app .main .empty.centered-numi-empty{box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;text-align:center;width:100%;min-width:0;min-height:var(--numi-empty-height,240px);flex:none!important;gap:12px;margin:0!important;padding:16px 12px!important}
+html:root[data-season] body #app .main .empty.centered-numi-empty>img{display:block;flex:none;align-self:center;margin:0 auto!important;object-fit:contain;max-width:100%}
+html:root[data-season] body #app .main .empty.centered-numi-empty>.threads-season-numi{align-self:center;margin-left:auto;margin-right:auto}
+html:root[data-season] body #app .empty>img{display:block;margin-left:auto;margin-right:auto;object-fit:contain}
+html:root[data-season] body #app .wishes-page:has(>.centered-numi-empty){min-height:0!important}
+
+/* A modest size increase for empty-state Numi illustrations, preserving proportions. */
+html:root[data-season] body #app .main[data-screen] .empty.centered-numi-empty>img{width:104px!important;height:auto!important;max-width:100%!important;object-fit:contain!important}
+html:root[data-season] body #app .main[data-screen] .inquiries-page .empty.centered-numi-empty>img{width:min(250px,66vw)!important;max-height:39dvh!important}
+html:root[data-season] body #app .main[data-screen] .wishes-page>.empty.centered-numi-empty.wishes-empty-illustration>img{width:min(96%,336px)!important;max-height:58dvh!important}
+html:root[data-season] body #app .main .empty.centered-numi-empty>.threads-season-numi{scale:1.12;margin-top:12px;margin-bottom:12px}
+
+/* Spring hub: borderless filled tabs and refresh on one stable row. */
+html[data-season=spring] #app .sharing-toolbar{display:flex;align-items:center;gap:8px;width:100%;min-width:0;margin:0 0 16px}
+html[data-season=spring] #app .sharing-toolbar .sharing-tabs{flex:1;min-width:0;gap:6px;padding:0;margin:0;border:0;background:transparent;box-shadow:none}
+html[data-season=spring] #app .sharing-tabs button{border:0;box-shadow:none;background:transparent}
+html[data-season=spring] #app .sharing-tabs .is-selected{border:0;background:#F2DDE4;color:#81354F}
+html[data-season=spring] #app .sharing-toolbar>.bulk-refresh{flex:0 0 40px;width:40px;height:40px;min-height:40px;margin:0;padding:0;border:1px solid #E7C9D2;border-radius:12px;background:#FFFCFA;color:#9B435C}
+html[data-season=spring] #app .sharing-toolbar>.bulk-refresh>.icon{width:16px;height:16px}
+html:root[data-season=spring] body #app .my-giveaways:has(.sharing-toolbar) .mine-status-filters{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html:root[data-season=spring] body #app:has(>main:is([data-screen=wishes],[data-screen=mine]))>.top>.wrap{box-sizing:border-box;width:100%;max-width:none;height:59px;padding:0 15px;display:flex;align-items:center;justify-content:space-between}
+html:root[data-season=spring] body #app:has(>main:is([data-screen=wishes],[data-screen=mine])) .santa-brand,html:root[data-season=spring] body #app:has(>main:is([data-screen=wishes],[data-screen=mine])) .santa-brand>img{width:116px;height:56px;animation:none;transform:none}
+html:root[data-season=spring] body #app>main:is([data-screen=wishes],[data-screen=mine]){padding-inline:15px}
+html:root[data-season=spring] body #app>main:is([data-screen=wishes],[data-screen=mine])>.narrow{width:100%;max-width:none}
+
+/* Use the My page header geometry for both spring sharing tabs. */
+html:root[data-season=spring] body #app:has(>main:is([data-screen=my],[data-screen=wishes],[data-screen=mine]))>.top>.wrap{box-sizing:border-box;width:100%;max-width:none;height:59px;padding:0 18px;display:flex;align-items:center;justify-content:space-between}
+html:root[data-season=spring] body #app:has(>main:is([data-screen=my],[data-screen=wishes],[data-screen=mine]))>.top .brand{margin:0;padding:0;transform:translateX(-18px);animation:none;transition:none;flex-shrink:0}
+html:root[data-season=spring] body #app:has(>main:is([data-screen=my],[data-screen=wishes],[data-screen=mine]))>.top .santa-brand,html:root[data-season=spring] body #app:has(>main:is([data-screen=my],[data-screen=wishes],[data-screen=mine]))>.top .santa-brand>img{width:116px;height:56px;transform:none;animation:none;transition:none}
+
+/* Spring sharing segmented tabs; header/logo geometry is unchanged. */
+html:root[data-season=spring] body #app>main:is([data-screen=wishes],[data-screen=mine]):has(.sharing-toolbar){padding-top:14px!important}
+html[data-season=spring] #app .sharing-toolbar{align-items:center;gap:8px;margin:0 0 12px;min-height:48px}
+html[data-season=spring] #app .sharing-toolbar .sharing-tabs{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;height:48px;padding:4px;margin:0;border:0;border-radius:16px;background:#F5E4EA;box-shadow:none}
+html[data-season=spring] #app .sharing-toolbar .sharing-tabs button{box-sizing:border-box;height:40px;min-height:40px;padding:6px 4px;border:0;border-radius:12px;background:transparent;color:#865E6B;font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:none}
+html[data-season=spring] #app .sharing-toolbar .sharing-tabs button.is-selected{background:#FFFFFF;color:#9B435C;font-weight:700;box-shadow:0 2px 6px #9B435C18}
+html[data-season=spring] #app .sharing-toolbar>.bulk-refresh{box-sizing:border-box;flex:0 0 48px;width:48px;height:48px;min-height:48px;margin:0;border-radius:16px}
+html:root[data-season=spring] body #app .my-giveaways:has(.sharing-toolbar) .mine-status-filters{margin-top:0!important;margin-bottom:14px}
+
+/* Keep management tabs at exactly the wishlist toolbar baseline. */
+html:root[data-season=spring] body #app>main:is([data-screen=wishes],[data-screen=mine]):has(.sharing-toolbar){padding-top:14px!important}
+html:root[data-season=spring] body #app>main:is([data-screen=wishes],[data-screen=mine])>.narrow:has(>.sharing-toolbar){display:block!important;margin:0!important;padding-top:0!important}
+html:root[data-season=spring] body #app .my-giveaways>.back{display:none!important}
+html:root[data-season=spring] body #app .my-giveaways>.sharing-toolbar{margin-top:0!important;margin-bottom:12px!important}
+html:root[data-season=spring] body #app .my-giveaways>.mine-status-filters{position:static!important;order:initial;width:100%;margin:0 0 14px!important}
+
+html[data-season=spring]{--sharing-tab-bg:#F5E4EA;--sharing-ink:#9B435C;--sharing-muted:#865E6B;--sharing-outline:#E7C9D2;--sharing-paper:#FFFCFA;--sharing-shadow:#9B435C18}
+html[data-season=summer]{--sharing-tab-bg:#E2F1F5;--sharing-ink:#246574;--sharing-muted:#537E87;--sharing-outline:#BFDEE5;--sharing-paper:#FAFDFD;--sharing-shadow:#24657418}
+html[data-season=autumn]{--sharing-tab-bg:#F5E9D8;--sharing-ink:#895B38;--sharing-muted:#8A7159;--sharing-outline:#E3CFB6;--sharing-paper:#FFFCF6;--sharing-shadow:#895B3818}
+html[data-season=winter]{--sharing-tab-bg:#E7EEE7;--sharing-ink:#22513E;--sharing-muted:#62796C;--sharing-outline:#C7D8CC;--sharing-paper:#FFFDF8;--sharing-shadow:#22513E18}
+html[data-season] #app .sharing-mine-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+html[data-season] #app .sharing-mine-actions .btn{flex:1;min-height:40px;font-size:13px}
+html[data-season] #app .sharing-tabs button:focus-visible{outline:2px solid var(--sharing-ink);outline-offset:2px}
+
+/* Shared seasonal sharing hub: identical geometry with seasonal colours. */
+html[data-season] #app .sharing-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;margin:12px 0 16px;border:1px solid #E6C5CE;border-radius:16px;background:var(--sharing-tab-bg)}
+html[data-season] #app .sharing-tabs button{min-width:0;min-height:44px;padding:8px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--sharing-muted);font:inherit;font-size:14px;cursor:pointer}
+html[data-season] #app .sharing-tabs .is-selected{background:var(--sharing-tab-bg);border-color:#CE94A6;color:var(--sharing-ink);font-weight:700}
+html[data-season] #app .sharing-mine-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+html[data-season] #app .sharing-mine-actions .btn{flex:1;min-height:40px;font-size:13px}
+html[data-season] #app .sharing-tabs button:focus-visible{outline:2px solid var(--sharing-ink);outline-offset:2px}
+html[data-season] #app .sharing-toolbar{display:flex;align-items:center;gap:8px;width:100%;min-width:0;margin:0 0 16px}
+html[data-season] #app .sharing-toolbar .sharing-tabs{flex:1;min-width:0;gap:6px;padding:0;margin:0;border:0;background:transparent;box-shadow:none}
+html[data-season] #app .sharing-tabs button{border:0;box-shadow:none;background:transparent}
+html[data-season] #app .sharing-tabs .is-selected{border:0;background:var(--sharing-tab-bg);color:var(--sharing-ink)}
+html[data-season] #app .sharing-toolbar>.bulk-refresh{flex:0 0 40px;width:40px;height:40px;min-height:40px;margin:0;padding:0;border:1px solid var(--sharing-outline);border-radius:12px;background:var(--sharing-paper);color:var(--sharing-ink)}
+html[data-season] #app .sharing-toolbar>.bulk-refresh>.icon{width:16px;height:16px}
+html:root[data-season] body #app .my-giveaways:has(.sharing-toolbar) .mine-status-filters{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html:root[data-season] body #app:has(>main:is([data-screen=wishes],[data-screen=mine]))>.top>.wrap{box-sizing:border-box;width:100%;max-width:none;height:59px;padding:0 15px;display:flex;align-items:center;justify-content:space-between}
+html:root[data-season] body #app:has(>main:is([data-screen=wishes],[data-screen=mine])) .santa-brand,html:root[data-season] body #app:has(>main:is([data-screen=wishes],[data-screen=mine])) .santa-brand>img{width:116px;height:56px;animation:none;transform:none}
+html:root[data-season] body #app>main:is([data-screen=wishes],[data-screen=mine]){padding-inline:15px}
+html:root[data-season] body #app>main:is([data-screen=wishes],[data-screen=mine])>.narrow{width:100%;max-width:none}
+html:root[data-season] body #app:has(>main:is([data-screen=my],[data-screen=wishes],[data-screen=mine]))>.top>.wrap{box-sizing:border-box;width:100%;max-width:none;height:59px;padding:0 18px;display:flex;align-items:center;justify-content:space-between}
+html:root[data-season] body #app:has(>main:is([data-screen=my],[data-screen=wishes],[data-screen=mine]))>.top .brand{margin:0;padding:0;transform:translateX(-18px);animation:none;transition:none;flex-shrink:0}
+html:root[data-season] body #app:has(>main:is([data-screen=my],[data-screen=wishes],[data-screen=mine]))>.top .santa-brand,html:root[data-season] body #app:has(>main:is([data-screen=my],[data-screen=wishes],[data-screen=mine]))>.top .santa-brand>img{width:116px;height:56px;transform:none;animation:none;transition:none}
+html:root[data-season] body #app>main:is([data-screen=wishes],[data-screen=mine]):has(.sharing-toolbar){padding-top:14px!important}
+html[data-season] #app .sharing-toolbar{align-items:center;gap:8px;margin:0 0 12px;min-height:48px}
+html[data-season] #app .sharing-toolbar .sharing-tabs{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;height:48px;padding:4px;margin:0;border:0;border-radius:16px;background:var(--sharing-tab-bg);box-shadow:none}
+html[data-season] #app .sharing-toolbar .sharing-tabs button{box-sizing:border-box;height:40px;min-height:40px;padding:6px 4px;border:0;border-radius:12px;background:transparent;color:var(--sharing-muted);font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:none}
+html[data-season] #app .sharing-toolbar .sharing-tabs button.is-selected{background:#FFFFFF;color:var(--sharing-ink);font-weight:700;box-shadow:0 2px 6px var(--sharing-shadow)}
+html[data-season] #app .sharing-toolbar>.bulk-refresh{box-sizing:border-box;flex:0 0 48px;width:48px;height:48px;min-height:48px;margin:0;border-radius:16px}
+html:root[data-season] body #app .my-giveaways:has(.sharing-toolbar) .mine-status-filters{margin-top:0!important;margin-bottom:14px}
+html:root[data-season] body #app>main:is([data-screen=wishes],[data-screen=mine]):has(.sharing-toolbar){padding-top:14px!important}
+html:root[data-season] body #app>main:is([data-screen=wishes],[data-screen=mine])>.narrow:has(>.sharing-toolbar){display:block!important;margin:0!important;padding-top:0!important}
+html:root[data-season] body #app .my-giveaways>.back{display:none!important}
+html:root[data-season] body #app .my-giveaways>.sharing-toolbar{margin-top:0!important;margin-bottom:12px!important}
+html:root[data-season] body #app .my-giveaways>.mine-status-filters{position:static!important;order:initial;width:100%;margin:0 0 14px!important}
+
+/* Preserve autumn tree detail; blend only the narrow paper-to-picture seam. */
+html:root[data-season=autumn]:is([data-season]) body #app>.main[data-screen=my]::after{opacity:1!important;filter:none!important;mask:linear-gradient(to bottom,transparent 0%,#000 7%,#000 100%)!important;-webkit-mask:linear-gradient(to bottom,transparent 0%,#000 7%,#000 100%)!important}
+/* Slightly more compact seasonal picker, retaining readable text and animations. */
+html[data-season] #modal.season-theme-dialog{box-sizing:border-box;width:min(calc(100% - 32px),420px);max-height:calc(100dvh - 40px);padding:18px;overflow-y:auto}
+#modal.season-theme-dialog .season-theme-list{gap:10px}
+#modal.season-theme-dialog .season-theme-card{height:76px;min-height:76px;padding:12px 18px;border-radius:16px}
+#modal.season-theme-dialog>.section-heading{margin-bottom:12px}
+
+/* Profile cropping and nickname availability controls shared by every theme. */
+.avatar-crop-dialog{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 24px);background-color:var(--bg);background-image:var(--unified-paper);background-size:600px 900px}
+.avatar-crop-dialog canvas{width:min(100%,38dvh);height:auto;max-height:38dvh;aspect-ratio:1}
+.avatar-crop-dialog .avatar-crop-zoom{font-size:13px;font-weight:700;margin-top:12px}
+.avatar-crop-dialog .avatar-crop-zoom input{min-height:36px;padding:0;touch-action:pan-x}
+#app .profile-nickname-status{font-size:13px;line-height:1.5;color:var(--secondary);overflow-wrap:anywhere}
+#app .profile-nickname-status:empty{display:none}
+#app [data-action="profile-nickname-check"]{align-self:flex-end;min-height:44px}
+
+/* Hide scrollbar chrome while preserving wheel, touch and keyboard scrolling. */
+html,body,#app,#app *,dialog,dialog *{scrollbar-width:none!important;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,#app::-webkit-scrollbar,#app *::-webkit-scrollbar,dialog::-webkit-scrollbar,dialog *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* Blend the autumn illustration's light backing into the existing paper. */
+html:root[data-season=autumn]:is([data-season]) body #app>.main[data-screen=my]::after{background-color:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;mix-blend-mode:multiply;opacity:1!important;filter:none!important;mask:linear-gradient(to bottom,transparent 0%,#000 7%,#000 100%)!important;-webkit-mask:linear-gradient(to bottom,transparent 0%,#000 7%,#000 100%)!important}
+
+/* Remove the separate rectangular paper layer that creates the autumn seam. */
+html:root[data-season=autumn]:is([data-season]) body #app>.main[data-screen=my]{background:transparent!important;background-image:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important}
+/* Fade only the sky into the page paper while retaining the tall right-hand tree. */
+html:root[data-season=autumn]:is([data-season]) body #app>.main[data-screen=my]::after{mix-blend-mode:multiply;mask:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.15) 7%,rgba(0,0,0,.65) 17%,#000 28%,#000 100%),linear-gradient(to right,transparent 0%,transparent 65%,#000 77%,#000 100%)!important;-webkit-mask:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.15) 7%,rgba(0,0,0,.65) 17%,#000 28%,#000 100%),linear-gradient(to right,transparent 0%,transparent 65%,#000 77%,#000 100%)!important;mask-composite:add!important;-webkit-mask-composite:source-over!important}
+
+/* Apply the same soft paper transition across the full autumn picture width. */
+html:root[data-season=autumn]:is([data-season]) body #app>.main[data-screen=my]::after{mask:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.15) 7%,rgba(0,0,0,.65) 17%,#000 28%,#000 100%)!important;-webkit-mask:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.15) 7%,rgba(0,0,0,.65) 17%,#000 28%,#000 100%)!important}
+
+/* Autumn profile: nickname and availability check share one row. */
+html[data-season] #app [data-form="profile-settings"] .profile-nickname-field{display:grid;gap:6px;min-width:0}
+html[data-season] #app .profile-nickname-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+html[data-season] #app .profile-nickname-row input{box-sizing:border-box;width:100%;min-width:0;height:44px;margin:0}
+html[data-season] #app .profile-nickname-row [data-action="profile-nickname-check"]{align-self:center;height:44px;min-height:44px;margin:0;padding:8px 12px;font-size:13px;white-space:nowrap}
+html[data-season] #app .profile-nickname-field small{margin:0;font-size:12px;line-height:1.5}
+html[data-season] #app [data-form="profile-settings"]>.error:empty{display:none}
+html[data-season] #app [data-form="profile-settings"]>button[type=submit]{width:100%;min-height:44px}
+
+html[data-season] #app .profile-nickname-row [data-action="profile-nickname-check"]{padding-inline:17px}
+
+/* Shared profile layout, coloured by the current seasonal palette. */
+html[data-season] #app [data-form="profile-settings"] .profile-nickname-row [data-action="profile-nickname-check"]{background:var(--sharing-tab-bg);color:var(--sharing-ink);border:1px solid var(--sharing-outline);padding-inline:17px}
+html[data-season] #app [data-form="profile-settings"]>button[type=submit]{background:var(--sharing-ink);border-color:var(--sharing-ink);color:#FFFFFF}
+html[data-season] #app [data-form="profile-settings"] .profile-nickname-row input:focus{outline-color:var(--sharing-ink);border-color:var(--sharing-ink)}
