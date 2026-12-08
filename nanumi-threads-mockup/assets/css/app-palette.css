@@ -5915,3 +5915,7 @@ html[data-season] #app .account-entry .account-mascot-group .mascot-season-effec
 /* Keep email code entry near the top instead of centering its auto margins. */
 html:root[data-season] body #app>.main[data-screen=signup]:has(>.signup-code-screen){justify-content:flex-start!important}
 html:root[data-season] body #app>.main[data-screen=signup]>.signup-code-screen{margin-block:0!important;padding-top:16px;align-self:center}
+/* Theme picker closes below the final seasonal option. */
+#modal.season-theme-dialog>.season-theme-close{display:flex;width:100%;min-height:44px;margin-top:12px;align-items:center;justify-content:center}
+
+html[data-season=summer] .summer-venue-label{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;padding:2px 6px;border-radius:6px;background:#FFFCF5EB;color:#164F59;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
