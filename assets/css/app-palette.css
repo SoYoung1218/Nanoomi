@@ -5891,3 +5891,23 @@ html:root[data-season] body #app>.main:is([data-screen=login],[data-screen=email
 
 /* Match authentication character artwork to the opening walking character. */
 #app .account-mascot-group>.account-home-numi,.otp-success-art>.account-home-numi{object-fit:contain!important;object-view-box:inset(7.6% 10.8% 7.5% 9.5%)}html[data-season=winter] #app .account-mascot-group>.account-home-numi,html[data-season=winter] .otp-success-art>.account-home-numi{object-view-box:inset(18.2% 19.6% 23.4% 17%)}
+
+/* Seasonal oval beneath the authentication mascot. */
+html[data-season=spring]{--auth-numi-ground:#E7A6B580}html[data-season=summer]{--auth-numi-ground:#8DCBD680}html[data-season=autumn]{--auth-numi-ground:#D6B18480}html[data-season=winter]{--auth-numi-ground:#B9CEBE80}
+html[data-season] #app .account-mascot-group::before{background:var(--auth-numi-ground)!important}
+
+/* A pale, lower ground oval keeps summer's mint feet distinct. */
+html[data-season=summer] #app .account-mascot-group::before{background:#DDEEF54D!important;height:10px!important;bottom:-5px!important;left:0!important;right:0!important}
+html[data-season=summer] #app .account-mascot-group>.account-home-numi{position:relative;z-index:1}
+
+/* Warm sand distinguishes the summer ground from mint-colored feet. */
+html[data-season=summer] #app .account-mascot-group::before{background:#E9D6AE99!important;height:12px!important;bottom:-5px!important}
+
+/* Clear sky-blue summer oval, with no mint/green tint. */
+html[data-season=summer] #app .account-mascot-group::before{background:#A8CFF099!important;height:12px!important;bottom:-5px!important}
+
+/* Authentication form mascots stay still; opening-screen walking animation is separate. */
+html[data-season] #app .account-entry .account-mascot-group,
+html[data-season] #app .account-entry .account-mascot-group *,
+html[data-season] #modal .otp-success-art>img{animation:none!important;transition:none!important;transform:none!important}
+html[data-season] #app .account-entry .account-mascot-group .mascot-season-effect{display:none!important}
