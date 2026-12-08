@@ -1738,6 +1738,15 @@ async function ownThreadsRequest(path,method='GET',body){
   if(!response.ok){const e=Error(result.message||'내 Threads 글을 불러오지 못했어요.');e.code=result.code;throw e;}
   return result;
 }
+async function connectOwnThreads(){
+  const form=app.querySelector('[data-form="post"]');if(form)saveDraft(form);
+  sessionStorage.setItem('nanumi-threads-return',JSON.stringify({artist:communityArtist,event:ownThreadsLinkEvent}));
+  showModal('내 Threads 연결','<p role="status">Threads 연결 화면을 열고 있어요…</p>');
+  const result=await ownThreadsRequest('connect','POST',{returnUrl:location.origin+location.pathname});
+  const url=new URL(result.url);
+  if(url.protocol!=='https:'||!['threads.net','www.threads.net','threads.com','www.threads.com'].includes(url.hostname))throw Error('Threads 연결 주소를 확인하지 못했어요.');
+  location.assign(url.href);
+}
 async function openOwnThreads(more=false){
   const owner=authUserId;if(!owner)return;
   if(!more||ownThreadsOwner!==owner){ownThreadsPosts=[];ownThreadsAfter=null;ownThreadsOwner=owner;}
@@ -1750,6 +1759,7 @@ async function openOwnThreads(more=false){
     showModal('내 Threads 나눔글','<div class="stack"><p class="helper">'+(linkEvent?esc(linkEvent.artist+' · '+linkEvent.name+' · '+linkEvent.round)+'에 연결할 내 나눔글을 골라주세요. 본문에 ‘나눔’이 들어간 글만 표시해요.':'본문에 ‘나눔’이 들어간 내 글만 표시해요. 글을 고른 뒤 공연 회차·장소·시간·수량을 확인해 주세요.')+'</p>'+ownThreadsPosts.map((p,i)=>'<article class="panel stack"><strong>@'+esc(p.author)+'</strong><p style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;max-height:4.5em">'+esc(p.text)+'</p><a class="btn soft" href="'+esc(threadsPermalink(p.url))+'" target="_blank" rel="noopener noreferrer">Threads 원문 보기</a>'+button('나눔 작성','own-threads-select:'+i,'primary')+'</article>').join('')+(!ownThreadsPosts.length?'<p>지금 불러온 글에는 ‘나눔’이 들어간 게시글이 없어요.</p>':'')+(ownThreadsAfter?button('이전 게시글 더 보기','own-threads-more','soft'):'')+(linkEvent?'':button('내용 붙여넣기로 가져오기','threads-paste','soft'))+'</div>');
   }catch(error){
     if(owner!==authUserId)return;
+    if(error.code==='threads_connect_required'&&!more){try{await connectOwnThreads();return;}catch(connectionError){error=connectionError;}}
     showModal('내 Threads 연결','<div class="stack"><p role="status">'+esc(error.message)+'</p>'+(error.code==='threads_connect_required'?button('내 Threads 계정 연결','own-threads-connect','primary'):'')+(ownThreadsLinkEvent?'':button('내용 붙여넣기로 가져오기','threads-paste','soft'))+'</div>');
   }
 }
@@ -2274,6 +2284,29 @@ function venueAnchoredMapPins(available,venue) {
     ?[{lngLat:group.coordinate,kind:'multiple',posts:group.posts,symbol:'gift',venueAnchored:true}]
     :group.posts.map(post=>({lngLat:pinCoordinates(post,venue),kind:status(post),posts:[post],symbol:'gift'})));
 }
+function summerHierarchyPins(entry){
+  const available=mapPosts('full'),locations=new Map(events.map(e=>[e.id,e]));
+  const origin=p=>locations.get(p.mapVenue||p.concertEvent||p.event)||entry.venue;
+  const key=p=>{const v=origin(p);return v.venue+'|'+v.lng+'|'+v.lat;};
+  const zoom=entry.map.getZoom();
+  if(zoom<9.5)entry.summerRegionIds=null;
+  const regional=mapAllConcerts&&zoom<11&&!entry.summerRegionIds&&!mapSelection.expanded.size;
+  const cities=cityMapGroups(available),pins=[];
+  for(const city of cities){
+    const scoped=entry.summerRegionIds&&city.posts.some(p=>entry.summerRegionIds.has(p.id));
+    if(regional||(entry.summerRegionIds&&!scoped)){
+      const points=city.posts.map(p=>pinCoordinates(p,entry.venue));
+      pins.push({lngLat:[points.reduce((n,p)=>n+p[0],0)/points.length,points.reduce((n,p)=>n+p[1],0)/points.length],kind:'multiple',posts:city.posts,summerRegion:true,label:city.cityName+' · '+city.posts.length+'개 나눔'});continue;
+    }
+    const venues=new Map();for(const p of city.posts){const k=key(p);if(!venues.has(k))venues.set(k,[]);venues.get(k).push(p);}
+    for(const items of venues.values()){
+      const opened=items.filter(p=>mapSelection.expanded.has(p.id));
+      if(opened.length){pins.push(...opened.map(p=>({lngLat:pinCoordinates(p,entry.venue),kind:status(p),posts:[p]})));continue;}
+      const v=origin(items[0]);pins.push({lngLat:items.length>1?[v.lng,v.lat]:pinCoordinates(items[0],entry.venue),kind:items.length>1?'multiple':status(items[0]),posts:items,venueName:v.venue,label:v.venue+' · '+items.length+'개 나눔'});
+    }
+  }
+  return pins;
+}
 function mapPins(entry) {
   const {map,mode,venue}=entry;
   entry.node?.querySelectorAll?.('.map-spread-thread,.map-merge-ghost').forEach(line=>line.remove());
@@ -2304,17 +2337,19 @@ function mapPins(entry) {
   if(viewportRegroup&&regroupPosts.length>=3){
     pins.push(...venueAnchoredMapPins(regroupPosts,venue));
   }
-  if(winterDynamic&&!focused){
+  if(winterDynamic&&!focused&&activeSeason==='summer')pins.push(...summerHierarchyPins(entry));
+  if(winterDynamic&&!focused&&activeSeason!=='summer'){
     entry.winterClusters??=new window.NanumiWinterClusters(map,()=>{if(liveMaps.get(mode)===entry)mapPins(entry);});
     const locations=new Map(events.map(e=>[e.id,e]));
-    const available=mapPosts(mode),regionalWinter=map.getZoom()<11&&!entry.winterVenueScope;
+    const available=mapPosts(mode),summerVenueGroups=activeSeason==='summer',regionalWinter=!summerVenueGroups&&map.getZoom()<11&&!entry.winterVenueScope;
     const regions=new Map(cityMapGroups(available).flatMap(group=>group.posts.map(post=>[post.id,group.cityName])));
     const clustered=entry.winterClusters.pins(available,post=>pinCoordinates(post,venue),status,mapSelection.expanded,post=>{
       if(regionalWinter)return 'region:'+regions.get(post.id);
       const origin=locations.get(post.mapVenue||post.concertEvent||post.event)||venue;
-      return origin.lng+'|'+origin.lat;
-    },regionalWinter||Boolean(entry.gatherViewport));
+      return (summerVenueGroups?String(origin.venue||'').trim()+'|':'')+origin.lng+'|'+origin.lat;
+    },summerVenueGroups||regionalWinter||Boolean(entry.gatherViewport));
     if(clustered===null)return;
+    if(summerVenueGroups)for(const pin of clustered){if(pin.posts.length<2)continue;const origin=locations.get(pin.posts[0].mapVenue||pin.posts[0].concertEvent||pin.posts[0].event)||venue;pin.lngLat=[origin.lng,origin.lat];}
     pins.push(...clustered);
   }
   if(nativeWinter&&!focused&&!(viewportRegroup&&regroupPosts.length>=3)){
@@ -2389,7 +2424,7 @@ function mapPins(entry) {
       badge.dataset.mapPost=pin.posts.length===1?pin.posts[0].id:'';
       badge.dataset.mapIds=pin.posts.map(post=>post.id).join(',');
       if(active&&entry.lastPulse!==mapSelection.pulse)badge.classList.add('map-pulse');
-      badge.dataset.action=pin.winterRegion?'winter-region:'+pin.posts.map(post=>post.id).join(','):Number.isInteger(pin.regionIndex)?'region-cluster:'+pin.regionIndex:mode==='preview'?'locate:'+pin.posts[0].id:(pin.posts.length>1?'cluster:':'marker:')+pin.posts.map(post=>post.id).join(',');
+      badge.dataset.action=pin.summerRegion?'summer-region:'+pin.posts.map(post=>post.id).join(','):pin.winterRegion?'winter-region:'+pin.posts.map(post=>post.id).join(','):Number.isInteger(pin.regionIndex)?'region-cluster:'+pin.regionIndex:mode==='preview'?'locate:'+pin.posts[0].id:(pin.posts.length>1?'cluster:':'marker:')+pin.posts.map(post=>post.id).join(',');
     }
     badge.innerHTML=pin.posts
       ?'<span class="map-pin-visual" aria-hidden="true">'+seasonalMapSymbol()+'</span>'
@@ -2443,6 +2478,7 @@ function mapPins(entry) {
       badge.classList.add('unified-map-cluster');
       badge.innerHTML='<span class="map-pin-visual" aria-hidden="true">'+seasonalMapSymbol()+'</span><strong class="unified-cluster-count" aria-hidden="true">'+pin.posts.length+'</strong>';
     }
+
     wrapper.append(badge);
     const offset=basketOffsets.get(pinIndex)||(pin.posts?.length===1?offsets.get(pin.posts[0].id):null);
     if(offset){
@@ -2740,6 +2776,16 @@ function hideMapGiveaways(){
   if(entry)mapPins(entry);
 }
 function maybeRegroupMap(entry,zoom){
+  if(activeSeason==='summer'){
+    if(entry.groupCameraMoving)return false;
+    if(!mapSelection.expanded.size)return false;
+    if(zoom>(entry.regroupAfterZoom??-Infinity))return false;
+    const members=mapPosts('full').filter(p=>mapSelection.expanded.has(p.id));
+    const points=members.map(p=>entry.map.project(pinCoordinates(p,entry.venue)));
+    const close=points.filter((p,i)=>points.some((q,j)=>i!==j&&Math.hypot(p.x-q.x,p.y-q.y)<44)).length;
+    if(zoom>12&&close<Math.max(2,points.length*.25))return false;
+    mapSelection.collapse();entry.groupOpenedByUser=false;entry.regroupAfterZoom=null;return true;
+  }
   if(entry.groupCameraMoving)return false;
   if(entry.regroupAfterZoom!=null&&zoom>entry.regroupAfterZoom)return false;
   prepareMapRegroup(entry);mapSelection.collapse();entry.regroupAfterZoom=null;
@@ -2875,6 +2921,10 @@ function showModal(title,body) {
   modal.classList.toggle('artist-search-dialog',title==='아티스트 찾기');
   modal.classList.toggle('map-place-sheet',title==='이 장소 나눔 전체보기');
   modal.innerHTML='<div class="row between section-heading"><h2>'+title+'</h2>'+((modal.classList.contains('post-time-sheet')||modal.classList.contains('post-date-sheet'))?'<button type="button" class="time-sheet-close" data-action="close" aria-label="닫기"><span aria-hidden="true">×</span></button>':button('닫기','close'))+'</div>'+body;
+  if(title==='계절 테마'){
+    const close=modal.querySelector('.section-heading [data-action="close"]');
+    if(close){close.classList.add('season-theme-close');modal.append(close);}
+  }
   modal.showModal();
   drawMaps();
 }
@@ -3830,7 +3880,7 @@ document.addEventListener('click',async e=>{
       showModal('공연 회차에 연결','<form class="form" data-form="threads-link" data-post-id="'+esc(item.id)+'" data-event-id="'+esc(event.id)+'"><strong>'+esc(event.artist+' · '+event.name+' · '+event.round)+'</strong><p>'+esc(item.text.slice(0,280))+'</p><label><input type="checkbox" name="confirmPublic" required> 이 글은 공개 나눔글이며, 선택한 회차 목록에 요약·작성자·원문 링크를 공개합니다.</label><p class="error" role="alert"></p><button type="submit" class="btn primary">이 회차에 연결</button></form>');break;
     }
     case 'own-threads-connect':{
-      try{sessionStorage.setItem('nanumi-threads-return',JSON.stringify({artist:communityArtist,event:ownThreadsLinkEvent}));const result=await ownThreadsRequest('connect','POST',{returnUrl:location.origin+location.pathname});const url=new URL(result.url);if(url.protocol!=='https:'||!['threads.net','www.threads.net','threads.com','www.threads.com'].includes(url.hostname))throw Error('Threads 연결 주소를 확인하지 못했어요.');location.assign(url.href);}catch(error){showModal('내 Threads 연결','<p role="status">'+esc(error.message)+'</p>');}break;
+      try{await connectOwnThreads();}catch(error){showModal('내 Threads 연결','<p role="status">'+esc(error.message)+'</p>');}break;
     }
     case 'own-threads-select':{
       const p=ownThreadsOwner===authUserId&&ownThreadsPosts[Number(arg)];if(!p||!user||!sharingFan())break;
@@ -4026,6 +4076,13 @@ document.addEventListener('click',async e=>{
         saveCurrentView();
       }
       break;
+    }
+    case 'summer-region':{
+      const entry=liveMaps.get('full');if(!entry)break;
+      const ids=arg.split(',').map(Number);entry.summerRegionIds=new Set(ids);
+      entry.focusedPostId=null;mapSelection.reset();selected=[];mapCardRequested=false;
+      app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(n=>n.remove());
+      mapPins(entry);focusExpandedGroup(ids,14);saveCurrentView();break;
     }
     case 'winter-region':{
       const entry=liveMaps.get('full');if(!entry?.winterClusters)break;
