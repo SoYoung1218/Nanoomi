@@ -5871,3 +5871,20 @@ html:is([data-season=spring],[data-season=summer],[data-season=autumn]) #app .au
 
 /* Code label shares the email-verification title centerline. */
 #app .signup-code-screen label[for="signup-code"]>span{display:block;width:100%;font-size:18px;font-weight:700;line-height:1.5;text-align:center;margin:0 0 4px}#app .signup-code-screen label[for="signup-code"]{text-align:center}
+
+/* Quiet seasonal scenery beneath authentication content; remains in flow on short screens. */
+#app .auth-footer-landscape{display:block;flex:none;width:calc(100% + 32px);max-width:none;height:132px;margin:24px -16px 0;object-fit:fill;pointer-events:none;user-select:none;opacity:.88}
+#app>.main:is([data-screen=login],[data-screen=email-login],[data-screen=signup]){padding-bottom:0!important;display:flex;flex-direction:column;min-height:100dvh}
+#app>.main:is([data-screen=login],[data-screen=email-login],[data-screen=signup])>.auth-footer-landscape{margin-top:auto;padding-top:20px;box-sizing:content-box}
+#app>.main:is([data-screen=email-login],[data-screen=signup])>.account-entry{flex:none;min-height:auto!important;height:auto!important}
+
+/* All authentication screens share one edge-to-edge footer and bottom alignment. */
+html:root[data-season] body #app>.main:is([data-screen=login],[data-screen=email-login],[data-screen=signup]){height:auto!important;min-height:100dvh!important;display:flex!important;flex-direction:column!important;padding:28px 0 0!important;box-sizing:border-box;overflow-x:clip!important;gap:0!important}
+html:root[data-season] body #app>.main:is([data-screen=login],[data-screen=email-login],[data-screen=signup])::after{content:none!important;display:none!important}
+html:root[data-season] body #app>.main:is([data-screen=login],[data-screen=email-login],[data-screen=signup])>:not(.auth-footer-landscape){width:calc(100% - 32px);max-width:420px;margin-inline:auto;box-sizing:border-box;flex:none}
+html:root[data-season] body #app>.main.login-main>.auth--social{height:auto!important;min-height:0!important;flex:none!important}
+html:root[data-season] body #app>.main:is([data-screen=login],[data-screen=email-login],[data-screen=signup])>.auth-footer-landscape{width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:480/148;object-fit:contain!important;display:block!important;margin: auto 0 0!important;padding:20px 0 0!important;box-sizing:content-box;opacity:1;position:relative;z-index:0}
+html:root[data-season] body #app .signup-code-screen{padding-bottom:20px}
+
+/* Let each low panorama reach both edges without a fixed-height letterbox. */
+html:root[data-season] body #app>.main:is([data-screen=login],[data-screen=email-login],[data-screen=signup])>.auth-footer-landscape{align-self:stretch!important;width:100%!important;min-width:100%!important;margin-inline:0!important;aspect-ratio:480/148;height:auto!important;object-position:center bottom!important}
