@@ -1194,7 +1194,7 @@ function auth() {
   const loginScene=loginSeasonScene();
   const loginNumi="assets/images/home-"+activeSeason+"-numi.png?v=uploaded-20261208";
   const signup = screen==='signup';
-  if(signup&&pendingSignupCode())return signupCodeScreen();
+  if(signup&&(pendingSignupCode()||(localMapPreview&&new URLSearchParams(location.search).get('code-preview')==='1')))return signupCodeScreen();
   const numiWalk='<div class="numi-walk" role="img" aria-label="선물 요정 누미가 걸어간 자리에 계절 장식을 남기며 보따리 안으로 들어가는 모습">'
     +loginSeasonTrail()
 
