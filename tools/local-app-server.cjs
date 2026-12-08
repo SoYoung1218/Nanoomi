@@ -47,4 +47,4 @@ http.createServer({maxHeaderSize:8*1024*1024},async(req,res)=>{
   }
  }
  fs.readFile(f,(e,b)=>{if(e){res.writeHead(404).end();return;}if(local&&path.basename(f)==='index.html')b=Buffer.from(b.toString().replace('<head>','<head><script>window.nanumiBackendProxy=true;</script>'));res.writeHead(200,{'Content-Type':type||'application/octet-stream','Cache-Control':'no-store'});res.end(b);});
-}).listen(Number(process.env.PORT||18084),'0.0.0.0');
+}).listen(Number(process.env.PORT||18084),process.env.NANUMI_LISTEN_HOST||'0.0.0.0');
