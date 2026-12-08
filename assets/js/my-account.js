@@ -29,7 +29,7 @@ window.NanumiAccount = class {
     if(file){
       if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>2*1024*1024)throw new Error('JPG·PNG·WebP·GIF 사진을 2MB 이하로 선택해 주세요.');
       const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[file.type];
-      uploaded=user.id+'/profile-'+crypto.randomUUID()+'.'+ext;
+      uploaded=user.id+'/profile-'+window.nanumiRandomId()+'.'+ext;
       const result=await this.client.storage.from('nanumi-giveaways').upload(uploaded,file,{contentType:file.type,upsert:false});
       if(result.error)throw new Error('프로필 사진을 저장하지 못했어요.');
       photo=this.client.storage.from('nanumi-giveaways').getPublicUrl(uploaded).data.publicUrl;

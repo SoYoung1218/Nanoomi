@@ -691,6 +691,9 @@ body:has(.home-main) .top{background:var(--home-bg)}
 #modal:has(.post-preview-gallery)::-webkit-scrollbar{display:none}
 #modal .post-preview-gallery{display:flex;flex-flow:row nowrap;width:100%;max-width:100%;min-width:0;gap:0;padding:0;background:transparent;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
 #modal .post-preview-gallery::-webkit-scrollbar{display:none}
+#modal.scrollable-dialog[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 32px);overflow:hidden}
+#modal.scrollable-dialog>.section-heading{position:static;flex:none}
+#modal.scrollable-dialog>.dialog-scroll-body{min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
 #modal .post-preview-gallery>img{display:block;flex:0 0 100%;width:100%;min-width:100%;max-width:100%;height:clamp(180px,30dvh,250px);margin:0;padding:0;object-fit:contain;scroll-snap-align:start;scroll-snap-stop:always;background:transparent}
 
 /* Place each delete minus above the photo's top-right corner. */
@@ -3630,7 +3633,7 @@ html:root[data-season=winter] body #app>.main[data-screen=my]::after{bottom:var(
 
 /* Share spring home spacing across all four seasons. */
 html:root[data-season] body #app>.main.home-main{padding-left:18px!important;padding-right:18px!important}
-html:root[data-season] body #app .home-main .home-concert-group{padding:0!important;margin:0 0 18px!important}
+html:root[data-season] body #app .home-main .home-concert-group{max-inline-size:421px;padding:0!important;margin:0 auto 18px!important}
 html:root[data-season] body #app .home-main .home-list-heading{margin-bottom:12px!important;padding-inline:12px 0!important}
 html:root[data-season] body #app .home-main .home-feed{margin-top:48px!important}
 html:root[data-season] body #app .home-main .home-feed>.home-filter-header{left:7px!important;right:7px!important;top:0!important;width:auto!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;column-gap:4px!important;align-items:end!important}
@@ -4880,12 +4883,16 @@ html:root[data-season=autumn] body #app .home-main .concert-ticket.ticket-is-tor
 html:root[data-season=winter] body #app .home-main .concert-ticket.ticket-is-torn{background:rgba(163,22,26,.12)!important}
 
 /* Home tickets share the winter dimensions and text flow in every season. */
-html:root[data-season] body #app .home-main .concert-ticket{box-sizing:border-box!important;inline-size:100%!important;min-block-size:130.05px!important;grid-template-columns:minmax(0,1fr) 88px!important}
-html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{box-sizing:border-box!important;padding:18px!important;gap:5px!important}
+html:root[data-season] body #app .home-main .concert-ticket{box-sizing:border-box!important;inline-size:100%!important;block-size:126px!important;grid-template-columns:minmax(0,1fr) 83px!important;grid-template-rows:minmax(0,1fr)}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{box-sizing:border-box!important;padding:14px 16px!important;gap:5px!important}
+html:root[data-season] body #app .home-main .concert-ticket .ticket-stub .ticket-artist{font-size:12px}
+html:root[data-season] body #app .home-main .concert-ticket .ticket-stub .ticket-round{font-size:17px!important}
+html:root[data-season] body #app .home-main .concert-ticket .ticket-stub .ticket-round.ticket-stage-hint{font-size:11px!important}
+html:root[data-season] body #app .home-main .concert-ticket .ticket-stub .ticket-change{font-size:9px!important}
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{width:100%!important;max-width:100%!important}
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-date{font-size:13px!important;line-height:1.5!important}
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-venue{font-size:11px!important;line-height:1.5!important}
-@media(max-width:360px){html:root[data-season] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) 76px!important;min-block-size:121.45px!important}html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{padding:15px 13px!important}html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-date{font-size:12px!important}}
+@media(max-width:360px){html:root[data-season] body #app .home-main .concert-ticket{grid-template-columns:minmax(0,1fr) 76px!important}html:root[data-season] body #app .home-main .concert-ticket>.ticket-main{padding:15px 13px!important}html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-date{font-size:12px!important}}
 
 /* Independent summer sky layers retain their proportions as the ticket resizes. */
 html[data-season=summer] #app .home-main .ticket-season-art>.ticket-summer-sun{position:absolute;display:block;right:16%;top:21%;width:22px;height:22px;border-radius:50%;transform:translate(50%,-50%);background:#FFF7C9;box-shadow:0 0 16px 9px #FFF7C950;z-index:1}
@@ -5408,7 +5415,7 @@ html:root[data-season=summer] body :is(#app,#modal) .map .controls>:is([data-act
 /* Compact home filters on phone screens, shared by all four seasons. */
 @media(max-width:480px){
  html:root[data-season] body #app .home-main .home-filter-card.home-filter-card--agency{width:76px!important;min-width:76px!important;flex:0 0 76px!important;height:44px!important;min-height:44px!important;padding:5px 7px!important;gap:2px!important;border-radius:14px!important;box-sizing:border-box}
- html:root[data-season] body #app .home-main .home-filter-card.home-filter-card--artist{width:60px!important;min-width:60px!important;flex:0 0 60px!important;height:62px!important;min-height:62px!important;padding:14px 5px 5px!important;gap:2px!important;border-radius:14px!important;box-sizing:border-box}
+ html:root[data-season] body #app .home-main .home-artist-layout{--home-artist-card-width:60px}
  html:root[data-season] body #app .home-main .home-filter-card .home-filter-symbol{height:23px!important;max-height:23px!important;min-height:0!important}
  html:root[data-season] body #app .home-main .home-filter-card .home-brand-logo{max-width:100%!important;width:48px!important;height:23px!important;object-fit:contain}
  html:root[data-season] body #app .home-main .home-filter-card--agency .home-filter-symbol{height:15px!important;max-height:15px!important}
@@ -5800,8 +5807,8 @@ html[data-season] #app [data-form="profile-settings"] .profile-nickname-row [dat
 html[data-season] #app [data-form="profile-settings"]>button[type=submit]{background:var(--sharing-ink);border-color:var(--sharing-ink);color:#FFFFFF}
 html[data-season] #app [data-form="profile-settings"] .profile-nickname-row input:focus{outline-color:var(--sharing-ink);border-color:var(--sharing-ink)}
 
-/* Keep a concert subtitle together when it moves onto the next ticket line. */
-html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{display:block!important;white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-height:none!important;height:auto!important;overflow:visible!important;text-overflow:clip!important;word-break:normal;overflow-wrap:break-word;line-height:1.35!important}
+/* Keep room for the schedule under long concert titles. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;max-block-size:2.7em;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:normal;overflow-wrap:break-word;line-height:1.35!important}
 html:root[data-season] body #app .home-main .ticket-title .ticket-title-subtitle{display:inline-block;max-width:100%;vertical-align:top;white-space:normal;word-break:normal;overflow-wrap:break-word}
 
 
@@ -5919,3 +5926,95 @@ html:root[data-season] body #app>.main[data-screen=signup]>.signup-code-screen{m
 #modal.season-theme-dialog>.season-theme-close{display:flex;width:100%;min-height:44px;margin-top:12px;align-items:center;justify-content:center}
 
 html[data-season=summer] .summer-venue-label{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;padding:2px 6px;border-radius:6px;background:#FFFCF5EB;color:#164F59;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
+
+/* Shared email-login recovery and social links beneath the submit button. */
+html[data-season] #app .account-entry .account-login-links{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;min-width:0}
+html[data-season] #app .account-login-links>.btn{flex:0 1 auto;min-width:0;width:auto!important;margin:0!important;padding:8px 0!important;font-size:13px;line-height:1.4;white-space:nowrap;align-self:center;border:0;background:transparent;text-decoration:underline}
+
+/* Match the complete button box and text baseline of both login links. */
+html:root[data-season] body #app .account-entry .account-login-links{display:flex;align-items:center;justify-content:center;gap:18px}
+html:root[data-season] body #app .account-entry .account-login-links>.btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;height:40px!important;min-height:40px!important;max-height:40px!important;padding:0!important;margin:0!important;box-sizing:border-box;font-size:13px!important;font-weight:700!important;line-height:20px!important;border:0!important;text-underline-offset:4px!important;text-decoration-thickness:1px!important;vertical-align:middle;transform:none}
+/* Signup and email login begin at the same upper field position. */
+html:root[data-season] body #app>.main:is([data-screen=signup],[data-screen=email-login]):has(>.account-entry){justify-content:flex-start!important}
+html:root[data-season] body #app .account-entry{margin-block:0!important}
+html:root[data-season] body #app .account-entry .account-intro{margin-bottom:16px!important}
+
+/* Switching account forms preserves a fully visible header and input fields. */
+html[data-season] #app .auth-form-switch .account-entry,
+html[data-season] #app .auth-form-switch .account-entry *{animation:none!important;transition:none!important}
+html[data-season] #app .auth-form-switch :is(.account-intro,.form-panel>label,.account-mascot-group,.account-wave-letter){opacity:1!important}
+
+/* Remove only the seasonal badge to the right of the welcome mascot. */
+html[data-season] #app .login-welcome .welcome-art::after{content:none!important;display:none!important}
+
+/* Reserve a small corner for favorite-artist ornaments above names and logos. */
+html:root[data-season] body #app .home-main .home-filter-card.home-filter-card--artist.is-favorite .home-clover.artist-interest-snowflake{width:10px!important;height:10px!important;min-width:10px!important;right:5px!important;top:4px!important;padding:0!important}
+html:root[data-season] body #app .home-main .home-filter-card.home-filter-card--artist.is-favorite .home-clover.artist-interest-snowflake>img{width:10px!important;height:10px!important;display:block}
+/* Favorite decorations get their own corner, outside logo/name content. */
+html:root[data-season] body #app .home-main .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite .home-clover.artist-interest-snowflake{width:9px!important;height:9px!important;min-width:9px!important;right:5px!important;top:4px!important;padding:0!important;pointer-events:none}
+html:root[data-season] body #app .home-main .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite .home-clover.artist-interest-snowflake>img{width:9px!important;height:9px!important;max-width:9px!important;max-height:9px!important;display:block;object-fit:contain}
+html:root[data-season] body #app .home-main .home-filter-card.home-filter-card--agency.is-favorite{padding-left:7px!important;padding-right:20px!important}
+html:root[data-season] body #app .home-main .home-filter-card.is-favorite .home-filter-symbol{width:100%;min-width:0;overflow:hidden}
+html:root[data-season] body #app .home-main .home-filter-card.is-favorite .home-brand-logo{max-width:100%!important;object-fit:contain}
+
+/* Keep artist logos and labels on the same rows in both rails. */
+html:root[data-season] body #app .home-main .home-artist-layout :is(.home-fixed-artists,.home-artist-scroll){
+ min-block-size:0;
+ padding-block:4px;
+}
+html:root[data-season] body #app .home-main .home-artist-layout .home-filter-card--artist{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:20px 22px;
+ gap:2px!important;
+ place-items:start center;
+ width:var(--home-artist-card-width,68px)!important;
+ min-width:var(--home-artist-card-width,68px)!important;
+ flex:0 0 var(--home-artist-card-width,68px)!important;
+ height:62px!important;
+ min-height:62px!important;
+ box-sizing:border-box;
+ border-width:2px!important;
+ border-radius:14px!important;
+ padding:13px 5px 1px!important;
+}
+html:root[data-season] body #app .home-main .home-artist-layout .home-filter-card--artist>.home-filter-symbol{
+ grid-row:1;
+ display:grid;
+ place-items:center;
+ width:100%;
+ height:20px!important;
+ max-height:20px!important;
+}
+html:root[data-season] body #app .home-main .home-artist-layout .home-filter-card--artist .home-brand-logo{
+ width:100%!important;
+ max-width:48px!important;
+ height:20px!important;
+ object-fit:contain;
+}
+html:root[data-season] body #app .home-main .home-artist-layout .home-filter-card--artist>.home-filter-label{
+ grid-row:2;
+ display:-webkit-box;
+ -webkit-box-orient:vertical;
+ -webkit-line-clamp:2;
+ width:100%;
+ min-width:0;
+ max-height:22px;
+ overflow:hidden;
+ overflow-wrap:anywhere;
+ text-align:center;
+ white-space:normal;
+ font-size:10px!important;
+ font-weight:750;
+ line-height:11px!important;
+}
+
+/* A favorite badge renders exactly one seasonal drawing. */
+html:root[data-season]:not([data-season=winter]) body #app .home-main .home-filter-card.is-favorite .home-clover.artist-interest-snowflake>img{display:none!important}
+html:root[data-season=winter] body #app .home-main .home-filter-card.is-favorite .home-clover.artist-interest-snowflake{background:none!important;mask:none!important;-webkit-mask:none!important}
+html:root[data-season] body #app .home-main .home-filter-card.is-favorite .home-clover.artist-interest-snowflake::before,
+html:root[data-season] body #app .home-main .home-filter-card.is-favorite .home-clover.artist-interest-snowflake::after{content:none!important;display:none!important}
+
+/* Ground the winter signup mascot on its oval, matching summer's placement. */
+html[data-season=winter] #app main[data-screen=signup] .account-mascot-group>.account-home-numi{object-position:center bottom!important;position:relative;z-index:1}
+html[data-season=winter] #app main[data-screen=signup] .account-mascot-group::before{height:12px!important;bottom:-5px!important;left:0!important;right:0!important}

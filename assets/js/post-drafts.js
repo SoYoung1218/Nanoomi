@@ -27,7 +27,7 @@ window.NanumiPostDrafts=(()=>{
     limit,
     list:owner=>transaction(owner,'readonly',(store,done)=>scan(store,owner,done)),
     save:(owner,draft)=>transaction(owner,'readwrite',(store,done)=>{
-      const id='draft-'+crypto.randomUUID();
+      const id='draft-'+window.nanumiRandomId();
       scan(store,owner,rows=>{
         const savedAt=Math.max(Date.now(),...rows.map(row=>row.savedAt+1));
         const saved={draft:{...draft,_draftKey:id},savedAt};store.put(saved,key(owner,id));

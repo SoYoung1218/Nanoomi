@@ -24,8 +24,7 @@ const brandIcon = (name,active=false) => {
   const seasonal=['home','map','my','heart'].includes(name);
   const prefix=seasonal&&activeSeason!=='winter'?activeSeason+'-':'';
   const suffix=seasonal&&active?'-active':'';
-  const file=activeSeason==='summer'&&screen==='home'&&name==='map'
-    ?'home-summer-shell.svg':'ui-'+prefix+name+suffix+'.svg?v=20261203-static-summer-heart-shine';
+  const file='ui-'+prefix+name+suffix+'.svg?v=20261203-static-summer-heart-shine';
   return '<img class="brand-ui-icon" src="assets/svg/'+file+'" alt="" aria-hidden="true" width="24" height="24" draggable="false">';
 };
 const passwordEye = shown => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(shown?'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>':'<path d="M3 3l18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a21 21 0 0 1-3.1 3.9M6.1 6.1A22 22 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 5.3-1.4M10 10a3 3 0 0 0 4 4"/>')+'</svg>';
@@ -33,7 +32,13 @@ const passwordToggle = name => '<button type="button" class="password-toggle" da
 const esc = (value='') => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const storagePrefix = 'nanumi-threads-demo-';
 const currentViewKey='nanumi-current-view-v1';
-const reloadedView=(()=>{try{return performance.getEntriesByType('navigation')[0]?.type==='reload'?JSON.parse(sessionStorage.getItem(currentViewKey)||'null'):null;}catch{return null;}})();
+const reloadedView=(()=>{
+  try{
+    const navigation=performance.getEntriesByType?.('navigation')?.[0];
+    const reloading=navigation?navigation.type==='reload':performance.navigation?.type===1;
+    return reloading?JSON.parse(sessionStorage.getItem(currentViewKey)||'null'):null;
+  }catch{return null;}
+})();
 const signupDraftMemory=new Map();
 const read = (key,fallback) => {if(signupDraftMemory.has(key))return signupDraftMemory.get(key);try{return JSON.parse(localStorage.getItem(storagePrefix+key)) ?? fallback;}catch{return fallback;}};
 const write = (key,value) => {
@@ -434,6 +439,7 @@ function saveCurrentView(){
   if(screen==='form'){const form=app.querySelector('[data-form="post"]');if(form)saveDraft(form);}
   try{sessionStorage.setItem(currentViewKey,JSON.stringify({
     screen,current,concert,artist,homeAgency,filter,homeToday,homePage,introPage,
+    communityArtist,communityConcert,ownThreads:modal.open&&modal.dataset.ownThreads==='true'?{event:ownThreadsLinkEvent}:null,
     interestDraft,agencyDraft,interestAgency,signupFlow,registration,
     owner:user,mineFilter,requestId,inquiryMode,requestDraft,formDraft:screen==='form'&&formDraft?{...formDraft,photos:formDraft.photos.map(({file,...photo})=>photo)}:null,
     radius,includeClosed,mapWishOnly,mapAllConcerts,mapCenterMode,nearby,mapCamera,selected,mapSelection:mapSelection.snapshot(),
@@ -469,6 +475,11 @@ async function restoreReloadedView(){
   let destination=saved.screen;
   const privateScreens=['mine','form','postComplete','support','community','communityThreads','requests','request','requestDetail'];
   if(privateScreens.includes(destination)&&(!user||saved.owner!==user))destination=user?'my':'login';
+  if(destination==='communityThreads'){
+    const show=events.find(e=>e.id===saved.communityConcert&&!e.archived&&isSelectableConcert(e));
+    communityArtist=show?.artist||(artists.some(([name])=>name===saved.communityArtist)?saved.communityArtist:'전체');
+    communityConcert=show?.id||'';
+  }
   mineFilter=['all','live','away','upcoming','ended'].includes(saved.mineFilter)?saved.mineFilter:'all';
   inquiryMode=Boolean(saved.inquiryMode);requestId=saved.requestId;
   if(destination==='form'){
@@ -497,10 +508,16 @@ async function restoreReloadedView(){
   if(destination==='profileSettings')profileDraft={...memberProfile()};
   if(['notificationSettings','accountSettings'].includes(destination)){await openAccountSettings(destination==='notificationSettings'?'notifications':'account');return true;}
   move(destination,false);
+  if(destination==='communityThreads'&&communityConcert)void loadThreads(communityConcert);
+  if(authUserId&&saved.owner===user&&saved.ownThreads){
+    ownThreadsLinkEvent=destination==='communityThreads'&&saved.ownThreads.event===communityConcert?communityConcert:'';
+    if(ownThreadsLinkEvent||sharingFan())void openOwnThreads(false,{autoConnect:false});
+  }
   requestAnimationFrame(()=>window.scrollTo({top:Number.isFinite(saved.scrollY)?Math.max(0,saved.scrollY):0,behavior:'instant'}));
   return true;
 }
 window.addEventListener('pagehide',saveCurrentView);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCurrentView();});
 function requireUser(next) {
   if(user) return false;
   authReturn = next;
@@ -608,23 +625,16 @@ function homeConcertOptions(){
   return events.filter(e=>!e.archived&&isSelectableConcert(e)&&(!artist||e.artist===artist)&&(!homeAgency||names.has(e.artist)));
 }
 let ticketCharactersAt=0;
-let lastTornHomeSelection='';
-let autumnTicketEpoch=0;
+let homeTicketEpoch=0;
 function requestHomeTicketTear(){
- if(['spring','summer','autumn','winter'].includes(activeSeason)){
-   const epoch=++autumnTicketEpoch;
-   window.NanumiTicketTear?.reset();
-   if(!homeAgency||!artist||!event())return;
-   setTimeout(()=>{
-     if(epoch!==autumnTicketEpoch||!['spring','summer','autumn','winter'].includes(activeSeason)||screen!=='home'||!homeAgency||!artist||!event())return;
-     window.NanumiTicketTear?.chosen();render();
-
-   },550);
-   return;
- }
- const key=homeAgency&&artist?homeAgency+'|'+artist:'';
- if(key&&key!==lastTornHomeSelection){ticketCharactersAt=Date.now();window.NanumiTicketTear?.chosen();}
- lastTornHomeSelection=key;
+ const epoch=++homeTicketEpoch;
+ window.NanumiTicketTear?.reset();
+ if(screen!=='home'||!homeAgency||!artist)return;
+ setTimeout(()=>{
+   if(epoch!==homeTicketEpoch||screen!=='home'||!homeAgency||!artist)return;
+   window.NanumiTicketTear?.chosen();
+   render();
+ },550);
 }
 function linkedHomeConcert(){
   if(!homeAgency&&!artist)return null;
@@ -649,7 +659,7 @@ function ticketTitleText(name){
 }
 function fitTicketArtistNames(){
   app.querySelectorAll('.ticket-stub .ticket-artist').forEach(label=>{
-    const baseSize=homeAgency&&!artist?18:15;
+    const baseSize=homeAgency&&!artist?14:12;
     label.style.fontSize=baseSize+'px';
     const available=Math.max(1,label.parentElement.clientWidth-12);
     const measured=label.scrollWidth;
@@ -1207,13 +1217,13 @@ function auth() {
       +(interestDemo?'<div class="demo auth-demo">'+button('관심 아티스트 설정 체험','demo-interests','primary')+'</div>':'')
       +'</div>';
   }
-  return '<form class="auth account-entry" data-form="'+(signup?'signup':'login')+'"><div class="account-scroll"><header class="account-top">'+button(icon('back'),'login','account-back','aria-label="뒤로가기" title="뒤로가기"')+'<span>나누미</span></header><div class="account-intro"><div class="account-intro-copy"><h1 class="account-wave-title" aria-label="작은 주머니에도 나눔은 가득"><span class="account-wave-line" aria-hidden="true"><span class="account-wave-letter" style="--wave-y:0px;--wave-tilt:0deg;--wave-delay:0ms">작</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-4deg;--wave-delay:85ms">은</span><span class="account-wave-letter" style="--wave-y:-3px;--wave-tilt:-2deg;--wave-delay:170ms">&nbsp;</span><span class="account-wave-letter" style="--wave-y:-1px;--wave-tilt:3deg;--wave-delay:255ms">주</span><span class="account-wave-letter" style="--wave-y:2px;--wave-tilt:4deg;--wave-delay:340ms">머</span><span class="account-wave-letter" style="--wave-y:3px;--wave-tilt:1deg;--wave-delay:425ms">니</span><span class="account-wave-letter" style="--wave-y:1px;--wave-tilt:-3deg;--wave-delay:510ms">에</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-2deg;--wave-delay:595ms">도</span></span><span class="account-wave-line" aria-hidden="true"><span class="account-wave-letter" style="--wave-y:0px;--wave-tilt:0deg;--wave-delay:680ms">나</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-4deg;--wave-delay:765ms">눔</span><span class="account-wave-letter" style="--wave-y:-3px;--wave-tilt:-2deg;--wave-delay:850ms">은</span><span class="account-wave-letter" style="--wave-y:-1px;--wave-tilt:3deg;--wave-delay:935ms">&nbsp;</span><span class="account-wave-letter" style="--wave-y:2px;--wave-tilt:4deg;--wave-delay:1020ms">가</span><span class="account-wave-letter" style="--wave-y:3px;--wave-tilt:1deg;--wave-delay:1105ms">득</span></span></h1><span class="account-title-rays" aria-hidden="true"><i></i><i></i></span></div><span class="account-mascot-group">'+mascotSeasonEffect()+'<img class="account-home-numi" src="assets/images/home-'+activeSeason+'-numi.png?v=uploaded-20261208" alt="'+seasonNames[activeSeason]+' 누미"><span class="account-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="account-spark account-spark-one" aria-hidden="true">✦</span><span class="account-spark account-spark-two" aria-hidden="true">✦</span></span></div><p class="account-guidance">'+(signup?'이메일을 인증하면 나만의 프로필을 만들 수 있어요.':'')+'</p>'
+  return '<form class="auth account-entry" data-form="'+(signup?'signup':'login')+'"><div class="account-scroll"><header class="account-top">'+button(icon('back'),'login','account-back','aria-label="뒤로가기" title="뒤로가기"')+'<span>나누미</span></header><div class="account-intro"><div class="account-intro-copy"><h1 class="account-wave-title" aria-label="작은 주머니에도 나눔은 가득"><span class="account-wave-line" aria-hidden="true"><span class="account-wave-letter" style="--wave-y:0px;--wave-tilt:0deg;--wave-delay:0ms">작</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-4deg;--wave-delay:85ms">은</span><span class="account-wave-letter" style="--wave-y:-3px;--wave-tilt:-2deg;--wave-delay:170ms">&nbsp;</span><span class="account-wave-letter" style="--wave-y:-1px;--wave-tilt:3deg;--wave-delay:255ms">주</span><span class="account-wave-letter" style="--wave-y:2px;--wave-tilt:4deg;--wave-delay:340ms">머</span><span class="account-wave-letter" style="--wave-y:3px;--wave-tilt:1deg;--wave-delay:425ms">니</span><span class="account-wave-letter" style="--wave-y:1px;--wave-tilt:-3deg;--wave-delay:510ms">에</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-2deg;--wave-delay:595ms">도</span></span><span class="account-wave-line" aria-hidden="true"><span class="account-wave-letter" style="--wave-y:0px;--wave-tilt:0deg;--wave-delay:680ms">나</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-4deg;--wave-delay:765ms">눔</span><span class="account-wave-letter" style="--wave-y:-3px;--wave-tilt:-2deg;--wave-delay:850ms">은</span><span class="account-wave-letter" style="--wave-y:-1px;--wave-tilt:3deg;--wave-delay:935ms">&nbsp;</span><span class="account-wave-letter" style="--wave-y:2px;--wave-tilt:4deg;--wave-delay:1020ms">가</span><span class="account-wave-letter" style="--wave-y:3px;--wave-tilt:1deg;--wave-delay:1105ms">득</span></span></h1><span class="account-title-rays" aria-hidden="true"><i></i><i></i></span></div><span class="account-mascot-group">'+mascotSeasonEffect()+'<img class="account-home-numi" src="assets/images/home-'+activeSeason+'-numi.png?v=uploaded-20261208" alt="'+seasonNames[activeSeason]+' 누미"><span class="account-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="account-spark account-spark-one" aria-hidden="true">✦</span><span class="account-spark account-spark-two" aria-hidden="true">✦</span></span></div>'
     +'<div class="form form-panel"><label>이메일<input type="email" name="email" autocomplete="'+(signup?'email':'username')+'" value="'+esc(signup?'':window.NanumiLoginMemory.email())+'" placeholder="myday@example.com" required></label>'
     +'<label>비밀번호<span class="password-input-wrap"><input type="password" name="password" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="'+(signup?'password-guide ':'')+'auth-error" required>'+passwordToggle('password')+(signup?'':'')+'</span></label>'
     +(signup?'<small id="password-guide" class="password-feedback" aria-live="polite">영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.</small><label>비밀번호 확인<span class="password-input-wrap"><input type="password" name="passwordConfirm" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" aria-describedby="password-match" required>'+passwordToggle('passwordConfirm')+'</span></label><small id="password-match" class="password-feedback" aria-live="polite"></small>':'')+'<p id="auth-error" class="error" role="alert"></p>'
-    +(signup?'':'<button type="button" class="remember-login" data-action="remember-login" aria-pressed="'+window.NanumiLoginMemory.enabled()+'"><span aria-hidden="true">'+(window.NanumiLoginMemory.enabled()?'☑':'☐')+'</span> 이메일·비밀번호 저장</button>'+button('이메일·비밀번호 찾기','auth-help','auth-help-link'))
+    +(signup?'':'<button type="button" class="remember-login" data-action="remember-login" aria-pressed="'+window.NanumiLoginMemory.enabled()+'"><span aria-hidden="true">'+(window.NanumiLoginMemory.enabled()?'☑':'☐')+'</span> 이메일·비밀번호 저장</button>')
     +'</div><div class="account-submit"><button type="submit" class="btn primary">'+(signup?'<img class="account-mail-icon" src="assets/svg/ui-mail-spark.svg" alt="" aria-hidden="true">인증 메일 받기':'로그인')+'</button>'
-    +button(signup?'이메일 로그인':'소셜 로그인',signup?'email-login':'login','account-social-login')+'</div>'
+    +(signup?button('이메일 로그인','email-login','account-social-login'):'<div class="account-login-links">'+button('이메일·비밀번호 찾기','auth-help','auth-help-link')+button('소셜 로그인','login','account-social-login')+'</div>')+'</div>'
     +(hotspotSignup&&pendingVerificationEmail()?button('받은 인증 링크 확인','hotspot-verify-email','auth-help-link'):'')
     +'</div><div class="account-actions">'
     +'<div class="auth-links account-footer">'+button('둘러보기','tab:home')+'</div></div></form>';
@@ -1577,7 +1587,7 @@ async function persistPost(){
         }
         if(photo.file){
         const suffix={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[photo.file.type];
-        const path=authUserId+'/'+crypto.randomUUID()+'.'+suffix;
+        const path=authUserId+'/'+window.nanumiRandomId()+'.'+suffix;
         const {error}=await authClient.storage.from('nanumi-giveaways').upload(path,photo.file,{contentType:photo.file.type,upsert:false});
         if(error)throw error;uploaded.push(path);
         photo.url=authClient.storage.from('nanumi-giveaways').getPublicUrl(path).data.publicUrl;
@@ -1739,27 +1749,40 @@ async function ownThreadsRequest(path,method='GET',body){
   return result;
 }
 async function connectOwnThreads(){
+  const agent=navigator.userAgent;
+  const appleMobile=/iPhone|iPad|iPod/.test(agent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const insideApp=/ChatGPT|KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\//i.test(agent)
+    ||(appleMobile&&/AppleWebKit/i.test(agent)&&!/Safari|CriOS|FxiOS|EdgiOS/i.test(agent)&&!navigator.standalone);
+  if(appleMobile&&insideApp){
+    showModal('Safari에서 Threads 연결','<p>이 앱의 메뉴에서 Safari로 열기를 선택해 주세요. Safari에서 나누미에 로그인하고 Threads 글 불러오기를 누르면, 연동 후 내 나눔글 목록이 열려요.</p>');
+    return;
+  }
   const form=app.querySelector('[data-form="post"]');if(form)saveDraft(form);
-  sessionStorage.setItem('nanumi-threads-return',JSON.stringify({artist:communityArtist,event:ownThreadsLinkEvent}));
   showModal('내 Threads 연결','<p role="status">Threads 연결 화면을 열고 있어요…</p>');
-  const result=await ownThreadsRequest('connect','POST',{returnUrl:location.origin+location.pathname});
+  const returnUrl=new URL(location.pathname.replace(/\/index\.html$/,'/'),location.origin).href;
+  const result=await ownThreadsRequest('connect','POST',{returnUrl});
   const url=new URL(result.url);
   if(url.protocol!=='https:'||!['threads.net','www.threads.net','threads.com','www.threads.com'].includes(url.hostname))throw Error('Threads 연결 주소를 확인하지 못했어요.');
+  try{sessionStorage.setItem('nanumi-threads-return',JSON.stringify({owner:authUserId,event:ownThreadsLinkEvent}));}catch{/* The list can still open without a saved event. */}
   location.assign(url.href);
 }
-async function openOwnThreads(more=false){
+async function openOwnThreads(more=false,{autoConnect=true}={}){
   const owner=authUserId;if(!owner)return;
   if(!more||ownThreadsOwner!==owner){ownThreadsPosts=[];ownThreadsAfter=null;ownThreadsOwner=owner;}
   showModal('내 Threads 나눔글','<p role="status">내 게시글을 불러오고 있어요…</p>');
+  modal.dataset.ownThreads='true';
   try{
     const result=await ownThreadsRequest('posts'+(more&&ownThreadsAfter?'?after='+encodeURIComponent(ownThreadsAfter):''));
     if(owner!==authUserId)return;
     ownThreadsPosts=[...new Map([...ownThreadsPosts,...result.posts].filter(p=>threadsPermalink(p.url)&&String(p.text||'').includes('나눔')).map(p=>[p.id,p])).values()];ownThreadsAfter=result.after;
     const linkEvent=events.find(e=>e.id===ownThreadsLinkEvent);
-    showModal('내 Threads 나눔글','<div class="stack"><p class="helper">'+(linkEvent?esc(linkEvent.artist+' · '+linkEvent.name+' · '+linkEvent.round)+'에 연결할 내 나눔글을 골라주세요. 본문에 ‘나눔’이 들어간 글만 표시해요.':'본문에 ‘나눔’이 들어간 내 글만 표시해요. 글을 고른 뒤 공연 회차·장소·시간·수량을 확인해 주세요.')+'</p>'+ownThreadsPosts.map((p,i)=>'<article class="panel stack"><strong>@'+esc(p.author)+'</strong><p style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;max-height:4.5em">'+esc(p.text)+'</p><a class="btn soft" href="'+esc(threadsPermalink(p.url))+'" target="_blank" rel="noopener noreferrer">Threads 원문 보기</a>'+button('나눔 작성','own-threads-select:'+i,'primary')+'</article>').join('')+(!ownThreadsPosts.length?'<p>지금 불러온 글에는 ‘나눔’이 들어간 게시글이 없어요.</p>':'')+(ownThreadsAfter?button('이전 게시글 더 보기','own-threads-more','soft'):'')+(linkEvent?'':button('내용 붙여넣기로 가져오기','threads-paste','soft'))+'</div>');
+    const caption=linkEvent?'<p class="helper">'+esc(linkEvent.artist+' · '+linkEvent.name+' · '+linkEvent.round)+'</p>':'';
+    const cards=ownThreadsPosts.map((p,i)=>'<article class="panel stack"><strong>@'+esc(p.author)+'</strong><p style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;max-height:4.5em">'+esc(p.text)+'</p><a class="btn soft" href="'+esc(threadsPermalink(p.url))+'" target="_blank" rel="noopener noreferrer">Threads 원문 보기</a>'+button(linkEvent?'이 회차에 연결':'나눔 작성',(linkEvent?'threads-link-select:':'own-threads-select:')+i,'primary')+'</article>').join('');
+    showModal('내 Threads 나눔글','<div class="stack">'+caption+(cards||'<p>표시할 게시글이 없어요.</p>')+(ownThreadsAfter?button('이전 게시글 더 보기','own-threads-more','soft'):'')+(linkEvent?'':button('내용 붙여넣기로 가져오기','threads-paste','soft'))+'</div>');
+    modal.dataset.ownThreads='true';
   }catch(error){
     if(owner!==authUserId)return;
-    if(error.code==='threads_connect_required'&&!more){try{await connectOwnThreads();return;}catch(connectionError){error=connectionError;}}
+    if(error.code==='threads_connect_required'&&!more&&autoConnect){try{await connectOwnThreads();return;}catch(connectionError){error=connectionError;}}
     showModal('내 Threads 연결','<div class="stack"><p role="status">'+esc(error.message)+'</p>'+(error.code==='threads_connect_required'?button('내 Threads 계정 연결','own-threads-connect','primary'):'')+(ownThreadsLinkEvent?'':button('내용 붙여넣기로 가져오기','threads-paste','soft'))+'</div>');
   }
 }
@@ -2006,6 +2029,8 @@ function render() {
   const ticketMotionAt=performance.now();
   const ticketMotion=screen==='home'&&['spring','summer'].includes(activeSeason)&&render.ticketMotionSeason===activeSeason
     ?ticketMotionSelectors.map(selector=>[...app.querySelectorAll(selector)].map(node=>(node.getAnimations?.()||[]).map(animation=>({name:animation.animationName,time:animation.currentTime,state:animation.playState,rate:animation.playbackRate})))):null;
+  const previousAuthScreen=app.querySelector('main')?.dataset.screen;
+  const switchingAccountForms=['signup','email-login'].includes(previousAuthScreen)&&['signup','email-login'].includes(screen)&&previousAuthScreen!==screen;
   const previousHomeScroll=window.scrollY;
   const oldDock=app.querySelector('.map-dock'),oldDockScroll=oldDock?.scrollTop||0;
   const oldDockIds=[...(oldDock?.querySelectorAll('[data-map-card]')||[])].map(card=>card.dataset.mapCard).join(',');
@@ -2019,6 +2044,7 @@ function render() {
   const settingsPaper=['profileSettings','notificationSettings','accountSettings','mine','support','community','communityThreads','request','requests','requestDetail','admin','catalog'].includes(screen)||(screen==='interests'&&!signupFlow)||(screen==='joinRole'&&registration?.editRole);
   const mainLayout=(choosingInterests?' interest-main':screen==='login'?' login-main':screen==='onboarding'?' onboarding-main':screen==='home'?' home-main':'')+(settingsPaper?' my-settings-main':'');
   app.innerHTML=header+'<main class="wrap main'+mainLayout+'" data-screen="'+screen+'">'+banner()+screens[screen]()+'</main>'+(authScreen?'':nav());
+  if(switchingAccountForms)app.querySelector('main')?.classList.add('auth-form-switch');
   requestAnimationFrame(alignEmptyMascots);
   if(screen==='my')requestAnimationFrame(alignMySceneryToNavigation);
   if(ticketMotion){
@@ -2910,6 +2936,10 @@ function positionPostDateCalendar(){
 }
 window.addEventListener('resize',positionPostDateCalendar);
 function showModal(title,body) {
+  delete modal.dataset.ownThreads;
+  const scrollableBody=title==='등록 전 미리보기'||title==='내 Threads 나눔글';
+  modal.classList.toggle('scrollable-dialog',scrollableBody);
+  if(scrollableBody)body='<div class="dialog-scroll-body">'+body+'</div>';
   modal.classList.remove('autumn-map-concert-sheet','autumn-map-artist-dialog','summer-artist-round-dialog');
   modal.classList.toggle('email-verification-dialog',title==='이메일 인증 완료');
   modal.classList.toggle('season-theme-dialog',title==='계절 테마');
@@ -3032,6 +3062,7 @@ function completeLogin(email,signup=false) {
   if(previewInterests){authReturn={screen:'home',current:0};openInterests(false);return;}
   if(!read('onboarded:'+email,false)){openInterests(false);return;}
   if(needsProfile){registration.interestsChosen=true;move('joinTerms');return;}
+  if(authUserId&&resumeThreadsCallback())return;
   showLoginWelcome();
 }
 async function localPasswordVerifier(password,salt) {
@@ -3057,14 +3088,31 @@ let clearLocalAuthSession=()=>{};
 let authLogoutTask=Promise.resolve();
 const previewFeedReady = window.NanumiLocalFeed ? initializeFeed() : Promise.resolve();
 const authReady = authConfig ? initializeAuth() : Promise.resolve();
-async function resumeThreadsCallback(){
- const result=new URLSearchParams(location.search).get('threads');
+function resumeThreadsCallback(){
+ const clean=new URL(location.href);
+ const key='nanumi-threads-return';
+ let saved;try{saved=JSON.parse(sessionStorage.getItem(key)||'null');}catch{}
+ const result=clean.searchParams.get('threads')||(Date.now()-saved?.connectedAt<10*minute?'connected':null);
  if(!['connected','cancelled'].includes(result))return false;
- const clean=new URL(location.href);clean.searchParams.delete('threads');history.replaceState({},'',clean.pathname+clean.search+clean.hash);
- let saved;try{saved=JSON.parse(sessionStorage.getItem('nanumi-threads-return')||'null');sessionStorage.removeItem('nanumi-threads-return');}catch{}
+ if(result==='connected'&&!authUserId){
+   try{sessionStorage.setItem(key,JSON.stringify({...saved,connectedAt:saved?.connectedAt||Date.now()}));}catch{}
+   move('login');
+   const status=document.querySelector('#social-login-status');
+   if(status)status.textContent='Threads 연결을 완료했어요. 이 브라우저에서 나누미에 로그인하면 내 나눔글이 열려요.';
+   return true;
+ }
+ if(clean.searchParams.has('threads')){
+   clean.searchParams.delete('threads');
+   history.replaceState({},'',clean.pathname+clean.search+clean.hash);
+ }
+ try{sessionStorage.removeItem(key);}catch{}
+ if(!authUserId){move('login');return true;}
+ if(saved?.owner&&saved.owner!==authUserId)return false;
  const event=events.find(e=>e.id===saved?.event);
- if(result==='connected'&&authUserId){if(event){communityArtist=event.artist;communityConcert=event.id;ownThreadsLinkEvent=event.id;move('communityThreads');}else ownThreadsLinkEvent='';await openOwnThreads();}
- else flash('Threads 연결을 취소했어요. 기존 나눔글은 유지됩니다.');
+ ownThreadsLinkEvent=event?.id||'';
+ if(event){communityArtist=event.artist;communityConcert=event.id;move('communityThreads');}
+ else move('home');
+ if(result==='connected')void openOwnThreads(false,{autoConnect:false});
  return true;
 }
 // A directly opened mockup can browse bundled data without waiting for network authentication.
@@ -3217,6 +3265,10 @@ async function showEmailVerificationComplete(session){
   if(!session?.user?.email_confirmed_at)return false;
   const pendingEmail=pendingVerificationEmail();
   if(!pendingEmail||pendingEmail.toLowerCase()!==session.user.email?.toLowerCase())return false;
+  if(new URLSearchParams(location.search).get('threads')==='connected'){
+    try{localStorage.removeItem('nanumi-email-verification-pending');}catch{}
+    return false;
+  }
   emailVerificationNoticeBusy=true;
   try{
     localStorage.removeItem('nanumi-email-verification-pending');
@@ -3238,6 +3290,14 @@ function nanumiBackendUrl(input){
  if(window.nanumiBackendProxy&&['127.0.0.1','localhost'].includes(location.hostname)&&url.origin===new URL(authConfig.url).origin&&/^\/(auth|rest|storage)\/v1\//.test(url.pathname))return location.origin+'/__nanumi_backend'+url.pathname+url.search;
  return input;
 }
+function hasPersistedAuthSession(){
+  if(!authConfig||logoutRequested)return false;
+  const key='sb-'+new URL(authConfig.url).hostname.split('.')[0]+'-auth-token';
+  for(const name of ['sessionStorage','localStorage']){
+    try{const session=JSON.parse(globalThis[name].getItem(key)||'null');if(session?.refresh_token&&session?.user?.id)return true;}catch{}
+  }
+  return false;
+}
 async function initializeAuth() {
 // Read the latest persisted token: other tabs may already have rotated it.
 const authSessionMemory=new Map();
@@ -3245,21 +3305,32 @@ const authSessionVolatile=new Set();
 const authSessionStorage={
  getItem(key){
    if(authSessionVolatile.has(key))return authSessionMemory.get(key)??null;
+   try{const value=sessionStorage.getItem(key);if(value!==null)return value;}catch{}
    try{const value=localStorage.getItem(key);if(value===null)authSessionMemory.delete(key);else authSessionMemory.set(key,value);return value;}
    catch{return authSessionMemory.get(key)??null;}
  },
  setItem(key,value){
    authSessionMemory.set(key,value);
-   try{localStorage.setItem(key,value);authSessionVolatile.delete(key);}
-   catch(problem){if(!['QuotaExceededError','SecurityError'].includes(problem?.name)&&problem?.code!==22&&problem?.code!==1014)throw problem;authSessionVolatile.add(key);}
+   try{
+     localStorage.setItem(key,value);authSessionVolatile.delete(key);
+     try{sessionStorage.removeItem(key);}catch{}
+   }catch(problem){
+     if(!['QuotaExceededError','SecurityError'].includes(problem?.name)&&problem?.code!==22&&problem?.code!==1014)throw problem;
+     authSessionVolatile.add(key);
+     try{sessionStorage.setItem(key,value);}catch{}
+   }
  },
- removeItem(key){authSessionMemory.delete(key);authSessionVolatile.delete(key);try{localStorage.removeItem(key);}catch{}}
+ removeItem(key){
+   authSessionMemory.delete(key);authSessionVolatile.delete(key);
+   try{localStorage.removeItem(key);}catch{}
+   try{sessionStorage.removeItem(key);}catch{}
+ }
 };
 
   clearLocalAuthSession=()=>{
     authSessionMemory.clear();authSessionVolatile.clear();
     const project=new URL(authConfig.url).hostname.split('.')[0];
-    for(const suffix of ['','-code-verifier','-user']){try{localStorage.removeItem('sb-'+project+'-auth-token'+suffix);}catch{}}
+    for(const suffix of ['','-code-verifier','-user'])authSessionStorage.removeItem('sb-'+project+'-auth-token'+suffix);
   };
   const params=new URLSearchParams(location.search);
   const callback=params.has('code')||params.has('error')||params.has('error_code');
@@ -3291,7 +3362,8 @@ const authSessionStorage={
     if(emailVerificationPollTimer)clearInterval(emailVerificationPollTimer);
     emailVerificationPollTimer=setInterval(()=>{void pollEmailVerification();},10000);
     void pollEmailVerification();
-    let {data, error} = await loginStepTimeout(authClient.auth.getSession(),14000,'저장된 로그인 세션 확인이 지연되고 있어요.');
+    let restoredSession;for(let attempt=0;attempt<3;attempt++){try{restoredSession=await loginStepTimeout(authClient.auth.getSession(),14000,'저장된 로그인 세션 확인이 지연되고 있어요.');if(restoredSession.error)throw restoredSession.error;break;}catch(problem){if(logoutRequested||!hasPersistedAuthSession()||attempt===2)throw problem;await new Promise(resolve=>setTimeout(resolve,1000));}}
+    let {data,error}=restoredSession;
     if(error) throw error;
     // Replace legacy tokens containing inline profile images before sending headers.
     if(data.session?.access_token?.length>8192){
@@ -3319,8 +3391,9 @@ const authSessionStorage={
     if(accountKey&&!logoutRequested) {
       user=accountKey;
       restoreArtistPreferences(account);
-      await loginStepTimeout(restoreServerProfile(account),10000,'프로필 조회가 지연되고 있어요. 다시 로그인해 주세요.');
+      try{await loginStepTimeout(restoreServerProfile(account),10000,'프로필 조회가 지연되고 있어요.');}catch(problem){if(!memberProfile()?.completed)throw problem;console.warn('Nanumi profile sync deferred');}
       void initializeFeed();
+      if(params.get('threads')==='connected')return;
       if(params.has('account-link-return')){await openAccountSettings('account');return;}
       if(oauthReturn&&Date.now()-oauthReturn.started<15*60*1000){
         if(Object.hasOwn(screens,oauthReturn.target?.screen))authReturn=oauthReturn.target;
@@ -3709,7 +3782,7 @@ document.addEventListener('click',async e=>{
     case 'home-retry':if(!authClient&&authConfig)await initializeAuth();else if(!feedStore&&authClient)await initializeFeed();else await reloadHomeFeed();render();break;
     case 'home-page':await changeHomePage(Number(arg));break;
     case 'home-today':homeToday=!homeToday;reloadHomeFeed();render();break;
-    case 'home-reset':homeAgency='';artist=null;concert=null;mapAllConcerts=true;filter='all';homeToday=false;reloadHomeFeed();render();break;
+    case 'home-reset':homeAgency='';artist=null;concert=null;mapAllConcerts=true;filter='all';homeToday=false;requestHomeTicketTear();reloadHomeFeed();render();break;
     case 'list-page': {
       const key=screen==='home'?'home':'threads:'+communityConcert;
       const page=Number(arg);
@@ -4634,8 +4707,9 @@ restore=function(target){
 };
 render();
 // A slow authentication service should not leave a blank loading screen.
-setTimeout(()=>{if(screen==='boot'&&!reloadedView)move('onboarding');},4000);
+setTimeout(()=>{if(screen==='boot'&&!reloadedView&&!hasPersistedAuthSession())move('onboarding');},4000);
 startupReady.finally(async()=>{
+  if(resumeThreadsCallback())return;
   if(localMapPreview&&new URLSearchParams(location.search).get('ui-preview')==='season-login'&&!user){move('login');return;}
 
   if(localMapPreview&&new URLSearchParams(location.search).get('ui-preview')==='email-verification'){
@@ -4656,7 +4730,6 @@ startupReady.finally(async()=>{
     if(!['interests','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen))completeLogin(user);
     return;
   }
-  if(await resumeThreadsCallback())return;
   if(await restoreReloadedView())return;
   if(localMapPreview&&new URLSearchParams(location.search).get('view')==='my'){
     if(user&&!memberProfile()?.completed)return;

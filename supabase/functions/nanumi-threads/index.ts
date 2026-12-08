@@ -3,7 +3,11 @@ const env=(k:string)=>Deno.env.get(k)||'';
 const base=env('SUPABASE_URL');
 const callback=base+'/functions/v1/nanumi-threads/callback';
 const admin=createClient(base,env('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false}});
-const returns=()=>new Set((env('THREADS_ALLOWED_RETURN_URLS')||'http://127.0.0.1:18085/').split(',').map(x=>x.trim()));
+const hotspotReturn='http://192.168.137.1:18085/';
+const returns=()=>new Set([
+ ...((env('THREADS_ALLOWED_RETURN_URLS')||'http://127.0.0.1:18085/').split(',').map(x=>x.trim())),
+ hotspotReturn,
+]);
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'GET,POST,DELETE,OPTIONS','Cache-Control':'no-store','Content-Type':'application/json'};
 const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers});
 const bytes=(s:string)=>new TextEncoder().encode(s);
@@ -46,7 +50,10 @@ Deno.serve(async(req:Request)=>{
    if(!returns().has(input.returnUrl))return reply(400,{message:'허용된 나누미 주소에서 연결해 주세요.'});
    const state=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
    const {error:save}=await admin.from('nanumi_threads_oauth_states').insert({state_hash:await hash(state),owner_id:user.id,return_url:input.returnUrl,expires_at:new Date(Date.now()+600000).toISOString()});if(save)throw Error('storage');
-   const target=new URL('https://www.threads.com/oauth/authorize');target.search=new URLSearchParams({client_id:env('THREADS_APP_ID'),redirect_uri:callback,scope:'threads_basic',response_type:'code',state}).toString();return reply(200,{url:target.href});
+   // Threads excludes the trailing-slash OAuth path and #weblink from iOS Universal Links.
+   const target=new URL('https://www.threads.com/oauth/authorize/#weblink');
+   target.search=new URLSearchParams({client_id:env('THREADS_APP_ID'),redirect_uri:callback,scope:'threads_basic',response_type:'code',state}).toString();
+   return reply(200,{url:target.href});
   }
   if(action==='posts'&&req.method==='GET'){
    const a=await account(user.id),after=url.searchParams.get('after')||'';if(after.length>1024)return reply(400,{message:'다시 불러와 주세요.'});
