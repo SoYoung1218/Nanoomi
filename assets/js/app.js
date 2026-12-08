@@ -669,7 +669,7 @@ function seasonalMapSymbol(){
 }
 function concertTicket(e){
   const candidate=homeAgency&&!artist;
-  e=e||{id:'unselected',name:artist?artistLabel(artist)+' 공연 일정':candidate?'아티스트를 선택해 주세요':'공연을 선택해 주세요',date:artist?'등록된 공연 일정이 아직 없어요':candidate?'선택한 소속사의 아티스트를 골라주세요':'날짜와 회차를 선택해 주세요',venue:'',artist:artist||'공연 선택',round:artist?'일정 없음':'회차 선택'};
+  e=e||{id:'unselected',name:artist?artistLabel(artist)+' 공연 일정':candidate?'아티스트를 선택해 주세요':'공연회차 선택하세요',date:artist?'등록된 공연 일정이 아직 없어요':candidate?'선택한 소속사의 아티스트를 골라주세요':'날짜와 회차를 선택해 주세요',venue:'',artist:artist||'공연 선택',round:artist?'일정 없음':'회차 선택'};
   const stubName=candidate?(homeAgency==='하이브'?'HYBE':homeAgency):artistLabel(e.artist);
   const stubRound=candidate?'아티스트를\n골라주세요':e.round;
   return '<section class="home-concert-group"><button type="button" class="concert-ticket'+(candidate||artist?' ticket-has-selection':'')+'" data-ticket-signature="'+esc(e.id+'|'+e.date+'|'+e.round)+'" data-action="concert" aria-label="선택한 공연 '+esc(e.name+' · '+e.date+' · '+e.round)+' · 공연 회차 변경">'
@@ -1950,6 +1950,10 @@ async function finishRegistration(nextArtists){
   write('profile:'+user,profile);
   const names=read('nickname-owners',{});names[profile.nickname.toLowerCase()]=user;write('nickname-owners',names);
   localStorage.removeItem(storagePrefix+'signup-draft:'+user);
+  resetNewMemberConcert();
+}
+function resetNewMemberConcert(){
+  homeAgency='';artist=null;filter='all';homeToday=false;changeEvent(null,false);
 }
 const screens={
   support,profileSettings,notificationSettings,accountSettings,
@@ -3453,7 +3457,7 @@ document.addEventListener('click',async e=>{
       target.innerHTML=passwordEye(shown);
       break;
     }
-    case 'tab': if(arg==='wishes'&&sharingHub()){if(feedStore&&authUserId&&!isMockSocialUser()){try{const rows=await feedStore.own(authUserId);posts=posts.filter(item=>!item.remote||item.owner!==authUserId);mergeFeed(rows);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}}move(posts.some(item=>own(item)&&['live','away'].includes(status(item)))?'mine':'wishes');break;}if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map')mapCardRequested=false;if(arg==='map'&&screen!=='map'&&screen!=='detail'){if(screen==='home')mapAllConcerts=!concert;selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&feedStore&&concert){try{await loadMapFeed();}catch{flash('지도를 새로 불러오지 못했어요.');}}move(arg);if(arg==='map')fitAllMapGiveaways();break;
+    case 'tab': if(arg==='wishes'&&sharingHub()){if(feedStore&&authUserId&&!isMockSocialUser()){try{const rows=await feedStore.own(authUserId);posts=posts.filter(item=>!item.remote||item.owner!==authUserId);mergeFeed(rows);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}}move(posts.some(item=>own(item)&&['live','away'].includes(status(item)))?'mine':'wishes');break;}if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map')mapCardRequested=false;if(arg==='map'&&screen!=='map'&&screen!=='detail'){if(screen==='home')mapAllConcerts=!concert;selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&!event()){concert=events[0]?.id||null;mapAllConcerts=true;}move(arg);if(arg==='map'){fitAllMapGiveaways();if(feedStore&&concert){void loadMapFeed().then(()=>{if(screen!=='map')return;const entry=liveMaps.get('full');if(entry)mapPins(entry);}).catch(()=>{if(screen==='map')flash('지도를 새로 불러오지 못했어요.');});}}break;
     case 'signup-code-reset':if(!signupCodeBusy){localStorage.removeItem('nanumi-email-verification-pending');sessionStorage.removeItem('nanumi-signup-return');render();}break;
     case 'signup-code-resend':await submitSignupCode(true);break;
     case 'verification-login':{
@@ -3775,7 +3779,7 @@ document.addEventListener('click',async e=>{
       }
       const justJoined=signupFlow&&registration;
       signupFlow=false;
-      if(justJoined){move('joinComplete');break;}
+      if(justJoined){resetNewMemberConcert();move('joinComplete');break;}
       returnAfterAuth();
       break;
     }
