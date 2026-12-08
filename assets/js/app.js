@@ -354,13 +354,13 @@ const seasonalWishPaths={
 const wishHeart = () => '<svg class="icon wish-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C9 18.4 3 14.1 3 8.9a4.9 4.9 0 0 1 9-2.6 4.9 4.9 0 0 1 9 2.6c0 5.2-6 9.5-9 11.6Z"/></svg>';
 const wishBtn = (p,withParticles=true,particleSeason=null) => {
   const motion=wishMotion.attributes(p.id),busy=wishBusy.has(p.id);
-  if(screen==='map'||screen==='detail'&&['winter','autumn'].includes(activeSeason)){withParticles=false;motion.className='';}
+  if(screen==='map'||screen==='detail'){withParticles=false;motion.className='';}
   return '<button type="button" class="icon-btn wish-button'+(hasWish(p)?' is-saved':'')+motion.className+'"'+motion.style+' aria-label="'+(hasWish(p)?'찜 해제':'찜하기')+'" aria-pressed="'+hasWish(p)+'" aria-busy="'+busy+'" data-action="wish:'+p.id+'" '+(busy||wishMotion.locked(p.id)?'disabled':'')+'>'+wishHeart()+(withParticles?wishMotion.particles(p.id,false,particleSeason):'')+'</button>';
 };
 function updateWishControls(id){
   const p=posts.find(item=>item.id===id);if(!p)return;
   const motion=wishMotion.attributes(id),busy=wishBusy.has(id);
-  const overlayOnly=screen==='map'||screen==='detail'&&['winter','autumn'].includes(activeSeason);
+  const overlayOnly=screen==='map'||screen==='detail';
   if(overlayOnly)motion.className='';
   app.querySelectorAll('[data-action="wish:'+id+'"]').forEach(el=>{
     el.className='icon-btn wish-button'+(hasWish(p)?' is-saved':'')+motion.className;
@@ -1215,7 +1215,7 @@ function auth() {
     +'</div><div class="account-submit"><button type="submit" class="btn primary">'+(signup?'<img class="account-mail-icon" src="assets/svg/ui-mail-spark.svg" alt="" aria-hidden="true">인증 메일 받기':'로그인')+'</button>'
     +button(signup?'이메일 로그인':'소셜 로그인',signup?'email-login':'login','account-social-login')+'</div>'
     +(hotspotSignup&&pendingVerificationEmail()?button('받은 인증 링크 확인','hotspot-verify-email','auth-help-link'):'')
-    +(signup?'<small class="account-submit-note">이메일 인증 후 약관 동의와 프로필 설정이 이어져요.</small>':'')+'</div><div class="account-actions">'
+    +'</div><div class="account-actions">'
     +'<div class="auth-links account-footer">'+button('둘러보기','tab:home')+'</div></div></form>';
 
 }
