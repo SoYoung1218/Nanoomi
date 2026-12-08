@@ -5911,3 +5911,7 @@ html[data-season] #app .account-entry .account-mascot-group,
 html[data-season] #app .account-entry .account-mascot-group *,
 html[data-season] #modal .otp-success-art>img{animation:none!important;transition:none!important;transform:none!important}
 html[data-season] #app .account-entry .account-mascot-group .mascot-season-effect{display:none!important}
+
+/* Keep email code entry near the top instead of centering its auto margins. */
+html:root[data-season] body #app>.main[data-screen=signup]:has(>.signup-code-screen){justify-content:flex-start!important}
+html:root[data-season] body #app>.main[data-screen=signup]>.signup-code-screen{margin-block:0!important;padding-top:16px;align-self:center}

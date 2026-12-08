@@ -21,7 +21,7 @@ window.NanumiWishMotion=class {
     const id='winter-detail-hearts';this.clearOverlay(id);if(this.reduced())return;
     const app=document.querySelector('#app'),bounds=app.getBoundingClientRect();
     const layer=document.createElement('div');layer.className='winter-detail-heart-overlay';layer.setAttribute('aria-hidden','true');
-    Object.assign(layer.style,{position:'fixed',left:bounds.left+'px',top:Math.max(0,bounds.top)+'px',width:bounds.width+'px',bottom:'0',overflow:'hidden',pointerEvents:'none',zIndex:'1000'});document.body.append(layer);
+    Object.assign(layer.style,{position:'fixed',left:bounds.left+'px',top:Math.max(0,bounds.top)+'px',width:bounds.width+'px',bottom:'0',overflow:'hidden',pointerEvents:'none',contain:'layout paint style',zIndex:'1000'});document.body.append(layer);
     for(let i=0;i<44;i++){
       const heart=document.createElement('span');
       heart.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" stroke="#01422B" stroke-opacity=".45" stroke-width=".6"><path d="M12 21C8 18 2 13 2 7.5a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3C22 13 16 18 12 21Z"/></svg>';
@@ -40,16 +40,16 @@ window.NanumiWishMotion=class {
     const app=document.querySelector('#app'),bounds=app.getBoundingClientRect();
     const height=Math.min(bounds.height,innerHeight),layer=document.createElement('div');
     layer.className='autumn-random-leaf-overlay';layer.setAttribute('aria-hidden','true');
-    Object.assign(layer.style,{position:'fixed',left:bounds.left+'px',top:Math.max(0,bounds.top)+'px',width:bounds.width+'px',height:height+'px',overflow:'hidden',pointerEvents:'none',zIndex:'1000'});document.body.append(layer);
+    Object.assign(layer.style,{position:'fixed',left:bounds.left+'px',top:Math.max(0,bounds.top)+'px',width:bounds.width+'px',height:height+'px',overflow:'hidden',pointerEvents:'none',contain:'layout paint style',zIndex:'1000'});document.body.append(layer);
     const shapes=['<path d="m12 2 2 5 4-2-1 5 5-1-3 5 1 3-7 1-1 4-1-4-7-1 1-3-3-5 5 1-1-5 4 2Z"/>','<path d="M5 19C0 8 8 2 20 3c1 12-4 19-15 16Z"/><path d="m5 20 10-11" fill="none" stroke="#8B603E" stroke-width="1"/>'];
     let finish=0;
-    for(let i=0;i<56;i++){
+    for(let i=0;i<32;i++){
       const leaf=document.createElement('span'),size=20+Math.random()*17;
       const color=['#C96B32','#A64F2F','#D18B34','#B45B38'][Math.floor(Math.random()*4)];
       leaf.innerHTML='<svg viewBox="0 0 24 24" fill="'+color+'" width="100%" height="100%">'+shapes[Math.floor(Math.random()*shapes.length)]+'</svg>';
       const delay=Math.random()*1100,duration=3000+Math.random()*1700,phase=Math.random()*Math.PI*2,sway=12+Math.random()*30,drift=Math.random()*100-50,turn=Math.random()*160-80;
-      Object.assign(leaf.style,{position:'absolute',left:(3+Math.random()*94)+'%',top:(-size-6)+'px',width:size+'px',height:size+'px',opacity:'0',pointerEvents:'none',filter:'drop-shadow(0 1px 1px #7A4A2426)'});layer.append(leaf);
-      const frames=Array.from({length:61},(_,j)=>{const t=j/60;return {offset:t,transform:'translate3d('+(drift*t+(Math.sin(phase+t*Math.PI*3)-Math.sin(phase))*sway)+'px,'+((height+size*2)*t)+'px,0) rotate('+(turn+t*150)+'deg)',opacity:t<.12?t/.12*.98:t>.82?(1-t)/.18*.98:.98};});
+      Object.assign(leaf.style,{position:'absolute',left:(3+Math.random()*94)+'%',top:(-size-6)+'px',width:size+'px',height:size+'px',opacity:'0',pointerEvents:'none'});layer.append(leaf);
+      const frames=Array.from({length:25},(_,j)=>{const t=j/24;return {offset:t,transform:'translate3d('+(drift*t+(Math.sin(phase+t*Math.PI*3)-Math.sin(phase))*sway)+'px,'+((height+size*2)*t)+'px,0) rotate('+(turn+t*150)+'deg)',opacity:t<.12?t/.12*.98:t>.82?(1-t)/.18*.98:.98};});
       const animation=leaf.animate(frames,{duration,delay,easing:'linear',fill:'both'});animation.onfinish=()=>leaf.remove();finish=Math.max(finish,delay+duration);
     }
     const timer=setTimeout(()=>this.clearOverlay(id),finish+80);this.overlays.set(id,{node:layer,timer});
@@ -59,7 +59,7 @@ window.NanumiWishMotion=class {
     const id='spring-detail-rain';this.clearOverlay(id);if(this.reduced())return;
     const layer=document.createElement('div');layer.className='spring-wish-overlay spring-detail-rain';layer.setAttribute('aria-hidden','true');
     const bounds=document.querySelector('#app').getBoundingClientRect();
-    Object.assign(layer.style,{position:'fixed',top:Math.max(0,bounds.top)+'px',height:Math.min(bounds.height,innerHeight)+'px',left:bounds.left+'px',width:bounds.width+'px',overflow:'hidden',pointerEvents:'none',zIndex:'1000'});document.body.append(layer);
+    Object.assign(layer.style,{position:'fixed',top:Math.max(0,bounds.top)+'px',height:Math.min(bounds.height,innerHeight)+'px',left:bounds.left+'px',width:bounds.width+'px',overflow:'hidden',pointerEvents:'none',contain:'layout paint style',zIndex:'1000'});document.body.append(layer);
     const height=Math.min(bounds.height,innerHeight), summer=season==='summer', autumn=season==='autumn', winter=season==='winter';
 
     if(summer){
@@ -81,7 +81,7 @@ window.NanumiWishMotion=class {
       }
       const timer=setTimeout(()=>this.clearOverlay(id),finish+80);this.overlays.set(id,{node:layer,timer});return;
     }
-    const count=autumn?52:winter?120:96;
+    const count=autumn?32:winter?48:40;
     const shapes={
       drop:'<path d="M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0C19 11 14 6 12 2Z" fill="currentColor" fill-opacity=".65" stroke="currentColor" stroke-width="1.2"/><path d="M8 14q-1 4 2 5" fill="none" stroke="#EFF6F7" stroke-width="1.2" stroke-linecap="round"/>',
       maple:'<path d="m12 2 2 5 4-3-1 6 5-1-3 5 2 2-8 2v4h-2v-4l-8-2 2-2-3-5 5 1-1-6 4 3Z" fill="currentColor"/>',
@@ -103,15 +103,15 @@ window.NanumiWishMotion=class {
       const spring=season==='spring',startY=randomize?-28-Math.random()*height*.4:-36;
       const particleWidth=size,particleHeight=size;
       Object.assign(particle.style,{position:'absolute',left:x+'%',top:startY+'px',width:particleWidth+'px',height:particleHeight+'px',color,opacity:'0',pointerEvents:'none'});layer.append(particle);
-      if(winter)particle.style.filter='drop-shadow(0 1px 1px #8CBBD480) drop-shadow(0 0 2px #FFFFFFAA)';
+      if(winter)particle.style.filter='drop-shadow(0 1px 1px #8CBBD480)';
       const initialTurn=randomize?Math.random()*120-60:0;
       const turn=summer?0:initialTurn+(Math.random()<.5?-1:1)*(autumn?140+Math.random()*160:45+Math.random()*80), endY=height-startY+48;
       if(randomize){
         const sway=12+Math.random()*(autumn?42:30),phase=Math.random()*Math.PI*2,cycles=.8+Math.random()*1.5;
         const tumble=(Math.random()<.5?-1:1)*(autumn?100+Math.random()*130:35+Math.random()*100);
         const tilt=(winter?8:22)+Math.random()*24,depth=winter?.85+Math.random()*.15:.6+Math.random()*.4,fallPower=.9+Math.random()*.22;
-        const frames=Array.from({length:61},(_,j)=>{
-          const t=j/60,wind=Math.sin(t*Math.PI*2*cycles+phase)-Math.sin(phase);
+        const frames=Array.from({length:25},(_,j)=>{
+          const t=j/24,wind=Math.sin(t*Math.PI*2*cycles+phase)-Math.sin(phase);
           const flutter=Math.sin(t*Math.PI*2*(cycles+.7)+phase);
           const x=drift*t+wind*sway,y=endY*Math.pow(t,fallPower);
           const turn=initialTurn+t*tumble+flutter*14,fold=Math.sin(t*Math.PI*2*cycles+phase)*tilt;
