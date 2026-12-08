@@ -1,0 +1,17 @@
+회원가입 이메일 인증코드 설정
+
+서버 반영 완료: nanumi-signup (verify-code / resend-code)
+Supabase Dashboard > Authentication > Emails > Confirm sign up
+제목: [나누미] 가입 인증코드
+본문: supabase/templates/confirmation.html 내용 전체
+실제 대시보드에도 위 템플릿을 저장했습니다.
+비밀번호 재설정, Magic Link, 소셜 로그인 템플릿은 변경하지 않았습니다.
+
+코드 확인: Supabase verifyOtp({email, token, type:'email'})
+재발송: Supabase resend({type:'signup', email})
+서버에서 생성된 인증 세션은 local scope signOut 후 폐기하며 앱에는 세션/토큰을 반환하지 않습니다.
+코드는 POST 본문으로만 전달하며 앱 주소와 로그에 추가하지 않습니다.
+재발송은 앱에서 60초 대기하며 실제 서버의 발송 제한도 유지합니다.
+
+검증 완료: 서버 모의 테스트(정상/오류/만료/재발송/발송제한/요청변조/세션 폐기), 화면 동작 테스트(오류 안내/완료 팝업/로그인 이동/버튼 복원), 기존 로그인 세션 회귀 테스트.
+실제 새 계정의 메일 수신 및 숫자 코드 입력은 사용자 확인이 필요합니다.

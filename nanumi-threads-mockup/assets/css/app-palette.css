@@ -5803,3 +5803,71 @@ html[data-season] #app [data-form="profile-settings"] .profile-nickname-row inpu
 /* Keep a concert subtitle together when it moves onto the next ticket line. */
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{display:block!important;white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-height:none!important;height:auto!important;overflow:visible!important;text-overflow:clip!important;word-break:normal;overflow-wrap:break-word;line-height:1.35!important}
 html:root[data-season] body #app .home-main .ticket-title .ticket-title-subtitle{display:inline-block;max-width:100%;vertical-align:top;white-space:normal;word-break:normal;overflow-wrap:break-word}
+
+
+/* Signup email code: scoped to signup only. */
+.signup-code-screen{padding-top:24px}.otp-email{overflow-wrap:anywhere;font-weight:700}.signup-code-screen input[name="code"]{font-size:24px;letter-spacing:.2em;text-align:center}.signup-code-screen .error{min-height:24px;margin:6px 0}.otp-success-art{position:relative;width:110px;margin:0 auto 12px}.otp-success-art img{display:block;width:100%;height:120px;object-fit:contain}.otp-success-check{position:absolute;right:0;bottom:0;width:30px;height:30px;border-radius:50%;background:var(--primary,#246574);color:white;animation:otp-check-glow .9s ease-out 1}.otp-success-check svg{width:100%;height:100%}@keyframes otp-check-glow{50%{filter:brightness(1.35);box-shadow:0 0 10px #fff9}100%{filter:none;box-shadow:none}}@media(prefers-reduced-motion:reduce){.otp-success-check{animation:none}}
+
+/* Winter opening-screen artwork: preserve its proportions and trim only transparent margins. */
+html[data-season=winter] #app .auth--social :is(.numi-character>.auth-mascot,.numi-sack-peek>img){object-view-box:inset(18.6% 21.5% 24.4% 18.3%);object-fit:contain}
+
+/* Winter: original painted feet take alternating, weighty little steps. */
+html[data-season=winter] #app .winter-original-numi .numi-rig-leg-back{animation:winter-numi-stomp 1.08s ease-in-out -.54s infinite!important}
+html[data-season=winter] #app .winter-original-numi .numi-rig-leg-front{animation:winter-numi-stomp 1.08s ease-in-out 0s infinite!important}
+html[data-season=winter] #app .winter-numi-upper{animation:winter-numi-weight .54s ease-in-out infinite}
+@keyframes winter-numi-stomp{0%,8%{transform:translate(3px,0) rotate(-10deg)}28%{transform:translate(1px,0) rotate(0deg)}48%{transform:translate(-3px,0) rotate(10deg)}63%{transform:translate(-4px,-4px) rotate(15deg)}80%{transform:translate(0,-7px) rotate(-5deg)}94%,100%{transform:translate(3px,0) rotate(-10deg)}}
+@keyframes winter-numi-weight{0%,100%{transform:translateY(1px)}48%{transform:translateY(-1.5px)}78%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){html[data-season=winter] #app .winter-original-numi :is(.numi-rig-leg,.winter-numi-upper){animation:none!important}}
+
+/* Keep the uploaded short, rounded feet intact: move each painted foot without rotating or stretching it. */
+html[data-season=winter] #app .winter-original-numi .numi-rig-leg-back{animation:winter-original-foot-step 1.08s ease-in-out -.54s infinite!important}
+html[data-season=winter] #app .winter-original-numi .numi-rig-leg-front{animation:winter-original-foot-step 1.08s ease-in-out 0s infinite!important}
+html[data-season=winter] #app .winter-original-numi .winter-numi-upper{animation:none!important;transform:none!important}
+@keyframes winter-original-foot-step{0%,12%{transform:translate(1.5px,0)}45%{transform:translate(-1.5px,0)}65%{transform:translate(-1px,-2px)}80%{transform:translate(1px,-3px)}96%,100%{transform:translate(1.5px,0)}}
+@media(prefers-reduced-motion:reduce){html[data-season=winter] #app .winter-original-numi .numi-rig-leg{animation:none!important;transform:none!important}}
+
+/* Original image coordinates: only the two painted foot regions move. */
+.winter-clean-feet .winter-clean-foot-left{animation:winter-clean-footstep 1.08s ease-in-out -.54s infinite}.winter-clean-feet .winter-clean-foot-right{animation:winter-clean-footstep 1.08s ease-in-out infinite}@keyframes winter-clean-footstep{0%,14%{transform:translate(6px,0)}45%{transform:translate(-6px,0)}68%{transform:translate(-3px,-12px)}82%{transform:translate(4px,-17px)}100%{transform:translate(6px,0)}}@media(prefers-reduced-motion:reduce){.winter-clean-feet .winter-clean-foot{animation:none!important}}
+
+/* The right foot is shorter in the artwork: give it a clearer outward step while its root stays covered. */
+.winter-clean-feet .winter-clean-foot-right{animation:winter-right-clear-step 1.08s ease-in-out infinite}
+@keyframes winter-right-clear-step{0%,14%{transform:translate(10px,0)}45%{transform:translate(-5px,0)}65%{transform:translate(3px,-9px)}80%{transform:translate(12px,-13px)}94%,100%{transform:translate(10px,0)}}
+@media(prefers-reduced-motion:reduce){.winter-clean-feet .winter-clean-foot-right{animation:none!important}}
+
+/* Keep the short right foot visible at contact instead of lifting it behind the belly. */
+.winter-clean-feet .winter-clean-foot-right{animation:winter-right-visible-contact 1.08s ease-in-out infinite}
+@keyframes winter-right-visible-contact{0%,16%{transform:translate(10px,18px)}38%{transform:translate(2px,12px)}52%{transform:translate(-5px,7px)}70%{transform:translate(1px,-5px)}82%{transform:translate(8px,0)}96%,100%{transform:translate(10px,18px)}}
+@media(prefers-reduced-motion:reduce){.winter-clean-feet .winter-clean-foot-right{animation:none!important;transform:none!important}}
+
+/* Winter-only waddle: rotate the complete connected rig, leaving painted anatomy and foot cycles intact. */
+html[data-season=winter] #app .auth--social .winter-original-numi{transform-origin:50% 94%;animation:numi-season-walk-visible 16s linear infinite,winter-connected-waddle 1.08s ease-in-out infinite}
+@keyframes winter-connected-waddle{0%,100%{transform:translate(-1.5px,1px) rotate(-4deg)}25%{transform:translate(0,-1.5px) rotate(0deg)}50%{transform:translate(1.5px,1px) rotate(4deg)}75%{transform:translate(0,-1.5px) rotate(0deg)}}
+@media(prefers-reduced-motion:reduce){html[data-season=winter] #app .auth--social .winter-original-numi{animation:none!important;transform:none!important}}
+
+/* Match winter's connected waddle in spring, summer and autumn, preserving each uploaded character. */
+html:is([data-season=spring],[data-season=summer],[data-season=autumn]) #app .auth--social .seasonal-uploaded-numi{transform-origin:50% 94%;animation:numi-season-walk-visible 16s linear infinite,winter-connected-waddle 1.08s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){html:is([data-season=spring],[data-season=summer],[data-season=autumn]) #app .auth--social .seasonal-uploaded-numi{animation:none!important;transform:none!important}}
+
+/* Softer shared gait: continuous foot arcs and restrained weight shift, no anatomy deformation. */
+@keyframes winter-connected-waddle{0%,100%{transform:translate(-.7px,.4px) rotate(-2deg)}25%{transform:translate(0,-.8px) rotate(0deg)}50%{transform:translate(.7px,.4px) rotate(2deg)}75%{transform:translate(0,-.8px) rotate(0deg)}}
+@keyframes winter-clean-footstep{0%,100%{transform:translate(6px,0)}25%{transform:translate(0,0)}50%{transform:translate(-6px,0)}65%{transform:translate(-4px,-7px)}78%{transform:translate(0,-12px)}90%{transform:translate(4px,-6px)}}
+@keyframes winter-right-visible-contact{0%,100%{transform:translate(9px,13px)}25%{transform:translate(2px,9px)}50%{transform:translate(-4px,5px)}65%{transform:translate(-2px,-2px)}78%{transform:translate(3px,-5px)}90%{transform:translate(7px,4px)}}
+
+/* Email signup code alignment, shared by every seasonal theme. */
+#app .signup-code-screen{width:100%;max-width:420px;margin-inline:auto;box-sizing:border-box}
+#app .signup-code-screen>.section-heading{justify-content:center;text-align:center}
+#app .signup-code-screen>.section-heading h2{width:100%;text-align:center;margin-inline:0}
+#app .signup-code-screen>p{text-align:center;line-height:1.6;margin:8px 0}
+#app .signup-code-screen .otp-email{margin:4px 0 20px;overflow-wrap:anywhere}
+#app .signup-code-screen form{width:100%;box-sizing:border-box}
+#app .signup-code-screen label{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:8px}
+#app .signup-code-screen input[name=code]{width:100%;box-sizing:border-box;text-align:center;padding-inline:14px;text-indent:.2em;font-variant-numeric:tabular-nums;line-height:1.4}
+#app .signup-code-screen .error{text-align:left;line-height:1.5;overflow-wrap:anywhere}
+#app .signup-code-screen .btn{display:flex;align-items:center;justify-content:center;width:100%;text-align:center;box-sizing:border-box}
+
+#app .signup-code-screen input[name=code]::placeholder{font-weight:700;font-size:14px;letter-spacing:0;color:var(--primary,#246574);opacity:1}#app .signup-code-screen input[name=code]:placeholder-shown{letter-spacing:0;text-indent:0}
+
+#app .signup-code-secondary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%;align-items:stretch}#app .signup-code-secondary .btn{min-width:0;padding-inline:6px;font-size:13px;white-space:nowrap;min-height:44px}
+
+/* Code label shares the email-verification title centerline. */
+#app .signup-code-screen label[for="signup-code"]>span{display:block;width:100%;font-size:18px;font-weight:700;line-height:1.5;text-align:center;margin:0 0 4px}#app .signup-code-screen label[for="signup-code"]{text-align:center}

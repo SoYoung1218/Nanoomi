@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.cleanup-ended-giveaways]
 verify_jwt = false
+
+[functions.nanumi-threads]
+verify_jwt = false
