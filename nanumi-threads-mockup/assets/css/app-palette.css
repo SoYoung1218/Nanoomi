@@ -5888,3 +5888,6 @@ html:root[data-season] body #app .signup-code-screen{padding-bottom:20px}
 
 /* Let each low panorama reach both edges without a fixed-height letterbox. */
 html:root[data-season] body #app>.main:is([data-screen=login],[data-screen=email-login],[data-screen=signup])>.auth-footer-landscape{align-self:stretch!important;width:100%!important;min-width:100%!important;margin-inline:0!important;aspect-ratio:480/148;height:auto!important;object-position:center bottom!important}
+
+/* Match authentication character artwork to the opening walking character. */
+#app .account-mascot-group>.account-home-numi,.otp-success-art>.account-home-numi{object-fit:contain!important;object-view-box:inset(7.6% 10.8% 7.5% 9.5%)}html[data-season=winter] #app .account-mascot-group>.account-home-numi,html[data-season=winter] .otp-success-art>.account-home-numi{object-view-box:inset(18.2% 19.6% 23.4% 17%)}
