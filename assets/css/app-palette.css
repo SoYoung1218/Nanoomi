@@ -6018,3 +6018,133 @@ html:root[data-season] body #app .home-main .home-filter-card.is-favorite .home-
 /* Ground the winter signup mascot on its oval, matching summer's placement. */
 html[data-season=winter] #app main[data-screen=signup] .account-mascot-group>.account-home-numi{object-position:center bottom!important;position:relative;z-index:1}
 html[data-season=winter] #app main[data-screen=signup] .account-mascot-group::before{height:12px!important;bottom:-5px!important;left:0!important;right:0!important}
+
+/* The iPhone status area shares the seasonal paper across every screen. */
+html:root[data-season]{
+ --app-top-inset:env(safe-area-inset-top,0px);
+ background-color:var(--app-paper-color);
+}
+html:root[data-season] body{padding-top:var(--app-top-inset)}
+.status-bar-paper{
+ position:fixed;
+ inset:0 0 auto;
+ height:var(--app-top-inset);
+ z-index:100;
+ pointer-events:none;
+ background-color:var(--app-paper-color);
+ background-image:var(--unified-paper);
+ background-blend-mode:normal,luminosity;
+ background-size:600px 900px;
+}
+/* Keep the system's white status text readable in Home Screen mode. */
+@media(display-mode:standalone){
+ .status-bar-paper{
+  background-image:linear-gradient(#211e1c99,#211e1c99),var(--unified-paper);
+  background-blend-mode:normal,normal,luminosity;
+ }
+}
+html:root[data-season] body #app>.top{top:var(--app-top-inset)}
+html:root[data-season] body #app :is(.my-subnav,.post-editor-sticky,.detail-sticky-back),
+html:root[data-season] body #app>.main>.back,
+html:root[data-season] body #app>.main>.narrow>.back{top:calc(59px + var(--app-top-inset))}
+html:root[data-season] body #app .account-entry .account-scroll{padding-top:12px}
+
+/* Summer ticket copy keeps its fill with a thin black outline. */
+html[data-season=summer] #app .home-main .ticket-main :is(.ticket-eyebrow,.ticket-title,.ticket-date,.ticket-venue){-webkit-text-stroke:.4px #000;paint-order:stroke fill;text-shadow:none}
+/* Match the ticket copy outline across all four seasons. */
+html[data-season] #app .home-main .ticket-main :is(.ticket-eyebrow,.ticket-title,.ticket-date,.ticket-venue){-webkit-text-stroke:.4px #000;paint-order:stroke fill;text-shadow:none}
+/* Keep the remember-login card white; theme only the small checkbox. */
+html:root[data-season] body #app .account-entry .remember-login,
+html:root[data-season] body #app .account-entry .remember-login[aria-pressed=true]{background:#fff!important;border-color:var(--border)!important;box-shadow:none!important}
+html:root[data-season] body #app .account-entry .remember-login>span{display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;width:16px;height:16px;box-sizing:border-box;border:1.5px solid var(--accent-ink);border-radius:3px;background:#fff;color:transparent!important;font-size:0!important;position:relative}
+html:root[data-season] body #app .account-entry .remember-login[aria-pressed=true]>span{background:var(--surface2);border-color:var(--accent-ink)}
+html:root[data-season] body #app .account-entry .remember-login[aria-pressed=true]>span::after{content:'';width:8px;height:4px;border-left:2px solid var(--accent-ink);border-bottom:2px solid var(--accent-ink);transform:translateY(-1px) rotate(-45deg)}
+/* First onboarding illustration has no ambient or entrance motion. */
+html[data-season] #app .intro-art--discover,
+html[data-season] #app .intro-art--discover *{animation:none!important;transition:none!important}
+html[data-season] #app .intro-art--discover :is(.mascot-season-effect,.intro-spark){display:none!important}
+/* Fit complete concert title lines without an ellipsis. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{font-size:var(--ticket-fit-size,18px)!important;display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-block-size:none!important;text-overflow:clip!important;overflow:visible!important}
+html:root[data-season] body #app .home-main .ticket-title:has(.ticket-title-main)>br{display:none}
+html:root[data-season] body #app .home-main .ticket-title :is(.ticket-title-main,.ticket-title-subtitle){display:block!important;white-space:nowrap!important;max-width:none;overflow:visible!important;text-overflow:clip!important}
+
+/* Agency selection copy shares the ticket's handwritten Heejoy style. */
+html[data-season] #app .home-main .ticket-main .ticket-agency-prompt{font-family:'Heejoy',sans-serif!important;font-weight:700!important}
+/* Selection hints and their chosen labels occupy identical lines. */
+html:root[data-season] body #app .home-main .concert-ticket.ticket-choosing>.ticket-main .ticket-title,
+html:root[data-season] body #app .home-main .concert-ticket.ticket-choosing>.ticket-main .ticket-schedule-line>.ticket-date{font-family:'Heejoy',sans-serif!important;font-size:18px!important;font-weight:700!important;line-height:1.4!important;min-height:25.2px;margin:0!important;padding:0!important;white-space:nowrap!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-choosing>.ticket-main .ticket-schedule-line{margin-top:8px!important;min-height:25.2px;align-items:center}
+#app .home-main .concert-ticket{cursor:default}#app .home-main .concert-ticket>.ticket-stub{cursor:pointer}
+
+/* Stable text rows for selection and unavailable-show notices. */
+html:root[data-season] body #app .home-main .concert-ticket.ticket-choosing>.ticket-main{justify-content:center!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-choosing>.ticket-main :is(.ticket-title,.ticket-schedule-line>.ticket-date){font-family:'Heejoy',sans-serif!important;font-size:18px!important;font-weight:700!important;line-height:1.4!important;min-height:25.2px!important;padding:0!important;margin:0!important;letter-spacing:0!important}
+
+/* All ticket states share the concert title's upper-left anchor. */
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main,
+html:root[data-season] body #app .home-main .concert-ticket.ticket-choosing>.ticket-main{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;padding:20px 16px 14px!important;gap:8px!important;text-align:left!important}
+html:root[data-season] body #app .home-main .concert-ticket>.ticket-main>.ticket-eyebrow{display:none!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-choosing>.ticket-main .ticket-title{flex:0 0 auto!important;min-height:25.2px!important;text-align:left!important}
+html:root[data-season] body #app .home-main .concert-ticket.ticket-choosing>.ticket-main .ticket-schedule-line{margin:0!important;min-height:25.2px!important;flex:0 0 auto!important;justify-content:flex-start!important;align-items:baseline!important}
+/* Brief seasonal launch splash, separate from onboarding and account forms. */
+.season-app-splash{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px 24px;box-sizing:border-box;background-color:var(--app-paper-color,#faf7f0);background-image:linear-gradient(var(--app-paper-wash,#faf7f080),var(--app-paper-wash,#faf7f080)),url('../../assets/images/paper-cream-crumpled.jpg');background-size:600px 900px;color:var(--accent-ink);transition:opacity .2s ease}
+.season-app-splash img{width:min(65vw,260px);height:min(43dvh,320px);object-fit:contain;object-view-box:inset(7% 10% 7% 9%)}
+html[data-season=winter] .season-app-splash img{object-view-box:inset(18.2% 19.6% 23.4% 17%)}
+.season-app-splash h1{font-family:'Heejoy',sans-serif;font-size:42px;color:var(--accent-ink);margin:0}.season-app-splash p{font-family:'Heejoy',sans-serif;font-size:18px;margin:0}.season-app-splash.is-leaving{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.season-app-splash{transition:none}}
+
+/* One autumn paper color across app pages, auth and dialogs; retain texture. */
+html:root[data-season=autumn],html:root[data-season=autumn] body #app{--app-paper-color:#FAF3E8!important;--season-page:#FAF3E8!important;--bg:#FAF3E8!important;--app-paper-wash:color-mix(in srgb,#FAF3E8 72%,transparent)!important}
+html:root[data-season=autumn] body,
+html:root[data-season=autumn] body #app,
+html:root[data-season=autumn] body #app>.main,
+html:root[data-season=autumn] body #app>.top,
+html:root[data-season=autumn] body #app>.nav,
+html:root[data-season=autumn] body dialog,
+html:root[data-season=autumn] body .season-app-splash{background-color:#FAF3E8!important}
+/* Outside the mobile app canvas remains plain white. */
+html:root[data-season],html:root[data-season] body{background-color:#fff!important;background-image:none!important}
+/* Autumn filters use existing names while preserving card and favorite decoration geometry. */
+html:root[data-season] body #app .home-main .home-filter-card.autumn-text-card{display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important}
+html:root[data-season] body #app .home-main .autumn-text-card .autumn-card-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-width:0;text-align:center}
+html:root[data-season] body #app .home-main .autumn-card-primary{font-family:'SUIT',sans-serif;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;text-overflow:ellipsis;word-break:keep-all;overflow-wrap:normal}
+html:root[data-season] body #app .home-main .home-filter-card--agency .autumn-card-primary{font-size:16px!important;white-space:nowrap;display:block}
+html:root[data-season] body #app .home-main .autumn-card-secondary{font:600 10px/1.2 'SUIT',sans-serif;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root[data-season] body #app .home-main .autumn-text-card.is-current :is(.autumn-card-primary,.autumn-card-secondary){font-weight:800}
+
+html[data-season] #app .home-filter-card .home-filter-symbol{display:none!important}
+
+/* Autumn card names stay on a single centered line. */
+html:root[data-season] body #app .home-main .autumn-card-secondary{display:none!important}
+html:root[data-season] body #app .home-main .autumn-card-primary{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:normal!important;-webkit-line-clamp:unset!important;max-width:100%}
+/* Center autumn agency names independently of the corner favorite badge. */
+html:root[data-season] body #app .home-main .home-filter-card.home-filter-card--agency.autumn-text-card{position:relative;display:flex!important;align-items:center!important;justify-content:center!important;padding:5px 7px!important}
+html:root[data-season] body #app .home-main .home-filter-card--agency.autumn-text-card .autumn-card-copy{width:100%;align-items:center;justify-content:center;text-align:center}
+html:root[data-season] body #app .home-main .home-filter-card--agency.autumn-text-card .autumn-card-primary{width:100%;text-align:center!important;margin:0!important}
+/* Requested Pretendard for autumn agency and artist card copy. */
+html:root[data-season] body #app .home-main .autumn-text-card :is(.autumn-card-primary,.autumn-card-secondary){font-family:'Pretendard',sans-serif!important}
+/* Bold only the currently selected agency and artist names. */
+html:root[data-season] body #app .home-main .autumn-text-card :is(.autumn-card-primary,.autumn-card-secondary){font-weight:400!important}
+html:root[data-season] body #app .home-main .autumn-text-card.is-current :is(.autumn-card-primary,.autumn-card-secondary){font-weight:700!important}
+/* Autumn artist names: two unbroken lines, natural width and shared height. */
+html:root[data-season] body #app .home-main .home-artist-layout .home-filter-card.home-filter-card--artist.autumn-text-card{display:flex!important;flex:0 0 auto!important;width:max-content!important;min-width:84px!important;max-width:none!important;height:62px!important;min-height:62px!important;grid-template-rows:none!important;padding:14px 18px 8px!important;align-items:center!important;justify-content:center!important}
+html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-text-card .autumn-card-copy{width:max-content;min-width:0;gap:4px}
+html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-text-card .autumn-card-primary{display:block!important;font-size:14px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}
+html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-text-card .autumn-card-secondary{display:block!important;font-size:11px!important;line-height:1.2;min-height:13.2px;white-space:nowrap!important;overflow:visible!important;max-width:none!important;color:var(--muted)}
+html:root[data-season] body #app .home-main .home-artist-scroll{flex-wrap:nowrap!important;overflow-x:auto!important}
+
+/* Slightly smaller English artist names in autumn only. */
+html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-text-card .autumn-card-primary{font-size:13px!important}
+/* Compact autumn artist width while retaining readable unbroken English names. */
+html:root[data-season] body #app .home-main .home-artist-layout .home-filter-card.home-filter-card--artist.autumn-text-card{min-width:68px!important;padding-left:10px!important;padding-right:10px!important}
+html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-text-card .autumn-card-primary{font-size:12px!important}
+/* Uniform compact DAY6-sized autumn artist cards. */
+html:root[data-season] body #app .home-main .home-artist-layout .home-filter-card.home-filter-card--artist.autumn-text-card{width:68px!important;min-width:68px!important;max-width:68px!important;flex:0 0 68px!important;padding-left:6px!important;padding-right:6px!important}
+html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-text-card .autumn-card-copy{width:100%!important;min-width:0!important}
+html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-text-card :is(.autumn-card-primary,.autumn-card-secondary){width:100%;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* Show the complete name within the fixed compact card, without ellipsis. */
+html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-text-card :is(.autumn-card-primary,.autumn-card-secondary){font-size:var(--autumn-name-size,11px)!important;text-overflow:clip!important;overflow:visible!important;white-space:nowrap!important;letter-spacing:0!important}
+
+/* Spring home artist cards: pale idle outline, clear selected outline. */
+html:root[data-season=spring] body #app .home-main .home-filter-card.home-filter-card--artist:not(.is-current){border:2px solid #E8D5DD!important;box-shadow:none!important}
+html:root[data-season=spring] body #app .home-main .home-filter-card.home-filter-card--artist.is-current{border:2px solid #9B435C!important;box-shadow:none!important}
