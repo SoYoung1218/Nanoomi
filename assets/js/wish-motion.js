@@ -42,15 +42,24 @@ window.NanumiWishMotion=class {
     layer.className='autumn-random-leaf-overlay';layer.setAttribute('aria-hidden','true');
     Object.assign(layer.style,{position:'fixed',left:bounds.left+'px',top:Math.max(0,bounds.top)+'px',width:bounds.width+'px',height:height+'px',overflow:'hidden',pointerEvents:'none',contain:'layout paint style',zIndex:'1000'});document.body.append(layer);
     const shapes=['<path d="m12 2 2 5 4-2-1 5 5-1-3 5 1 3-7 1-1 4-1-4-7-1 1-3-3-5 5 1-1-5 4 2Z"/>','<path d="M5 19C0 8 8 2 20 3c1 12-4 19-15 16Z"/><path d="m5 20 10-11" fill="none" stroke="#8B603E" stroke-width="1"/>'];
+    const nav=app.querySelector('.nav')?.getBoundingClientRect();
+    const floor=Math.max(0,Math.min(height,(nav?nav.top:innerHeight)-Math.max(0,bounds.top)));
     let finish=0;
     for(let i=0;i<32;i++){
       const leaf=document.createElement('span'),size=20+Math.random()*17;
-      const color=['#C96B32','#A64F2F','#D18B34','#B45B38'][Math.floor(Math.random()*4)];
+      const color=['#E4B58F','#D5AE94','#E8CD97','#DDB6A0'][Math.floor(Math.random()*4)];
       leaf.innerHTML='<svg viewBox="0 0 24 24" fill="'+color+'" width="100%" height="100%">'+shapes[Math.floor(Math.random()*shapes.length)]+'</svg>';
       const delay=Math.random()*1100,duration=3000+Math.random()*1700,phase=Math.random()*Math.PI*2,sway=12+Math.random()*30,drift=Math.random()*100-50,turn=Math.random()*160-80;
       Object.assign(leaf.style,{position:'absolute',left:(3+Math.random()*94)+'%',top:(-size-6)+'px',width:size+'px',height:size+'px',opacity:'0',pointerEvents:'none'});layer.append(leaf);
-      const frames=Array.from({length:25},(_,j)=>{const t=j/24;return {offset:t,transform:'translate3d('+(drift*t+(Math.sin(phase+t*Math.PI*3)-Math.sin(phase))*sway)+'px,'+((height+size*2)*t)+'px,0) rotate('+(turn+t*150)+'deg)',opacity:t<.12?t/.12*.98:t>.82?(1-t)/.18*.98:.98};});
-      const animation=leaf.animate(frames,{duration,delay,easing:'linear',fill:'both'});animation.onfinish=()=>leaf.remove();finish=Math.max(finish,delay+duration);
+      const settles=i%3===0,landingY=floor+6-(i%4)*4;
+      const frames=Array.from({length:25},(_,j)=>{const t=j/24;return {offset:t,transform:'translate3d('+(drift*t+(Math.sin(phase+t*Math.PI*3)-Math.sin(phase))*sway)+'px,'+((settles?landingY:height+size*2)*t)+'px,0) rotate('+(turn+t*150)+'deg)',opacity:t<.12?t/.12*.78:(!settles&&t>.82)?(1-t)/.18*.78:.78};});
+      const fall=leaf.animate(frames,{duration,delay,easing:'linear',fill:'both'});
+      fall.onfinish=()=>{
+        if(!settles){leaf.remove();return;}
+        const fade=leaf.animate([{opacity:.78},{opacity:0}],{delay:1000,duration:700,easing:'ease-out',fill:'forwards'});
+        fade.onfinish=()=>leaf.remove();
+      };
+      finish=Math.max(finish,delay+duration+(settles?1700:0));
     }
     const timer=setTimeout(()=>this.clearOverlay(id),finish+80);this.overlays.set(id,{node:layer,timer});
   }

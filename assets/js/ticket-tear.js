@@ -58,7 +58,7 @@ window.NanumiTicketTear=(()=>{
   stub.addEventListener('pointermove',event=>{if(!pointer||event.pointerId!==pointer.id)return;if(event.clientX-pointer.x>24||event.clientY-pointer.y>24){suppressClick=true;trigger(ticket);}});
   stub.addEventListener('pointerup',event=>{pointer=null;if(stub.hasPointerCapture(event.pointerId))stub.releasePointerCapture(event.pointerId);});
   stub.addEventListener('pointercancel',()=>{pointer=null;suppressClick=false;});
-  ticket.addEventListener('click',event=>{if(event.target.closest('.ticket-change'))return;if(!event.target.closest('.ticket-stub'))return;event.preventDefault();event.stopPropagation();if(!suppressClick)trigger(ticket);suppressClick=false;},true);
+  ticket.addEventListener('click',event=>{if(!event.target.closest('.ticket-stub'))return;if(suppressClick){event.preventDefault();event.stopPropagation();suppressClick=false;}},true);
   ticket.parentElement.querySelector('.ticket-reset')?.remove();
  }
  return {mount(root){const ticket=root.querySelector('.concert-ticket');if(!ticket)return;currentTicket=ticket;bind(ticket);play(ticket);},reset,chosen(){torn=true;start=Date.now();}};
