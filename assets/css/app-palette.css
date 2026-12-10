@@ -6148,3 +6148,39 @@ html:root[data-season] body #app .home-main .home-filter-card--artist.autumn-tex
 /* Spring home artist cards: pale idle outline, clear selected outline. */
 html:root[data-season=spring] body #app .home-main .home-filter-card.home-filter-card--artist:not(.is-current){border:2px solid #E8D5DD!important;box-shadow:none!important}
 html:root[data-season=spring] body #app .home-main .home-filter-card.home-filter-card--artist.is-current{border:2px solid #9B435C!important;box-shadow:none!important}
+
+/* Signup stages share the same header origin and seasonal actions. */
+html:root[data-season] body #app>main.main:is([data-screen=joinTerms],[data-screen=joinProfile],[data-screen=joinRole]),
+html:root[data-season] body #app>main.main.interest-main:has(>.interest-screen.join-screen){padding-top:24px!important;padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
+html:root[data-season] body #app .interest-screen.join-screen>header,
+html:root[data-season] body #app .interest-screen.join-screen>.join-steps{flex-shrink:0}
+html:root[data-season] body #app .interest-screen.join-screen>header{margin:0!important}
+html:root[data-season] body #app .interest-screen.join-screen>.join-steps{margin:24px 0 32px!important}
+html:root[data-season] body #app main.main[data-screen=interests] .interest-footer .btn.primary{background:var(--flow-primary)!important;border-color:var(--flow-primary)!important;color:var(--flow-on)!important}
+html:root[data-season] body #app main.main[data-screen=interests] .interest-footer .interest-skip{background:var(--surface)!important;border:1px solid var(--border)!important;color:var(--flow-primary)!important}
+
+html:root[data-season] body #app>main.main.interest-main:has(>.interest-screen.join-screen){width:calc(100% - 12px)!important;margin-inline:auto!important}
+
+/* Keep agency filters/reset on one row and reserve space for the search icon. */
+html:root[data-season] body #app .interest-screen .interest-agency-row{display:flex;align-items:center;gap:8px;flex:none;min-width:0;width:100%}
+html:root[data-season] body #app .interest-screen .interest-agency-row #interest-agencies{flex:1;min-width:0;margin:0;overflow-x:auto;gap:6px}
+html:root[data-season] body #app .interest-screen .interest-agency-row .interest-reset{flex:none;align-self:center;margin:0;padding:4px 0!important;white-space:nowrap;font-size:11px;min-height:30px;color:var(--flow-primary)!important}
+html:root[data-season] body #app .interest-screen .artist-search-box>input{padding-left:42px!important;padding-right:12px!important;box-sizing:border-box;width:100%}
+html:root[data-season] body #app .interest-screen .artist-search-box>.icon{left:14px!important;width:18px;height:18px;z-index:1;pointer-events:none}
+
+/* Spring footsteps use the winter trail timing, without changing the character. */
+@media(prefers-reduced-motion:no-preference){html:root[data-season=spring] body #app .auth--social .seasonal-trail i{display:block!important;animation-duration:16s!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important;animation-fill-mode:both}}
+html:root[data-season=spring] body #app .auth--social .seasonal-trail svg{filter:drop-shadow(0 1px 1px #9B435C18)}
+
+/* Ground the winter auth mascot on the same oval used by spring. */
+html:root[data-season=winter] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-mascot-group>.account-home-numi{object-position:center bottom!important;position:relative;z-index:1;transform:translateY(5px)!important}
+html:root[data-season=winter] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-mascot-group::before{left:-8px!important;right:-8px!important;bottom:0!important;height:18px!important}
+
+/* Equal visible character height and a shared grounded baseline in auth forms. */
+html:root[data-season] body #app .account-entry .account-mascot-group>.account-numi-frame{display:block!important;width:100%!important;height:100%!important;object-view-box:none!important;transform:none!important;position:relative;z-index:1;overflow:visible;animation:none!important}
+
+/* Text-only reset action for every seasonal artist picker. */
+html:root[data-season] body #app .interest-screen .interest-agency-row .interest-reset,
+html:root[data-season] body #app .interest-screen .interest-agency-row .interest-reset:is(:hover,:active,:focus){background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--flow-primary)!important}
+html:root[data-season] body #app .interest-screen .interest-reset::before,
+html:root[data-season] body #app .interest-screen .interest-reset::after{content:none!important;display:none!important}
