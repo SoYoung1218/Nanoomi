@@ -78,6 +78,15 @@ vm.runInContext(source.slice(source.indexOf('async function finishRegistration('
   row = {id: 'second', nickname: '임시프로필', role: 'receiver', photo_url: ''};
   await context.restoreServerProfile(freshAccount);
   context.resumeSignupSetup(); assert.equal(route, 'interests'); assert.equal(stage(), 0);
+  freshAccount.user_metadata.nanumi_signup_progress = {version: 1, artists: {completed: true, names: ['DAY6']}};
+  context.restoreArtistPreferences(freshAccount);
+  context.resumeSignupSetup(); assert.equal(route, 'interests', 'old artist completion without a submitted step must reopen artists');
+  delete freshAccount.user_metadata.nanumi_signup_progress;
+  // Old Google login/preferences flags must not count as submitting signup artists.
+  freshAccount.user_metadata.nanumi_interests_completed = true;
+  freshAccount.user_metadata.nanumi_interests = ['DAY6'];
+  context.restoreArtistPreferences(freshAccount);
+  context.resumeSignupSetup(); assert.equal(route, 'interests'); assert.equal(stage(), 0);
   // An explicitly completed legacy account still enters home.
   freshAccount.user_metadata.nanumi_profile = {completed: true, nickname: '기존회원'};
   context.restoreArtistPreferences(freshAccount);

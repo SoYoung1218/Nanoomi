@@ -17,7 +17,7 @@ async function key(){const raw=unb64(env('THREADS_TOKEN_KEY'));if(raw.length!==3
 async function seal(token:string){const iv=crypto.getRandomValues(new Uint8Array(12));const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(),bytes(token));return b64(iv)+'.'+b64(new Uint8Array(cipher));}
 async function open(cipher:string){const [iv,data]=cipher.split('.');return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},await key(),unb64(data)));}
 async function hash(s:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(s))),n=>n.toString(16).padStart(2,'0')).join('');}
-async function graph(path:string,token:string){const r=await fetch('https://graph.threads.com/v1.0/'+path,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status===401||r.status===403?'reconnect':'upstream');return r.json();}
+async function graph(path:string,token:string){const r=await fetch('https://graph.threads.com/v1.0/'+path,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)});if(!r.ok){const failure=await r.json().catch(()=>({}));const reason=String(failure.error?.message||'').replace(/[A-Za-z0-9_-]{60,}/g,'[redacted]').slice(0,240);throw Object.assign(Error(r.status===401||r.status===403?'reconnect':'upstream'),{reason,graphCode:Number(failure.error?.code||0)});}return r.json();}
 async function account(uid:string){const {data,error}=await admin.from('nanumi_threads_accounts').select('*').eq('owner_id',uid).maybeSingle();if(error)throw Error('storage');if(!data||Date.parse(data.expires_at)<=Date.now())throw Error('reconnect');return {...data,token:await open(data.token_cipher)};}
 const permalink=(s:string)=>/^https:\/\/(?:www\.)?threads\.(?:com|net)\/@[\w.]+\/post\/[\w-]+\/?$/.test(s)?s.replace('threads.net','threads.com').replace('https://threads.com','https://www.threads.com').replace(/\/$/,''):'';
 const mediaFields='id,text,username,timestamp,permalink,media_type,media_url,children{media_type,media_url}';
@@ -34,11 +34,14 @@ Deno.serve(async(req:Request)=>{
    const back=new URL(pending.return_url);
    if(url.searchParams.has('error')||!url.searchParams.get('code')){back.searchParams.set('threads','cancelled');return Response.redirect(back,303);}
    const r=await fetch('https://graph.threads.com/oauth/access_token',{method:'POST',body:new URLSearchParams({client_id:env('THREADS_APP_ID'),client_secret:env('THREADS_APP_SECRET'),grant_type:'authorization_code',redirect_uri:callback,code:url.searchParams.get('code')!}),signal:AbortSignal.timeout(15000)});
-   if(!r.ok)throw Error('upstream');const short=await r.json();if(!short.access_token)throw Error('upstream');
+   if(!r.ok){const failure=await r.json().catch(()=>({}));throw Error('oauth_short_'+r.status+'_'+Number(failure.error?.code||failure.code||0));}const short=await r.json();if(!short.access_token)throw Error('upstream');
    const exchange=new URL('https://graph.threads.com/access_token');exchange.search=new URLSearchParams({grant_type:'th_exchange_token',client_secret:env('THREADS_APP_SECRET'),access_token:short.access_token}).toString();
-   const lr=await fetch(exchange,{signal:AbortSignal.timeout(15000)});if(!lr.ok)throw Error('upstream');const long=await lr.json();if(!long.access_token||!long.expires_in)throw Error('upstream');
-   const me=await graph('me?fields=id,username',long.access_token);
-   const {error:save}=await admin.from('nanumi_threads_accounts').upsert({owner_id:pending.owner_id,threads_user_id:me.id,username:me.username,token_cipher:await seal(long.access_token),expires_at:new Date(Date.now()+long.expires_in*1000).toISOString(),updated_at:new Date().toISOString()});if(save)throw Error('storage');
+   // Long-lived exchange is optional: a valid short-lived grant can still read posts.
+   let long={access_token:short.access_token,expires_in:Number(short.expires_in)||3600};
+   try{const lr=await fetch(exchange,{signal:AbortSignal.timeout(15000)});if(lr.ok){const candidate=await lr.json();if(candidate.access_token&&candidate.expires_in)long=candidate;}}catch{/* Keep the valid short-lived grant. */}
+   let me;try{me=await graph('me?fields=id,username',long.access_token);}catch(e){throw Object.assign(Error('oauth_graph_failed'),{reason:(e as any)?.reason||'',graphCode:(e as any)?.graphCode||0});}
+   let cipher;try{cipher=await seal(long.access_token);}catch{throw Error('oauth_encrypt_failed');}
+   const {error:save}=await admin.from('nanumi_threads_accounts').upsert({owner_id:pending.owner_id,threads_user_id:me.id,username:me.username,token_cipher:cipher,expires_at:new Date(Date.now()+long.expires_in*1000).toISOString(),updated_at:new Date().toISOString()});if(save)throw Error('oauth_save_'+(save.code||'storage'));
    back.searchParams.set('threads','connected');return Response.redirect(back,303);
   }
   const auth=req.headers.get('Authorization')||'';
@@ -51,7 +54,7 @@ Deno.serve(async(req:Request)=>{
    const state=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
    const {error:save}=await admin.from('nanumi_threads_oauth_states').insert({state_hash:await hash(state),owner_id:user.id,return_url:input.returnUrl,expires_at:new Date(Date.now()+600000).toISOString()});if(save)throw Error('storage');
    // Threads excludes the trailing-slash OAuth path and #weblink from iOS Universal Links.
-   const target=new URL('https://www.threads.com/oauth/authorize/#weblink');
+   const target=new URL('https://threads.com/oauth/authorize');
    target.search=new URLSearchParams({client_id:env('THREADS_APP_ID'),redirect_uri:callback,scope:'threads_basic',response_type:'code',state}).toString();
    return reply(200,{url:target.href});
   }
@@ -87,5 +90,5 @@ Deno.serve(async(req:Request)=>{
    const {error:save}=await admin.from('nanumi_threads_posts').upsert(row,{onConflict:'event_id,url'});if(save)throw Error('storage');return reply(200,{linked:true});
   }
   return reply(404,{message:'요청을 찾지 못했어요.'});
- }catch(e){const code=e instanceof Error?e.message:'';return reply(code==='reconnect'?409:503,{code:code==='reconnect'?'threads_connect_required':'threads_unavailable',message:code==='reconnect'?'내 Threads 계정을 먼저 연결해 주세요.':code==='setup'?'Threads 서버 연결 설정을 완료해야 해요.':'Threads 요청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.'});}
+ }catch(e){const code=e instanceof Error?e.message:'';return reply(code==='reconnect'?409:503,{...(code==='oauth_graph_failed'?{detail:(e as any)?.reason||'',graphCode:(e as any)?.graphCode||0}:{}),code:code==='reconnect'?'threads_connect_required':/^oauth_(short|long|save|graph|encrypt)_[a-zA-Z0-9_]+$/.test(code)?code:'threads_unavailable',message:code==='reconnect'?'내 Threads 계정을 먼저 연결해 주세요.':code==='setup'?'Threads 서버 연결 설정을 완료해야 해요.':'Threads 요청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.'});}
 });
