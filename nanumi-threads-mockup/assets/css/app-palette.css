@@ -6184,3 +6184,95 @@ html:root[data-season] body #app .interest-screen .interest-agency-row .interest
 html:root[data-season] body #app .interest-screen .interest-agency-row .interest-reset:is(:hover,:active,:focus){background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--flow-primary)!important}
 html:root[data-season] body #app .interest-screen .interest-reset::before,
 html:root[data-season] body #app .interest-screen .interest-reset::after{content:none!important;display:none!important}
+
+/* Onboarding fits the visible mobile viewport, including Safari browser bars. */
+html:root[data-season] body:has(#app>main.onboarding-main){height:100dvh;min-height:0;overflow:hidden}
+html:root[data-season] body #app:has(>main.onboarding-main){height:100%;min-height:0;overflow:hidden}
+html:root[data-season] body #app>main.main.onboarding-main{height:100dvh!important;min-height:0!important;max-height:100dvh;padding:0!important;box-sizing:border-box;overflow:hidden}
+html:root[data-season] body #app .intro-screen{height:100%;min-height:0!important;box-sizing:border-box;overflow:hidden}
+html:root[data-season] body #app .intro-header{flex:none;padding: max(12px,env(safe-area-inset-top)) 22px 6px;box-sizing:border-box}
+html:root[data-season] body #app .intro-slides{flex:1 1 0;min-height:0;overflow-y:hidden;touch-action:pan-x}
+html:root[data-season] body #app .intro-slide{height:100%;min-height:0;box-sizing:border-box;padding:8px 22px 12px;gap:12px;justify-content:center}
+html:root[data-season] body #app .intro-art{flex:1 1 0;min-height:0;height:auto;max-height:min(40dvh,300px)}
+html:root[data-season] body #app .intro-pose{height:calc(100% - 40px);max-height:240px;width:auto;max-width:70%;aspect-ratio:1;margin-bottom:30px}
+html:root[data-season] body #app .intro-copy{flex:none;margin-top:0}
+html:root[data-season] body #app .intro-copy h1{margin:0;line-height:1.35}
+html:root[data-season] body #app .intro-copy p{margin:8px 0 0;line-height:1.6}
+html:root[data-season] body #app .intro-footer{flex:none;padding:0 24px max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+html:root[data-season] body #app .intro-dots{margin-bottom:8px}
+@media(max-height:620px){html:root[data-season] body #app .intro-slide{gap:8px;padding-bottom:8px}html:root[data-season] body #app .intro-copy h1{font-size:20px}html:root[data-season] body #app .intro-copy p{font-size:13px;margin-top:6px}html:root[data-season] body #app .intro-mini-card{padding:8px 10px;gap:4px;font-size:12px}}
+
+/* Keep Safari's toolbar and safe area outside the onboarding footer. */
+html:root[data-season] body #app>main.main.onboarding-main{height:var(--onboarding-viewport-height,100dvh)!important;max-height:var(--onboarding-viewport-height,100dvh)!important}
+html:root[data-season] body #app .intro-screen{position:fixed!important;top:var(--onboarding-viewport-top,0px);left:0;right:0;margin-inline:auto;width:100%;max-width:480px;height:var(--onboarding-viewport-height,100dvh)!important;min-height:0!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;box-sizing:border-box}
+html:root[data-season] body #app .intro-screen>.intro-footer{position:relative!important;z-index:5;align-self:end;width:100%;padding:0 24px calc(12px + env(safe-area-inset-bottom,0px))!important;margin:0!important;overflow:visible}
+html:root[data-season] body #app .intro-footer>.intro-next{display:flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;width:100%!important;min-height:48px!important;margin:0!important;box-sizing:border-box}
+html:root[data-season] body #app .intro-slides{height:100%;width:100%;min-width:0;min-height:0}
+html:root[data-season] body #app .intro-slide{min-height:0;padding:4px 20px 8px!important}
+html:root[data-season] body #app .intro-art{max-height:min(34dvh,260px)!important}
+@media(max-height:620px){html:root[data-season] body #app .intro-header{padding-top:max(8px,env(safe-area-inset-top))!important}html:root[data-season] body #app .intro-dots{margin-bottom:2px!important}html:root[data-season] body #app .intro-copy p{line-height:1.45!important}html:root[data-season] body #app .intro-art{max-height:29dvh!important}}
+
+/* The onboarding owns its safe-area paper; the global status overlay must not cover its header. */
+html:root[data-season] body:has(#app>main.onboarding-main){padding-top:0!important}
+html:root[data-season] body:has(#app>main.onboarding-main)>.status-bar-paper{display:none!important}
+html:root[data-season] body #app>main.main.onboarding-main>.intro-screen{z-index:1;background-color:var(--app-paper-color)!important;background-image:var(--unified-paper)!important;background-size:600px 900px!important;background-blend-mode:normal,luminosity!important}
+html:root[data-season] body #app .intro-screen>.intro-header{padding-top:calc(12px + env(safe-area-inset-top,0px))!important;position:relative;z-index:2;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}
+html:root[data-season] body #app .intro-header :is(.intro-brand,.intro-skip){filter:none!important;opacity:1!important;mask-image:none!important;-webkit-mask-image:none!important}
+@media(max-width:600px){html:root[data-season]:has(#app>main.onboarding-main),html:root[data-season] body:has(#app>main.onboarding-main){background-color:var(--app-paper-color)!important;background-image:var(--unified-paper)!important;background-size:600px 900px!important;background-blend-mode:normal,luminosity!important}}
+
+/* Move onboarding below Safari's upper fade while retaining the full paper backdrop. */
+html:root[data-season] body #app>main.main.onboarding-main>.intro-screen{padding-top:18px!important;padding-bottom:0!important;box-sizing:border-box}
+@media(max-height:620px){html:root[data-season] body #app>main.main.onboarding-main>.intro-screen{padding-top:14px!important}}
+
+/* Keep the seasonal oval inside its frame, with the character above it. */
+html:root[data-season] body #app .account-entry .account-intro{overflow:visible!important}
+html:root[data-season] body #app .account-entry .account-mascot-group{isolation:isolate;overflow:visible!important;box-sizing:border-box}
+html:root[data-season] body #app .account-entry .account-mascot-group::before{left:0!important;right:0!important;width:100%!important;max-width:100%;bottom:-4px!important;height:14px!important;border-radius:50%!important;z-index:0!important;pointer-events:none}
+html:root[data-season] body #app .account-entry .account-mascot-group>.account-home-numi{position:relative!important;z-index:1!important}
+
+/* Match spring: centered artwork and feet resting across the middle of the oval. */
+html:root:is([data-season=summer],[data-season=autumn],[data-season=winter]) body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-mascot-group{display:grid!important;place-items:end center!important;isolation:isolate}
+html:root:is([data-season=summer],[data-season=autumn],[data-season=winter]) body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-mascot-group>.account-numi-frame{width:100%!important;height:100%!important;margin:0!important;transform:none!important;translate:none!important;align-self:end;justify-self:center;position:relative!important;z-index:1!important}
+html:root:is([data-season=summer],[data-season=autumn],[data-season=winter]) body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-mascot-group::before{left:0!important;right:0!important;bottom:-4px!important;width:100%!important;height:14px!important;border-radius:50%!important;transform:none!important;z-index:0!important}
+
+/* Compact phone auth mascots; scale the entire grounded group together. */
+@media(max-width:600px){
+html:root[data-season] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-intro .account-mascot-group{flex:0 0 25%!important;width:25%!important;max-width:96px!important;height:70px!important;align-self:flex-end!important}
+}
+@media(max-width:360px){
+html:root[data-season] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-intro .account-mascot-group{max-width:80px!important;height:60px!important}
+}
+
+@media(max-width:600px){html:root[data-season] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-intro .account-mascot-group{flex-basis:21%!important;width:21%!important;max-width:76px!important;height:54px!important}}
+@media(max-width:360px){html:root[data-season] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-intro .account-mascot-group{max-width:68px!important;height:48px!important}}
+
+/* Anchor the feet at the oval's centerline, independent of mascot size. */
+html:root[data-season] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-intro .account-mascot-group{display:block!important;position:relative!important;overflow:visible!important;padding:0!important}
+html:root[data-season] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-intro .account-mascot-group>.account-numi-frame{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;transform:none!important;translate:none!important;z-index:2!important}
+html:root[data-season] body #app main:is([data-screen=signup],[data-screen=email-login]) .account-entry .account-intro .account-mascot-group::before{position:absolute!important;left:0!important;right:0!important;top:calc(100% - 5px)!important;bottom:auto!important;width:100%!important;height:10px!important;margin:0!important;transform:none!important;border-radius:50%!important;z-index:1!important}
+
+
+/* Preserve the original stacked profile form; compact spacing only. */
+html:root[data-season] body #app main[data-screen=joinProfile]{padding-top:12px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;min-height:calc(100dvh - var(--app-top-inset,0px))}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-steps{margin:10px 0 12px!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-intro{margin-bottom:10px!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-intro h1{margin-bottom:4px!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-intro p{line-height:1.4}
+html:root[data-season] body #app main[data-screen=joinProfile] form{gap:7px!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel{padding:8px 12px!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel>p{margin:4px 0 0!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel>label{gap:4px}
+html:root[data-season] body #app main[data-screen=joinProfile] #nickname-guide{margin:0!important;line-height:1.35}
+html:root[data-season] body #app main[data-screen=joinProfile] #nickname-status{margin:0!important;line-height:1.35}
+html:root[data-season] body #app main[data-screen=joinProfile] form>.primary{margin-top:0!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .error{margin:0;padding:6px 10px}
+
+html:root[data-season] body #app>main.wrap.main[data-screen=joinProfile]{padding-top:12px!important}
+html:root[data-season] body #app main[data-screen=joinProfile]>.join-screen{padding-bottom:0!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-avatar.avatar-adjust{margin-bottom:2px!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel{padding:0!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel input[type=file]{padding:4px 8px!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel input[type=file]::file-selector-button{padding:4px 8px!important}
+@media(max-height:650px){html:root[data-season] body #app main[data-screen=joinProfile] .join-steps{margin:6px 0 8px!important}html:root[data-season] body #app main[data-screen=joinProfile] .join-intro{margin-bottom:6px!important}html:root[data-season] body #app main[data-screen=joinProfile] form{gap:4px!important}html:root[data-season] body #app main[data-screen=joinProfile] .join-avatar>img{padding:0!important}html:root[data-season] body #app main[data-screen=joinProfile] form>label{gap:4px!important}html:root[data-season] body #app main[data-screen=joinProfile] input[name=nickname]{padding-block:10px!important;min-height:44px!important}}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel>label{gap:4px!important}
+@media(max-height:650px){html:root[data-season] body #app>main.wrap.main[data-screen=joinProfile]{padding-top:4px!important}html:root[data-season] body #app main[data-screen=joinProfile] .join-steps{margin:4px 0!important}html:root[data-season] body #app main[data-screen=joinProfile] .join-intro{margin-bottom:2px!important}html:root[data-season] body #app main[data-screen=joinProfile] form{gap:2px!important}}

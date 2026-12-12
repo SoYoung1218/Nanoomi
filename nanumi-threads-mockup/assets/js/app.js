@@ -508,6 +508,17 @@ async function prepareReloadedHome(){
   try{await Promise.race([Promise.all([...photos,document.fonts?.ready||Promise.resolve()]),new Promise(resolve=>{timer=setTimeout(resolve,5000);})]);}
   finally{clearTimeout(timer);}
 }
+function canRestoreCurrentReload(){
+  const saved=reloadedView;
+  if(!saved||performance.getEntriesByType('navigation')[0]?.type!=='reload'||socialCallbackAtOpen)return false;
+  const publicScreens=['home','map','detail','login','email-login','signup','onboarding','loginWelcome'];
+  if(saved.owner!==user||(!user&&!publicScreens.includes(saved.screen)))return false;
+  const stageScreens=['interests','joinTerms','joinProfile','joinRole'];
+  const stage=stageScreens.indexOf(saved.screen);
+  if(stage>=0&&!memberProfile()?.completed&&stage>signupProgressStage(accountSignupProgress()))return false;
+  if(saved.screen==='joinComplete'&&!memberProfile()?.completed)return false;
+  return true;
+}
 async function restoreReloadedView(){
   const saved=reloadedView;
   if(!saved||!['home','map','detail','wishes','my','mine','form','postComplete','support','community','communityThreads','requests','request','requestDetail','profileSettings','notificationSettings','accountSettings','login','email-login','signup','onboarding','interests','joinTerms','joinProfile','joinRole','joinComplete','loginWelcome'].includes(saved.screen))return false;
@@ -1240,6 +1251,17 @@ function introIllustration(kind){
   };
   return '<div class="intro-art intro-art--'+kind+'">'+decorations+mascot+content[kind]+'</div>';
 }
+function syncOnboardingViewport(){
+  const viewport=window.visualViewport;
+  const height=Math.floor(Math.min(window.innerHeight,viewport?.height||window.innerHeight));
+  document.documentElement.style.setProperty('--onboarding-viewport-height',height+'px');
+  document.documentElement.style.setProperty('--onboarding-viewport-top',(viewport?.offsetTop||0)+'px');
+}
+window.addEventListener('resize',syncOnboardingViewport,{passive:true});
+window.addEventListener('orientationchange',syncOnboardingViewport,{passive:true});
+window.visualViewport?.addEventListener('resize',syncOnboardingViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',syncOnboardingViewport,{passive:true});
+syncOnboardingViewport();
 function onboarding(){
   return '<section class="intro-screen" aria-label="나누미 시작 안내">'
     +'<header class="intro-header"><span class="intro-brand">나누미</span>'+button('건너뛰기','intro-finish','intro-skip')+'</header>'
@@ -1298,7 +1320,7 @@ function loginLandscape(){
 }
 function loginSeasonTrail(){
  const marks={
- spring:'<svg viewBox="0 0 22 24"><path d="M7 21c-3-2-3-6-2-9l2-6c1-3 3-4 5-3s3 4 3 7l-1 5c0 5-3 8-7 6Z" fill="#E7A6B5" fill-opacity=".7"/><ellipse cx="8.5" cy="18.5" rx="3" ry="2.5" fill="#D98DA3" fill-opacity=".45"/></svg>',
+ spring:'<svg viewBox="0 0 22 24"><path d="M11 22C3 21 0 13 3 7C5 3 9 3 11 5C14 1 19 4 20 8C23 15 18 21 11 22Z" fill="#E7A6B5"/><path d="m10 19 2-10" stroke="#9B435C" stroke-opacity=".3" fill="none"/></svg>',
  summer:'<svg viewBox="0 0 26 24"><path d="M13 22C6 18-1 13 3 9q2-4 5-2 0-6 5-6t5 6q4-2 5 2c4 5-3 10-10 13Z" fill="#D9EDF1" stroke="#6BB6CC" stroke-width="1.3"/><path d="M13 20V5m-2 15L7 9m8 11 4-11" stroke="#6BB6CC" stroke-width=".9" fill="none"/></svg>',
  autumn:'<svg viewBox="0 0 26 26"><path d="m13 2 3 6 5-3-1 7 5 1-6 5 1 4-7-3-7 3 1-4-6-5 5-1-1-7 5 3Z" fill="#C97642"/><path d="M13 9v16m0-8-5-4m5 2 5-4" stroke="#8B603E" stroke-width="1" fill="none"/></svg>',
  winter:'<svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7m-13-4 4 4 4-4m-8 18 4-4 4 4" fill="none" stroke="#FFFCF5" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -3706,7 +3728,7 @@ const authSessionStorage={
         sessionStorage.removeItem('nanumi-signup-return');
       }
       if(localMapPreview&&(params.get('onboarding')==='preview'||params.get('view')==='interests'))return;
-      if(!memberProfile()?.completed||!read('onboarded:'+accountKey,false)){completeLogin(accountKey);return;}
+      if(!canRestoreCurrentReload()&&(!memberProfile()?.completed||!read('onboarded:'+accountKey,false))){completeLogin(accountKey);return;}
       if(reloadedView||!['boot','login','email-login','onboarding','loginWelcome'].includes(screen))return;
       move('home');
     }else if(callback){
@@ -5034,7 +5056,7 @@ startupReady.finally(async()=>{
   if(localMapPreview&&!reloadedView&&new URLSearchParams(location.search).get('view')==='welcome'){
     move('loginWelcome');return;
   }
-  if(user&&(!memberProfile()?.completed||!read('onboarded:'+user,false))){
+  if(user&&!canRestoreCurrentReload()&&(!memberProfile()?.completed||!read('onboarded:'+user,false))){
     if(!['interests','joinTerms','joinProfile','joinRole','joinComplete'].includes(screen))completeLogin(user);
     return;
   }
