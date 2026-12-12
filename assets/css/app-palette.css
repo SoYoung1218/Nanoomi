@@ -6276,3 +6276,16 @@ html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-pa
 @media(max-height:650px){html:root[data-season] body #app main[data-screen=joinProfile] .join-steps{margin:6px 0 8px!important}html:root[data-season] body #app main[data-screen=joinProfile] .join-intro{margin-bottom:6px!important}html:root[data-season] body #app main[data-screen=joinProfile] form{gap:4px!important}html:root[data-season] body #app main[data-screen=joinProfile] .join-avatar>img{padding:0!important}html:root[data-season] body #app main[data-screen=joinProfile] form>label{gap:4px!important}html:root[data-season] body #app main[data-screen=joinProfile] input[name=nickname]{padding-block:10px!important;min-height:44px!important}}
 html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel>label{gap:4px!important}
 @media(max-height:650px){html:root[data-season] body #app>main.wrap.main[data-screen=joinProfile]{padding-top:4px!important}html:root[data-season] body #app main[data-screen=joinProfile] .join-steps{margin:4px 0!important}html:root[data-season] body #app main[data-screen=joinProfile] .join-intro{margin-bottom:2px!important}html:root[data-season] body #app main[data-screen=joinProfile] form{gap:2px!important}}
+
+/* Own Threads import: compact author and original link on one row. */
+.threads-import-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.threads-import-heading>strong{flex:1;min-width:0;overflow-wrap:anywhere}.threads-import-heading>.threads-import-original{flex:none;width:auto;min-height:32px;padding:6px 8px;font-size:11px;white-space:nowrap}
+
+/* Show the three import choices together in a single vertical column. */
+#modal:has(.threads-import-list){width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:12px}
+#modal .threads-import-list{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0}
+#modal .threads-import-list>.threads-import-card{display:flex;flex-direction:column;flex:none;width:100%;min-width:0;margin:0;padding:10px;gap:6px}
+#modal .threads-import-card>p{font-size:13px;line-height:1.4!important;max-height:4.2em!important;margin:0}
+#modal .threads-import-card>.btn{min-height:36px;padding:6px 12px;margin:0}
+#modal .threads-import-card .threads-import-heading{min-height:28px}
+#modal .threads-import-card .threads-import-original{min-height:28px;padding:4px 7px}
+@media(max-height:650px){#modal:has(.threads-import-list)>.section-heading{margin-bottom:8px}#modal .threads-import-list{gap:6px}#modal .threads-import-list>.threads-import-card{padding:6px 8px;gap:4px}#modal .threads-import-card>p{font-size:12px}}

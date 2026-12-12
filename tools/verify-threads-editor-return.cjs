@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../assets/js/app.js'),'utf8');
+let saved,route,opened=0;
+const draft={name:'나눔 물품',description:'작성 중',photos:[{url:'data:image/png;base64,test'}]};
+const context=vm.createContext({URL,Date,minute:60000,location:{href:'http://localhost/?threads=connected'},sessionStorage:{getItem:()=>JSON.stringify(saved),removeItem(){},setItem(){}},history:{replaceState(){}},authUserId:'member',events:[],formDraft:null,ownThreadsLinkEvent:'',move:s=>route=s,startForm:()=>route='form',openOwnThreads:async()=>opened++,flash(){},document:{querySelector:()=>null}});
+vm.runInContext(source.slice(source.indexOf('function resumeThreadsCallback('),source.indexOf('// A directly opened mockup')),context);
+saved={owner:'member',target:'form',draft,started:Date.now()};assert.equal(context.resumeThreadsCallback(),true);assert.equal(route,'form');assert.equal(context.formDraft.name,draft.name);assert.equal(opened,1);
+context.location.href='http://localhost/?threads=cancelled';opened=0;context.resumeThreadsCallback();assert.equal(route,'form');assert.equal(opened,0);
+saved.owner='other';route='';assert.equal(context.resumeThreadsCallback(),false);assert.equal(route,'');
+saved.owner='member';saved.started=0;context.resumeThreadsCallback();assert.equal(route,'home');
+assert.ok(source.includes("String(p.text||'').includes('나눔')"));
+console.log('PASS: OAuth editor return, draft preservation, cancellation, owner isolation, expired draft and giveaway-only filter');
