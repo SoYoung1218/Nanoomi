@@ -471,7 +471,7 @@ function move(next,reset=true) {
   }
   screen = next;
   render();
-  if(next==='home'){if(startupHadSession)appSplashShown=true;else showAppSplash();}
+  if(next==='home')showAppSplash();
   if(next==='detail')void refreshDetailOnEntry();
   if(reset) window.scrollTo(0,0);
   saveCurrentView();
@@ -1915,7 +1915,7 @@ async function connectOwnThreads(){
   if(url.protocol!=='https:'||!['threads.net','www.threads.net','threads.com','www.threads.com'].includes(url.hostname))throw Error('Threads 연결 주소를 확인하지 못했어요.');
   // Use the official browser OAuth endpoint; preserve state and the registered callback.
   url.hostname='threads.com';url.pathname='/oauth/authorize';url.hash='';
-  try{sessionStorage.setItem('nanumi-threads-return',JSON.stringify({owner:authUserId,event:ownThreadsLinkEvent}));}catch{/* The list can still open without a saved event. */}
+  try{sessionStorage.setItem('nanumi-threads-return',JSON.stringify({owner:authUserId,event:ownThreadsLinkEvent,target:screen==='form'?'form':'home',draft:screen==='form'&&formDraft?{...formDraft,photos:formDraft.photos.map(({file,...photo})=>photo)}:null,started:Date.now()}));}catch{/* The list can still open without a saved event. */}
   location.assign(url.href);
 }
 async function openOwnThreads(more=false,{autoConnect=true}={}){
@@ -1924,18 +1924,25 @@ async function openOwnThreads(more=false,{autoConnect=true}={}){
   showModal('내 Threads 나눔글','<p role="status">내 게시글을 불러오고 있어요…</p>');
   modal.dataset.ownThreads='true';
   try{
-    const result=await ownThreadsRequest('posts'+(more&&ownThreadsAfter?'?after='+encodeURIComponent(ownThreadsAfter):''));
-    if(owner!==authUserId)return;
-    ownThreadsPosts=[...new Map([...ownThreadsPosts,...result.posts].filter(p=>threadsPermalink(p.url)&&String(p.text||'').includes('나눔')).map(p=>[p.id,p])).values()];ownThreadsAfter=result.after;
+    const visited=new Set();
+    let cursor=more?ownThreadsAfter:null;
+    for(let page=0;page<10;page++){
+      const result=await ownThreadsRequest('posts'+(cursor?'?after='+encodeURIComponent(cursor):''));
+      if(owner!==authUserId)return;
+      ownThreadsPosts=[...new Map([...ownThreadsPosts,...(result.posts||[])].filter(p=>threadsPermalink(p.url)&&String(p.text||'').includes('나눔')).map(p=>[p.id,p])).values()].slice(0,3);
+      ownThreadsAfter=result.after||null;
+      if(ownThreadsPosts.length>=3||!ownThreadsAfter||visited.has(ownThreadsAfter))break;
+      visited.add(ownThreadsAfter);cursor=ownThreadsAfter;
+    }
     const linkEvent=events.find(e=>e.id===ownThreadsLinkEvent);
     const caption=linkEvent?'<p class="helper">'+esc(linkEvent.artist+' · '+linkEvent.name+' · '+linkEvent.round)+'</p>':'';
-    const cards=ownThreadsPosts.map((p,i)=>'<article class="panel stack"><strong>@'+esc(p.author)+'</strong><p style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;max-height:4.5em">'+esc(p.text)+'</p><a class="btn soft" href="'+esc(threadsPermalink(p.url))+'" target="_blank" rel="noopener noreferrer">Threads 원문 보기</a>'+button(linkEvent?'이 회차에 연결':'나눔 작성',(linkEvent?'threads-link-select:':'own-threads-select:')+i,'primary')+'</article>').join('');
-    showModal('내 Threads 나눔글','<div class="stack">'+caption+(cards||'<p>표시할 게시글이 없어요.</p>')+(ownThreadsAfter?button('이전 게시글 더 보기','own-threads-more','soft'):'')+(linkEvent?'':button('내용 붙여넣기로 가져오기','threads-paste','soft'))+'</div>');
+    const cards=ownThreadsPosts.map((p,i)=>'<article class="panel stack threads-import-card"><div class="threads-import-heading"><strong>@'+esc(p.author)+'</strong><a class="btn soft threads-import-original" href="'+esc(threadsPermalink(p.url))+'" target="_blank" rel="noopener noreferrer">Threads 원문 보기</a></div><p style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;max-height:4.5em">'+esc(p.text)+'</p>'+button(linkEvent?'이 회차에 연결':'나눔 작성',(linkEvent?'threads-link-select:':'own-threads-select:')+i,'primary')+'</article>').join('');
+    showModal('내 Threads 나눔글','<div class="stack threads-import-list">'+caption+(cards||'<p>‘나눔’이 포함된 내 게시글이 없어요.</p>')+(ownThreadsPosts.length<3&&ownThreadsAfter?button('이전 나눔글 더 찾아보기','own-threads-more','soft'):'')+'</div>');
     modal.dataset.ownThreads='true';
   }catch(error){
     if(owner!==authUserId)return;
     if(error.code==='threads_connect_required'&&!more&&autoConnect){try{await connectOwnThreads();return;}catch(connectionError){error=connectionError;}}
-    showModal('내 Threads 연결','<div class="stack"><p role="status">'+esc(error.message)+'</p>'+(error.code==='threads_connect_required'?button('내 Threads 계정 연결','own-threads-connect','primary'):'')+(ownThreadsLinkEvent?'':button('내용 붙여넣기로 가져오기','threads-paste','soft'))+'</div>');
+    showModal('내 Threads 연결','<div class="stack"><p role="status">'+esc(error.message)+'</p>'+(error.code==='threads_connect_required'?button('내 Threads 계정 연결','own-threads-connect','primary'):'')+'</div>');
   }
 }
 async function loadThreads(eventId) {
@@ -3359,12 +3366,13 @@ function resumeThreadsCallback(){
  const event=events.find(e=>e.id===saved?.event);
  ownThreadsLinkEvent=event?.id||'';
  if(event){communityArtist=event.artist;communityConcert=event.id;move('communityThreads');}
- else move('home');
+ else if(saved?.target==='form'&&saved.owner===authUserId&&Date.now()-saved.started<30*minute){
+   formDraft=saved.draft||null;if(formDraft)move('form');else startForm();
+ }else move('home');
  if(result==='connected')void openOwnThreads(false,{autoConnect:false});
+ else flash('Threads 연결을 취소했어요. 작성하던 내용은 유지돼요.');
  return true;
 }
-
-
 // A directly opened mockup can browse bundled data without waiting for network authentication.
 const startupReady = location.protocol==='file:' ? previewFeedReady : authReady;
 async function linkAccountProvider(provider,control){
@@ -3414,6 +3422,16 @@ async function startSocialLogin(id,loginButton) {
     await authLogoutTask;
     await authReady;
     if(!authClient)throw new Error('Authentication unavailable');
+    if(id==='google'){
+      const {data:existing,error:sessionError}=await authClient.auth.getSession();
+      if(!sessionError&&existing.session?.user?.identities?.some(identity=>identity.provider==='google')){
+        const account=await latestAuthenticatedAccount(existing.session);
+        authUserId=account.id;user=account.email||'account:'+account.id;
+        restoreArtistPreferences(account);
+        try{await restoreServerProfile(account);}catch(problem){if(!memberProfile()?.completed)throw problem;}
+        completeLogin(user);return;
+      }
+    }
     if(id==='apple'||id==='kakao'){
       const response=await fetch(nanumiBackendUrl(new URL('/auth/v1/settings',authConfig.url).href),{
         headers:{apikey:authConfig.publishableKey},
@@ -3434,7 +3452,7 @@ async function startSocialLogin(id,loginButton) {
       options:{
         redirectTo:location.origin+location.pathname,
         skipBrowserRedirect:true,
-        ...(id==='google'?{queryParams:{prompt:'select_account consent'}}:{}),
+
       },
     });
     if(error||!data?.url)throw error||new Error('OAuth URL unavailable');
@@ -3558,13 +3576,19 @@ function nanumiBackendUrl(input){
 }
 let resumeSessionBusy=false;
 let restoringInitialView=Boolean(reloadedView);
+async function latestAuthenticatedAccount(session){
+  const {data,error}=await loginStepTimeout(authClient.auth.getUser(),14000,'로그인 정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  if(error)throw error;
+  if(!data?.user?.id||data.user.id!==session?.user?.id)throw new Error('로그인 계정을 확인하지 못했어요. 다시 로그인해 주세요.');
+  return data.user;
+}
 async function resumeSavedLogin(){
   if(restoringInitialView||resumeSessionBusy||logoutRequested||!authClient||!hasPersistedAuthSession())return;
   resumeSessionBusy=true;
   try{
     const {data,error}=await authClient.auth.getSession();
     if(error||!data.session||logoutRequested)return;
-    const account=data.session.user,key=account.email||'account:'+account.id;
+    const account=await latestAuthenticatedAccount(data.session),key=account.email||'account:'+account.id;
     const needsRestore=!user||!authUserId||['boot','login','email-login','onboarding','loginWelcome'].includes(screen);
     authUserId=account.id;user=key;restoreArtistPreferences(account);
     if(needsRestore){
@@ -3598,9 +3622,9 @@ const authSessionVolatile=new Set();
 const authSessionStorage={
  getItem(key){
    if(authSessionVolatile.has(key))return authSessionMemory.get(key)??null;
-   try{const value=sessionStorage.getItem(key);if(value!==null)return value;}catch{}
-   try{const value=localStorage.getItem(key);if(value===null)authSessionMemory.delete(key);else authSessionMemory.set(key,value);return value;}
-   catch{return authSessionMemory.get(key)??null;}
+   try{const value=localStorage.getItem(key);if(value!==null){authSessionMemory.set(key,value);return value;}}catch{}
+   try{const value=sessionStorage.getItem(key);if(value!==null){try{localStorage.setItem(key,value);sessionStorage.removeItem(key);}catch{}return value;}}catch{}
+   return authSessionMemory.get(key)??null;
  },
  setItem(key,value){
    authSessionMemory.set(key,value);
@@ -3687,7 +3711,7 @@ const authSessionStorage={
     }
     if(params.get('password-reset')==='1'){if(data.session&&!params.has('error')){openPasswordReset();return;}openAuthHelp('인증 링크가 만료되었거나 유효하지 않아요. 재설정 메일을 다시 요청해 주세요.');return;}
     if(!oauthReturn&&await showEmailVerificationComplete(data.session))return;
-    const account=data.session?.user;
+    const account=data.session?await latestAuthenticatedAccount(data.session):null;
     const email=account?.email;
     const accountKey=email||(account?.id?'account:'+account.id:'');
     if(oauthReturn && (params.has('error')||params.has('error_code')||!accountKey))throw new Error('OAuth callback failed');
