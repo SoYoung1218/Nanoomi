@@ -1588,11 +1588,21 @@ function startForm(p) {
   formDraft=p?{...p,event:eventId,mapVenue:p.mapVenue||p.event,artist:postArtist(p),photos:window.NanumiPostEditor.gallery(p)}:{event:eventId,mapVenue:eventId||postFormEvents()[0]?.id,artist:artist||events.find(e=>e.id===eventId)?.artist||'',name:'',photos:[],description:'',start,end:Math.min(start+2*hour,endOfDay),total:1,remaining:1,place:'',x:null,y:null,art:0,paused:false,ended:false};
   move('form');
 }
+let editorLocationConfirmationTimer;
+function showEditorLocationConfirmation(){
+  const node=app.querySelector('[data-map="editor"]');if(!node)return;
+  clearTimeout(editorLocationConfirmationTimer);
+  node.querySelector('.editor-location-confirmation')?.remove();
+  const capsule=document.createElement('span');capsule.className='editor-location-confirmation';
+  capsule.setAttribute('role','status');capsule.textContent='✓ 나눔 위치를 지정했어요';node.append(capsule);
+  editorLocationConfirmationTimer=setTimeout(()=>capsule.remove(),3000);
+}
 function editorLocationMap(){
   const venue=events.find(e=>e.id===(formDraft.event||formDraft.mapVenue))||events[0];
   if(!venue)return '<p class="helper">공연장 정보를 불러온 뒤 다시 시도해 주세요.</p>';
   formDraft.mapVenue=venue.id;
-  return '<div class="map venue-map-map post-location-map" data-map="editor" data-venue="'+esc(venue.id)+'"><div class="venue-map-surface" aria-label="장소 선택 지도"></div><p class="editor-map-loading" role="status">지도를 불러오고 있어요…</p><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요. 연결을 확인해 주세요.</p><div class="controls">'+iconButton('location','내 위치 표시','editor-location')+iconButton('plus','확대','zoom-in')+iconButton('minus','축소','zoom-out')+'</div><span class="editor-location-message" role="status"></span></div>';
+  const locationPrompt=read('location-permission','')==='allowed'?'':'<div class="editor-location-consent"><p>위치 권한을 허용하겠습니까?</p><div>'+button('허용','editor-location-allow','primary')+button('허용 안 함','editor-location-deny','soft')+'</div></div>';
+  return '<div class="map venue-map-map post-location-map" data-map="editor" data-venue="'+esc(venue.id)+'"><div class="venue-map-surface" aria-label="장소 선택 지도"></div>'+locationPrompt+'<p class="editor-map-loading" role="status">지도를 불러오고 있어요…</p><p class="venue-map-error" role="status" hidden>지도를 불러오지 못했어요. 연결을 확인해 주세요.</p><div class="editor-location-toolbar"><span class="editor-location-message sr-only" role="status"></span><div class="controls">'+iconButton('location','내 위치 표시','editor-location')+'</div></div></div>';
 }
 function postArtistDialogResults(){
   const input=modal.querySelector('#post-artist-dialog-search'),results=modal.querySelector('#post-artist-dialog-results');if(!input||!results)return;
@@ -2393,6 +2403,7 @@ function resetMapCamera() {
   removeMap('full');
 }
 function removeMap(mode) {
+  if(mode==='editor')clearTimeout(editorLocationConfirmationTimer);
   const entry=liveMaps.get(mode);
   if(!entry)return;
   liveMaps.delete(mode);
@@ -2705,7 +2716,7 @@ function mapPins(entry) {
     }
 
     wrapper.style.zIndex=active?'10':pin.posts?.length>1?'5':pin.kind==='live'?'4':pin.kind==='upcoming'?'3':pin.kind==='away'?'2':'1';
-    const draggable=['pick','editor'].includes(mode)&&pin.kind==='pick-pin';
+    const draggable=mode==='pick'&&pin.kind==='pick-pin';
     const marker=new (entry.lib||window.maplibregl).Marker({element:wrapper,draggable}).setLngLat(pin.lngLat||pinCoordinates(pin,venue)).addTo(map);
     marker.nanumiKey=key;
     revealWinterGroupMarker(entry,marker,pin);
@@ -2718,8 +2729,8 @@ function mapPins(entry) {
         const selectedPoint={x:Math.round(500+(point.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(point.lat-venue.lat)*111320)};
         if(mode==='editor'){
           Object.assign(formDraft,selectedPoint);
-          const label=app.querySelector('.place-picked'),error=app.querySelector('#post-error-location');
-          if(label)label.textContent='지도 위치를 지정했어요. 핀을 끌거나 지도를 다시 눌러 변경할 수 있어요.';
+          const error=app.querySelector('#post-error-location');
+          showEditorLocationConfirmation();
           if(error)error.textContent='';
         }else pickedPoint=selectedPoint;
         entry.draggingLocation=false;
@@ -2898,6 +2909,11 @@ function drawMaps() {
           zoom:picking?17:mode==='detail'?16:camera?.zoom||(mode==='full'&&mapAllConcerts?10.8:initialMapZoom),interactive:mode!=='detail',
           minZoom:picking?2:4,maxZoom:22,dragRotate:false,pitchWithRotate:false,touchPitch:false});
         map.touchZoomRotate.disableRotation();
+        // The inline editor map must not capture the page's scroll gesture.
+        if(mode==='editor'){
+          map.dragPan.disable();map.scrollZoom.disable();map.touchZoomRotate.disable();
+          map.doubleClickZoom.disable();map.boxZoom.disable();map.keyboard.disable();
+        }
         entry={node,mode,venue,map,lib,markers:[],lastPulse:mapSelection.pulse};
         liveMaps.set(mode,entry);
         let ready=false;
@@ -2959,9 +2975,9 @@ function drawMaps() {
           const choose=lngLat=>{
             if(mode==='editor'){
               Object.assign(formDraft,{x:Math.round(500+(lngLat.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(lngLat.lat-venue.lat)*111320)});
-              const hint=app.querySelector('#post-error-location'),label=app.querySelector('.place-picked');
+              const hint=app.querySelector('#post-error-location');
               if(hint)hint.textContent='';
-              if(label)label.textContent='지도 위치를 지정했어요. 다시 눌러 변경할 수 있어요.';
+              showEditorLocationConfirmation();
               mapPins(entry);return;
             }
             pickedPoint={x:Math.round(500+(lngLat.lng-venue.lng)*longitudeMeters(venue)),y:Math.round(450-(lngLat.lat-venue.lat)*111320)};
@@ -4325,7 +4341,7 @@ document.addEventListener('click',async e=>{
       break;
     }
     case 'pick-center':{const entry=liveMaps.get('pick');if(entry){const center=entry.map.getCenter();pickedPoint={x:Math.round(500+(center.lng-entry.venue.lng)*longitudeMeters(entry.venue)),y:Math.round(450-(center.lat-entry.venue.lat)*111320)};mapPins(entry);modal.querySelector('[data-action="confirm-pick"]').disabled=false;modal.querySelector('.pick-help').textContent='선물 마커 위치를 확인하고 지정해 주세요.';}break;}
-    case 'confirm-pick':if(pickedPoint){Object.assign(formDraft,pickedPoint);const hint=app.querySelector('#post-error-location');if(hint)hint.textContent='';const label=app.querySelector('.place-picked');if(label)label.textContent='지도 위치를 지정했어요.';closeModal();}break;
+    case 'confirm-pick':if(pickedPoint){Object.assign(formDraft,pickedPoint);const hint=app.querySelector('#post-error-location');if(hint)hint.textContent='';closeModal();showEditorLocationConfirmation();}break;
     case 'sharing-wishes':if(sharingHub())move('wishes');break;
     case 'mine-edit':{
       const item=posts.find(item=>item.id===Number(arg));
@@ -4535,8 +4551,23 @@ document.addEventListener('click',async e=>{
     }
     case 'zoom-in':setZoom(target,1);break;
     case 'zoom-out':setZoom(target,-1);break;
+    case 'editor-location-deny':{
+      write('location-permission','denied');
+      const node=target.closest('[data-map]');node?.querySelector('.editor-location-consent')?.remove();
+      const entry=liveMaps.get(node?.dataset.map);
+      entry?.location?.stop();
+      if(entry?.venue)entry.map.easeTo({center:venueCenter(entry.venue),zoom:17});
+      break;
+    }
+    case 'editor-location-allow':
     case 'editor-location':{
-      const entry=liveMaps.get(target.closest('[data-map]')?.dataset.map);
+      const node=target.closest('[data-map]');
+      if(action==='editor-location'&&read('location-permission','')!=='allowed'){
+        if(!node.querySelector('.editor-location-consent'))node.insertAdjacentHTML('beforeend','<div class="editor-location-consent"><p>위치 권한을 허용하겠습니까?</p><div>'+button('허용','editor-location-allow','primary')+button('허용 안 함','editor-location-deny','soft')+'</div></div>');
+        break;
+      }
+      write('location-permission','allowed');node?.querySelector('.editor-location-consent')?.remove();
+      const entry=liveMaps.get(node?.dataset.map);
       if(entry?.location)entry.location.request();else flash('지도 연결을 확인한 뒤 다시 눌러 주세요.');
       break;
     }
@@ -4737,7 +4768,7 @@ document.addEventListener('change',async e=>{
   }
   if(e.target.name==='event'&&e.target.form?.dataset.form==='post'){
     saveDraft(e.target.form);
-    if(formDraft.event){formDraft.mapVenue=formDraft.event;formDraft.x=null;formDraft.y=null;e.target.form.querySelector('.place-picked').textContent='지도에서 만날 장소를 선택해 주세요.';}
+    if(formDraft.event){formDraft.mapVenue=formDraft.event;formDraft.x=null;formDraft.y=null;}
     const mapNode=app.querySelector('[data-map="editor"]');
     if(mapNode){removeMap('editor');mapNode.outerHTML=editorLocationMap();drawMaps();}
   }

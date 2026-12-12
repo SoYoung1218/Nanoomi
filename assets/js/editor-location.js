@@ -6,7 +6,7 @@ window.NanumiEditorLocation={attach({map,lib,node,hasSelection,consented=false})
   function request(center=true){
     if(disposed)return;
     if(!navigator.geolocation){message('이 기기에서는 현재 위치를 확인할 수 없어요. 지도에서 직접 선택해 주세요.');return;}
-    follow=center;
+    consented=true;follow=center;
     if(watch!==null){clear();}
     const generation=++epoch;
     message('현재 위치를 확인하고 있어요…');
@@ -24,13 +24,13 @@ window.NanumiEditorLocation={attach({map,lib,node,hasSelection,consented=false})
     },{enableHighAccuracy:true,maximumAge:15000,timeout:10000});
   }
   const stopFollowing=()=>{follow=false;userMoved=true;};
-  const onPermission=()=>{if(permission?.state==='granted')request(!hasSelection()&&!userMoved);else if(permission?.state==='denied'){clear();message('위치 권한이 꺼져 있어요. 지도에서 직접 선택해 주세요.');}};
+  const onPermission=()=>{if(consented&&permission?.state==='granted')request(true);else if(permission?.state==='denied'){clear();message('위치 권한이 꺼져 있어요. 지도에서 직접 선택해 주세요.');}};
   const dispose=()=>{disposed=true;clear();permission?.removeEventListener?.('change',onPermission);};
   map.on('dragstart',stopFollowing);map.on('remove',dispose);
   if(navigator.permissions?.query)navigator.permissions.query({name:'geolocation'}).then(p=>{
     if(disposed)return;permission=p;p.addEventListener?.('change',onPermission);
-    if(p.state==='granted'||consented&&p.state!=='denied')request(!hasSelection()&&!userMoved);
-  }).catch(()=>{if(consented&&!disposed)request(!hasSelection()&&!userMoved);});
-  else if(consented)request(!hasSelection()&&!userMoved);
-  return {request,dispose};
+    if(consented&&p.state!=='denied')request(true);
+  }).catch(()=>{if(consented&&!disposed)request(true);});
+  else if(consented)request(true);
+  return {request,dispose,stop(){consented=false;follow=false;clear();message('');}};
 }};
