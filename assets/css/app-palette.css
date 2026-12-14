@@ -6317,3 +6317,55 @@ html:root[data-season=spring] body #app .editor-location-consent .btn.primary{ba
 
 /* Brief seasonal confirmation inside the location map. */
 html:root[data-season] body #app .post-location-map>.editor-location-confirmation{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:block;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 14px;border-radius:999px;background:var(--season-ink,var(--secondary));color:#fff;font-size:13px;font-weight:700;line-height:1.4;text-align:center;box-shadow:0 2px 8px #00000012;pointer-events:none}
+
+/* Only the selected seasonal theme has a strong outer border. */
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card{border:2px solid transparent!important;box-shadow:none!important;outline:none}
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card[aria-pressed=true]{border-color:var(--season-color)!important;box-shadow:0 0 0 1px var(--season-color)!important}
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card:focus-visible{outline:2px solid var(--season-color);outline-offset:3px}
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card[aria-pressed=true]{border-color:color-mix(in srgb,var(--season-color) 75%,#000)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--season-color) 75%,#000)!important}
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card.season-spring{--selected-theme-border:#9B435C}
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card.season-summer{--selected-theme-border:#438EA7}
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card.season-autumn{--selected-theme-border:#A66B36}
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card.season-winter{--selected-theme-border:#01422B}
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card[aria-pressed=true]{border-color:var(--selected-theme-border)!important;box-shadow:0 0 0 1px var(--selected-theme-border)!important}
+
+
+/* Keep one selection border without an outer ring. */
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card[aria-pressed=true]{box-shadow:none!important}
+
+/* Safari keeps focus after tapping: do not draw a second ring around theme cards. */
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card,
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card:focus,
+html:root[data-season] body #modal.season-theme-dialog .season-theme-list .season-theme-card:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important}
+
+/* Keep the oval still while the account mascot jumps in place. */
+html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:2;pointer-events:none;animation:account-numi-jump 1.15s ease-in-out infinite;transform-origin:center bottom}
+html:root[data-season] body #app .account-entry .account-numi-jump>.account-numi-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;transform:none!important;animation:none!important}
+@keyframes account-numi-jump{0%,100%{transform:translateY(0) scale(1.03,.97)}20%{transform:translateY(-2px) scale(.98,1.02)}48%{transform:translateY(-11px) scale(1)}76%{transform:translateY(0) scale(1.04,.96)}}
+@media(prefers-reduced-motion:reduce){html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:none;transform:none}}
+
+/* Override the older account-screen animation reset on the jumping wrapper only. */
+html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:account-numi-bounce-visible 1.15s ease-in-out infinite!important}
+@keyframes account-numi-bounce-visible{0%,100%{translate:0 0;scale:1.03 .97}20%{translate:0 -2px;scale:.98 1.02}48%{translate:0 -12px;scale:1}76%{translate:0 0;scale:1.04 .96}}
+@media(prefers-reduced-motion:reduce){html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:none!important;translate:0 0;scale:1}}
+
+/* Three greeting jumps leave three seasonal decorations on the ground. */
+html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:account-numi-bounce-visible 1.15s ease-in-out 3!important}
+html:root[data-season] body #app .account-entry .account-mascot-group>.account-landing-decor{position:absolute;left:-8px;right:-8px;top:calc(100% - 5px);height:20px;z-index:3;pointer-events:none}
+html:root[data-season] body #app .account-entry .account-landing-decor>i{position:absolute;left:var(--landing-x);top:var(--landing-y);width:13px;height:15px;opacity:0;rotate:var(--landing-turn);animation:account-landing-appear .35s ease-out var(--landing-delay) forwards!important}
+html:root[data-season] body #app .account-entry .account-landing-decor svg{display:block;width:100%;height:100%}
+@keyframes account-landing-appear{from{opacity:0;translate:0 -7px}to{opacity:.85;translate:0 0}}
+@media(prefers-reduced-motion:reduce){html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:none!important}html:root[data-season] body #app .account-entry .account-landing-decor>i{animation:none!important;opacity:.85}}
+
+/* Keep all three landed motifs within the oval. */
+html:root[data-season] body #app .account-entry .account-mascot-group>.account-landing-decor{left:0;right:0;height:10px}
+html:root[data-season] body #app .account-entry .account-landing-decor>i{width:8px;height:8px}
+
+/* Random flight paths settle at the already randomized positions within the oval. */
+html:root[data-season] body #app .account-entry .account-landing-decor>i{animation:account-seasonal-landing .65s cubic-bezier(.2,.7,.3,1) var(--landing-delay) both!important}
+@keyframes account-seasonal-landing{0%{opacity:0;translate:var(--landing-from-x) var(--landing-from-y);rotate:var(--landing-from-turn)}18%{opacity:.9}78%{opacity:.9;translate:0 -2px;rotate:var(--landing-turn)}100%{opacity:.85;translate:0 0;rotate:var(--landing-turn)}}
+@media(prefers-reduced-motion:reduce){html:root[data-season] body #app .account-entry .account-landing-decor>i{animation:none!important;opacity:.85;translate:0 0;rotate:var(--landing-turn)}}
+
+/* Five greeting jumps, with no seasonal landing decorations. */
+html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:account-numi-bounce-visible 1.15s ease-in-out 5!important}
+@media(prefers-reduced-motion:reduce){html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:none!important}}

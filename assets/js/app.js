@@ -545,9 +545,10 @@ async function restoreReloadedView(){
   previous={screen:['home','map','wishes'].includes(saved.previous?.screen)?saved.previous.screen:'home',current:0};
   introPage=[0,1,2].includes(saved.introPage)?saved.introPage:0;
   let destination=saved.screen;
+  const refreshing=performance.getEntriesByType('navigation')[0]?.type==='reload';
   if(startupHadSession&&performance.getEntriesByType('navigation')[0]?.type!=='reload')destination='home';
-  if(user&&memberProfile()?.completed&&['joinTerms','joinProfile','joinRole','joinComplete'].includes(destination))destination='home';
-  if(user&&authUserId&&memberProfile()?.completed&&['login','email-login','signup','onboarding','loginWelcome'].includes(destination)&&!pendingSignupCode())destination='home';
+  if(!refreshing&&user&&memberProfile()?.completed&&['joinTerms','joinProfile','joinRole','joinComplete'].includes(destination))destination='home';
+  if(!refreshing&&user&&authUserId&&memberProfile()?.completed&&['login','email-login','signup','onboarding','loginWelcome'].includes(destination)&&!pendingSignupCode())destination='home';
   const privateScreens=['mine','form','postComplete','support','community','communityThreads','requests','request','requestDetail'];
   if(privateScreens.includes(destination)&&(!user||saved.owner!==user))destination=user?'my':'login';
   if(destination==='communityThreads'){
@@ -597,6 +598,8 @@ async function restoreReloadedView(){
   return true;
 }
 window.addEventListener('pagehide',saveCurrentView);
+window.addEventListener('beforeunload',saveCurrentView);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCurrentView();});
 window.addEventListener('beforeunload',saveCurrentView);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCurrentView();});
 function requireUser(next) {
@@ -1293,7 +1296,7 @@ function updateIntroControls(index){
 
   next.dataset.action=index===2?'intro-finish':'intro-next';
   const skip=app.querySelector('.intro-skip');if(skip)skip.hidden=index===2;
-  if(changed)scheduleIntro();
+  if(changed){scheduleIntro();saveCurrentView();}
 }
 const loginDecorationLayouts=new Map();
 function loginDecorationLayout(season){
@@ -1355,7 +1358,7 @@ function accountSeasonNumi(){
   // Frame the visible artwork, excluding each PNG's unequal transparent margins.
   const frames={spring:[1201,1309,135,123,906,1073],summer:[1201,1309,130,180,868,1023],autumn:[1202,1309,147,127,820,1076],winter:[1120,1404,208,269,665,786]};
   const [width,height,x,y,w,h]=frames[activeSeason];
-  return '<svg class="account-home-numi account-numi-frame" viewBox="'+[x,y,w,h].join(' ')+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+seasonNames[activeSeason]+' 누미"><image href="assets/images/home-'+activeSeason+'-numi.png?v=uploaded-20261208" width="'+width+'" height="'+height+'"/></svg>';
+  return '<span class="account-numi-jump"><svg class="account-home-numi account-numi-frame" viewBox="'+[x,y,w,h].join(' ')+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+seasonNames[activeSeason]+' 누미"><image href="assets/images/home-'+activeSeason+'-numi.png?v=uploaded-20261208" width="'+width+'" height="'+height+'"/></svg></span>';
 }
 function auth() {
   const loginScene=loginSeasonScene();
@@ -1375,7 +1378,7 @@ function auth() {
       +'</div>';
   }
   return '<form class="auth account-entry" data-form="'+(signup?'signup':'login')+'" id="'+(signup?'nanumi-signup':'nanumi-login')+'" method="post" autocomplete="on"><div class="account-scroll"><header class="account-top">'+button(icon('back'),'login','account-back','aria-label="뒤로가기" title="뒤로가기"')+'<span>나누미</span></header><div class="account-intro"><div class="account-intro-copy"><h1 class="account-wave-title" aria-label="작은 주머니에도 나눔은 가득"><span class="account-wave-line" aria-hidden="true"><span class="account-wave-letter" style="--wave-y:0px;--wave-tilt:0deg;--wave-delay:0ms">작</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-4deg;--wave-delay:85ms">은</span><span class="account-wave-letter" style="--wave-y:-3px;--wave-tilt:-2deg;--wave-delay:170ms">&nbsp;</span><span class="account-wave-letter" style="--wave-y:-1px;--wave-tilt:3deg;--wave-delay:255ms">주</span><span class="account-wave-letter" style="--wave-y:2px;--wave-tilt:4deg;--wave-delay:340ms">머</span><span class="account-wave-letter" style="--wave-y:3px;--wave-tilt:1deg;--wave-delay:425ms">니</span><span class="account-wave-letter" style="--wave-y:1px;--wave-tilt:-3deg;--wave-delay:510ms">에</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-2deg;--wave-delay:595ms">도</span></span><span class="account-wave-line" aria-hidden="true"><span class="account-wave-letter" style="--wave-y:0px;--wave-tilt:0deg;--wave-delay:680ms">나</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-4deg;--wave-delay:765ms">눔</span><span class="account-wave-letter" style="--wave-y:-3px;--wave-tilt:-2deg;--wave-delay:850ms">은</span><span class="account-wave-letter" style="--wave-y:-1px;--wave-tilt:3deg;--wave-delay:935ms">&nbsp;</span><span class="account-wave-letter" style="--wave-y:2px;--wave-tilt:4deg;--wave-delay:1020ms">가</span><span class="account-wave-letter" style="--wave-y:3px;--wave-tilt:1deg;--wave-delay:1105ms">득</span></span></h1><span class="account-title-rays" aria-hidden="true"><i></i><i></i></span></div><span class="account-mascot-group">'+mascotSeasonEffect()+''+accountSeasonNumi()+'<span class="account-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="account-spark account-spark-one" aria-hidden="true">✦</span><span class="account-spark account-spark-two" aria-hidden="true">✦</span></span></div>'
-    +'<div class="form form-panel"><label>이메일<input type="email" name="email" id="account-email" autocapitalize="none" spellcheck="false" autocomplete="'+(signup?'email':'username')+'" value="'+esc(signup?'':window.NanumiLoginMemory.email())+'" placeholder="myday@example.com" required></label>'
+    +'<div class="form form-panel"><label><input aria-label="이메일" type="email" name="email" id="account-email" autocapitalize="none" spellcheck="false" autocomplete="'+(signup?'email':'username')+'" value="'+esc(signup?'':window.NanumiLoginMemory.email())+'" placeholder="myday@example.com" required></label>'
     +'<label>비밀번호<span class="password-input-wrap"><input type="password" name="password" id="account-password" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="'+(signup?'password-guide ':'')+'auth-error" required>'+passwordToggle('password')+(signup?'':'')+'</span></label>'
     +(signup?'<small id="password-guide" class="password-feedback" aria-live="polite">영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.</small><label>비밀번호 확인<span class="password-input-wrap"><input type="password" name="passwordConfirm" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" aria-describedby="password-match" required>'+passwordToggle('passwordConfirm')+'</span></label><small id="password-match" class="password-feedback" aria-live="polite"></small>':'')+'<p id="auth-error" class="error" role="alert"></p>'
     +(signup?'':'<button type="button" class="remember-login" data-action="remember-login" aria-pressed="'+window.NanumiLoginMemory.enabled()+'"><span aria-hidden="true">'+(window.NanumiLoginMemory.enabled()?'☑':'☐')+'</span> 이메일 저장</button>')
@@ -3998,20 +4001,32 @@ document.addEventListener('click',async e=>{
       showModal('나누미를 탈퇴할까요?','<p>계정과 프로필, 관심 아티스트, 찜, 작성한 나눔 및 문의가 삭제되며 복구할 수 없어요.</p><div class="stack">'+button('계속 이용하기','close','primary')+button('탈퇴하기','delete-account-confirm','danger')+'</div>');break;
     case 'delete-account-confirm': {
       if(!user||target.disabled)break;
-      const key=user;
+      const key=user,deletedUserId=authUserId,draftOwner=postDraftOwner();
       target.disabled=true;
       try{
         if(!isMockSocialUser()&&!demoAuth){
           if(!authClient)throw new Error('인증 서버에 연결해주세요.');
           const {error}=await authClient.functions.invoke('delete-account',{body:{confirmation:'DELETE_MY_ACCOUNT'}});
           if(error)throw new Error('탈퇴를 처리하지 못했어요. 잠시 후 다시 시도해주세요.');
-          await authClient.auth.signOut({scope:'local'});
+          try{await authClient.auth.signOut({scope:'local'});}catch{}
         }
+        clearLocalAuthSession();
+        try{const drafts=await window.NanumiPostDrafts.list(draftOwner);for(const draft of drafts)await window.NanumiPostDrafts.remove(draftOwner,draft.key);}catch{}
+        for(const store of [localStorage,sessionStorage]){
+          for(const name of [currentViewKey,'nanumi-threads-return',oauthReturnKey,oauthAttemptKey,'nanumi-signup-return','nanumi-mock-social-user','nanumi-email-verification-pending','nanumi-email-verification-completed','nanumi-email-verification-notice'])store.removeItem(name);
+        }
+        for(const name of ['season-theme','location-permission','notification-permission','user'])localStorage.removeItem(storagePrefix+name);
+        window.NanumiLoginMemory.choose(false);
+        localStorage.removeItem('nanumi-login-email');
+        try{await navigator.credentials?.preventSilentAccess?.();}catch{}
+        formDraft=null;profileDraft=null;ownThreadsPosts=[];ownThreadsOwner=null;ownThreadsAfter=null;ownThreadsLinkEvent='';
+        authUserId=null;accountInfo=null;resetNewMemberConcert();
+        activeSeason=calendarSeason();applySeasonTheme();
         for(const name of ['profile:','signup-draft:','signup-progress:','onboarded:','test-account:','notifications:'])localStorage.removeItem(storagePrefix+name+key);
         const names=read('nickname-owners',{});for(const nickname of Object.keys(names))if(names[nickname]===key)delete names[nickname];write('nickname-owners',names);
         delete favorites[key];delete favoriteAgencies[key];delete wishes[key];
         write('favorites',favorites);write('favorite-agencies',favoriteAgencies);write('wishes',wishes);
-        posts=posts.filter(item=>item.owner!==key);write('posts',posts);
+        posts=posts.filter(item=>item.owner!==key&&item.owner!==deletedUserId);write('posts',posts);
         requests=requests.filter(item=>item.user!==key);write('requests',requests);
         write('inquiries',read('inquiries',[]).filter(item=>item.sender!==key));
         sessionStorage.removeItem('nanumi-mock-social-user');user='';registration=null;signupFlow=false;closeModal();move('login');flash('탈퇴가 완료됐어요.');
