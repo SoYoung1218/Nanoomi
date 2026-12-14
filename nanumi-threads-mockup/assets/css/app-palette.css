@@ -6369,3 +6369,76 @@ html:root[data-season] body #app .account-entry .account-landing-decor>i{animati
 /* Five greeting jumps, with no seasonal landing decorations. */
 html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:account-numi-bounce-visible 1.15s ease-in-out 5!important}
 @media(prefers-reduced-motion:reduce){html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:none!important}}
+
+/* Separate signup and login capsules; browsing stays a plain text action. */
+html:root[data-season] body #app .auth--social .auth-entry-pills{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%}
+html:root[data-season] body #app .auth--social .auth-entry-pills>.auth-signup{width:100%!important;min-width:0;min-height:44px!important;margin:0!important;border-radius:999px!important;padding:10px 12px!important}
+html:root[data-season] body #app .auth--social .auth-browse{border:0!important;outline-offset:2px;box-shadow:none!important;background:transparent!important;border-radius:0!important;min-height:40px!important;padding:8px 12px!important}
+
+/* Authentication entry buttons share dimensions with distinct signup/login styling. */
+html:root[data-season] body #app .auth--social .auth-entry-pills>.auth-signup{display:flex;align-items:center;justify-content:center;gap:7px;height:46px!important;min-height:46px!important;box-sizing:border-box;border-radius:12px!important;font-size:15px;line-height:1.3;box-shadow:none!important}
+html:root[data-season] body #app .auth--social .auth-entry-pills>.auth-entry-signup{background:#FFFCF5!important;border:1px solid #A8BBAA!important;color:#01422B!important}
+html:root[data-season] body #app .auth--social .auth-entry-pills>.auth-entry-login{background:#01422B!important;border:1px solid #01422B!important;color:#FFFFFF!important}
+#app .auth-entry-signup>.icon{width:17px;height:17px}
+html:root[data-season] body #app .auth--social .auth-browse{display:flex;align-items:center;justify-content:center;gap:5px;margin-inline:auto!important;color:#01422B!important}
+#app .auth--social .auth-browse>.icon{width:14px;height:14px;stroke-width:1.7}
+
+/* Seasonal entry actions and a shared text-only browse link. */
+html[data-season=spring]{--auth-entry-ink:#9B435C;--auth-entry-edge:#E7A6B5;--auth-entry-paper:#FFFCFA}
+html[data-season=summer]{--auth-entry-ink:#164F59;--auth-entry-edge:#A9D1DC;--auth-entry-paper:#FBFDFC}
+html[data-season=autumn]{--auth-entry-ink:#7A4A24;--auth-entry-edge:#CCB58D;--auth-entry-paper:#FFF9EF}
+html[data-season=winter]{--auth-entry-ink:#01422B;--auth-entry-edge:#A8BBAA;--auth-entry-paper:#FFFCF5}
+html:root[data-season] body #app .auth--social .auth-entry-pills>.auth-entry-signup{background:var(--auth-entry-paper)!important;border-color:var(--auth-entry-edge)!important;color:var(--auth-entry-ink)!important}
+html:root[data-season] body #app .auth--social .auth-entry-pills>.auth-entry-login{background:var(--auth-entry-ink)!important;border-color:var(--auth-entry-ink)!important;color:#fff!important}
+html:root[data-season] body #app :is(.auth--social,.account-entry) .auth-browse{display:flex;align-items:center;justify-content:center;gap:5px;width:auto!important;margin-inline:auto!important;padding:8px 12px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--auth-entry-ink)!important;text-decoration:none!important;min-height:40px!important}
+#app .account-entry .auth-browse>.icon{width:14px;height:14px;stroke-width:1.7}
+
+/* Consistent, slightly larger browse action beneath authentication actions. */
+html:root[data-season] body #app :is(.auth--social,.account-entry) .auth-browse{font-size:16px!important;font-weight:600!important;line-height:1.4!important;gap:6px!important;min-height:42px!important;margin-top:6px!important;text-align:center}
+html:root[data-season] body #app :is(.auth--social,.account-entry) .auth-browse>span{font-size:16px;line-height:1}
+
+/* Five continuous hops with a soft landing and a neutral final pose. */
+html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:account-numi-fluid-hop .82s linear 5!important;translate:0 0;scale:1;transform:none}
+@keyframes account-numi-fluid-hop{
+ 0%{translate:0 0;scale:1;animation-timing-function:ease-out}
+ 12%{translate:0 1px;scale:1.035 .965;animation-timing-function:cubic-bezier(.2,.65,.35,1)}
+ 48%{translate:0 -12px;scale:.985 1.015;animation-timing-function:cubic-bezier(.55,0,.8,.35)}
+ 84%{translate:0 0;scale:1.035 .965;animation-timing-function:ease-out}
+ 100%{translate:0 0;scale:1}
+}
+@media(prefers-reduced-motion:reduce){html:root[data-season] body #app .account-entry .account-intro .account-mascot-group>.account-numi-jump{animation:none!important;translate:0 0;scale:1}}
+
+/* Balance the native file picker button inside the signup profile box. */
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel input[type=file]{box-sizing:border-box!important;height:54px!important;min-height:54px!important;padding:6px 8px!important;line-height:40px!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel input[type=file]::file-selector-button{box-sizing:border-box!important;height:40px!important;min-height:40px!important;margin:0 10px 0 0!important;padding:0 12px!important;line-height:38px!important;vertical-align:middle}
+
+/* Hide the native filename text while keeping the file selector and its hint below. */
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel input[type=file]{font-size:0!important;color:transparent!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel input[type=file]::file-selector-button{font-size:14px!important;color:var(--secondary)!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel>p{margin-top:6px!important;text-align:center}
+
+html:root[data-season] body #app main[data-screen=joinProfile] .join-profile-file-row{position:relative;display:flex;align-items:center;width:100%;min-width:0}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-profile-file-row input[type=file]{width:100%;min-width:0}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-profile-file-note{position:absolute;left:110px;right:8px;text-align:center;font-size:11px;line-height:1.4;color:var(--muted);pointer-events:none}
+
+html:root[data-season] body #app main[data-screen=joinProfile] .join-profile-file-note{left:106px;right:6px;text-align:left;font-size:11px}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-profile-file-note{font-size:13px!important;line-height:1.4!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .join-profile-file-note{font-size:13px!important;line-height:1.4!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel input[type=file]::file-selector-button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel .join-profile-file-row input[type=file]{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;border-radius:0!important}
+
+html:root[data-season] body #app main[data-screen=joinProfile] .profile-photo-panel input[type=file][hidden]{display:none!important}
+
+/* Align role titles and descriptions beside the existing radio indicator. */
+html:root[data-season] body #app main[data-screen=joinRole] .join-role{display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:6px;align-content:center;align-items:start;padding:18px!important;min-height:108px;box-sizing:border-box}
+html:root[data-season] body #app main[data-screen=joinRole] .join-role input{position:static;grid-column:1;grid-row:1 / 3;align-self:center;margin:0;width:19px;height:19px}
+html:root[data-season] body #app main[data-screen=joinRole] .join-role strong{grid-column:2;grid-row:1;margin:0;line-height:1.4;text-align:left}
+html:root[data-season] body #app main[data-screen=joinRole] .join-role>span{grid-column:2;grid-row:2;margin:0;line-height:1.5;text-align:left;min-width:0}
+html:root[data-season] body #app main[data-screen=joinRole] .join-role:has(input:checked)::after{content:none!important;display:none!important}
+
+/* Web equivalent of Expanded: the map consumes remaining viewport height. */
+html:root[data-season] body #app>main.main[data-screen=map]{height:var(--map-available-height,calc(100dvh - 180px))!important;min-height:0!important;padding-bottom:8px!important;display:flex;flex-direction:column;box-sizing:border-box}
+html:root[data-season] body #app>main[data-screen=map]>.giveaway-map-screen{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;height:100%!important}
+html:root[data-season] body #app .giveaway-map-screen>.venue-map-panel{flex:1 1 0!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;overflow:hidden}
+html:root[data-season] body #app .giveaway-map-screen>.venue-map-panel>[data-map=full]{height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+html:root[data-season] body #app .giveaway-map-screen>:not(.venue-map-panel){flex-shrink:0}
