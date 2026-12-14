@@ -1456,10 +1456,10 @@ function profileSettings(){
   const profile=profileDraft||memberProfile()||{};
   const hasPhoto=Boolean(profile.photo)&&!/^assets\/images\/(?:nanumi-mascot|login-numi-(?:spring|summer|autumn|winter))\.png(?:[?#]|$)/.test(profile.photo);
   const defaultPhoto='assets/images/profile-numi-face-'+activeSeason+'.png';
-  return '<div class="narrow">'+heading('프로필 수정')+'<form class="form form-panel" data-form="profile-settings"><div class="profile-photo-panel"><span class="profile-avatar-frame'+(hasPhoto?'':' is-default-numi')+'"><img class="my-profile-preview" src="'+esc(hasPhoto?profile.photo:defaultPhoto)+'" alt="'+(hasPhoto?'내 프로필 사진':seasonNames[activeSeason]+' 누미 기본 프로필')+'"></span><div class="profile-photo-field"><label class="profile-photo-change">프로필 사진 변경<input type="file" name="profileAvatar" accept="image/jpeg,image/png,image/webp,image/gif" '+(profileSaving?'disabled':'')+'></label>'+(hasPhoto?'<button type="button" class="profile-photo-delete" data-action="profile-photo-delete" '+(profileSaving?'disabled':'')+'>사진 삭제</button>':'')+'</div></div>'+'<div class="profile-nickname-field"><label for="profile-nickname">닉네임</label><div class="profile-nickname-row"><input id="profile-nickname" name="profileNickname" value="'+esc(profile.nickname||'')+'" minlength="2" maxlength="12" required autocomplete="nickname" aria-describedby="profile-nickname-guide">'+button('중복확인','profile-nickname-check','soft',profileSaving?'disabled':'')+'</div><small id="profile-nickname-guide" class="muted">한글·영문·숫자·밑줄 2~12자</small></div>'+'<p class="profile-nickname-status" role="status" aria-live="polite">'+esc(profile.nicknameCheckMessage||'')+'</p><p class="error" role="alert"></p><button type="submit" class="btn primary" '+(profileSaving?'disabled':'')+'>'+(profileSaving?'저장 중…':'저장')+'</button></form></div>';
+  return '<div class="narrow">'+heading('프로필 수정')+'<form class="form form-panel" data-form="profile-settings"><div class="profile-photo-panel"><span class="profile-avatar-frame'+(hasPhoto?'':' is-default-numi')+'"><img class="my-profile-preview" src="'+esc(hasPhoto?profile.photo:defaultPhoto)+'" alt="'+(hasPhoto?'내 프로필 사진':seasonNames[activeSeason]+' 누미 기본 프로필')+'"></span><div class="profile-photo-field"><label class="profile-photo-change">프로필 사진 변경<input type="file" name="profileAvatar" accept="image/jpeg,image/png,image/webp,image/gif" '+(profileSaving?'disabled':'')+'></label>'+'</div></div>'+'<div class="profile-nickname-field"><label for="profile-nickname">닉네임</label><div class="profile-nickname-row"><input id="profile-nickname" name="profileNickname" value="'+esc(profile.nickname||'')+'" minlength="2" maxlength="12" required autocomplete="nickname" aria-describedby="profile-nickname-guide">'+button('중복확인','profile-nickname-check','soft',profileSaving?'disabled':'')+'</div><small id="profile-nickname-guide" class="muted">한글·영문·숫자·밑줄 2~12자</small></div>'+'<p class="profile-nickname-status" role="status" aria-live="polite">'+esc(profile.nicknameCheckMessage||'')+'</p><p class="error" role="alert"></p><button type="submit" class="btn primary" '+(profileSaving?'disabled':'')+'>'+(profileSaving?'저장 중…':'저장')+'</button></form></div>';
 }
 function notificationSettings(){
-  return '<div class="narrow">'+heading('알림 설정')+(settingsError?'<p class="error" role="alert">'+esc(settingsError)+'</p>'+button('다시 불러오기','notification-settings','soft'):notificationDraft?'<div class="stack">'+[['enabled','전체 알림'],['start','나눔 시작 알림'],['wishes','찜한 나눔 알림'],['notices','공지사항 알림'],['changes','장소·시간 변경 알림'],['ended','나눔 종료 알림']].map(([key,label])=>'<label class="menu-row notification-setting"><strong>'+label+'</strong><input type="checkbox" class="switch" data-notification="'+key+'" '+(notificationDraft[key]?'checked ':'')+(notificationSaving||(activeSeason!=='spring'&&key!=='enabled'&&!notificationDraft.enabled)?'disabled ':'')+'></label>').join('')+'</div>':'<p role="status">설정을 불러오고 있어요…</p>')+'</div>';
+  return '<div class="narrow">'+heading('알림 설정')+(settingsError?'<p class="error" role="alert">'+esc(settingsError)+'</p>'+button('다시 불러오기','notification-settings','soft'):notificationDraft?'<div class="stack">'+[['enabled','전체 알림'],['start','나눔 시작 알림'],['wishes','찜한 나눔 알림'],['notices','공지사항 알림'],['changes','장소·시간 변경 알림'],['ended','나눔 종료 알림']].map(([key,label])=>'<label class="menu-row notification-setting"><strong>'+label+'</strong><input type="checkbox" class="switch" data-notification="'+key+'" '+(notificationDraft[key]?'checked ':'')+(notificationSaving?'disabled ':'')+'></label>').join('')+'</div>':'<p role="status">설정을 불러오고 있어요…</p>')+'</div>';
 }
 function accountSettings(){
   const providers=accountInfo?.providers||[];
@@ -1473,7 +1473,7 @@ async function openAccountSettings(kind){
   try{
     const account=demoAuth||isMockSocialUser()?{email:user,providers:[],notifications:window.NanumiAccount.preferences(read('notifications:'+user,null))}:await new window.NanumiAccount(authClient).account();
     if(user!==key||screen!==destination)return;
-    accountInfo=account;notificationDraft=account.notifications;
+    accountInfo=account;notificationDraft={...account.notifications,enabled:['start','wishes','notices','changes','ended'].every(name=>account.notifications[name]===true)};
   }catch(error){if(user===key&&screen===destination)settingsError=error.message;}
   if(user===key&&screen===destination)render();
 }
@@ -1483,6 +1483,9 @@ async function saveNotificationToggle(input){
   if(!['enabled','start','wishes','notices','changes','ended'].includes(field))return;
   const wasEnabled=notificationDraft[field]===true;
   const next={...notificationDraft,[field]:input.checked};
+  const children=['start','wishes','notices','changes','ended'];
+  if(field==='enabled')for(const name of children)next[name]=input.checked;
+  else next.enabled=children.every(name=>next[name]===true);
   notificationSaving=true;render();
   try{
     let saved;

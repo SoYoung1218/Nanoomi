@@ -6442,3 +6442,29 @@ html:root[data-season] body #app>main[data-screen=map]>.giveaway-map-screen{disp
 html:root[data-season] body #app .giveaway-map-screen>.venue-map-panel{flex:1 1 0!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;overflow:hidden}
 html:root[data-season] body #app .giveaway-map-screen>.venue-map-panel>[data-map=full]{height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
 html:root[data-season] body #app .giveaway-map-screen>:not(.venue-map-panel){flex-shrink:0}
+
+/* Profile helper spacing and contrast, consistent in every season. */
+html:root[data-season] body #app main[data-screen=profileSettings] .profile-nickname-field{row-gap:7px!important}
+html:root[data-season] body #app main[data-screen=profileSettings] #profile-nickname-guide{margin:0!important;color:color-mix(in srgb,var(--muted) 75%,var(--text))!important}
+html:root[data-season] body #app main[data-screen=profileSettings] form[data-form=profile-settings]>.primary{margin-top:9px!important}
+html:root[data-season] body #app main[data-screen=profileSettings] form[data-form=profile-settings]>.error:empty{display:none!important}
+
+/* Profile content aligns with the back capsule's outer edge. */
+html:root[data-season] body #app main[data-screen=profileSettings]>.narrow{width:100%;max-width:640px;margin-inline:auto;padding-inline:0;box-sizing:border-box}
+html:root[data-season] body #app main[data-screen=profileSettings] .my-subnav{padding-inline:0;margin-inline:0;margin-bottom:16px}
+html:root[data-season] body #app main[data-screen=profileSettings]>.narrow>.heading{margin:0 0 16px;padding-inline:0}
+html:root[data-season] body #app main[data-screen=profileSettings] form[data-form=profile-settings]{padding-inline:0!important;margin-inline:0!important;width:100%;box-sizing:border-box}
+
+/* Support content shares the back capsule alignment. */
+html:root[data-season] body #app main[data-screen=support]>.support-page{width:100%;max-width:640px;margin-inline:auto;padding-inline:0;box-sizing:border-box}
+html:root[data-season] body #app main[data-screen=support] .my-subnav{margin-inline:0;padding-inline:0;margin-bottom:16px}
+html:root[data-season] body #app main[data-screen=support] .support-page>.heading{margin:0 0 16px;padding-inline:0}
+html:root[data-season] body #app main[data-screen=support] .support-page>.stack{margin-inline:0;padding-inline:0;width:100%;box-sizing:border-box}
+
+/* Ticket starts on the same content edge as the agency capsules. */
+html:root[data-season] body #app .home-main .home-concert-group{width:100%!important;max-width:none!important;max-inline-size:none!important;margin-left:0!important;margin-right:0!important;padding-inline:0!important;box-sizing:border-box}
+html:root[data-season] body #app .home-main .home-concert-group>.concert-ticket{width:100%!important;max-width:none!important;margin-inline:0!important;box-sizing:border-box}
+
+/* Four equal agency capsules align with both ticket edges. */
+html:root[data-season] body #app .home-main .artist-filters>[data-filter-rail=agency]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px!important;width:100%!important;min-width:0!important;margin-inline:0!important;padding-inline:0!important;box-sizing:border-box}
+html:root[data-season] body #app .home-main .artist-filters>[data-filter-rail=agency]>.home-filter-card.home-filter-card--agency{width:100%!important;min-width:0!important;max-width:none!important;flex:initial!important;box-sizing:border-box}
