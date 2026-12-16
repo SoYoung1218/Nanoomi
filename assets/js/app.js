@@ -853,6 +853,25 @@ function homeFeedQuery(){return {event:concert,artist:concert?null:artist,artist
 function homeEventIds(){const company=homeAgency??artists.find(([n])=>n===artist)?.[1];return concert?[concert]:events.filter(e=>(!artist||e.artist===artist)&&(!company||artists.find(([n])=>n===e.artist)?.[1]===company)).map(e=>e.id);}
 function localHomePosts(){return posts.filter(p=>(concert?(p.concertEvent===undefined?p.event:p.concertEvent)===concert:(!artist||postArtist(p)===artist)&&(!homeAgency||artists.find(([name])=>name===postArtist(p))?.[1]===homeAgency))&&(filter==='all'||status(p)===filter)&&(!homeToday||sameDay(p.start,Date.now()))).sort((a,b)=>(b.createdAt||b.id)-(a.createdAt||a.id));}
 const detailQuantityCheckedAt=new Map();
+function detailRefreshTime(p){
+  const value=detailQuantityCheckedAt.get(p.id)||p.version||p.quantityUpdatedAt;
+  const at=Number.isFinite(value)&&value>0?value:null;
+  const label=at?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(at):'--:--:--';
+  return {at,label};
+}
+function detailRefreshStamp(p){
+  const {at,label}=detailRefreshTime(p);
+  return '<time class="detail-refreshed-at" data-detail-refreshed="'+p.id+'"'+(at?' datetime="'+new Date(at).toISOString()+'"':'')+' aria-label="마지막 갱신 '+label+'">마지막 갱신 '+label+'</time>';
+}
+function updateDetailRefreshStamp(){
+  if(screen!=='detail')return;
+  const p=post(),node=app.querySelector('[data-detail-refreshed]');
+  if(!p||!node||Number(node.dataset.detailRefreshed)!==p.id)return;
+  const {at,label}=detailRefreshTime(p);
+  node.textContent='마지막 갱신 '+label;
+  node.setAttribute('aria-label',node.textContent);
+  if(at)node.dateTime=new Date(at).toISOString();else node.removeAttribute('datetime');
+}
 function fromFeed(row){return {id:Number(row.id),event:row.event_id||row.map_venue_id,concertEvent:row.event_id,mapVenue:row.map_venue_id||row.event_id,artist:row.artist_name||events.find(e=>e.id===row.event_id)?.artist,photos:row.photo_gallery||[],quantityUpdatedAt:Date.parse(row.quantity_updated_at||row.updated_at),owner:row.owner_id,nickname:row.nickname,name:row.name,description:row.description,place:row.place,start:Date.parse(row.starts_at),end:Date.parse(row.ends_at),remaining:row.remaining,total:row.total,photo:row.photo,outfitPhoto:row.outfit_photo,locationPhoto:row.location_photo,x:row.x,y:row.y,art:0,paused:row.paused,ended:row.ended,source:row.source,createdAt:Date.parse(row.created_at),created_at:row.created_at,updatedAt:row.updated_at,version:Date.parse(row.updated_at),remote:!row.mock,mock:Boolean(row.mock)};}
 function mergeFeed(items){for(const row of items){detailQuantityCheckedAt.set(Number(row.id),Date.now());const p=fromFeed(row),index=posts.findIndex(item=>item.id===p.id);if(index<0)posts.push(p);else posts[index]=p;const feedIndex=feedRows.findIndex(item=>item.id===p.id);if(feedIndex>=0)feedRows[feedIndex]=p;}}
 function replaceEventFeed(eventId,items){
@@ -1019,7 +1038,7 @@ async function syncLiveFeed(){
     if(result){feedRows=rows.map(fromFeed);feedTotal=result.total;homePage=result.page;}
     if(before!==JSON.stringify(posts)||oldTotal!==feedTotal){
       const saved=feedAnchor();if(origin==='home')updateRefreshedHome();else render();restoreFeedAnchor(saved);
-    }
+    }else if(origin==='detail')updateDetailRefreshStamp();
   }catch{/* Retry on reconnect, foreground return, or the next poll. */}
   finally{liveFeedBusy=false;}
 }
@@ -1029,7 +1048,10 @@ setInterval(()=>{
   if(screen!=='detail'||document.hidden||modal.open)return;
   const item=posts.find(p=>p.id===current);if(!item)return;
   const signature=item.id+':'+status(item);
-  if(detailClockStatus!==null&&detailClockStatus!==signature)render();
+  if(detailClockStatus!==null&&detailClockStatus!==signature){
+    if(detailClockStatus.startsWith(item.id+':'))detailQuantityCheckedAt.set(item.id,Date.now());
+    render();
+  }
   detailClockStatus=signature;
 },1000);
 window.addEventListener('online',scheduleLiveFeed);
@@ -1234,7 +1256,7 @@ function detail() {
     : art(p);
   return '<div class="detail-sticky-back">'+back()+'</div><div class="detail-grid">'+gallery+'<section class="detail-copy"><div class="row between"><div>'+badge(p)+' <small>'+esc(postArtist(p))+(p.concertEvent===null?'':e?' · '+e.round:'')+'</small></div>'+wishBtn(p)+'</div><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'
     +'<div class="panel"><dl>'+info('나눔자',esc(postNickname(p)))+info('공연 회차',p.concertEvent===null?'선택 안 함':e?esc(e.name)+' · '+e.round:'선택 안 함')+info('나눔 시간',date(p.start)+' ~ '+date(p.end))+info('전체 수량',p.total+'개')
-    +info('남은 수량','<span class="stock-tools">'+qty(p)+iconButton('refreshHome','이 나눔의 남은 수량 새로고침','detail-refresh')+'</span>')+info('마지막 수량 갱신',new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(detailQuantityCheckedAt.get(p.id)||p.quantityUpdatedAt||p.version))+info('나눔 장소',esc(p.place))+'</dl></div>'
+    +info('남은 수량','<span class="stock-tools detail-stock-tools">'+qty(p)+'<span class="detail-refresh-tools">'+iconButton('refreshHome','이 나눔의 남은 수량과 상태 새로고침','detail-refresh')+detailRefreshStamp(p)+'</span></span>')+info('나눔 장소',esc(p.place))+'</dl></div>'
     +button(icon('map')+' 지도에서 보기','locate:'+p.id,'primary')
     +(own(p)?'<section class="panel stack"><h3>내 나눔 관리</h3><div class="quick-stock-actions">'+[1,5].map(amount=>button(amount+'개 나눔','quick-quantity:'+amount,'primary',p.remaining<amount||stockBusy.has(p.id)?'disabled':'')).join('')+button('직접 수정','quantity','soft')+'</div><div class="chips">'
       +(status(p)==='live'||status(p)==='away'?button(p.paused?'나눔 재개':'자리 비움','pause'):'')
@@ -3228,6 +3250,7 @@ async function savePost(p,patch,source=posts) {
   const next=source.map(item=>item.id===p.id?saved:item);
   try{if(!localPostPreview)write('posts',next);}catch(error){if(!saved.remote)throw error;}
   posts=next;
+  detailQuantityCheckedAt.set(saved.id,Date.now());
   const feedIndex=feedRows.findIndex(item=>item.id===saved.id);if(feedIndex>=0)feedRows[feedIndex]=saved;
   return saved;
 }

@@ -6468,3 +6468,8 @@ html:root[data-season] body #app .home-main .home-concert-group>.concert-ticket{
 /* Four equal agency capsules align with both ticket edges. */
 html:root[data-season] body #app .home-main .artist-filters>[data-filter-rail=agency]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px!important;width:100%!important;min-width:0!important;margin-inline:0!important;padding-inline:0!important;box-sizing:border-box}
 html:root[data-season] body #app .home-main .artist-filters>[data-filter-rail=agency]>.home-filter-card.home-filter-card--agency{width:100%!important;min-width:0!important;max-width:none!important;flex:initial!important;box-sizing:border-box}
+
+/* Detail server refresh timestamp, shared across all seasons. */
+html[data-season] #app .detail-copy .detail-stock-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+html[data-season] #app .detail-copy .detail-refresh-tools{display:inline-flex;align-items:center;gap:8px;flex:none}
+html[data-season] #app .detail-copy .detail-refreshed-at{font-size:12px;line-height:1.4;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted,#607268)}
