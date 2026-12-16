@@ -1033,6 +1033,7 @@ window.addEventListener('online',scheduleLiveFeed);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleLiveFeed();});
 const venueMapStyle='./assets/maps/map-detail-style.json?v=20261126-suit-upright';
 const initialMapZoom=15.6;
+let mapStartGrouped=false;
 const liveMaps=new Map();
 let mapCamera=null;
 function mapView(mode) {
@@ -2946,7 +2947,8 @@ function drawMaps() {
           map.dragPan.disable();map.scrollZoom.disable();map.touchZoomRotate.disable();
           map.doubleClickZoom.disable();map.boxZoom.disable();map.keyboard.disable();
         }
-        entry={node,mode,venue,map,lib,markers:[],lastPulse:mapSelection.pulse};
+        entry={node,mode,venue,map,lib,markers:[],lastPulse:mapSelection.pulse,gatherViewport:mode==='full'&&mapStartGrouped};
+        if(mode==='full')mapStartGrouped=false;
         liveMaps.set(mode,entry);
         let ready=false;
         const fallback=()=>{
@@ -3521,7 +3523,7 @@ async function startSocialLogin(id,loginButton) {
 }
 const isMockSocialUser = () => ['numi_demo@apple.test','myday_demo@threads.test'].includes(user);
 function showEmailVerificationNotice(){
-  showModal('이메일 인증 완료','<div class="otp-success-art"><img class="account-home-numi" src="assets/images/home-'+activeSeason+'-numi.png?v=uploaded-20261208" alt="누미"><span class="otp-success-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><p class="verification-message" role="status"><strong>이메일 인증이 완료됐어요!</strong></p><button type="button" class="btn primary verification-confirm" data-action="verification-login">로그인하기</button>');
+  showModal('이메일 인증 완료','<div class="otp-success-art"><img class="account-home-numi" src="assets/images/home-'+activeSeason+'-numi.png?v=uploaded-20261208" alt="누미"></div><p class="verification-message" role="status"><strong>이메일 인증이 완료됐어요!</strong></p><button type="button" class="btn primary verification-confirm" data-action="verification-login">로그인하기</button>');
 }
 function pendingSignupCode(){try{const p=JSON.parse(localStorage.getItem('nanumi-email-verification-pending')||'null');return p?.mode==='otp'?p:null;}catch{return null;}}
 function signupCodeScreen(){const p=pendingSignupCode();return '<div class="narrow signup-code-screen">'+heading('이메일 인증')+'<form class="form form-panel" data-form="signup-code"><label for="signup-code"><span>인증코드</span><input aria-label="인증코드" placeholder="메일로 보낸 인증코드를 입력하세요" id="signup-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required aria-describedby="signup-code-message"></label><p id="signup-code-message" class="error" role="alert" aria-live="polite"></p><button type="submit" class="btn primary">인증하기</button><div class="signup-code-secondary"><button type="button" class="btn soft" data-action="signup-code-resend">코드 다시 보내기</button><button type="button" class="btn soft" data-action="signup-code-reset">다른 이메일로 가입</button></div></form></div>';}
@@ -3980,7 +3982,7 @@ document.addEventListener('click',async e=>{
       target.innerHTML=passwordEye(shown);
       break;
     }
-    case 'tab': if(arg==='wishes'&&sharingHub()){if(feedStore&&authUserId&&!isMockSocialUser()){try{const rows=await feedStore.own(authUserId);posts=posts.filter(item=>!item.remote||item.owner!==authUserId);mergeFeed(rows);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}}move(posts.some(item=>own(item)&&['live','away'].includes(status(item)))?'mine':'wishes');break;}if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map')mapCardRequested=false;if(arg==='map'&&screen!=='map'&&screen!=='detail'){if(screen==='home')mapAllConcerts=!concert;selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&!event()){concert=events[0]?.id||null;mapAllConcerts=true;}move(arg);if(arg==='map'){fitAllMapGiveaways();if(feedStore&&concert){void loadMapFeed().then(()=>{if(screen!=='map')return;const entry=liveMaps.get('full');if(entry)mapPins(entry);}).catch(()=>{if(screen==='map')flash('지도를 새로 불러오지 못했어요.');});}}break;
+    case 'tab': if(arg==='wishes'&&sharingHub()){if(feedStore&&authUserId&&!isMockSocialUser()){try{const rows=await feedStore.own(authUserId);posts=posts.filter(item=>!item.remote||item.owner!==authUserId);mergeFeed(rows);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}}move(posts.some(item=>own(item)&&['live','away'].includes(status(item)))?'mine':'wishes');break;}if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map'){mapCardRequested=false;mapStartGrouped=screen==='home';}if(arg==='map'&&screen!=='map'&&screen!=='detail'){if(screen==='home')mapAllConcerts=!concert;selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&!event()){concert=events[0]?.id||null;mapAllConcerts=true;}move(arg);if(arg==='map'){fitAllMapGiveaways();if(feedStore&&concert){void loadMapFeed().then(()=>{if(screen!=='map')return;const entry=liveMaps.get('full');if(entry)mapPins(entry);}).catch(()=>{if(screen==='map')flash('지도를 새로 불러오지 못했어요.');});}}break;
     case 'signup-code-reset':if(!signupCodeBusy){localStorage.removeItem('nanumi-email-verification-pending');sessionStorage.removeItem('nanumi-signup-return');render();}break;
     case 'signup-code-resend':await submitSignupCode(true);break;
     case 'verification-login':{
@@ -4027,7 +4029,7 @@ document.addEventListener('click',async e=>{
     case 'inquiry-write':requestDraft={...newRequest(),type:'앱 이용 의견'};inquiryMode=true;move('request');break;
     case 'delete-account':
       if(!user)break;
-      showModal('나누미를 탈퇴할까요?','<p>계정과 프로필, 관심 아티스트, 찜, 작성한 나눔 및 문의가 삭제되며 복구할 수 없어요.</p><div class="stack">'+button('계속 이용하기','close','primary')+button('탈퇴하기','delete-account-confirm','danger')+'</div>');break;
+      showModal('나누미를 탈퇴할까요?','<p>계정과 프로필, 관심 아티스트, 찜, 작성한 나눔 및 문의가 삭제되며 복구할 수 없어요. Threads 연결도 해제되며 다시 가입하면 새로 연결해야 해요.</p><div class="stack">'+button('계속 이용하기','close','primary')+button('탈퇴하기','delete-account-confirm','danger')+'</div>');break;
     case 'delete-account-confirm': {
       if(!user||target.disabled)break;
       const key=user,deletedUserId=authUserId,draftOwner=postDraftOwner();
@@ -4048,7 +4050,8 @@ document.addEventListener('click',async e=>{
         window.NanumiLoginMemory.choose(false);
         localStorage.removeItem('nanumi-login-email');
         try{await navigator.credentials?.preventSilentAccess?.();}catch{}
-        formDraft=null;profileDraft=null;ownThreadsPosts=[];ownThreadsOwner=null;ownThreadsAfter=null;ownThreadsLinkEvent='';
+        formDraft=null;profileDraft=null;ownThreadsPosts=[];ownThreadsOwner=null;ownThreadsAfter=null;ownThreadsLinkEvent='';threadsSearch.clear();
+        delete modal.dataset.ownThreads;
         authUserId=null;accountInfo=null;resetNewMemberConcert();
         activeSeason=calendarSeason();applySeasonTheme();
         for(const name of ['profile:','signup-draft:','signup-progress:','onboarded:','test-account:','notifications:'])localStorage.removeItem(storagePrefix+name+key);
