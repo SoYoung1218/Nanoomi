@@ -4110,7 +4110,7 @@ document.addEventListener('click',async e=>{
         for(const key of ['terms','privacy','marketing','all'])if(form?.elements[key])registration[key]=form.elements[key].checked;
         write('signup-draft:'+user,registration);
       }
-      if(screen==='interests'){move('email-login');}
+      if(screen==='interests'){move('login');}
       else if(screen==='joinTerms'){
         if(registration?.interestsChosen)openInterests(false);
         else move('signup');
