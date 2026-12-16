@@ -264,6 +264,7 @@ let registration=null;
 const memberProfile = () => localPostPreview?{nickname:'누미',role:'giver',completed:true}:read('profile:'+user,null);
 const sharingFan = () => memberProfile()?.role==='giver';
 let radius = 500, includeClosed = true, selected = [], mapWishOnly=false, mapCenterMode='venue', mapAllConcerts=true;
+let mapHomeFilter=null;
 let mapCardRequested=false;
 const mapSelection=new window.NanumiMapInteraction.Selection();
 let refreshBusy=false;
@@ -487,7 +488,7 @@ function saveCurrentView(){
     communityArtist,communityConcert,ownThreads:modal.open&&modal.dataset.ownThreads==='true'?{event:ownThreadsLinkEvent}:null,
     interestDraft,agencyDraft,interestAgency,signupFlow,registration,
     owner:user,homeFavoriteArtists:user?[...(favorites[user]||[])]:null,homeFavoriteAgencies:user?[...(favoriteAgencies[user]||[])]:null,mineFilter,requestId,inquiryMode,requestDraft,formDraft:screen==='form'&&formDraft?{...formDraft,photos:formDraft.photos.map(({file,...photo})=>photo)}:null,
-    radius,includeClosed,mapWishOnly,mapAllConcerts,mapCenterMode,nearby,mapCamera,selected,mapSelection:mapSelection.snapshot(),
+    radius,includeClosed,mapWishOnly,mapAllConcerts,mapHomeFilter,mapCenterMode,nearby,mapCamera,selected,mapSelection:mapSelection.snapshot(),
     previous:{screen:['home','map','wishes'].includes(previous.screen)?previous.screen:'home',current:previous.current||0},
     homeFeedHeight:screen==='home'?Math.ceil(app.querySelector('.home-feed')?.getBoundingClientRect().height||0):undefined,
     homeRails:screen==='home'?[...app.querySelectorAll('[data-filter-rail]')].map(rail=>({name:rail.dataset.filterRail,left:rail.scrollLeft,order:[...rail.querySelectorAll('.home-filter-card')].map(card=>card.dataset.action)})):undefined,
@@ -536,6 +537,7 @@ async function restoreReloadedView(){
   includeClosed=saved.includeClosed!==false;
   mapWishOnly=Boolean(user&&saved.mapWishOnly);
   mapAllConcerts=saved.mapAllConcerts!==false;
+  mapHomeFilter=saved.mapHomeFilter&&typeof saved.mapHomeFilter==='object'?{artist:typeof saved.mapHomeFilter.artist==='string'?saved.mapHomeFilter.artist:null,agency:selectableAgencies.includes(saved.mapHomeFilter.agency)?saved.mapHomeFilter.agency:''}:null;
   nearby=saved.nearby&&Number.isFinite(saved.nearby.x)&&Number.isFinite(saved.nearby.y)?saved.nearby:null;
   mapCenterMode=saved.mapCenterMode==='nearby'&&nearby?'nearby':'venue';
   const camera=saved.mapCamera;
@@ -663,6 +665,7 @@ function mapReset() {
   locationRequest++;
 }
 function changeEvent(id,updateScreen=true,feedOptions) {
+  mapHomeFilter=null;
   concert=id; mapAllConcerts=!id; listPages.delete('home'); mapReset(); loadError=false;
   reloadHomeFeed(feedOptions);
   if(updateScreen)render();
@@ -1125,7 +1128,7 @@ async function applyAutumnMapConcert(id,all=false){
  if(!all&&!next){flash('선택한 공연 회차를 찾을 수 없어요.');return;}
  if(next)autumnMapSelectedArtist=next.artist;
  closeModal();autumnMapConcertBusy=true;autumnMapConcertError='';
- concert=all?(concert||autumnMapConcertOptions()[0]?.id||null):next.id;mapAllConcerts=all;
+ concert=all?(concert||autumnMapConcertOptions()[0]?.id||null):next.id;mapAllConcerts=all;mapHomeFilter=null;
  selected=[];mapSelection.reset();mapCardRequested=false;resetMapCamera();render();
  try{if(feedStore)await loadMapFeed();}
  catch{autumnMapConcertError='나눔 정보를 불러오지 못했어요.';}
@@ -1390,8 +1393,8 @@ function auth() {
       +'</div>';
   }
   return '<form class="auth account-entry" data-form="'+(signup?'signup':'login')+'" id="'+(signup?'nanumi-signup':'nanumi-login')+'" method="post" autocomplete="on"><div class="account-scroll"><header class="account-top">'+button(icon('back'),'login','account-back','aria-label="뒤로가기" title="뒤로가기"')+'<span>나누미</span></header><div class="account-intro"><div class="account-intro-copy"><h1 class="account-wave-title" aria-label="작은 주머니에도 나눔은 가득"><span class="account-wave-line" aria-hidden="true"><span class="account-wave-letter" style="--wave-y:0px;--wave-tilt:0deg;--wave-delay:0ms">작</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-4deg;--wave-delay:85ms">은</span><span class="account-wave-letter" style="--wave-y:-3px;--wave-tilt:-2deg;--wave-delay:170ms">&nbsp;</span><span class="account-wave-letter" style="--wave-y:-1px;--wave-tilt:3deg;--wave-delay:255ms">주</span><span class="account-wave-letter" style="--wave-y:2px;--wave-tilt:4deg;--wave-delay:340ms">머</span><span class="account-wave-letter" style="--wave-y:3px;--wave-tilt:1deg;--wave-delay:425ms">니</span><span class="account-wave-letter" style="--wave-y:1px;--wave-tilt:-3deg;--wave-delay:510ms">에</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-2deg;--wave-delay:595ms">도</span></span><span class="account-wave-line" aria-hidden="true"><span class="account-wave-letter" style="--wave-y:0px;--wave-tilt:0deg;--wave-delay:680ms">나</span><span class="account-wave-letter" style="--wave-y:-2px;--wave-tilt:-4deg;--wave-delay:765ms">눔</span><span class="account-wave-letter" style="--wave-y:-3px;--wave-tilt:-2deg;--wave-delay:850ms">은</span><span class="account-wave-letter" style="--wave-y:-1px;--wave-tilt:3deg;--wave-delay:935ms">&nbsp;</span><span class="account-wave-letter" style="--wave-y:2px;--wave-tilt:4deg;--wave-delay:1020ms">가</span><span class="account-wave-letter" style="--wave-y:3px;--wave-tilt:1deg;--wave-delay:1105ms">득</span></span></h1><span class="account-title-rays" aria-hidden="true"><i></i><i></i></span></div><span class="account-mascot-group">'+mascotSeasonEffect()+''+accountSeasonNumi()+'<span class="account-clover" aria-hidden="true">'+cloverIcon()+'</span><span class="account-spark account-spark-one" aria-hidden="true">✦</span><span class="account-spark account-spark-two" aria-hidden="true">✦</span></span></div>'
-    +'<div class="form form-panel"><label><input aria-label="이메일" type="email" name="email" id="account-email" autocapitalize="none" spellcheck="false" autocomplete="'+(signup?'email':'username')+'" value="'+esc(signup?'':window.NanumiLoginMemory.email())+'" placeholder="myday@example.com" required></label>'
-    +'<label>비밀번호<span class="password-input-wrap"><input type="password" name="password" id="account-password" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="'+(signup?'password-guide ':'')+'auth-error" required>'+passwordToggle('password')+(signup?'':'')+'</span></label>'
+    +'<div class="form form-panel"><label><input aria-label="이메일" type="email" name="email" id="account-email" autocapitalize="none" spellcheck="false" autocomplete="'+(signup?'email':window.NanumiLoginMemory.clearedAfterDeletion()?'off':'username')+'" value="'+esc(signup?'':window.NanumiLoginMemory.email())+'" placeholder="myday@example.com" required></label>'
+    +'<label>비밀번호<span class="password-input-wrap"><input type="password" name="password" id="account-password" autocomplete="'+(signup?'new-password':window.NanumiLoginMemory.clearedAfterDeletion()?'off':'current-password')+'" placeholder="비밀번호 입력" aria-describedby="'+(signup?'password-guide ':'')+'auth-error" required>'+passwordToggle('password')+(signup?'':'')+'</span></label>'
     +(signup?'<small id="password-guide" class="password-feedback" aria-live="polite">영문·숫자·특수문자 3종류를 조합해 최소 8자 이상 입력해 주세요.</small><label>비밀번호 확인<span class="password-input-wrap"><input type="password" name="passwordConfirm" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" aria-describedby="password-match" required>'+passwordToggle('passwordConfirm')+'</span></label><small id="password-match" class="password-feedback" aria-live="polite"></small>':'')+'<p id="auth-error" class="error" role="alert"></p>'
     +(signup?'':'<button type="button" class="remember-login" data-action="remember-login" aria-pressed="'+window.NanumiLoginMemory.enabled()+'"><span aria-hidden="true">'+(window.NanumiLoginMemory.enabled()?'☑':'☐')+'</span> 이메일 저장</button>')
     +'</div><div class="account-submit"><button type="submit" class="btn primary">'+(signup?'<img class="account-mail-icon" src="assets/svg/ui-mail-spark.svg" alt="" aria-hidden="true">인증 메일 받기':'로그인')+'</button>'
@@ -2364,6 +2367,7 @@ function render() {
     const active=rail.querySelector('.on');
     const previousRail=previousRails.get(rail.dataset.filterRail);
     if(previousRail&&previousRail.agency===rail.dataset.artistAgency)rail.scrollLeft=previousRail.left;
+    else if(rail.hasAttribute('data-artist-agency'))rail.scrollTo({left:0,behavior:'instant'});
     if(active&&active.dataset.action!==previousRail?.active&&!rail.hasAttribute('data-pinned-artists')){
       const bounds=rail.getBoundingClientRect();
       const chip=active.getBoundingClientRect();
@@ -2389,8 +2393,11 @@ async function loadMapFeed(){
   const preview=new URLSearchParams(location.search).get('mapPreview')==='1'&&['localhost','127.0.0.1'].includes(location.hostname);
   const store=feedStore;
   // Local previews use the same fixture adapter as home; production uses Supabase directly.
-  if(!mapAllConcerts){replaceEventFeed(concert,await store.forEvent(concert));return;}
+  const query=JSON.stringify([concert,mapAllConcerts,mapHomeFilter]);
+  const stillCurrent=()=>store===feedStore&&query===JSON.stringify([concert,mapAllConcerts,mapHomeFilter]);
+  if(!mapAllConcerts){const id=concert,rows=await store.forEvent(id);if(stillCurrent())replaceEventFeed(id,rows);return;}
   const rows=await store.mapAll();
+  if(!stillCurrent())return;
   posts=posts.filter(p=>!p.remote);mergeFeed(rows);
 }
 function mapSearchCenter(){return mapCenterMode==='nearby'&&nearby?nearby:{x:500,y:450};}
@@ -2400,6 +2407,11 @@ function mapPosts(mode) {
   const locations=new Map(events.map(e=>[e.id,e]));
   const preview=new URLSearchParams(location.search).get('mapPreview')==='1'&&['localhost','127.0.0.1'].includes(location.hostname);
   return [...new Map(posts.filter(p=>(preview?p.mock:(p.remote||Boolean(window.NanumiLocalFeed&&feedStore instanceof window.NanumiLocalFeed&&p.mock)))).map(p=>[p.id,p])).values()].flatMap(p=>{
+    if(mode==='full'&&mapHomeFilter){
+      const name=postArtist(p);
+      if(mapHomeFilter.artist&&name!==mapHomeFilter.artist)return [];
+      if(mapHomeFilter.agency&&artists.find(([artistName])=>artistName===name)?.[1]!==mapHomeFilter.agency)return [];
+    }
     if(!(mode==='full'&&mapAllConcerts)&&(p.concertEvent===undefined?p.event:p.concertEvent)!==concert)return [];
     if(mode==='full'&&mapWishOnly&&!hasWish(p))return [];
     if(!(['live','away','upcoming'].includes(status(p))||(mode==='full'&&includeClosed&&status(p)==='ended')))return [];
@@ -3987,7 +3999,7 @@ document.addEventListener('click',async e=>{
       target.innerHTML=passwordEye(shown);
       break;
     }
-    case 'tab': if(arg==='wishes'&&sharingHub()){if(feedStore&&authUserId&&!isMockSocialUser()){try{const rows=await feedStore.own(authUserId);posts=posts.filter(item=>!item.remote||item.owner!==authUserId);mergeFeed(rows);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}}move(posts.some(item=>own(item)&&['live','away'].includes(status(item)))?'mine':'wishes');break;}if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map'){mapCardRequested=false;mapStartGrouped=screen==='home';}if(arg==='map'&&screen!=='map'&&screen!=='detail'){if(screen==='home')mapAllConcerts=!concert;selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&!event()){concert=events[0]?.id||null;mapAllConcerts=true;}move(arg);if(arg==='map'){fitAllMapGiveaways();if(feedStore&&concert){void loadMapFeed().then(()=>{if(screen!=='map')return;const entry=liveMaps.get('full');if(entry)mapPins(entry);}).catch(()=>{if(screen==='map')flash('지도를 새로 불러오지 못했어요.');});}}break;
+    case 'tab': if(arg==='wishes'&&sharingHub()){if(feedStore&&authUserId&&!isMockSocialUser()){try{const rows=await feedStore.own(authUserId);posts=posts.filter(item=>!item.remote||item.owner!==authUserId);mergeFeed(rows);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}}move(posts.some(item=>own(item)&&['live','away'].includes(status(item)))?'mine':'wishes');break;}if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map'){mapCardRequested=false;mapStartGrouped=screen==='home';}if(arg==='map'&&screen!=='map'&&screen!=='detail'){if(screen==='home'){mapHomeFilter=homeAgency||artist?{agency:homeAgency||'',artist:artist||null}:null;mapAllConcerts=!concert;}selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&!event()){concert=(mapHomeFilter?homeConcertOptions()[0]:null)?.id||events[0]?.id||null;mapAllConcerts=true;}move(arg);if(arg==='map'){fitAllMapGiveaways();if(feedStore&&concert){void loadMapFeed().then(()=>{if(screen!=='map')return;const entry=liveMaps.get('full');if(entry)mapPins(entry);}).catch(()=>{if(screen==='map')flash('지도를 새로 불러오지 못했어요.');});}}break;
     case 'signup-code-reset':if(!signupCodeBusy){localStorage.removeItem('nanumi-email-verification-pending');sessionStorage.removeItem('nanumi-signup-return');render();}break;
     case 'signup-code-resend':await submitSignupCode(true);break;
     case 'verification-login':{
@@ -4052,9 +4064,7 @@ document.addEventListener('click',async e=>{
           for(const name of [currentViewKey,'nanumi-threads-return',oauthReturnKey,oauthAttemptKey,'nanumi-signup-return','nanumi-mock-social-user','nanumi-email-verification-pending','nanumi-email-verification-completed','nanumi-email-verification-notice'])store.removeItem(name);
         }
         for(const name of ['season-theme','location-permission','notification-permission','user'])localStorage.removeItem(storagePrefix+name);
-        window.NanumiLoginMemory.choose(false);
-        localStorage.removeItem('nanumi-login-email');
-        try{await navigator.credentials?.preventSilentAccess?.();}catch{}
+        await window.NanumiLoginMemory.clearAfterDeletion();
         formDraft=null;profileDraft=null;ownThreadsPosts=[];ownThreadsOwner=null;ownThreadsAfter=null;ownThreadsLinkEvent='';threadsSearch.clear();
         delete modal.dataset.ownThreads;
         authUserId=null;accountInfo=null;resetNewMemberConcert();
@@ -4240,6 +4250,7 @@ document.addEventListener('click',async e=>{
     }
     case 'event':
       if(screen==='map'&&!mapAllConcerts&&concert===arg){
+        mapHomeFilter=null;
         closeModal();mapAllConcerts=true;mapCardRequested=false;selected=[];mapSelection.reset();resetMapCamera();
         if(feedStore){try{await loadMapFeed();}catch{flash('지도를 새로 불러오지 못했어요.');}}
         render();fitAllMapGiveaways();break;
@@ -4539,7 +4550,7 @@ document.addEventListener('click',async e=>{
       drawMaps();
       break;
     }
-    case 'map-list':if(arg==='all'){mapAllConcerts=true;if(feedStore){try{await loadMapFeed();}catch{flash('지도를 새로 불러오지 못했어요.');}}}if(arg==='wishes'&&requireUser({screen:'map',current,action:'map-wishes'}))break;mapWishOnly=arg==='wishes';selected=[];mapSelection.clear();render();fitAllMapGiveaways();break;
+    case 'map-list':if(arg==='all'){if(feedStore){try{await loadMapFeed();}catch{flash('지도를 새로 불러오지 못했어요.');}}}if(arg==='wishes'&&requireUser({screen:'map',current,action:'map-wishes'}))break;mapWishOnly=arg==='wishes';selected=[];mapSelection.clear();render();fitAllMapGiveaways();break;
     case 'map-refresh':await refresh('map');break;
     case 'locate':{
       closeModal();

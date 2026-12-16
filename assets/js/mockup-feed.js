@@ -26,9 +26,12 @@ if (location.protocol==='file:'||(['localhost','127.0.0.1','[::1]'].includes(loc
         const goods=shuffled.slice(0,8);
         return goods.map(([name,photo],i)=>{
         const state=['live','away','upcoming','ended'][i%4],ended=state==='ended';
-        // Independent random bearings and distances; stable for each artist and round.
-        const angle=random()*Math.PI*2,distance=35+Math.pow(random(),.65)*520;
-        const x=500+Math.cos(angle)*distance,y=450+Math.sin(angle)*distance;
+        // Stable scattered sample coordinates with uneven density and no ring or path.
+        // Only local fixtures use these offsets; real registered positions stay unchanged.
+        const patches=[[-340,-235,210,155],[95,-320,180,110],[310,-80,160,230],[-100,60,245,185],[-295,285,135,115],[180,270,230,160]];
+        const [cx,cy,sx,sy]=patches[Math.floor(random()*patches.length)];
+        const x=500+cx+(random()+random()+random()-1.5)*sx;
+        const y=450+cy+(random()+random()+random()-1.5)*sy;
         const places=['정문 앞 벤치','동문 안내판 옆','남쪽 산책로','서문 앞 쉼터','북쪽 광장','매표소 옆 벤치','입구 오른쪽 공터','공연장 뒤편 쉼터'];
         return {id:-(index*goods.length+i+1),mock:true,event_id:e.id,map_venue_id:e.map_venue_id||e.id,artist_name:e.artist||e.artist_name,
           owner_id:'mock-giveaway',nickname:'나눔하는 팬',name:name+' 나눔',description:'준비한 굿즈를 함께 나눠요. 한 분당 한 개씩 가져가 주세요.',
