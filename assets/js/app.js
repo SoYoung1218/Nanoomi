@@ -1816,6 +1816,8 @@ async function persistPost(){
 async function preparePublishedHome(saved){
   artist=postArtist(saved);homeAgency=artists.find(([name])=>name===artist)?.[1]||'';
   concert=saved.concertEvent===undefined?saved.event:saved.concertEvent;
+  // A post without a round must not erase the artist's existing concert schedule.
+  if(!events.some(item=>item.id===concert))concert=linkedHomeConcert();
   filter='all';homeToday=false;homePage=1;
   await reloadHomeFeed();
   // A successful INSERT remains successful if the follow-up list request fails.
@@ -2485,12 +2487,15 @@ function regionalMapPins(entry){
   entry.regionalGroups=groups.map(group=>({...group,coordinate:group.coordinate||venueCenter(venuesById.get(group.posts[0].concertEvent||group.posts[0].event)||venuesById.get(group.posts[0].mapVenue)||entry.venue)}));
   return entry.regionalGroups.map((group,index)=>({lngLat:group.coordinate,kind:'multiple regional-pin',posts:group.posts,regionIndex:index,label:(group.venueName?group.venueName+' · ':'')+group.posts.length+'개 나눔 · 눌러서 펼치기'}));
 }
-function updateVisibleMapCount(entry){
+function updateVisibleMapCount(entry,pins){
   if(entry.mode!=='full')return;
   const label=entry.node.closest('.giveaway-map-screen')?.querySelector('.map-count');if(!label)return;
-  const available=mapPosts('full'),valid=new Set(available.map(p=>p.id));
-  const bounds=entry.map.getBounds();
-  const visible=new Set(available.filter(p=>bounds.contains(pinCoordinates(p,entry.venue))).map(p=>p.id));
+  const bounds=entry.map.getBounds(),visible=new Set();
+  // Count the members of visible markers, including grouped posts outside the viewport.
+  for(const pin of pins){
+    if(!bounds.contains(pin.lngLat||pinCoordinates(pin,entry.venue)))continue;
+    for(const post of pin.posts||[])visible.add(post.id);
+  }
   label.textContent='현재 화면 나눔 '+visible.size+'건';
 }
 function individualMarkerZoomScale(zoom,season){
@@ -2624,7 +2629,6 @@ function mapPins(entry) {
     pins.push(...clustered);
   }
   if(regional)pins.push(...regionalMapPins(entry));
-  if(mode==='full')updateVisibleMapCount(entry);
   if(!winterDynamic&&!focused&&!nativeWinter&&!regional&&!(viewportRegroup&&regroupPosts.length>=3)&&(mode==='full'||mode==='preview')){
     const available=mapPosts(mode);
     const expanded=mode==='full'?mapSelection.expanded:new Set();
@@ -2660,6 +2664,7 @@ function mapPins(entry) {
     const point=map.project(pin.lngLat||pinCoordinates(pin,venue));
     return point.x>=-margin&&point.y>=-margin&&point.x<=size.width+margin&&point.y<=size.height+margin;
   }):pins;
+  if(mode==='full')updateVisibleMapCount(entry,visiblePins);
   entry.markers=visiblePins.map((pin,pinIndex)=>{
     const key=JSON.stringify([activeSeason,pin.lngLat||pinCoordinates(pin,venue),pin.kind,pin.wreathSize,pin.regionIndex,pin.label,pin.venueAnchored,pin.winterRegion,pin.posts?.map(post=>[post.id,post.name,post.remaining,post.version])]);
     const old=previous.get(key);
