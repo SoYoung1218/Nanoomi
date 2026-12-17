@@ -6481,3 +6481,10 @@ html[data-season] #app .detail-copy .detail-refreshed-at{font-size:12px;line-hei
 html:root[data-season] body:has(#app>main[data-screen=map]){height:100dvh;overflow:hidden;overscroll-behavior:none}
 html:root[data-season] body #app:has(>main[data-screen=map]){height:var(--map-viewport-height,100dvh);min-height:0!important;overflow:hidden}
 html:root[data-season] body #app>main[data-screen=map]>.giveaway-map-screen>.venue-map-panel{min-height:0!important;max-height:none!important;flex:1 1 0!important}
+/* Main tabs share Home's stable header, including iPhone safe areas. */
+html:root[data-season] body #app:has(>main:is([data-screen=map],[data-screen=wishes],[data-screen=my])){padding-top:calc(59px + env(safe-area-inset-top,0px));box-sizing:border-box;display:block}
+html:root[data-season] body #app:has(>main:is([data-screen=map],[data-screen=wishes],[data-screen=my]))>.top{position:fixed!important;top:0!important;left:50%;right:auto;transform:translateX(-50%);width:min(100%,var(--app-width,480px));height:calc(59px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);box-sizing:border-box;z-index:20;overflow:visible;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root[data-season] body #app:has(>main:is([data-screen=map],[data-screen=wishes],[data-screen=my]))>.top>.wrap{height:59px!important;box-sizing:border-box;padding:0 18px!important;display:flex;align-items:center;justify-content:space-between}
+html:root[data-season] body #app>main:is([data-screen=wishes],[data-screen=my]){height:auto!important;max-height:none!important;min-height:calc(100dvh - 125px - env(safe-area-inset-top,0px));padding-top:14px!important;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;overflow:visible!important;box-sizing:border-box}
+html:root[data-season] body:has(#app>main:is([data-screen=wishes],[data-screen=my])){height:auto;overflow-y:auto}
+html:root[data-season] body #app>main[data-screen=map]{padding-top:14px!important;overflow:hidden!important}

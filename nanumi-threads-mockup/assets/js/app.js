@@ -615,7 +615,7 @@ async function restoreReloadedView(){
     ownThreadsLinkEvent=destination==='communityThreads'&&saved.ownThreads.event===communityConcert?communityConcert:'';
     if(ownThreadsLinkEvent||sharingFan())void openOwnThreads(false,{autoConnect:false});
   }
-  requestAnimationFrame(()=>window.scrollTo({top:Number.isFinite(saved.scrollY)?Math.max(0,saved.scrollY):0,behavior:'instant'}));
+  requestAnimationFrame(()=>{window.scrollTo({top:destination==='map'?0:Number.isFinite(saved.scrollY)?Math.max(0,saved.scrollY):0,behavior:'instant'});if(destination==='map')fitMapToAvailableScreen();});
   return true;
 }
 window.addEventListener('pagehide',saveCurrentView);
@@ -2661,7 +2661,9 @@ function mapPins(entry) {
       if(regionalWinter)return 'region:'+regions.get(post.id);
       const origin=locations.get(post.mapVenue||post.concertEvent||post.event)||venue;
       return (summerVenueGroups?String(origin.venue||'').trim()+'|':'')+origin.lng+'|'+origin.lat;
-    },summerVenueGroups||regionalWinter||venueRegroup||Boolean(entry.gatherViewport));
+    // Keep venue baskets until explicitly clicked, even when the camera zooms in.
+    // The cluster adapter unfolds only the selected IDs and retains other baskets.
+    },true);
     if(clustered===null)return;
     if(!regionalWinter)for(const pin of clustered){
       if(pin.posts.length<2)continue;
@@ -3148,7 +3150,7 @@ function expandMapGroup(ids){
   selected=[];
   app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(node=>node.remove());
   if(entry)mapPins(entry);
-  focusExpandedGroup(members);
+  focusExpandedGroup(members,21,{individuals:true});
   saveCurrentView();
 }
 function selectMapPost(id,{expand=null}={}){
@@ -3194,7 +3196,7 @@ function updateMapCardNavigation(){
     button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
   });
 }
-function focusExpandedGroup(ids,maxZoom=21,{venueGroups=false}={}){
+function focusExpandedGroup(ids,maxZoom=21,{venueGroups=false,individuals=false}={}){
   const entry=liveMaps.get('full');if(!entry?.map.fitBounds)return;
   const members=new Set(ids);
   const points=mapPosts('full').filter(p=>members.has(p.id)).map(p=>{
@@ -3209,7 +3211,7 @@ function focusExpandedGroup(ids,maxZoom=21,{venueGroups=false}={}){
   clearTimeout(entry.groupCameraTimer);
   entry.groupCameraTimer=setTimeout(()=>{entry.groupCameraMoving=false;},450);
   const bounds=[[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]];
-  if(venueGroups){
+  if(venueGroups||individuals){
     const camera=entry.map.cameraForBounds(bounds,{padding:44,maxZoom:Math.min(18,maxZoom)});
     if(camera)entry.map.easeTo({...camera,zoom:Math.max(entry.map.getZoom()+.75,camera.zoom),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
     return;
@@ -4629,11 +4631,30 @@ document.addEventListener('click',async e=>{
       }
       break;
     }
-    case 'summer-region':
+    case 'summer-region':{
+      const entry=liveMaps.get('full');if(!entry)break;
+      const ids=arg.split(',').map(Number);entry.summerRegionIds=new Set(ids);
+      entry.focusedPostId=null;mapSelection.reset();selected=[];mapCardRequested=false;
+      app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(n=>n.remove());
+      mapPins(entry);focusExpandedGroup(ids,14,{venueGroups:true});saveCurrentView();break;
+    }
     case 'winter-region':{
-      // A zoomed-out basket opens only its own members at their actual positions.
-      expandMapGroup(arg.split(',').map(Number));
-      break;
+      const entry=liveMaps.get('full');if(!entry?.winterClusters)break;
+      entry.map.stop();
+      const ids=arg.split(',').map(Number);
+      const wanted=new Set(ids),venues=new Map(events.map(e=>[e.id,e]));
+      const locations=new Set(mapPosts('full').filter(post=>wanted.has(post.id)).map(post=>{
+        const origin=venues.get(post.mapVenue||post.concertEvent||post.event)||entry.venue;
+        return origin.lng+'|'+origin.lat;
+      }));
+      // A region with one venue has no intermediate venue choice to make.
+      if(locations.size===1){expandMapGroup(ids);break;}
+      entry.winterClusters.regionSnapshot=entry.winterClusters.lastPins;
+      entry.winterClusters.regionMembers=new Set(ids);entry.winterVenueScope=true;
+      entry.focusedPostId=null;entry.groupOpenedByUser=true;entry.gatherViewport=false;entry.regroupStage=null;
+      mapSelection.reset();selected=[];mapCardRequested=false;
+      app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(node=>node.remove());
+      mapPins(entry);focusExpandedGroup(ids,16,{venueGroups:true});saveCurrentView();break;
     }
     case 'cluster':{expandMapGroup(arg.split(',').map(Number));break;}
     case 'map-card-close':hideMapGiveaways();break;
