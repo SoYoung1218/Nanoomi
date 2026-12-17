@@ -38,8 +38,10 @@ const reloadedView=(()=>{
     if(authQuery.has('code')||authQuery.has('error')||authQuery.has('error_code')||authHash.has('access_token')||authHash.has('error'))return null;
     const navigation=performance.getEntriesByType?.('navigation')?.[0];
     const reloading=navigation?navigation.type==='reload':performance.navigation?.type===1;
-    const saved=JSON.parse(sessionStorage.getItem(currentViewKey)||'null');
-    return (reloading||history.state?.nanumiView)?saved:null;
+    const saved=JSON.parse(sessionStorage.getItem(currentViewKey)||'null')||history.state?.nanumiViewState;
+    const route=authQuery.get('app-screen');
+    if(route&&(!saved||saved.screen!==route))return {...saved,screen:route};
+    return (route||reloading||history.state?.nanumiView)?saved:null;
   }catch{return null;}
 })();
 const signupDraftMemory=new Map();
@@ -486,12 +488,11 @@ function move(next,reset=true) {
   saveCurrentView();
 }
 function saveCurrentView(){
-  if(oauthNavigationPending)return;
+  if(oauthNavigationPending||restoringInitialView)return;
   if(mapCloverDemo)return;
   if(!['home','map','detail','wishes','my','mine','form','postComplete','support','community','communityThreads','requests','request','requestDetail','profileSettings','notificationSettings','accountSettings','login','email-login','signup','onboarding','interests','joinTerms','joinProfile','joinRole','joinComplete','loginWelcome'].includes(screen))return;
   if(screen==='form'){const form=app.querySelector('[data-form="post"]');if(form)saveDraft(form);}
-  try{history.replaceState({...history.state,nanumiView:true},'',location.href);}catch{}
-  try{sessionStorage.setItem(currentViewKey,JSON.stringify({
+  try{const view={
     screen,current,concert,artist,homeAgency,filter,homeToday,homePage,introPage,
     communityArtist,communityConcert,ownThreads:modal.open&&modal.dataset.ownThreads==='true'?{event:ownThreadsLinkEvent}:null,
     interestDraft,agencyDraft,interestAgency,signupFlow,registration,
@@ -501,7 +502,14 @@ function saveCurrentView(){
     homeFeedHeight:screen==='home'?Math.ceil(app.querySelector('.home-feed')?.getBoundingClientRect().height||0):undefined,
     homeRails:screen==='home'?[...app.querySelectorAll('[data-filter-rail]')].map(rail=>({name:rail.dataset.filterRail,left:rail.scrollLeft,order:[...rail.querySelectorAll('.home-filter-card')].map(card=>card.dataset.action)})):undefined,
     scrollY:window.scrollY,
-  }));}catch{/* A blocked session store must not interrupt navigation. */}
+  };
+    // Keep the route in this history entry even when Safari clears session storage.
+    try{
+      const url=new URL(location.href);url.searchParams.set('app-screen',screen);
+      history.replaceState({...history.state,nanumiView:true,nanumiViewState:view},'',url.href);
+    }catch{}
+    try{sessionStorage.setItem(currentViewKey,JSON.stringify(view));}catch{}
+  }catch{/* A blocked store must not interrupt navigation. */}
 }
 // A document reload must not reveal home first and decode its list photos later.
 async function prepareReloadedHome(){
@@ -519,11 +527,12 @@ async function prepareReloadedHome(){
 }
 function canRestoreCurrentReload(){
   const saved=reloadedView;
-  if(!saved||performance.getEntriesByType('navigation')[0]?.type!=='reload'||socialCallbackAtOpen)return false;
+  if(!saved||socialCallbackAtOpen)return false;
   const publicScreens=['home','map','detail','login','email-login','signup','onboarding','loginWelcome'];
-  if(saved.owner!==user||(!user&&!publicScreens.includes(saved.screen)))return false;
+  if((user&&saved.owner&&saved.owner!==user)||(!user&&!publicScreens.includes(saved.screen)))return false;
   const stageScreens=['interests','joinTerms','joinProfile','joinRole'];
   const stage=stageScreens.indexOf(saved.screen);
+  if(user&&signupProgressStage(accountSignupProgress())<4&&stage<0)return false;
   if(stage>=0&&!memberProfile()?.completed&&stage>signupProgressStage(accountSignupProgress()))return false;
   if(saved.screen==='joinComplete'&&!memberProfile()?.completed)return false;
   return true;
@@ -537,6 +546,7 @@ async function restoreReloadedView(){
   if(saved.registration&&saved.owner===user)registration=saved.registration;
   if(concert!==saved.concert)resetMapCamera();
   concert=events.some(e=>e.id===saved.concert)?saved.concert:null;
+  if(saved.screen==='map'&&!concert)concert=events.find(e=>!e.archived)?.id||null;
   artist=artists.some(([name])=>name===saved.artist)?saved.artist:null;
   homeAgency=typeof saved.homeAgency==='string'&&(saved.homeAgency===''||selectableAgencies.includes(saved.homeAgency))?saved.homeAgency:'';
   filter=['all','live','away','upcoming','ended'].includes(saved.filter)?saved.filter:'all';
@@ -555,8 +565,8 @@ async function restoreReloadedView(){
   previous={screen:['home','map','wishes'].includes(saved.previous?.screen)?saved.previous.screen:'home',current:0};
   introPage=[0,1,2].includes(saved.introPage)?saved.introPage:0;
   let destination=saved.screen;
-  const refreshing=performance.getEntriesByType('navigation')[0]?.type==='reload';
-  if(startupHadSession&&performance.getEntriesByType('navigation')[0]?.type!=='reload')destination='home';
+  const refreshing=canRestoreCurrentReload();
+  // A restored history entry owns its route; session startup must not force home.
   if(!refreshing&&user&&memberProfile()?.completed&&['joinTerms','joinProfile','joinRole','joinComplete'].includes(destination))destination='home';
   if(!refreshing&&user&&authUserId&&memberProfile()?.completed&&['login','email-login','signup','onboarding','loginWelcome'].includes(destination)&&!pendingSignupCode())destination='home';
   const privateScreens=['mine','form','postComplete','support','community','communityThreads','requests','request','requestDetail'];
@@ -597,6 +607,7 @@ async function restoreReloadedView(){
   }
   if(destination==='profileSettings')profileDraft={...memberProfile()};
   if(['notificationSettings','accountSettings'].includes(destination)){await openAccountSettings(destination==='notificationSettings'?'notifications':'account');return true;}
+  restoringInitialView=false;
   move(destination,false);
   if(destination==='home'&&Array.isArray(saved.homeRails))requestAnimationFrame(()=>{for(const rail of app.querySelectorAll('[data-filter-rail]')){const stored=saved.homeRails.find(item=>item.name===rail.dataset.filterRail);if(stored)rail.scrollLeft=stored.left||0;}saveCurrentView();});
   if(destination==='communityThreads'&&communityConcert)void loadThreads(communityConcert);
@@ -646,7 +657,7 @@ function restore(target) {
   move(target.screen);
 }
 function returnAfterAuth() {
-  if(!read('notification-permission',null)){
+  if(!read('notification-permission:'+user,null)){
     notificationConsent.showModal();
     return;
   }
@@ -1167,7 +1178,9 @@ async function applyAutumnMapConcert(id,all=false){
 function fitMapToAvailableScreen(){
   const main=app.querySelector('main[data-screen="map"]');if(!main)return;
   const nav=app.querySelector('.nav'),viewport=window.visualViewport;
-  const bottom=(viewport?.offsetTop||0)+(viewport?.height||window.innerHeight);
+  const viewportHeight=viewport?.height||window.innerHeight;
+  app.style.setProperty('--map-viewport-height',viewportHeight+'px');
+  const bottom=(viewport?.offsetTop||0)+viewportHeight;
   const navTop=nav?.getBoundingClientRect().top;
   const available=Math.max(0,Math.min(bottom,Number.isFinite(navTop)?navTop:bottom)-main.getBoundingClientRect().top);
   main.style.setProperty('--map-available-height',available+'px');
@@ -1175,6 +1188,9 @@ function fitMapToAvailableScreen(){
 }
 window.addEventListener('resize',fitMapToAvailableScreen,{passive:true});
 window.visualViewport?.addEventListener('resize',fitMapToAvailableScreen,{passive:true});
+window.visualViewport?.addEventListener('scroll',fitMapToAvailableScreen,{passive:true});
+window.addEventListener('orientationchange',()=>requestAnimationFrame(fitMapToAvailableScreen),{passive:true});
+const mapLayoutObserver=new ResizeObserver(()=>{if(screen==='map')requestAnimationFrame(fitMapToAvailableScreen);});
 function mapScreen() {
   const e=event();
   if(!e)return heading('나눔 지도')+empty('먼저 홈에서 공연 회차를 선택해주세요.',button('홈으로','tab:home','soft'));
@@ -2335,6 +2351,7 @@ function render() {
     });
   }
   if(screen==='home'&&activeSeason==='winter'){
+    app.querySelectorAll('.winter-rudolph-nose').forEach(nose=>nose.remove());
     const tab=app.querySelector('.home-filter-header>.chips>.pill.on');
     if(tab){const nose=document.createElement('span');nose.className='winter-rudolph-nose';nose.setAttribute('aria-hidden','true');tab.append(nose);}
   }
@@ -2363,7 +2380,11 @@ function render() {
   });
   if(screen==='home')window.scrollTo({top:previousHomeScroll,behavior:'instant'});
   reuseMaps();
-  if(screen==='map')requestAnimationFrame(fitMapToAvailableScreen);
+  mapLayoutObserver.disconnect();
+  if(screen==='map'){
+    for(const node of app.querySelectorAll(':scope>.top,:scope>.nav'))mapLayoutObserver.observe(node);
+    requestAnimationFrame(fitMapToAvailableScreen);
+  }
   if(screen==='onboarding'){
     const slides=app.querySelector('.intro-slides');
     slides.scrollLeft=slides.clientWidth*introPage;
@@ -2634,15 +2655,19 @@ function mapPins(entry) {
   if(winterDynamic&&!focused&&activeSeason!=='summer'){
     entry.winterClusters??=new window.NanumiWinterClusters(map,()=>{if(liveMaps.get(mode)===entry)mapPins(entry);});
     const locations=new Map(events.map(e=>[e.id,e]));
-    const available=mapPosts(mode),summerVenueGroups=activeSeason==='summer',regionalWinter=!summerVenueGroups&&map.getZoom()<11&&!entry.winterVenueScope;
+    const available=mapPosts(mode),summerVenueGroups=activeSeason==='summer',regionalWinter=!summerVenueGroups&&(regionRegroup||map.getZoom()<11)&&!entry.winterVenueScope;
     const regions=new Map(cityMapGroups(available).flatMap(group=>group.posts.map(post=>[post.id,group.cityName])));
     const clustered=entry.winterClusters.pins(available,post=>pinCoordinates(post,venue),status,mapSelection.expanded,post=>{
       if(regionalWinter)return 'region:'+regions.get(post.id);
       const origin=locations.get(post.mapVenue||post.concertEvent||post.event)||venue;
       return (summerVenueGroups?String(origin.venue||'').trim()+'|':'')+origin.lng+'|'+origin.lat;
-    },summerVenueGroups||regionalWinter||Boolean(entry.gatherViewport));
+    },summerVenueGroups||regionalWinter||venueRegroup||Boolean(entry.gatherViewport));
     if(clustered===null)return;
-    if(summerVenueGroups)for(const pin of clustered){if(pin.posts.length<2)continue;const origin=locations.get(pin.posts[0].mapVenue||pin.posts[0].concertEvent||pin.posts[0].event)||venue;pin.lngLat=[origin.lng,origin.lat];}
+    if(!regionalWinter)for(const pin of clustered){
+      if(pin.posts.length<2)continue;
+      const origin=locations.get(pin.posts[0].mapVenue||pin.posts[0].concertEvent||pin.posts[0].event)||venue;
+      pin.lngLat=[origin.lng,origin.lat];
+    }
     pins.push(...clustered);
   }
   if(nativeWinter&&!focused&&!(viewportRegroup&&regroupPosts.length>=3)){
@@ -3169,10 +3194,14 @@ function updateMapCardNavigation(){
     button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
   });
 }
-function focusExpandedGroup(ids,maxZoom=21){
+function focusExpandedGroup(ids,maxZoom=21,{venueGroups=false}={}){
   const entry=liveMaps.get('full');if(!entry?.map.fitBounds)return;
   const members=new Set(ids);
-  const points=mapPosts('full').filter(p=>members.has(p.id)).map(p=>pinCoordinates(p,entry.venue)).filter(p=>p.every(Number.isFinite));
+  const points=mapPosts('full').filter(p=>members.has(p.id)).map(p=>{
+    if(!venueGroups)return pinCoordinates(p,entry.venue);
+    const origin=events.find(e=>e.id===(p.mapVenue||p.concertEvent||p.event))||entry.venue;
+    return [origin.lng,origin.lat];
+  }).filter(p=>p.every(Number.isFinite));
   if(!points.length)return;
   const lngs=points.map(p=>p[0]),lats=points.map(p=>p[1]);
   entry.map.stop();
@@ -3180,7 +3209,11 @@ function focusExpandedGroup(ids,maxZoom=21){
   clearTimeout(entry.groupCameraTimer);
   entry.groupCameraTimer=setTimeout(()=>{entry.groupCameraMoving=false;},450);
   const bounds=[[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]];
-  // Fit the complete clicked family. A minimum zoom could push its members offscreen.
+  if(venueGroups){
+    const camera=entry.map.cameraForBounds(bounds,{padding:44,maxZoom:Math.min(18,maxZoom)});
+    if(camera)entry.map.easeTo({...camera,zoom:Math.max(entry.map.getZoom()+.75,camera.zoom),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
+    return;
+  }
   entry.map.fitBounds(bounds,{padding:{top:44,bottom:44,left:44,right:44},maxZoom:Math.min(18,maxZoom),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350});
 }
 function setZoom(target,delta){
@@ -3278,9 +3311,7 @@ function restoreArtistPreferences(account){
   if(metadata.nanumi_signup_progress?.version===1)write('signup-progress:'+key,metadata.nanumi_signup_progress);
   else localStorage.removeItem(storagePrefix+'signup-progress:'+key);
   // Only explicit account completion can bypass signup; a cached/profile row alone cannot.
-  const completed=metadata.nanumi_signup_progress?.version===1
-    ?signupProgressStage(metadata.nanumi_signup_progress)===4
-    :metadata.nanumi_profile?.completed===true;
+  const completed=metadata.nanumi_signup_progress?.version===1&&signupProgressStage(metadata.nanumi_signup_progress)===4;
   const cached=read('profile:'+key,null);
   write('profile:'+key,{...(cached||{}),...(metadata.nanumi_profile||{}),completed});
   write('onboarded:'+key,metadata.nanumi_signup_progress?.version===1
@@ -3305,7 +3336,7 @@ async function restoreServerProfile(account){
   }
   if(error)throw error;
   if(data&&data.id!==account.id)throw new Error('프로필 계정이 일치하지 않아요. 다시 로그인해 주세요.');
-  if(data)write('profile:'+(account.email||'account:'+account.id),{nickname:data.nickname,photo:data.photo_url,role:data.role,marketing:data.marketing,completed:account.user_metadata?.nanumi_signup_progress?.version===1?signupProgressStage(account.user_metadata.nanumi_signup_progress)===4:account.user_metadata?.nanumi_profile?.completed===true});
+  if(data)write('profile:'+(account.email||'account:'+account.id),{nickname:data.nickname,photo:data.photo_url,role:data.role,marketing:data.marketing,completed:account.user_metadata?.nanumi_signup_progress?.version===1&&signupProgressStage(account.user_metadata.nanumi_signup_progress)===4});
 }
 async function loadArtistCatalog(){
   const {data,error}=await authClient.from('nanumi_artists')
@@ -3362,7 +3393,7 @@ async function saveSignupProgress(stage,value,extra={}){
   return next;
 }
 function resumeSignupSetup(){
-  if(memberProfile()?.completed)return false;
+  if(memberProfile()?.completed&&signupProgressStage(accountSignupProgress())===4)return false;
   const progress=accountSignupProgress(),draft=read('signup-draft:'+user,{}),profile=memberProfile()||{};
   registration={...draft,onboarding:true,interestsChosen:true,
     terms:Boolean(progress.terms?.completed),privacy:Boolean(progress.terms?.completed),marketing:Boolean(progress.terms?.marketing),
@@ -3387,6 +3418,7 @@ async function saveSignupProfile(){
 }
 function completeLogin(email,signup=false) {
   if(logoutRequested)return;
+  restoringInitialView=false;
   resetLoginHomeSelection=true;
   activeSeason=resolvedSeasonTheme();applySeasonTheme();
   user=email;
@@ -4084,7 +4116,7 @@ document.addEventListener('click',async e=>{
         delete modal.dataset.ownThreads;
         authUserId=null;accountInfo=null;resetNewMemberConcert();
         activeSeason=calendarSeason();applySeasonTheme();
-        for(const name of ['profile:','signup-draft:','signup-progress:','onboarded:','test-account:','notifications:'])localStorage.removeItem(storagePrefix+name+key);
+        for(const name of ['profile:','signup-draft:','signup-progress:','onboarded:','test-account:','notifications:','notification-permission:'])localStorage.removeItem(storagePrefix+name+key);
         const names=read('nickname-owners',{});for(const nickname of Object.keys(names))if(names[nickname]===key)delete names[nickname];write('nickname-owners',names);
         delete favorites[key];delete favoriteAgencies[key];delete wishes[key];
         write('favorites',favorites);write('favorite-agencies',favoriteAgencies);write('wishes',wishes);
@@ -4597,30 +4629,11 @@ document.addEventListener('click',async e=>{
       }
       break;
     }
-    case 'summer-region':{
-      const entry=liveMaps.get('full');if(!entry)break;
-      const ids=arg.split(',').map(Number);entry.summerRegionIds=new Set(ids);
-      entry.focusedPostId=null;mapSelection.reset();selected=[];mapCardRequested=false;
-      app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(n=>n.remove());
-      mapPins(entry);focusExpandedGroup(ids,14);saveCurrentView();break;
-    }
+    case 'summer-region':
     case 'winter-region':{
-      const entry=liveMaps.get('full');if(!entry?.winterClusters)break;
-      entry.map.stop();
-      const ids=arg.split(',').map(Number);
-      const wanted=new Set(ids),venues=new Map(events.map(e=>[e.id,e]));
-      const locations=new Set(mapPosts('full').filter(post=>wanted.has(post.id)).map(post=>{
-        const origin=venues.get(post.mapVenue||post.concertEvent||post.event)||entry.venue;
-        return origin.lng+'|'+origin.lat;
-      }));
-      // A region with one venue has no intermediate venue choice to make.
-      if(locations.size===1){expandMapGroup(ids);break;}
-      entry.winterClusters.regionSnapshot=entry.winterClusters.lastPins;
-      entry.winterClusters.regionMembers=new Set(ids);entry.winterVenueScope=true;
-      entry.focusedPostId=null;entry.groupOpenedByUser=true;entry.gatherViewport=false;entry.regroupStage=null;
-      mapSelection.reset();selected=[];mapCardRequested=false;
-      app.querySelectorAll('.map-dock,.map-card-close,.map-group-navigation').forEach(node=>node.remove());
-      mapPins(entry);focusExpandedGroup(ids,12);saveCurrentView();break;
+      // A zoomed-out basket opens only its own members at their actual positions.
+      expandMapGroup(arg.split(',').map(Number));
+      break;
     }
     case 'cluster':{expandMapGroup(arg.split(',').map(Number));break;}
     case 'map-card-close':hideMapGiveaways();break;
@@ -4653,6 +4666,7 @@ document.addEventListener('click',async e=>{
     case 'notification-consent':
       if(!notificationConsent.open)break;
       write('notification-permission',arg);
+      write('notification-permission:'+user,arg);
       notificationConsent.close();
       break;
     case 'location':
@@ -5178,8 +5192,7 @@ restore=function(target){
 render();
 // Recover a stalled startup to the login chooser without deleting saved data.
 setTimeout(()=>{
-  if(screen!=='boot')return;
-  restoringInitialView=false;
+  if(screen!=='boot'||restoringInitialView)return;
   move('login');
 },12000);
 // A slow authentication service should not leave a blank loading screen.

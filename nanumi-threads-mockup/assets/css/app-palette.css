@@ -2562,7 +2562,7 @@ html[data-season=summer] #app .ticket-main .ticket-season-art{background:transpa
 html[data-season=summer] #app .ticket-main .ticket-season-art::before{content:none!important;display:none!important;animation:none!important}
 
 /* Winter only: Rudolph nose, favorite greens and a softly faded red torn stub. */
-html[data-season=winter] #app .home-main .home-filter-header .pill.on .winter-rudolph-nose{position:absolute;left:50%;top:-6px;translate:-50% 0;width:8px;height:7px;border-radius:50%;background:#A3161A;box-shadow:inset 1px 1px 0 #FBFBF955;pointer-events:none;z-index:4}
+html[data-season=winter] #app .home-main .home-filter-header .pill.on .winter-rudolph-nose{position:absolute;left:50%;top:-6px;translate:-50% 0;width:8px;height:8px;border-radius:50%;background:#A3161A;box-shadow:none;filter:none;opacity:1;pointer-events:none;z-index:4}
 html[data-season=winter] #app .home-main .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite,html[data-season=winter] #app .home-main .home-filter-card:is(.home-filter-card--agency,.home-filter-card--artist).is-favorite.is-current{background:#E2F1DC!important;background-image:none!important}
 html[data-season=winter] #app .concert-ticket.ticket-is-torn>.ticket-stub:not(.ticket-tear-piece){background:#B86F70!important}
 
@@ -6477,3 +6477,7 @@ html:root[data-season] body #app .home-main .artist-filters>[data-filter-rail=ag
 html[data-season] #app .detail-copy .detail-stock-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 html[data-season] #app .detail-copy .detail-refresh-tools{display:inline-flex;align-items:center;gap:8px;flex:none}
 html[data-season] #app .detail-copy .detail-refreshed-at{font-size:12px;line-height:1.4;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted,#607268)}
+/* Mobile map uses the visible viewport as Safari toolbars change height. */
+html:root[data-season] body:has(#app>main[data-screen=map]){height:100dvh;overflow:hidden;overscroll-behavior:none}
+html:root[data-season] body #app:has(>main[data-screen=map]){height:var(--map-viewport-height,100dvh);min-height:0!important;overflow:hidden}
+html:root[data-season] body #app>main[data-screen=map]>.giveaway-map-screen>.venue-map-panel{min-height:0!important;max-height:none!important;flex:1 1 0!important}
