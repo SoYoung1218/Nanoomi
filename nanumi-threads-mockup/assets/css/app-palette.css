@@ -6477,3 +6477,8 @@ html:root[data-season] body #app .home-main .artist-filters>[data-filter-rail=ag
 html[data-season] #app .detail-copy .detail-stock-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 html[data-season] #app .detail-copy .detail-refresh-tools{display:inline-flex;align-items:center;gap:8px;flex:none}
 html[data-season] #app .detail-copy .detail-refreshed-at{font-size:12px;line-height:1.4;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted,#607268)}
+
+/* Google authorization return guidance beside the gift. */
+html[data-season] #app .social-button[data-action='social-login:google']{position:relative}
+html[data-season] #app .google-login-hint{position:absolute;left:calc(100% + 4px);top:14px;width:88px;text-align:left;font-size:11px;line-height:1.45;font-weight:600;color:var(--green,#01422B);pointer-events:none}
+html[data-season] #app .google-login-hint[hidden]{display:none}

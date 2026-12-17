@@ -60,7 +60,18 @@ function calendarSeason(date=new Date()){
  const month=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'}).format(date));
  return month>=3&&month<=5?'spring':month>=6&&month<=8?'summer':month>=9&&month<=11?'autumn':'winter';
 }
-let activeSeason=read('season-theme',Object.hasOwn(seasonNames,requestedSeason)?requestedSeason:calendarSeason());
+function currentSeasonPeriod(date=new Date()){
+ const year=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric'}).format(date));
+ const month=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'}).format(date));
+ return (month<=2?year-1:year)+':'+calendarSeason(date);
+}
+function resolvedSeasonTheme(){
+ if(Object.hasOwn(seasonNames,requestedSeason))return requestedSeason;
+ const saved=read('season-theme',null);
+ if(read('season-theme-period',null)===currentSeasonPeriod()&&Object.hasOwn(seasonNames,saved))return saved;
+ return calendarSeason();
+}
+let activeSeason=resolvedSeasonTheme();
 if(!Object.hasOwn(seasonNames,activeSeason))activeSeason=calendarSeason();
 function applySeasonTheme(){
  const root=document.documentElement;
@@ -232,7 +243,7 @@ function clearOAuthResponseUrl(){
   localStorage.removeItem(oauthAttemptKey);
   sessionStorage.removeItem(oauthReturnKey);
 }
-function setSocialLoginError(message){socialLoginError=message;const node=app.querySelector('#social-login-status');if(node){node.dataset.authError='true';node.textContent=message;}}
+function setSocialLoginError(message){socialLoginError='로그인을 마무리해주세요 !';const node=app.querySelector('#social-login-status');if(node){node.dataset.authError='true';node.textContent='';}const hint=app.querySelector('.google-login-hint');if(hint){hint.hidden=false;hint.textContent=socialLoginError;}}
 
 const demoAuth = !authConfig;
 let authClient = null;
@@ -1265,8 +1276,8 @@ const socialProviders = [
 ];
 function socialLogin() {
   return '<section class="social-login" aria-labelledby="social-title"><h2 id="social-title">SNS 간편 로그인</h2><div class="social-options">'
-    +socialProviders.map(({id,name,symbol})=>'<button type="button" class="social-button" data-action="social-login:'+id+'"><span class="social-gift '+id+'"><i></i>'+symbol+'</span><span>'+name+'</span></button>').join('')
-    +'</div><p id="social-login-status" class="social-status" role="status"'+(socialLoginError?' data-auth-error="true"':'')+'>'+esc(socialLoginError)+'</p></section>';
+    +socialProviders.map(({id,name,symbol})=>'<button type="button" class="social-button" data-action="social-login:'+id+'"><span class="social-gift '+id+'"><i></i>'+symbol+'</span><span>'+name+'</span>'+(id==='google'?'<span class="google-login-hint" role="status"'+(socialLoginError?'':' hidden')+'>로그인을 마무리해주세요 !</span>':'')+'</button>').join('')
+    +'</div><p id="social-login-status" class="social-status" role="status"'+(socialLoginError?' data-auth-error="true"':'')+'></p></section>';
 }
 const introPages=[
   {title:'흩어진 나눔을 한눈에!',description:'여기저기 흩어진 콘서트 나눔 글,\n이제 나누미에서 쉽고 빠르게 찾아보세요!',kind:'discover'},
@@ -3377,7 +3388,7 @@ async function saveSignupProfile(){
 function completeLogin(email,signup=false) {
   if(logoutRequested)return;
   resetLoginHomeSelection=true;
-  activeSeason=read('season-theme',calendarSeason());applySeasonTheme();
+  activeSeason=resolvedSeasonTheme();applySeasonTheme();
   user=email;
   if(demoAuth)write('user',user);
   const previewStarted=Number(sessionStorage.getItem(previewInterestsKey));
@@ -4003,6 +4014,7 @@ document.addEventListener('click',async e=>{
       break;
     }
     case 'tab': if(arg==='wishes'&&sharingHub()){if(feedStore&&authUserId&&!isMockSocialUser()){try{const rows=await feedStore.own(authUserId);posts=posts.filter(item=>!item.remote||item.owner!==authUserId);mergeFeed(rows);}catch{flash('내 나눔을 불러오지 못했어요. 다시 시도해 주세요.');}}move(posts.some(item=>own(item)&&['live','away'].includes(status(item)))?'mine':'wishes');break;}if(['wishes','my'].includes(arg)&&requireUser({screen:arg,current}))break;if(arg==='map'&&screen!=='map'){mapCardRequested=false;mapStartGrouped=screen==='home';}if(arg==='map'&&screen!=='map'&&screen!=='detail'){if(screen==='home'){mapHomeFilter=homeAgency||artist?{agency:homeAgency||'',artist:artist||null}:null;mapAllConcerts=!concert;}selected=[];mapSelection.reset();resetMapCamera();}if(arg==='map'&&!event()){concert=(mapHomeFilter?homeConcertOptions()[0]:null)?.id||events[0]?.id||null;mapAllConcerts=true;}move(arg);if(arg==='map'){fitAllMapGiveaways();if(feedStore&&concert){void loadMapFeed().then(()=>{if(screen!=='map')return;const entry=liveMaps.get('full');if(entry)mapPins(entry);}).catch(()=>{if(screen==='map')flash('지도를 새로 불러오지 못했어요.');});}}break;
+    case 'startup-retry':location.reload();break;
     case 'signup-code-reset':if(!signupCodeBusy){localStorage.removeItem('nanumi-email-verification-pending');sessionStorage.removeItem('nanumi-signup-return');render();}break;
     case 'signup-code-resend':await submitSignupCode(true);break;
     case 'verification-login':{
@@ -4033,7 +4045,7 @@ document.addEventListener('click',async e=>{
     case 'select-season':
       if(!Object.hasOwn(seasonNames,arg))break;
       if(activeSeason===arg)break;
-      activeSeason=arg;write('season-theme',arg);applySeasonTheme();render();
+      activeSeason=arg;write('season-theme',arg);write('season-theme-period',currentSeasonPeriod());applySeasonTheme();render();
       // Keep the existing ornament nodes and their animation timelines alive.
       modal.querySelectorAll('.season-theme-card').forEach(card=>{
         const selected=card.dataset.action==='select-season:'+arg;
@@ -5160,6 +5172,12 @@ restore=function(target){
   else restorePage(target);
 };
 render();
+// Recover a stalled startup to the login chooser without deleting saved data.
+setTimeout(()=>{
+  if(screen!=='boot')return;
+  restoringInitialView=false;
+  move('login');
+},12000);
 // A slow authentication service should not leave a blank loading screen.
 setTimeout(()=>{if(screen==='boot'&&!reloadedView&&!startupHadSession&&!hasPersistedAuthSession())move('onboarding');},4000);
 startupReady.finally(async()=>{
