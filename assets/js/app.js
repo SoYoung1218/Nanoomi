@@ -243,7 +243,7 @@ function clearOAuthResponseUrl(){
   localStorage.removeItem(oauthAttemptKey);
   sessionStorage.removeItem(oauthReturnKey);
 }
-function setSocialLoginError(message){socialLoginError='로그인을 마무리해주세요 !';const node=app.querySelector('#social-login-status');if(node){node.dataset.authError='true';node.textContent='';}const hint=app.querySelector('.google-login-hint');if(hint){hint.hidden=false;hint.textContent=socialLoginError;}}
+function setSocialLoginError(message){socialLoginError='해당 SNS 로그인을 마무리해주세요 !';const node=app.querySelector('#social-login-status');if(node){node.dataset.authError='true';node.textContent=socialLoginError;}}
 
 const demoAuth = !authConfig;
 let authClient = null;
@@ -1276,8 +1276,8 @@ const socialProviders = [
 ];
 function socialLogin() {
   return '<section class="social-login" aria-labelledby="social-title"><h2 id="social-title">SNS 간편 로그인</h2><div class="social-options">'
-    +socialProviders.map(({id,name,symbol})=>'<button type="button" class="social-button" data-action="social-login:'+id+'"><span class="social-gift '+id+'"><i></i>'+symbol+'</span><span>'+name+'</span>'+(id==='google'?'<span class="google-login-hint" role="status"'+(socialLoginError?'':' hidden')+'>로그인을 마무리해주세요 !</span>':'')+'</button>').join('')
-    +'</div><p id="social-login-status" class="social-status" role="status"'+(socialLoginError?' data-auth-error="true"':'')+'></p></section>';
+    +socialProviders.map(({id,name,symbol})=>'<button type="button" class="social-button" data-action="social-login:'+id+'"><span class="social-gift '+id+'"><i></i>'+symbol+'</span><span>'+name+'</span></button>').join('')
+    +'</div><p id="social-login-status" class="social-status" role="status"'+(socialLoginError?' data-auth-error="true"':'')+'>'+esc(socialLoginError)+'</p></section>';
 }
 const introPages=[
   {title:'흩어진 나눔을 한눈에!',description:'여기저기 흩어진 콘서트 나눔 글,\n이제 나누미에서 쉽고 빠르게 찾아보세요!',kind:'discover'},
@@ -4713,7 +4713,9 @@ modal.addEventListener('close',()=>{
 });
 async function signupWithPolicy(email,password){
   const redirectTo=hotspotSignup?'http://127.0.0.1:18083/':location.origin+location.pathname;
-  const {data:payload,error}=await authClient.functions.invoke('nanumi-signup',{body:{email,password,redirectTo}});
+  // Signup is anonymous: do not wait for an unrelated saved session to refresh.
+  const signupClient=window.supabase.createClient(authConfig.url,authConfig.publishableKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'nanumi-signup-request'}});
+  const {data:payload,error}=await loginStepTimeout(signupClient.functions.invoke('nanumi-signup',{body:{email,password,redirectTo}}),20000,'인증메일 발송 응답이 늦어지고 있어요. 메일함을 먼저 확인한 뒤 다시 시도해 주세요.');
   if(error){
     const response=error.context;
     const status=typeof response?.status==='number'?response.status:0;
@@ -4971,17 +4973,18 @@ document.addEventListener('submit',async e=>{
     submit.disabled=true;
     const submitLabel=submit.textContent;
     submit.setAttribute('aria-busy','true');
+    submit.textContent=signup?'인증메일 보내는 중…':'로그인 중…';
     error('');
     try {
-      await loginStepTimeout(authLogoutTask,15000,'이전 로그아웃을 마무리하고 있어요. 잠시 후 다시 눌러 주세요.');
-      if(!authClient)await loginStepTimeout(authReady,15000,'인증 연결 파일을 불러오지 못했어요. 새로고침해 주세요.');
+      if(!signup)await loginStepTimeout(authLogoutTask,15000,'이전 로그아웃을 마무리하고 있어요. 잠시 후 다시 눌러 주세요.');
+      if(!signup&&!authClient)await loginStepTimeout(authReady,15000,'인증 연결 파일을 불러오지 못했어요. 새로고침해 주세요.');
       if(demoAuth){
         const message=await submitLocalAuth(email,password,signup);
         if(message)error(message);
 
         return;
       }
-      if(!authClient)return error('인증 준비 실패 · '+(authInitializationIssue||'연결 파일을 불러오지 못했어요.'));
+      if((!signup&&!authClient)||(signup&&!window.supabase?.createClient))return error('인증 준비 실패 · '+(authInitializationIssue||'연결 파일을 불러오지 못했어요.'));
       if(!signup)localStorage.removeItem('nanumi-email-verification-pending');
       const result=signup
         ? await signupWithPolicy(email,password)
@@ -5021,16 +5024,17 @@ document.addEventListener('submit',async e=>{
         return error('인증 메일을 확인해주세요. 이메일 확인 후 서비스를 이용할 수 있어요.');
       }
       const account=result.data.session.user;
+      const profileTask=loginStepTimeout(restoreServerProfile(account),10000,'로그인은 확인됐지만 프로필을 불러오지 못했어요. 다시 로그인해 주세요.');
       if(!signup){
         const remember=form.querySelector('[data-action="remember-login"]')?.getAttribute('aria-pressed')==='true';
-        await window.NanumiLoginMemory.saveAfterLogin({email,password,remember}).catch(()=>{});
+        void window.NanumiLoginMemory.saveAfterLogin({email,password,remember}).catch(()=>{});
       }
       authUserId=account.id;
       restoreArtistPreferences(account);
       const loginUrl=new URL(location.href);loginUrl.searchParams.delete('ui-preview');loginUrl.hash='';
       history.replaceState({},'',loginUrl.pathname+loginUrl.search);
       write('intro-completed',true);
-      await loginStepTimeout(restoreServerProfile(account,result.data.session.access_token),10000,'로그인은 확인됐지만 프로필을 불러오지 못했어요. 다시 로그인해 주세요.');
+      await profileTask;
       const pending=JSON.parse(sessionStorage.getItem('nanumi-signup-return') || 'null');
       if(pending?.email===account.email && pending.target && Object.hasOwn(screens,pending.target.screen)){
         authReturn=pending.target;
