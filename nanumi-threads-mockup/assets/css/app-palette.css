@@ -6060,9 +6060,13 @@ html:root[data-season] body #app .account-entry .remember-login>span{display:inl
 html:root[data-season] body #app .account-entry .remember-login[aria-pressed=true]>span{background:var(--surface2);border-color:var(--accent-ink)}
 html:root[data-season] body #app .account-entry .remember-login[aria-pressed=true]>span::after{content:'';width:8px;height:4px;border-left:2px solid var(--accent-ink);border-bottom:2px solid var(--accent-ink);transform:translateY(-1px) rotate(-45deg)}
 /* First onboarding illustration has no ambient or entrance motion. */
-html[data-season] #app .intro-art--discover,
-html[data-season] #app .intro-art--discover *{animation:none!important;transition:none!important}
-html[data-season] #app .intro-art--discover :is(.mascot-season-effect,.intro-spark){display:none!important}
+#app .intro-screen,
+#app .intro-screen *,
+#app .intro-screen *::before,
+#app .intro-screen *::after{
+ animation:none!important;
+ transition:none!important;
+}
 /* Fit complete concert title lines without an ellipsis. */
 html:root[data-season] body #app .home-main .concert-ticket>.ticket-main .ticket-title{font-size:var(--ticket-fit-size,18px)!important;display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-block-size:none!important;text-overflow:clip!important;overflow:visible!important}
 html:root[data-season] body #app .home-main .ticket-title:has(.ticket-title-main)>br{display:none}

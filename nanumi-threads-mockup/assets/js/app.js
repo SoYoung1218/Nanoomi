@@ -254,8 +254,6 @@ let mineFilter='all';
 let rudolphEarStarted=-Infinity;
 let screen = 'boot', concert = 'd1', artist = events.find(e=>e.id===concert)?.artist, filter = 'all', current = 0;
 let introPage=0;
-let introScrollTarget=null;
-let introTimer;
 let previous = {screen:'home',current:0}, authReturn = previous, signupFlow = false, interestDraft = [];
 let agencyDraft=[];
 let interestAgency='';
@@ -464,7 +462,6 @@ function showAppSplash(){
 }
 function move(next,reset=true) {
   wishMotion.clearOverlay('spring-detail-rain');wishMotion.clearOverlay('winter-detail-hearts');
-  clearTimeout(introTimer);
   if(next!=='login'&&location.hash==='#login')history.replaceState(history.state,'',location.href.split('#')[0]);
   if(next==='home'&&(resetLoginHomeSelection||(startupHadSession&&!resetReentrySelection&&performance.getEntriesByType('navigation')[0]?.type!=='reload'))){
     resetReentrySelection=true;resetLoginHomeSelection=false;homeAgency='';artist=null;concert=null;mapAllConcerts=true;filter='all';homeToday=false;mapReset();
@@ -1283,13 +1280,12 @@ function mascotSeasonEffect(){
 function introIllustration(kind){
   const poses={discover:'돋보기로 나눔을 찾는 누미',wish:'하트를 안고 있는 누미',share:'선물상자에서 나온 누미'};
   const mascot='<span class="intro-pose intro-pose--'+kind+'" role="img" aria-label="'+poses[kind]+'"></span>';
-  const decorations=kind==='discover'?'':mascotSeasonEffect()+'<span class="intro-spark intro-spark-one" aria-hidden="true">✦</span><span class="intro-spark intro-spark-two" aria-hidden="true">✧</span>';
   const content={
     discover:'<span class="intro-orbit intro-orbit-one">'+icon('gift')+'</span><span class="intro-orbit intro-orbit-two">'+icon('gift')+'</span><div class="intro-mini-card">'+icon('search')+' 관심 아티스트 나눔</div>',
     wish:'<span class="intro-orbit intro-heart">'+icon('heart')+'</span><div class="intro-mini-card">'+icon('heart')+' 찜한 나눔<span>오늘 · 포토카드</span><span>내일 · 응원 스티커</span></div>',
     share:'<span class="intro-orbit intro-orbit-one">'+icon('gift')+'</span><div class="intro-mini-card">'+icon('plus')+' 나눔 등록<span>Threads 글 불러오기</span><span>남은 수량 24개 · 공연장 앞</span></div>',
   };
-  return '<div class="intro-art intro-art--'+kind+'">'+decorations+mascot+content[kind]+'</div>';
+  return '<div class="intro-art intro-art--'+kind+'">'+mascot+content[kind]+'</div>';
 }
 function syncOnboardingViewport(){
   const viewport=window.visualViewport;
@@ -1312,16 +1308,10 @@ function onboarding(){
     +introPages.map((_,index)=>'<button type="button" aria-label="'+(index+1)+'페이지" data-action="intro-page:'+index+'" aria-current="'+(index===introPage?'step':'false')+'"></button>').join('')
     +'</div>'+button(introPage===2?'나누미 시작하기':'다음',introPage===2?'intro-finish':'intro-next','primary intro-next')+'</footer></section>';
 }
-function scheduleIntro(){
-  clearTimeout(introTimer);
-  if(screen==='onboarding'&&introPage<2)introTimer=setTimeout(()=>setIntroPage(introPage+1),5000);
-}
 function setIntroPage(index){
-  introScrollTarget=Math.max(0,Math.min(2,index));
-  updateIntroControls(introScrollTarget);
-  scheduleIntro();
+  updateIntroControls(Math.max(0,Math.min(introPages.length-1,index)));
   const slides=app.querySelector('.intro-slides');
-  slides.scrollTo({left:slides.clientWidth*introPage,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  slides.scrollTo({left:slides.clientWidth*introPage,behavior:'instant'});
 }
 function updateIntroControls(index){
   const changed=index!==introPage;
@@ -1333,7 +1323,7 @@ function updateIntroControls(index){
 
   next.dataset.action=index===2?'intro-finish':'intro-next';
   const skip=app.querySelector('.intro-skip');if(skip)skip.hidden=index===2;
-  if(changed){scheduleIntro();saveCurrentView();}
+  if(changed)saveCurrentView();
 }
 const loginDecorationLayouts=new Map();
 function loginDecorationLayout(season){
@@ -2364,22 +2354,12 @@ function render() {
   reuseMaps();
   if(screen==='map')requestAnimationFrame(fitMapToAvailableScreen);
   if(screen==='onboarding'){
-    scheduleIntro();
     const slides=app.querySelector('.intro-slides');
     slides.scrollLeft=slides.clientWidth*introPage;
-    introScrollTarget=null;
     slides.addEventListener('scroll',()=>{
       if(!slides.clientWidth)return;
-      if(introScrollTarget!==null){
-        if(Math.abs(slides.scrollLeft-slides.clientWidth*introScrollTarget)>1)return;
-        introScrollTarget=null;
-      }
-      updateIntroControls(Math.max(0,Math.min(2,Math.round(slides.scrollLeft/slides.clientWidth))));
+      updateIntroControls(Math.max(0,Math.min(introPages.length-1,Math.round(slides.scrollLeft/slides.clientWidth))));
     },{passive:true});
-    const cancelIntroScroll=()=>{introScrollTarget=null;clearTimeout(introTimer);};
-    slides.addEventListener('pointerdown',cancelIntroScroll,{passive:true});
-    slides.addEventListener('touchstart',cancelIntroScroll,{passive:true});
-    slides.addEventListener('wheel',cancelIntroScroll,{passive:true});
     slides.addEventListener('keydown',e=>{
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIntroPage(introPage+(e.key==='ArrowRight'?1:-1));}
     });
